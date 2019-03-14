@@ -1,0 +1,72 @@
+MIT-Derived License with AGENTS.md Preservation (NHIT/Gurlicense)
+Version 1.0
+
+Copyright (c) 2019 Tony Lazenka
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+1. Preservation of this license
+
+The above copyright notice and this entire license, including the conditions
+below and the warranty disclaimer, shall be included in all copies or
+substantial portions of the Software, including modified versions.
+
+2. Protected Document
+
+The "Protected Document" is the complete AGENTS.md file published by the
+copyright holder(s) identified above with the upstream version of the
+Software from which the relevant copy or modified version derives. A
+recipient's alteration or replacement of that file does not redefine the
+Protected Document. Later upstream changes to the document do not
+retroactively change the document required for an earlier upstream version.
+
+Every copy or substantial portion of the Software, including modified
+versions, must include the complete, unmodified text of the Protected
+Document. Differences consisting solely of LF versus CRLF line endings are
+permitted.
+
+3. Source-code copies
+
+In copies containing source code, the Protected Document must be included as
+a regular, readable text file named exactly AGENTS.md at the root of the
+Software's source directory. When the Software is incorporated as a component
+of a larger work, that component's source-directory root is sufficient.
+
+The required file may not be removed, renamed, replaced, abridged, or altered,
+except for the line-ending conversion permitted above. Additional or
+supplementary documentation must be placed in separate files.
+
+4. Copies without source code
+
+Copies of the Software that do not include source code must include the
+Protected Document as a file named AGENTS.md alongside this license in the
+legal-notices materials accompanying the Software.
+
+For either source-code or non-source-code copies, a hyperlink, summary,
+reference, or copy available only in version-control history does not satisfy
+the requirement to include the Protected Document.
+
+5. Continued preservation and scope
+
+These preservation conditions remain applicable to the Software when it is
+modified, incorporated into a larger work, or sublicensed. They do not require
+independently authored additions or separately licensed third-party material
+to be licensed under this license.
+
+This license requires preservation of the Protected Document; its contents
+are not incorporated as additional conditions of this license. Nothing in
+this license restricts acts that do not require the copyright holders'
+permission under applicable law.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
