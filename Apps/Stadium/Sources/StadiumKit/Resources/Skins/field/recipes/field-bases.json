@@ -1,0 +1,15 @@
+{
+  "generator": "surface",
+  "parameters": {
+    "colors": {
+      "base": [
+        0.969,
+        0.961,
+        0.933
+      ]
+    },
+    "part": "base",
+    "pattern": "constructed"
+  },
+  "style": "rounded"
+}

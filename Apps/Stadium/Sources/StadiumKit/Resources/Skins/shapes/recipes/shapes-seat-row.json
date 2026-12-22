@@ -1,0 +1,20 @@
+{
+  "generator": "venue",
+  "parameters": {
+    "colors": {
+      "cushion": [
+        0.98,
+        0.7,
+        0.1
+      ],
+      "frame": [
+        0.08,
+        0.1,
+        0.22
+      ]
+    },
+    "count": 480,
+    "part": "seat"
+  },
+  "style": "stacked"
+}

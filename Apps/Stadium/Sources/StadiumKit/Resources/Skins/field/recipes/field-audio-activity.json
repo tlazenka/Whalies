@@ -1,0 +1,11 @@
+{
+  "generator": "audio",
+  "parameters": {
+    "cue": "activity",
+    "length": 0.4,
+    "level": 0.5,
+    "pitch": 64,
+    "voice": "arpeggio"
+  },
+  "style": "rounded"
+}

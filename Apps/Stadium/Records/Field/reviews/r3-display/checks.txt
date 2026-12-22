@@ -1,0 +1,7 @@
+python3 -I display_study.py
+
+field: the badge reaches 94.1 of 112 points; NO BALL ON THE RUBBER is 306.7 points at full size in the substitute face and draws at 0.73 beside it, its capsule from 118.5 to 361.5
+shapes: the badge reaches 46.4 of 112 points; NO BALL ON THE RUBBER is 306.7 points at full size in the substitute face and draws at 0.73 beside it, its capsule from 118.5 to 361.5
+bubble radii: 64 points (normal), 22 points (small); the broken ring at 0.62 of the radius, its break 34 degrees at the upper right
+  radius 22: broken ring 12.14 to 15.14; cross to 8.45; aiming ring from 16.00
+  radius 64: broken ring 37.49 to 41.87; cross to 23.15; aiming ring from 58.00

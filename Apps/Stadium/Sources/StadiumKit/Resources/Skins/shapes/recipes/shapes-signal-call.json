@@ -1,0 +1,14 @@
+{
+  "generator": "signal",
+  "parameters": {
+    "colors": {
+      "badge": [
+        0.96,
+        0.96,
+        0.98
+      ]
+    },
+    "part": "call"
+  },
+  "style": "stacked"
+}

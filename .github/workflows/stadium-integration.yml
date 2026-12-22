@@ -1,23 +1,8 @@
 name: Stadium integration
 
+# Started by hand only (Actions > Stadium integration > Run workflow). The apple job runs on a macOS
+# host, so pull requests no longer start it automatically.
 on:
-  pull_request:
-    branches: [develop]
-    paths:
-      - 'Apps/Stadium/**'
-      - 'Apps/StadiumApp/**'
-      - 'Apps/Whaley/**'
-      - 'Apps/WhaleyCompatibilityTests/**'
-      - 'Apps/project.yml'
-      - 'python/**'
-      - 'Sources/WhaleyHost/**'
-      - 'Sources/WhaleyCore/**'
-      - 'Sources/WhaleyObjectiveC/**'
-      - 'Sources/JSONViewKit/**'
-      - 'Tests/JSONViewKitTests/**'
-      - 'Package.swift'
-      - 'scripts/check-stadium-integration.sh'
-      - '.github/workflows/stadium-integration.yml'
   workflow_dispatch:
 
 permissions:

@@ -1,0 +1,20 @@
+{
+  "generator": "prop",
+  "parameters": {
+    "colors": {
+      "bun": [
+        0.839,
+        0.624,
+        0.333
+      ],
+      "bunCut": [
+        0.945,
+        0.851,
+        0.651
+      ]
+    },
+    "part": "bun",
+    "pattern": "constructed"
+  },
+  "style": "rounded"
+}

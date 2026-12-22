@@ -1,0 +1,50 @@
+{
+  "generator": "ride",
+  "parameters": {
+    "colors": {
+      "barrel": [
+        0.8,
+        0.533,
+        0.227
+      ],
+      "dishEdge": [
+        0.812,
+        0.263,
+        0.224
+      ],
+      "dishPanel": [
+        0.165,
+        0.188,
+        0.212
+      ],
+      "dishTop": [
+        1.0,
+        0.765,
+        0.239
+      ],
+      "paint": [
+        1.0,
+        0.765,
+        0.239
+      ],
+      "rim": [
+        0.8,
+        0.533,
+        0.227
+      ],
+      "trim": [
+        0.086,
+        0.149,
+        0.204
+      ],
+      "turret": [
+        1.0,
+        0.765,
+        0.239
+      ]
+    },
+    "part": "deliveryMount",
+    "pattern": "constructed"
+  },
+  "style": "rounded"
+}

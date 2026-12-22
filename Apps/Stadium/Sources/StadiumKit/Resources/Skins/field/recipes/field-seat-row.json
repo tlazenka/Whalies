@@ -1,0 +1,29 @@
+{
+  "generator": "venue",
+  "parameters": {
+    "colors": {
+      "seat": [
+        0.204,
+        0.482,
+        0.522
+      ],
+      "seatBand": [
+        0.165,
+        0.404,
+        0.439
+      ],
+      "seatBracket": [
+        0.333,
+        0.439,
+        0.478
+      ]
+    },
+    "count": 480,
+    "part": "seat",
+    "pattern": "constructed",
+    "size": {
+      "seat.pitch": 0.62
+    }
+  },
+  "style": "rounded"
+}

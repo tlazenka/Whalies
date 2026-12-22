@@ -1,0 +1,40 @@
+{
+  "generator": "support",
+  "parameters": {
+    "colors": {
+      "cushion": [
+        0.204,
+        0.482,
+        0.522
+      ],
+      "frame": [
+        0.333,
+        0.439,
+        0.478
+      ],
+      "seat": [
+        0.204,
+        0.482,
+        0.522
+      ],
+      "seatBand": [
+        0.165,
+        0.404,
+        0.439
+      ],
+      "seatBracket": [
+        0.333,
+        0.439,
+        0.478
+      ],
+      "tyre": [
+        0.1,
+        0.1,
+        0.11
+      ]
+    },
+    "part": "seat",
+    "pattern": "constructed"
+  },
+  "style": "rounded"
+}

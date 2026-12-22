@@ -1,0 +1,21 @@
+{
+  "generator": "ride",
+  "parameters": {
+    "colors": {
+      "pipe": [
+        0.8,
+        0.533,
+        0.227
+      ],
+      "rim": [
+        0.8,
+        0.533,
+        0.227
+      ]
+    },
+    "count": 2,
+    "part": "outlet",
+    "pattern": "constructed"
+  },
+  "style": "rounded"
+}

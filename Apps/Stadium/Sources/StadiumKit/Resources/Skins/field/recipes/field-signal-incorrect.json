@@ -1,0 +1,14 @@
+{
+  "generator": "signal",
+  "parameters": {
+    "colors": {
+      "mark": [
+        0.86,
+        0.2,
+        0.18
+      ]
+    },
+    "part": "incorrect"
+  },
+  "style": "rounded"
+}

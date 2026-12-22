@@ -1,0 +1,25 @@
+{
+  "generator": "prop",
+  "parameters": {
+    "colors": {
+      "bottle": [
+        0.949,
+        0.757,
+        0.18
+      ],
+      "cap": [
+        0.82,
+        0.22,
+        0.2
+      ],
+      "mustard": [
+        0.949,
+        0.757,
+        0.18
+      ]
+    },
+    "part": "mustard",
+    "pattern": "constructed"
+  },
+  "style": "rounded"
+}

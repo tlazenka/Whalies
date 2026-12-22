@@ -1,0 +1,37 @@
+{
+  "generator": "team",
+  "parameters": {
+    "colors": {
+      "primary": [
+        0.349,
+        0.294,
+        0.502
+      ],
+      "secondary": [
+        0.902,
+        0.878,
+        0.933
+      ],
+      "trim": [
+        0.902,
+        0.878,
+        0.933
+      ],
+      "visitor": [
+        0.349,
+        0.294,
+        0.502
+      ],
+      "visitorAccent": [
+        0.902,
+        0.878,
+        0.933
+      ]
+    },
+    "name": "Tin Kettles",
+    "pattern": "paired panels",
+    "short": "KET",
+    "side": "visitor"
+  },
+  "style": "rounded"
+}

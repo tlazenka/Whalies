@@ -1,0 +1,592 @@
+{
+  "id": "shapes-resources",
+  "resources": [
+    {
+      "id": "s-adult-brim-body",
+      "kind": "recipe",
+      "path": "recipes/s-adult-brim-body.json",
+      "provenance": "CB-SHAPES-PEOPLE",
+      "sha256": "e1d4db04ee2ce4ea3dd3bc1529d59d744112e1db40904e1c4571e0165e00e6f7",
+      "uses": []
+    },
+    {
+      "id": "s-adult-grid-body",
+      "kind": "recipe",
+      "path": "recipes/s-adult-grid-body.json",
+      "provenance": "CB-SHAPES-PEOPLE",
+      "sha256": "f7da52d4ece1873b2cadd5ea1bf1168bfba7736dd389b7d3cabfcbb74a1d6582",
+      "uses": []
+    },
+    {
+      "id": "s-adult-hat-body",
+      "kind": "recipe",
+      "path": "recipes/s-adult-hat-body.json",
+      "provenance": "CB-SHAPES-PEOPLE",
+      "sha256": "db3455eb4ef96135fd86073a42320c62eebb5709380964d1e0936ef0b4f6c74d",
+      "uses": []
+    },
+    {
+      "id": "s-adult-scarf-body",
+      "kind": "recipe",
+      "path": "recipes/s-adult-scarf-body.json",
+      "provenance": "CB-SHAPES-PEOPLE",
+      "sha256": "e1cf36c8113dd1b9a5ef29869edec4efcca3242b201624459273d01c652a8cc2",
+      "uses": []
+    },
+    {
+      "id": "s-batter-body",
+      "kind": "recipe",
+      "path": "recipes/s-batter-body.json",
+      "provenance": "CB-SHAPES-PEOPLE",
+      "sha256": "0d6789b3f5df6b9422674b6522ea796be838348a2dce52ec61648b4b7e7e5b02",
+      "uses": []
+    },
+    {
+      "id": "s-catcher-body",
+      "kind": "recipe",
+      "path": "recipes/s-catcher-body.json",
+      "provenance": "CB-SHAPES-PEOPLE",
+      "sha256": "4bdf13bb63fe5ddd07d3247d759bffe08cc2a2ef03607a5b7bb9d59d7c72c460",
+      "uses": []
+    },
+    {
+      "id": "s-child-block-body",
+      "kind": "recipe",
+      "path": "recipes/s-child-block-body.json",
+      "provenance": "CB-SHAPES-PEOPLE",
+      "sha256": "3b067e696f7e0eb1a1eaed3870cd0aa8d6c1687d66841d975ae3c8f1b2530059",
+      "uses": []
+    },
+    {
+      "id": "s-child-square-body",
+      "kind": "recipe",
+      "path": "recipes/s-child-square-body.json",
+      "provenance": "CB-SHAPES-PEOPLE",
+      "sha256": "35bac9abef7db18ba28105f93621f863f791e343bff636dd859a32c6f9015f82",
+      "uses": []
+    },
+    {
+      "id": "s-child-tile-body",
+      "kind": "recipe",
+      "path": "recipes/s-child-tile-body.json",
+      "provenance": "CB-SHAPES-PEOPLE",
+      "sha256": "8e58314658c42772838b1dc59256120143886348e5de0f992dc489a79453bdc4",
+      "uses": []
+    },
+    {
+      "id": "s-infielder-body",
+      "kind": "recipe",
+      "path": "recipes/s-infielder-body.json",
+      "provenance": "CB-SHAPES-PEOPLE",
+      "sha256": "6aa50f5217d487e2aeef8593d2b4ff1ae318304b35a1fdbdc57f0118c8ea09cd",
+      "uses": []
+    },
+    {
+      "id": "s-official-body",
+      "kind": "recipe",
+      "path": "recipes/s-official-body.json",
+      "provenance": "CB-SHAPES-PEOPLE",
+      "sha256": "9646aaa3dccd5b17eb58f6c716cb443fc7c69405ede975f7133baa84e8d2ed0f",
+      "uses": []
+    },
+    {
+      "id": "s-older-bare-body",
+      "kind": "recipe",
+      "path": "recipes/s-older-bare-body.json",
+      "provenance": "CB-SHAPES-PEOPLE",
+      "sha256": "838c28cb1aa2398ae7fd874d8ceac7694f1d6ff3f237ff31977c10d38668d661",
+      "uses": []
+    },
+    {
+      "id": "s-older-frame-body",
+      "kind": "recipe",
+      "path": "recipes/s-older-frame-body.json",
+      "provenance": "CB-SHAPES-PEOPLE",
+      "sha256": "401ce187c4f6a9e10db4c43b595ebb80fb97e6b1d8c5b50eb057fb2919a8515c",
+      "uses": []
+    },
+    {
+      "id": "s-older-hat-body",
+      "kind": "recipe",
+      "path": "recipes/s-older-hat-body.json",
+      "provenance": "CB-SHAPES-PEOPLE",
+      "sha256": "8557214990ac759bd747af4265048fc65a99e0d1df920b896808274e4ffa589b",
+      "uses": []
+    },
+    {
+      "id": "s-outfielder-body",
+      "kind": "recipe",
+      "path": "recipes/s-outfielder-body.json",
+      "provenance": "CB-SHAPES-PEOPLE",
+      "sha256": "88447440aba4398ede9a7a1d8489099d215a9b37e0140db675bb4f4cab90437b",
+      "uses": []
+    },
+    {
+      "id": "s-pitcher-body",
+      "kind": "recipe",
+      "path": "recipes/s-pitcher-body.json",
+      "provenance": "CB-SHAPES-PEOPLE",
+      "sha256": "efbb21f0e6575b1d57901732cbb0c2cebf69b5c6a3ff94b0cd0e546ba6af77a8",
+      "uses": []
+    },
+    {
+      "id": "s-runner-body",
+      "kind": "recipe",
+      "path": "recipes/s-runner-body.json",
+      "provenance": "CB-SHAPES-PEOPLE",
+      "sha256": "0d03be51da19fbfc09f62dc35b92ecee89b6b1fab4d301ddb33c13e24320fc63",
+      "uses": []
+    },
+    {
+      "id": "s-teen-frame-body",
+      "kind": "recipe",
+      "path": "recipes/s-teen-frame-body.json",
+      "provenance": "CB-SHAPES-PEOPLE",
+      "sha256": "3b08b5de5dc0b82368d9277f227e6d4c71947b3bcecdb9be9cc7d3a6da73cec8",
+      "uses": []
+    },
+    {
+      "id": "s-teen-ridge-body",
+      "kind": "recipe",
+      "path": "recipes/s-teen-ridge-body.json",
+      "provenance": "CB-SHAPES-PEOPLE",
+      "sha256": "fde367cf90f1e90d5d2215099ce34e9f595b7846172f5ad1001f53fa03654e53",
+      "uses": []
+    },
+    {
+      "id": "s-teen-stack-body",
+      "kind": "recipe",
+      "path": "recipes/s-teen-stack-body.json",
+      "provenance": "CB-SHAPES-PEOPLE",
+      "sha256": "36c1c9c7dab10fdce9792311d9dc5e3a567a8e7b255ca400819c44fae3713085",
+      "uses": []
+    },
+    {
+      "id": "shapes-aisle",
+      "kind": "recipe",
+      "path": "recipes/shapes-aisle.json",
+      "provenance": "CB-SHAPES-VENUE",
+      "sha256": "ed99fa6a7864631e4e2e7c47c6876b46cdb5f4e08c2924890deeaa9c77fa7dc0",
+      "uses": []
+    },
+    {
+      "id": "shapes-audio-activity",
+      "kind": "recipe",
+      "path": "recipes/shapes-audio-activity.json",
+      "provenance": "CB-SHAPES-AUDIO",
+      "sha256": "1973577afbe2a6bbf8c0061071e6e457f03910d4080282f2f44f9765d35e0020",
+      "uses": []
+    },
+    {
+      "id": "shapes-audio-beat",
+      "kind": "recipe",
+      "path": "recipes/shapes-audio-beat.json",
+      "provenance": "CB-SHAPES-AUDIO",
+      "sha256": "9a6a33d68161c2e59f54853571ef2200f1f115cbf2bb03db6c26c8d1ff9d7982",
+      "uses": []
+    },
+    {
+      "id": "shapes-audio-contact",
+      "kind": "recipe",
+      "path": "recipes/shapes-audio-contact.json",
+      "provenance": "CB-SHAPES-AUDIO",
+      "sha256": "5d36ce7eee3c7d62e6307cdd8b909ff74995d26b7564bb476372fcd932a03418",
+      "uses": []
+    },
+    {
+      "id": "shapes-audio-crowd",
+      "kind": "recipe",
+      "path": "recipes/shapes-audio-crowd.json",
+      "provenance": "CB-SHAPES-AUDIO",
+      "sha256": "475fa6a1db1ff423992867d490f122047d0b23b8d5f17017cf0676853b5213b4",
+      "uses": []
+    },
+    {
+      "id": "shapes-audio-decision",
+      "kind": "recipe",
+      "path": "recipes/shapes-audio-decision.json",
+      "provenance": "CB-SHAPES-AUDIO",
+      "sha256": "fda3312ecfdd43e8ede96a652d15c8308f753b1572026336964a0b3fe388a5d6",
+      "uses": []
+    },
+    {
+      "id": "shapes-audio-request",
+      "kind": "recipe",
+      "path": "recipes/shapes-audio-request.json",
+      "provenance": "CB-SHAPES-AUDIO",
+      "sha256": "c0ae07a16a782cc2420a9111402c6312122cea1920399a22479dab404dc0a9e2",
+      "uses": []
+    },
+    {
+      "id": "shapes-ball",
+      "kind": "recipe",
+      "path": "recipes/shapes-ball.json",
+      "provenance": "CB-SHAPES-PROPS",
+      "sha256": "ba20a8f406475dd8d94ef8cbd7f18d0f63c3bee43f3aaa25dc9ffe0f7a4c260e",
+      "uses": []
+    },
+    {
+      "id": "shapes-bases",
+      "kind": "recipe",
+      "path": "recipes/shapes-bases.json",
+      "provenance": "CB-SHAPES-SURFACE",
+      "sha256": "231ec9106e6fcfa147be6fca45dfd208ff0cf4dce2af90a4228c301bebd4b2fb",
+      "uses": []
+    },
+    {
+      "id": "shapes-bat",
+      "kind": "recipe",
+      "path": "recipes/shapes-bat.json",
+      "provenance": "CB-SHAPES-PROPS",
+      "sha256": "39147870f13ceded19bd205ea5b010dd6ef08c29a8a672dbea649d0bf1cc2aeb",
+      "uses": []
+    },
+    {
+      "id": "shapes-bay",
+      "kind": "recipe",
+      "path": "recipes/shapes-bay.json",
+      "provenance": "CB-SHAPES-VENUE",
+      "sha256": "c42262cd82b9299730be4b3a62af3f802fab9a26d5d394638ee83d916cd6efb2",
+      "uses": []
+    },
+    {
+      "id": "shapes-board",
+      "kind": "recipe",
+      "path": "recipes/shapes-board.json",
+      "provenance": "CB-SHAPES-VENUE",
+      "sha256": "f37ae3f004ae1d0aea06d79b6de9f77aaf782faac6fe5eec84596abc33b16ded",
+      "uses": []
+    },
+    {
+      "id": "shapes-board-picture",
+      "kind": "recipe",
+      "path": "recipes/shapes-board-picture.json",
+      "provenance": "CB-SHAPES-DISPLAY",
+      "sha256": "f55544907b9e2800078684c729eb123ca01e1304ea79a59fa833fbcc5df4e378",
+      "uses": []
+    },
+    {
+      "id": "shapes-boundary",
+      "kind": "recipe",
+      "path": "recipes/shapes-boundary.json",
+      "provenance": "CB-SHAPES-SURFACE",
+      "sha256": "c7eb03d55be2f3d8a6d70e5a99853c94193c0444a45d9bb2f3ace353ec757e4a",
+      "uses": []
+    },
+    {
+      "id": "shapes-bubble",
+      "kind": "recipe",
+      "path": "recipes/shapes-bubble.json",
+      "provenance": "CB-SHAPES-RIDE",
+      "sha256": "cd750f77c30609b686436c36b038782334ee17e2dd65d77d4b43394c1c4519bb",
+      "uses": []
+    },
+    {
+      "id": "shapes-bun",
+      "kind": "recipe",
+      "path": "recipes/shapes-bun.json",
+      "provenance": "CB-SHAPES-PROPS",
+      "sha256": "4e764294ef0bc1e835ac8e156b6d2f908044d74ccca515b2bed28c4c9392e10c",
+      "uses": []
+    },
+    {
+      "id": "shapes-cart",
+      "kind": "recipe",
+      "path": "recipes/shapes-cart.json",
+      "provenance": "CB-SHAPES-RIDE",
+      "sha256": "99ccaffb0fc3ac15aaecb1621ac06c21f99ee6054ab844771e82f78ec83b2fa8",
+      "uses": []
+    },
+    {
+      "id": "shapes-chair",
+      "kind": "recipe",
+      "path": "recipes/shapes-chair.json",
+      "provenance": "CB-SHAPES-PEOPLE",
+      "sha256": "6086e89ddd0cd19037fc52eb4404796d9e932411741043d5914c590a3678a551",
+      "uses": []
+    },
+    {
+      "id": "shapes-collectible",
+      "kind": "recipe",
+      "path": "recipes/shapes-collectible.json",
+      "provenance": "CB-SHAPES-PROPS",
+      "sha256": "a70b5f6a50e872b0d7a69ed4278ed018e46f55ea9203648057d57e9f693bd6dc",
+      "uses": []
+    },
+    {
+      "id": "shapes-dirt",
+      "kind": "recipe",
+      "path": "recipes/shapes-dirt.json",
+      "provenance": "CB-SHAPES-SURFACE",
+      "sha256": "27b0a6665509165068e5fefc19eb7ba5c632c96a4285a8b506e55b58ad10774e",
+      "uses": []
+    },
+    {
+      "id": "shapes-faces",
+      "kind": "recipe",
+      "path": "recipes/shapes-faces.json",
+      "provenance": "CB-SHAPES-PEOPLE",
+      "sha256": "64d28f8b6a2ec58d87d44338160cbdaffb0fd8b44354f57738dd5884e04a0469",
+      "uses": []
+    },
+    {
+      "id": "shapes-garden",
+      "kind": "recipe",
+      "path": "recipes/shapes-garden.json",
+      "provenance": "CB-SHAPES-VENUE",
+      "sha256": "a19ffb94c0b4287dcb6d542c33392c6c334cbde5766164fcd132842c2c1068ad",
+      "uses": []
+    },
+    {
+      "id": "shapes-glove",
+      "kind": "recipe",
+      "path": "recipes/shapes-glove.json",
+      "provenance": "CB-SHAPES-PROPS",
+      "sha256": "57f20799a199fa3d48d8858d14fddfb0ac24bce530a2cb990d25ec60c0bd25a1",
+      "uses": []
+    },
+    {
+      "id": "shapes-home",
+      "kind": "recipe",
+      "path": "recipes/shapes-home.json",
+      "provenance": "CB-SHAPES-TEAMS",
+      "sha256": "d12790917775dea1b5387a866d79c9ff1ba56aec151f81079b940ee01979cd1b",
+      "uses": []
+    },
+    {
+      "id": "shapes-hot-dog",
+      "kind": "recipe",
+      "path": "recipes/shapes-hot-dog.json",
+      "provenance": "CB-SHAPES-PROPS",
+      "sha256": "04566dcf3133337068db685c745defc5c1afeba513963fb553e41f3a654ed219",
+      "uses": []
+    },
+    {
+      "id": "shapes-identity",
+      "kind": "recipe",
+      "path": "recipes/shapes-identity.json",
+      "provenance": "CB-SHAPES-VENUE",
+      "sha256": "695bdfa233a43f0d68def2498519de75f5c48878cb211fd6e153a180b87d800f",
+      "uses": []
+    },
+    {
+      "id": "shapes-lines",
+      "kind": "recipe",
+      "path": "recipes/shapes-lines.json",
+      "provenance": "CB-SHAPES-SURFACE",
+      "sha256": "064d375f87f717b7408bfb0b440de6fa3b3365411397411e7c192ad7ce1f045b",
+      "uses": []
+    },
+    {
+      "id": "shapes-mount",
+      "kind": "recipe",
+      "path": "recipes/shapes-mount.json",
+      "provenance": "CB-SHAPES-RIDE",
+      "sha256": "e2894263cab9fe1d685ddaf63f845f0abfe4726e11031039d2f7a4516ba430e4",
+      "uses": []
+    },
+    {
+      "id": "shapes-mustard",
+      "kind": "recipe",
+      "path": "recipes/shapes-mustard.json",
+      "provenance": "CB-SHAPES-PROPS",
+      "sha256": "5bf299f40b185544bd5e5dba57c04db679a2881a36b52eaf32c5a2c2c8533cf5",
+      "uses": []
+    },
+    {
+      "id": "shapes-outlets",
+      "kind": "recipe",
+      "path": "recipes/shapes-outlets.json",
+      "provenance": "CB-SHAPES-RIDE",
+      "sha256": "2248c3e6b8667d430790ca95e8455cbcc57cb0b227a559b6f382c5eaecf01a75",
+      "uses": []
+    },
+    {
+      "id": "shapes-overlay",
+      "kind": "recipe",
+      "path": "recipes/shapes-overlay.json",
+      "provenance": "CB-SHAPES-DISPLAY",
+      "sha256": "21b7df2ee3498049e342fd76f1ea0c6df0fdb37a8f3c60ce0f0431ab12e01fba",
+      "uses": []
+    },
+    {
+      "id": "shapes-patches",
+      "kind": "recipe",
+      "path": "recipes/shapes-patches.json",
+      "provenance": "CB-SHAPES-EFFECTS",
+      "sha256": "22b397d7699e117d8d7cd32d64468a296f1eb42e30991e8ba774e7374516c87b",
+      "uses": []
+    },
+    {
+      "id": "shapes-phone",
+      "kind": "recipe",
+      "path": "recipes/shapes-phone.json",
+      "provenance": "CB-SHAPES-PROPS",
+      "sha256": "9145ba789b86c2fb514a628ffe3749cb7a6a6352ff90b8ba2516fd1260a48f1a",
+      "uses": []
+    },
+    {
+      "id": "shapes-portrait",
+      "kind": "recipe",
+      "path": "recipes/shapes-portrait.json",
+      "provenance": "CB-SHAPES-PEOPLE",
+      "sha256": "362e3731bd470d2621922da604bd0527665a71f7dae07bcb719c07e466e1bad2",
+      "uses": [
+        "shapes-faces"
+      ]
+    },
+    {
+      "id": "shapes-rings",
+      "kind": "recipe",
+      "path": "recipes/shapes-rings.json",
+      "provenance": "CB-SHAPES-VENUE",
+      "sha256": "17a8357fe89fbee21eb37cb570f2f6e26b083cdfc4ea468e6b2671acd78ecb9b",
+      "uses": []
+    },
+    {
+      "id": "shapes-seat-row",
+      "kind": "recipe",
+      "path": "recipes/shapes-seat-row.json",
+      "provenance": "CB-SHAPES-VENUE",
+      "sha256": "8dcd3cab05b0de2372cecf2f0adc07c58762628a3192ba055fac9c2620e9fb8d",
+      "uses": []
+    },
+    {
+      "id": "shapes-shell",
+      "kind": "recipe",
+      "path": "recipes/shapes-shell.json",
+      "provenance": "CB-SHAPES-VENUE",
+      "sha256": "da9af171747453f6a9a6ad0e985d7eda3f16d71067874f490045636a17e3cf13",
+      "uses": []
+    },
+    {
+      "id": "shapes-signal-baseball",
+      "kind": "recipe",
+      "path": "recipes/shapes-signal-baseball.json",
+      "provenance": "CB-SHAPES-SIGNALS",
+      "sha256": "9e39821cc9229cbbf9df07fab974300e7cb12202253f11d6d7eab6ab72fb1db6",
+      "uses": []
+    },
+    {
+      "id": "shapes-signal-beat",
+      "kind": "recipe",
+      "path": "recipes/shapes-signal-beat.json",
+      "provenance": "CB-SHAPES-SIGNALS",
+      "sha256": "cf103efd2fb1654a36461078c52f92834be480e346bb3ea21dc4aa56cb505a62",
+      "uses": []
+    },
+    {
+      "id": "shapes-signal-call",
+      "kind": "recipe",
+      "path": "recipes/shapes-signal-call.json",
+      "provenance": "CB-SHAPES-SIGNALS",
+      "sha256": "fcc9cd195280aa1d3bf401988cb662d5388f78cd119c0bccd7c5c37d1053004a",
+      "uses": []
+    },
+    {
+      "id": "shapes-signal-correct",
+      "kind": "recipe",
+      "path": "recipes/shapes-signal-correct.json",
+      "provenance": "CB-SHAPES-SIGNALS",
+      "sha256": "b2f00f8754bed3980c224e07f5ed21c4c83e4b978f14cdd586d53a167b1d20bd",
+      "uses": []
+    },
+    {
+      "id": "shapes-signal-hotdog",
+      "kind": "recipe",
+      "path": "recipes/shapes-signal-hotdog.json",
+      "provenance": "CB-SHAPES-SIGNALS",
+      "sha256": "4695db3d49cf12c671ee9df404fa0ba2ac86f2d49c47298414b70e398e230b0e",
+      "uses": []
+    },
+    {
+      "id": "shapes-signal-incorrect",
+      "kind": "recipe",
+      "path": "recipes/shapes-signal-incorrect.json",
+      "provenance": "CB-SHAPES-SIGNALS",
+      "sha256": "8fe23732866a374e87590434d0076f69d627fdd2a09c3dcb87824de8d029f02d",
+      "uses": []
+    },
+    {
+      "id": "shapes-signal-lock",
+      "kind": "recipe",
+      "path": "recipes/shapes-signal-lock.json",
+      "provenance": "CB-SHAPES-SIGNALS",
+      "sha256": "4619726a82e6c3c70b622092332cc929aaa6684e73a931f0d7a31a4dc2e184be",
+      "uses": []
+    },
+    {
+      "id": "shapes-signal-music",
+      "kind": "recipe",
+      "path": "recipes/shapes-signal-music.json",
+      "provenance": "CB-SHAPES-SIGNALS",
+      "sha256": "ab0eb2d50847a3efe4f2c47fe628cef94af7f874c5ede19fa2bf8aee270f9546",
+      "uses": []
+    },
+    {
+      "id": "shapes-signal-star",
+      "kind": "recipe",
+      "path": "recipes/shapes-signal-star.json",
+      "provenance": "CB-SHAPES-SIGNALS",
+      "sha256": "8a757acaa8b8c67faed6ae9017c4f764291b2a62bcda228f6bb11f6ce6ab78f8",
+      "uses": []
+    },
+    {
+      "id": "shapes-spray",
+      "kind": "recipe",
+      "path": "recipes/shapes-spray.json",
+      "provenance": "CB-SHAPES-EFFECTS",
+      "sha256": "bfd02120bfdd07fbb32d4f4904e95b59af3ed547fdbbdb5e068dd961c15a235d",
+      "uses": []
+    },
+    {
+      "id": "shapes-thought",
+      "kind": "recipe",
+      "path": "recipes/shapes-thought.json",
+      "provenance": "CB-SHAPES-SIGNALS",
+      "sha256": "d2d93d372b54c2ad138ccf784cba01c489a0c072f0bb6da6e91240a41e82b16c",
+      "uses": []
+    },
+    {
+      "id": "shapes-turf",
+      "kind": "recipe",
+      "path": "recipes/shapes-turf.json",
+      "provenance": "CB-SHAPES-SURFACE",
+      "sha256": "1b58b8bb9102cc5774f98b52c9431b9805f92a66459d0b858891eb259d8c21da",
+      "uses": []
+    },
+    {
+      "id": "shapes-visitor",
+      "kind": "recipe",
+      "path": "recipes/shapes-visitor.json",
+      "provenance": "CB-SHAPES-TEAMS",
+      "sha256": "5dacf61b421ba28e1665aeef22edb4954fac559683939c41a8fd4b146da3c515",
+      "uses": []
+    },
+    {
+      "id": "shapes-wear",
+      "kind": "recipe",
+      "path": "recipes/shapes-wear.json",
+      "provenance": "CB-SHAPES-EFFECTS",
+      "sha256": "99540d0e817627f537d487f7261d2cae1bc567fac792342d01da6b7430a9220b",
+      "uses": []
+    },
+    {
+      "id": "shapes-wheel",
+      "kind": "recipe",
+      "path": "recipes/shapes-wheel.json",
+      "provenance": "CB-SHAPES-RIDE",
+      "sha256": "0827fe8414e7de7a65b6c45f2be7de80029a74495f9550192a9f2d62c8db3b4f",
+      "uses": []
+    },
+    {
+      "id": "shapes-wheelchair",
+      "kind": "recipe",
+      "path": "recipes/shapes-wheelchair.json",
+      "provenance": "CB-SHAPES-PEOPLE",
+      "sha256": "f379735471b497be43cbe918e693576a07a2b9e8535f88a9a6c279536848ecde",
+      "uses": []
+    }
+  ],
+  "schema": 1
+}

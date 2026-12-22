@@ -1,0 +1,120 @@
+python3 -I roof_study.py check
+
+Roof alignment (chapter 29 study, fitted to the accepted bay; A = 1.832 m):
+  study: span 80 A, fold 32 A from the first-base bearing and 48 A from the other; both bearings 4 A inward at the next bay leave 28 A and 44 A, the fold unmoved: a straight ridge
+  this venue: reference span W 136.26 m (74.4 A) at home plate, fold at x = 13.63 m, 29.8 A from the first-base bearing and 44.6 A from the other
+  truss  pier   z (m)   span (A)  first-base offset (A)  other offset (A)  bearings moved in (A)
+      0    24    42.27     89.09          37.11              51.98        
+      1    26    31.42     87.89          36.51              51.38          0.60 /   0.60
+      2    28    20.81     85.13          35.13              50.00          1.38 /   1.38
+      3    30    10.63     80.85          32.99              47.86          2.14 /   2.14
+      4    32     1.07     75.13          30.13              45.00          2.86 /   2.86
+      5    34    -7.71     68.07          26.60              41.47          3.53 /   3.53
+      6    36   -15.55     59.79          22.46              37.33          4.14 /   4.14
+      7    38   -22.31     50.45          17.79              32.66          4.67 /   4.67
+      8    40   -27.87     40.20          12.66              27.54          5.12 /   5.12
+      9    42   -32.13     29.24           7.18              22.06          5.48 /   5.48
+     10    44   -35.01     17.75           1.44              16.31          5.74 /   5.74
+  built ridge: the deck's crest at 42 stations from the end overhang to the last truss lies 0.00 mm or less off x = 13.63 m and level to 0.00 mm (30.89 m up): straight in plan
+PASS ridge
+
+Glazing (chapter 29 study across a 2.80 A opening; this bay measured from the mesh):
+  clear opening 2.760 A (5.057 m) between pier faces; the accepted 94-pier shell gives 2.76 A, so the panes take the difference
+  members across the opening, metres: 0.057, 0.073, 0.073, 0.073, 0.057
+  clear panes between them, metres: 1.194, 1.194, 1.194, 1.194
+  four panes of 0.652 A (study 0.66 A), three mullions of 0.040 A (0.04 A), two jambs of 0.020 A (0.02 A), glass 0.123 A behind the wall face (0.12 A)
+  one sheet of glass per bay, held between the piers: each bay keeps its own reflection and the piers break it
+PASS glazing
+
+venue: 91925 triangles
+seams: 19800 visible coplanar overlaps (0 coincident under 0.5 mm, 19800 layers 0.5-20 mm); 1029 double-sided pairs share their corners
+  layer      pile           pileTurned      9621 pairs  3372.554 m2  separation 0.0010 m (8.2e-06 of the farthest ride eye)  near stadium (-26.2, 0.0, -16.5)
+  layer      clay           clayEdge           2 pairs   900.000 m2  separation 0.0020 m (2.5e-05 of the farthest ride eye)  near stadium (0.0, 0.0, 26.7)
+  layer      pile           clayEdge         234 pairs   794.850 m2  separation 0.0040 m (4.3e-05 of the farthest ride eye)  near stadium (0.0, 0.0, 12.1)
+  layer      pile           clay             232 pairs   767.734 m2  separation 0.0040 m (5.2e-05 of the farthest ride eye)  near stadium (0.0, 0.0, 26.5)
+  layer      pileTurned     clayEdge         233 pairs   473.494 m2  separation 0.0040 m (4.3e-05 of the farthest ride eye)  near stadium (0.0, 0.0, 12.1)
+  layer      pileTurned     clay             231 pairs   446.378 m2  separation 0.0060 m (6.5e-05 of the farthest ride eye)  near stadium (0.0, 0.0, 12.3)
+  layer      pile           pile              84 pairs   154.065 m2  separation 0.0140 m (1.7e-04 of the farthest ride eye)  near stadium (0.0, 0.0, 23.6)
+  layer      pile           pileJoint       3674 pairs   108.578 m2  separation 0.0020 m (1.8e-05 of the farthest ride eye)  near stadium (-38.3, 0.0, 9.0)
+  layer      pileTurned     pileJoint       3675 pairs   105.694 m2  separation 0.0020 m (1.8e-05 of the farthest ride eye)  near stadium (-42.9, 0.0, 11.4)
+  layer      structureShade structureShade    21 pairs    78.482 m2  separation 0.0100 m (7.0e-05 of the farthest ride eye)  near stadium (80.4, 7.0, 71.9)
+  layer      structure      landing          125 pairs    48.185 m2  separation 0.0120 m (9.4e-05 of the farthest ride eye)  near stadium (40.6, 2.0, -12.8)
+  layer      landing        planter           25 pairs    16.655 m2  separation 0.0100 m (6.7e-05 of the farthest ride eye)  near stadium (76.8, 13.0, 90.0)
+  layer      recess         lit               28 pairs    11.284 m2  separation 0.0200 m (1.4e-04 of the farthest ride eye)  near stadium (31.8, 9.8, -35.1)
+  layer      pileJoint      clay             100 pairs    11.246 m2  separation 0.0040 m (4.3e-05 of the farthest ride eye)  near stadium (0.0, 0.0, 26.5)
+  layer      pileJoint      clayEdge          79 pairs     8.582 m2  separation 0.0020 m (2.2e-05 of the farthest ride eye)  near stadium (0.0, 0.0, 26.7)
+  layer      fascia         lettering        110 pairs     8.489 m2  separation 0.0091 m (6.4e-05 of the farthest ride eye)  near stadium (41.9, 11.3, 118.0)
+  layer      structure      structureShade    15 pairs     8.472 m2  separation 0.0200 m (1.5e-04 of the farthest ride eye)  near stadium (-77.2, 8.7, 15.5)
+  layer      clay           line              16 pairs     6.189 m2  separation 0.0200 m (2.2e-04 of the farthest ride eye)  near stadium (-31.1, 0.0, 31.1)
+  layer      structure      line             482 pairs     5.097 m2  separation 0.0030 m (2.2e-05 of the farthest ride eye)  near stadium (68.3, 6.8, 13.0)
+  layer      planter        gardenPaving      21 pairs     2.423 m2  separation 0.0100 m (7.2e-05 of the farthest ride eye)  near stadium (71.9, 7.0, 74.5)
+  layer      steel          steel            736 pairs     1.569 m2  separation 0.0020 m (1.5e-05 of the farthest ride eye)  near stadium (78.8, 19.6, 27.9)
+  layer      home           homeAccent        32 pairs     1.276 m2  separation 0.0020 m (1.4e-05 of the farthest ride eye)  near stadium (29.2, 9.8, -30.6)
+  layer      line           base              12 pairs     0.082 m2  separation 0.0040 m (4.3e-05 of the farthest ride eye)  near stadium (0.1, 0.0, 0.1)
+  layer      planter        stem               2 pairs     0.056 m2  separation 0.0062 m (4.3e-05 of the farthest ride eye)  near stadium (73.7, 10.7, 88.7)
+  layer      structure      tierUpper          5 pairs     0.004 m2  separation 0.0020 m (1.5e-05 of the farthest ride eye)  near stadium (-74.0, 7.0, 21.2)
+  layer      rail           tierUpper          4 pairs     0.002 m2  separation 0.0200 m (1.4e-04 of the farthest ride eye)  near stadium (31.8, 7.0, 117.8)
+  layer      fascia         homeAccent         1 pairs     0.001 m2  separation 0.0165 m (1.2e-04 of the farthest ride eye)  near stadium (29.3, 9.5, 123.9)
+support: 605 assemblies; 2 carry roof, steel, fascia or canopy faces; 0 of those do not reach the ground
+gaps: 5 canopies, 6564 faces of main roof
+  canopy  -89.0 to  -62.0 degrees, 26.50 to 27.25 m up: 3.75 m from the next canopy, 13.70 m from the main roof
+  canopy  -62.0 to  -36.0 degrees, 22.00 to 22.75 m up: 3.25 m from the next canopy, main roof more than 15 m away
+  canopy  -36.0 to  -23.0 degrees, 18.00 to 18.75 m up: 3.25 m from the next canopy, main roof more than 15 m away
+  canopy   65.1 to   76.0 degrees, 19.00 to 19.75 m up: 3.75 m from the next canopy, main roof more than 15 m away
+  canopy   76.0 to   89.0 degrees, 23.50 to 24.25 m up: 3.75 m from the next canopy, 12.56 m from the main roof
+PASS venue
+
+Board corners: 905 rays from 181 eyes (every 2 degrees of the ride and home plate) to the four active corners 0.25 m inside the plane and its centre: 0 blocked
+PASS corners
+
+Ride sight lines (G02, I01, as Revision 2 measured them): board 300 rays, 0 blocked; head 1281 rays, 0 blocked; lob 2564 rays, 0 blocked; torso 1282 rays, 0 blocked
+PASS sightlines
+
+Long view: 18 low roofs and 2 stair towers beyond the near parapet, a ridge of 144 panels 820 m out
+  from home plate 6 of 18 low roofs show over the near parapet (its top 2.92 degrees up), each by 14 to 28 px at the smallest display
+  the opening spans -5.1 to 31.3 degrees from home plate; its middle third, 7.0 to 19.1, holds no tower (towers at -3.3 to -1.6, 1.0 to 3.0) and the ridge's saddle tops out at 4.39 degrees there, under the clubhouse line (4.45); the flanks rise to 6.57
+  round the lap a tower is in the ride picture and visible in 0 of 720 tower-positions; it stays out of the picture
+PASS long view
+
+Posts in front of distant forms round the lap (50 uprights near the opening, a sample every 105 ms at the cruise speed; widths and speeds at the smallest display):
+  display columns: 2 in front of distant forms over 23% of the lap, the longest unbroken crossing 7.0 s; 4.8 px wide; crossing at 25 px/s
+  garden stems: 2 in front of distant forms over 36% of the lap, the longest unbroken crossing 16.0 s; 1.3 px wide; crossing at 15 px/s
+  overlook rail posts: 8 in front of distant forms over 35% of the lap, the longest unbroken crossing 12.3 s; 0.2 px wide; crossing at 17 px/s
+  a post at least 1 px wide crossing at 4 px/s or more for half a second reads as a post passing in front of the forms
+PASS posts
+
+N02 subjects at the smallest display (390 x 844 px, one pixel per point), followed round the lap from the ride: each placement drawn with and without its subject and measured pixel by pixel against what lies directly behind it (the background as drawn, crowd and car included); the smallest, a middle and the largest placement of each pairing:
+  ball against glazing: 6 px at 105 m, 6 over glazing: difference 19 at the strongest (median 4); 8 px at 66 m, 8 over glazing: difference 11 at the strongest (median 7); 26 px at 36 m, 13 over glazing: difference 8 at the strongest (median 6)
+  ball against skyline: 4 px at 105 m, 4 over skyline: difference 12 at the strongest (median 9); 12 px at 62 m, 12 over skyline: difference 31 at the strongest (median 13); 398 px at 9 m, 398 over skyline: difference 40 at the strongest (median 34)
+  ball against entrance: 6 px at 95 m, 6 over entrance: difference 35 at the strongest (median 8); 11 px at 62 m, 11 over entrance: difference 33 at the strongest (median 22)
+  spray against glazing: 58 px at 3 m, 9 over glazing: difference 61 at the strongest (median 61); 114 px at 2 m, 33 over glazing: difference 60 at the strongest (median 60)
+  spray against skyline: 65 px at 3 m, 36 over skyline: difference 58 at the strongest (median 58); 122 px at 2 m, 64 over skyline: difference 58 at the strongest (median 58)
+  spray against entrance: 24 lines of sight pass the spray to it, but in the 18 placements drawn no pixel of the spray lies over it
+  cloud against glazing: no ride position puts the cloud in front of it
+  cloud against skyline: 25 px at 137 m, 25 over skyline: difference 35 at the strongest (median 35); 220 px at 43 m, 143 over skyline: difference 31 at the strongest (median 21); 51 px at 92 m, 25 over skyline: difference 38 at the strongest (median 38)
+  cloud against entrance: 8 lines of sight pass the cloud to it, but in the 8 placements drawn no pixel of the cloud lies over it
+  a subject reads against a background when its strongest pixel there differs by 15 or more (CIE 1976)
+  below that: ball against glazing at 66 m (8 px): difference 10.9; ball against glazing at 36 m (26 px): difference 7.8; ball against skyline at 105 m (4 px): difference 11.8
+FAIL N02 subjects
+
+Failed: N02 subjects
+
+
+python3 -I roof_study.py variants --baseline <milestone 3's Apps/Stadium: git archive stadium/r3-3-field Apps/Stadium/Sources | tar -x>
+
+N02 placements measured again (difference at the strongest pixel over the background; 'as built' is this build):
+  ball against glazing at 105 m (6 px): as built 18.7, baseline build 22.8, glass #8AA69C 21.7, glass #6F8A82 22.8, ball unlit 37.7
+  ball against glazing at 66 m (8 px): as built 10.9, baseline build 15.5, glass #8AA69C 10.5, glass #6F8A82 10.7, ball unlit 37.8
+  ball against glazing at 36 m (26 px): as built 7.8, baseline build 7.8, glass #8AA69C 6.8, glass #6F8A82 7.4, ball unlit 38.2
+  ball against skyline at 105 m (4 px): as built 11.8, baseline build 10.0, glass #8AA69C 11.8, glass #6F8A82 11.8, ball unlit 34.8
+  ball against skyline at 62 m (12 px): as built 31.3, baseline build 31.3, glass #8AA69C 31.3, glass #6F8A82 31.3, ball unlit 31.3
+  ball against skyline at 9 m (398 px): as built 39.9, baseline build 39.9, glass #8AA69C 39.9, glass #6F8A82 39.9, ball unlit 40.9
+  ball against entrance at 95 m (6 px): as built 34.8, baseline build n/a, glass #8AA69C 34.8, glass #6F8A82 34.8, ball unlit 60.5
+  ball against entrance at 62 m (11 px): as built 32.7, baseline build n/a, glass #8AA69C 32.7, glass #6F8A82 32.7, ball unlit 61.0
+  spray against glazing at 3 m (58 px): as built 60.6, baseline build 60.6, glass #8AA69C 59.9, glass #6F8A82 59.9, ball unlit 60.6
+  spray against glazing at 2 m (114 px): as built 60.0, baseline build 60.0, glass #8AA69C 59.9, glass #6F8A82 59.3, ball unlit 60.0
+  spray against skyline at 3 m (65 px): as built 58.2, baseline build 58.1, glass #8AA69C 58.2, glass #6F8A82 58.2, ball unlit 58.2
+  spray against skyline at 2 m (122 px): as built 58.3, baseline build 58.9, glass #8AA69C 58.3, glass #6F8A82 58.3, ball unlit 58.3
+  cloud against skyline at 137 m (25 px): as built 35.4, baseline build 33.1, glass #8AA69C 35.4, glass #6F8A82 35.4, ball unlit 35.4
+  cloud against skyline at 43 m (220 px): as built 30.9, baseline build 30.9, glass #8AA69C 30.9, glass #6F8A82 30.9, ball unlit 30.9
+  cloud against skyline at 92 m (51 px): as built 38.0, baseline build 17.3, glass #8AA69C 38.0, glass #6F8A82 38.0, ball unlit 38.0

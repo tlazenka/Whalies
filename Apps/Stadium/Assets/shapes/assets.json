@@ -1,0 +1,607 @@
+{
+  "assets": {
+    "board": {
+      "bytes": 4468,
+      "file": "board.glb",
+      "frame": "board",
+      "sha256": "ebaaf6c36fe5ec21692a76e7330de95a345986f7beaf3410414d4e319b03fecb",
+      "triangles": 36,
+      "vertices": 72
+    },
+    "cart-barrel": {
+      "bytes": 2056,
+      "file": "cart-barrel.glb",
+      "frame": "barrel",
+      "sha256": "a21827f86bb21218328c5b6706690c96514012e22c8855624c14795541d440b6",
+      "triangles": 12,
+      "vertices": 24
+    },
+    "cart-body": {
+      "bytes": 21912,
+      "file": "cart-body.glb",
+      "frame": "car",
+      "sha256": "305b70545aa728004401e4d5a247554a34324f2e616a948ce2cfcdc3d2238774",
+      "triangles": 456,
+      "vertices": 534
+    },
+    "cart-turret": {
+      "bytes": 2116,
+      "file": "cart-turret.glb",
+      "frame": "turret",
+      "sha256": "210780b34f85437a3f9568fc45ac4b262cff4975e507b1a744a9da7997e0440d",
+      "triangles": 12,
+      "vertices": 24
+    },
+    "cart-wheel": {
+      "bytes": 11528,
+      "file": "cart-wheel.glb",
+      "frame": "wheel",
+      "sha256": "6471407ebdeb78a64e414876249898e46d7aca0e18eabd1645c503483dd9c99b",
+      "triangles": 268,
+      "vertices": 284
+    },
+    "chair-cushion": {
+      "bytes": 2296,
+      "file": "chair-cushion.glb",
+      "frame": "unit",
+      "sha256": "059459bde2b6d627f4acc91d663425b45444d2d17bf77426c5ebf152f8f5991a",
+      "triangles": 12,
+      "vertices": 24
+    },
+    "chair-frame": {
+      "bytes": 2304,
+      "file": "chair-frame.glb",
+      "frame": "unit",
+      "sha256": "b3f88f8479a68dc45be6dcf1636ab45204c5036a4f09d2f2b7c3415a854f9a9a",
+      "triangles": 12,
+      "vertices": 24
+    },
+    "person-s-adult-brim": {
+      "bytes": 48608,
+      "file": "person-s-adult-brim.glb",
+      "frame": "figure",
+      "sha256": "4d21c42ebd1a1b1fa230cfd96daaea13c67422f4e64f6f441731d84d053657d6",
+      "triangles": 388,
+      "vertices": 816
+    },
+    "person-s-adult-grid": {
+      "bytes": 46912,
+      "file": "person-s-adult-grid.glb",
+      "frame": "figure",
+      "sha256": "ae3c09fb4bbdea882729326e895fa793aaad694cc2f3267084c38d4ce248f25e",
+      "triangles": 364,
+      "vertices": 768
+    },
+    "person-s-adult-hat": {
+      "bytes": 50364,
+      "file": "person-s-adult-hat.glb",
+      "frame": "figure",
+      "sha256": "2f79147e9a5ff72f75a67aca4fc161d8839fc0a96178dff16d2f048306d0c035",
+      "triangles": 412,
+      "vertices": 864
+    },
+    "person-s-adult-scarf": {
+      "bytes": 47780,
+      "file": "person-s-adult-scarf.glb",
+      "frame": "figure",
+      "sha256": "46efa4d771aa0fe88fa81875b96641819b12d5ccbc72f7812941bfa3c1db563e",
+      "triangles": 376,
+      "vertices": 792
+    },
+    "person-s-batter": {
+      "bytes": 48748,
+      "file": "person-s-batter.glb",
+      "frame": "figure",
+      "sha256": "0bcb8fa1a5312e7b7374ed08e3859526ec67f240853c7d216879d69febf9d629",
+      "triangles": 388,
+      "vertices": 816
+    },
+    "person-s-catcher": {
+      "bytes": 48764,
+      "file": "person-s-catcher.glb",
+      "frame": "figure",
+      "sha256": "876ff823bcb265b124d0cb9529c6cc7634f849ccdb2accf249e6d22d6d764f8e",
+      "triangles": 388,
+      "vertices": 816
+    },
+    "person-s-child-block": {
+      "bytes": 46916,
+      "file": "person-s-child-block.glb",
+      "frame": "figure",
+      "sha256": "33bc21112bac06aa39588b15cfc1d18a45057719fb58b97a19d31d66502bb721",
+      "triangles": 364,
+      "vertices": 768
+    },
+    "person-s-child-square": {
+      "bytes": 48632,
+      "file": "person-s-child-square.glb",
+      "frame": "figure",
+      "sha256": "f81fc4ce879504a0e0124f1714746e12f6b3ddaa8abfc0a1c1e7c7791b3baa32",
+      "triangles": 388,
+      "vertices": 816
+    },
+    "person-s-child-tile": {
+      "bytes": 49572,
+      "file": "person-s-child-tile.glb",
+      "frame": "figure",
+      "sha256": "c62f27fe5eb0ecfdd77d809e3e185b9a2d85cccdd73d94bbcc388a4e39c36ea7",
+      "triangles": 400,
+      "vertices": 840
+    },
+    "person-s-infielder": {
+      "bytes": 48776,
+      "file": "person-s-infielder.glb",
+      "frame": "figure",
+      "sha256": "b6489a05446e15d6233db003632886892dc6822bcdac7475633cfcbfba058fc0",
+      "triangles": 388,
+      "vertices": 816
+    },
+    "person-s-official": {
+      "bytes": 48768,
+      "file": "person-s-official.glb",
+      "frame": "figure",
+      "sha256": "03246556665e1c6001e0f40ae5481690ca692a587c480f05e79b5fd3e6ced3a1",
+      "triangles": 388,
+      "vertices": 816
+    },
+    "person-s-older-bare": {
+      "bytes": 46940,
+      "file": "person-s-older-bare.glb",
+      "frame": "figure",
+      "sha256": "4d9adac59db08db9fb73e17c42ef2dd8de6a58e97b7383cbc588edd0a0d079c0",
+      "triangles": 364,
+      "vertices": 768
+    },
+    "person-s-older-frame": {
+      "bytes": 48624,
+      "file": "person-s-older-frame.glb",
+      "frame": "figure",
+      "sha256": "8838b6f608acf8b53c2f0df3ec2a39e722fb2915154424d72ac77a1a930b669f",
+      "triangles": 388,
+      "vertices": 816
+    },
+    "person-s-older-hat": {
+      "bytes": 48700,
+      "file": "person-s-older-hat.glb",
+      "frame": "figure",
+      "sha256": "cfbbb833602c9511e9c6c93178af7de599a8cb26816ea44ec159514ddcdd2a6f",
+      "triangles": 388,
+      "vertices": 816
+    },
+    "person-s-outfielder": {
+      "bytes": 48772,
+      "file": "person-s-outfielder.glb",
+      "frame": "figure",
+      "sha256": "147f3a06968b53870934b3066beef4b7a96e0773aef148cbc0f5b310da717a41",
+      "triangles": 388,
+      "vertices": 816
+    },
+    "person-s-pitcher": {
+      "bytes": 48756,
+      "file": "person-s-pitcher.glb",
+      "frame": "figure",
+      "sha256": "cf3c5e0b8ea5b6005f512f28564db52c55368d7e7de5e35c3ad93661b5ebd39b",
+      "triangles": 388,
+      "vertices": 816
+    },
+    "person-s-runner": {
+      "bytes": 48756,
+      "file": "person-s-runner.glb",
+      "frame": "figure",
+      "sha256": "69ac35213df39cfc7e5ee480e554872294a9742eec503dc4ca290bbee9093ada",
+      "triangles": 388,
+      "vertices": 816
+    },
+    "person-s-teen-frame": {
+      "bytes": 48624,
+      "file": "person-s-teen-frame.glb",
+      "frame": "figure",
+      "sha256": "59a5912f1457cebb94bf9d9516251e2d4285dc0c435ca0ea2e6edd6bd8f8ca6b",
+      "triangles": 388,
+      "vertices": 816
+    },
+    "person-s-teen-ridge": {
+      "bytes": 47776,
+      "file": "person-s-teen-ridge.glb",
+      "frame": "figure",
+      "sha256": "f5ea53b1eacd51b99b18809fa15a9bcf8292e163006f4ebee275f2dbd616ca7f",
+      "triangles": 376,
+      "vertices": 792
+    },
+    "person-s-teen-stack": {
+      "bytes": 46924,
+      "file": "person-s-teen-stack.glb",
+      "frame": "figure",
+      "sha256": "8f37dec94891f25c839729d566f26dedfb89d0496e2e908c7d5dfb15db04abcd",
+      "triangles": 364,
+      "vertices": 768
+    },
+    "prop-ball": {
+      "bytes": 18848,
+      "file": "prop-ball.glb",
+      "frame": "ball",
+      "sha256": "5ed723fa2dd7a2daa78a3fd79d96e13f266b839df13d1a90fb01620ed6ac9eda",
+      "triangles": 960,
+      "vertices": 482
+    },
+    "prop-bat": {
+      "bytes": 5776,
+      "file": "prop-bat.glb",
+      "frame": "bat",
+      "sha256": "cc861cad49fe64fd420eb876100951ad0f1f8d3f9274d36fb784378909cc5439",
+      "triangles": 224,
+      "vertices": 114
+    },
+    "prop-bun": {
+      "bytes": 2216,
+      "file": "prop-bun.glb",
+      "frame": "item",
+      "sha256": "38f0dd4464aff1401e1c318a00ec53b353985a59b75eab7d062e728596f07b16",
+      "triangles": 12,
+      "vertices": 24
+    },
+    "prop-collectible-body": {
+      "bytes": 3700,
+      "file": "prop-collectible-body.glb",
+      "frame": "collectible",
+      "sha256": "b45e372f99b16a396c3d07dfcdcd90cbb750ea6e56712decc406f3b3a636a1be",
+      "triangles": 24,
+      "vertices": 48
+    },
+    "prop-collectible-face": {
+      "bytes": 10556,
+      "file": "prop-collectible-face.glb",
+      "frame": "collectible",
+      "sha256": "59805b8d4ea126e7ee6031cb59ab094b8053507b6175fc9cf2561a26ce6d5080",
+      "triangles": 64,
+      "vertices": 168
+    },
+    "prop-collectible-head": {
+      "bytes": 4432,
+      "file": "prop-collectible-head.glb",
+      "frame": "collectible",
+      "sha256": "073ec22e4817b8846614bc269636163a8f673eed6798ffb5a3e2d5999aae08b0",
+      "triangles": 36,
+      "vertices": 72
+    },
+    "prop-collectible-head-lit": {
+      "bytes": 5144,
+      "file": "prop-collectible-head-lit.glb",
+      "frame": "collectible",
+      "sha256": "3031c30ce6b57b0af025c9b6d3a8d58bcd5b4ba3c6d4f941a15bc75cfe6fb66c",
+      "triangles": 36,
+      "vertices": 72
+    },
+    "prop-glove": {
+      "bytes": 2376,
+      "file": "prop-glove.glb",
+      "frame": "grip",
+      "sha256": "dc2ae337196c63ebeebdcf0442ab30897997cc0b720f4d398621542b32902ba0",
+      "triangles": 12,
+      "vertices": 24
+    },
+    "prop-hot-dog": {
+      "bytes": 5708,
+      "file": "prop-hot-dog.glb",
+      "frame": "item",
+      "sha256": "99de105a7cf59470673446cd9f0d7363aecaf473b1a81d7b4f9010b822078358",
+      "triangles": 48,
+      "vertices": 96
+    },
+    "prop-mustard": {
+      "bytes": 3604,
+      "file": "prop-mustard.glb",
+      "frame": "item",
+      "sha256": "c2f99a78068ca40da5eee4a43da772c469a4982f1c7c964d1914c776d87eed3f",
+      "triangles": 24,
+      "vertices": 48
+    },
+    "prop-phone": {
+      "bytes": 2076,
+      "file": "prop-phone.glb",
+      "frame": "phone",
+      "sha256": "8a41d146739a52e60cb39cef9794413eb5fbcedf7174115c8479926c77d844ba",
+      "triangles": 12,
+      "vertices": 24
+    },
+    "venue": {
+      "bytes": 1016972,
+      "file": "venue.glb",
+      "frame": "scene",
+      "sha256": "1f0be9b25c9eb2fdb4192f6c621325b150f1fa2d9ae4ccc6bb9e62f71de8c597",
+      "triangles": 36876,
+      "vertices": 32416
+    },
+    "wear": {
+      "bytes": 48164,
+      "file": "wear.glb",
+      "frame": "scene",
+      "sha256": "d0bab208ff68d941095e81185a730d5d0c10ae6cb05d6948a7a19c925af8e164",
+      "triangles": 1248,
+      "vertices": 1560
+    },
+    "wheelchair": {
+      "bytes": 4948,
+      "file": "wheelchair.glb",
+      "frame": "figure",
+      "sha256": "ff2a57da15543ba6019eac0a85d55f25d60bfc66333c0c2bb49d0133a7966402",
+      "triangles": 48,
+      "vertices": 96
+    },
+    "wheelchair-box": {
+      "bytes": 2208,
+      "file": "wheelchair-box.glb",
+      "frame": "box",
+      "sha256": "2b477586056ca7b39339786204cef689b134a176dd7093b13d6fdcf59379f2e4",
+      "triangles": 12,
+      "vertices": 24
+    },
+    "wheelchair-wheels": {
+      "bytes": 26836,
+      "file": "wheelchair-wheels.glb",
+      "frame": "deck-top",
+      "sha256": "5811a83b2c4123beb8133a7cf9afaddf3c0d0bc078efb68396dca45f4cf716d4",
+      "triangles": 1344,
+      "vertices": 684
+    }
+  },
+  "audio": {
+    "audio.activity": {
+      "level": 0.45,
+      "pitch": 62.0,
+      "voice": "triangle"
+    },
+    "audio.beat": {
+      "level": 0.45,
+      "pitch": 55.0,
+      "voice": "square"
+    },
+    "audio.contact": {
+      "level": 0.7,
+      "pitch": 43.0,
+      "voice": "triangle"
+    },
+    "audio.crowd": {
+      "level": 0.25,
+      "pitch": 0.0,
+      "voice": "noise"
+    },
+    "audio.decision": {
+      "level": 0.55,
+      "pitch": 67.0,
+      "voice": "square"
+    },
+    "audio.request": {
+      "level": 0.5,
+      "pitch": 79.0,
+      "voice": "square"
+    }
+  },
+  "board": {
+    "badge": {
+      "foldedTab": false,
+      "primary": [
+        0.98,
+        0.44,
+        0.36
+      ],
+      "secondary": [
+        0.96,
+        0.96,
+        0.98
+      ],
+      "short": "SQ"
+    },
+    "collectible": {
+      "body": [
+        0.46,
+        0.3,
+        0.86
+      ],
+      "cap": [
+        0.98,
+        0.7,
+        0.1
+      ],
+      "head": [
+        0.96,
+        0.96,
+        0.98
+      ],
+      "lit": [
+        0.98,
+        0.44,
+        0.36
+      ],
+      "style": "stacked"
+    },
+    "field": {
+      "ball": [
+        0.96,
+        0.96,
+        0.98
+      ],
+      "batWood": [
+        0.86,
+        0.7,
+        0.45
+      ],
+      "gloveLeather": [
+        0.6,
+        0.36,
+        0.2
+      ],
+      "worn": [
+        0.5,
+        0.45,
+        0.25
+      ]
+    },
+    "items": {
+      "bun": [
+        0.98,
+        0.72,
+        0.3
+      ],
+      "filling": [
+        0.8,
+        0.2,
+        0.14
+      ],
+      "stripe": [
+        0.98,
+        0.7,
+        0.1
+      ],
+      "style": "stacked"
+    },
+    "outline": 2.0,
+    "phone": {
+      "back": [
+        0.08,
+        0.1,
+        0.22
+      ],
+      "screen": [
+        0.45,
+        0.7,
+        0.95
+      ]
+    },
+    "results": {
+      "correct": [
+        0.58,
+        0.82,
+        0.22
+      ],
+      "incorrect": [
+        0.98,
+        0.44,
+        0.36
+      ]
+    },
+    "seat": {
+      "cushion": [
+        0.98,
+        0.7,
+        0.1
+      ],
+      "frame": [
+        0.08,
+        0.1,
+        0.22
+      ],
+      "style": "stacked",
+      "tyre": [
+        0.08,
+        0.1,
+        0.22
+      ]
+    },
+    "wheelchair": {
+      "cushion": [
+        0.12,
+        0.32,
+        0.8
+      ],
+      "frame": [
+        0.96,
+        0.96,
+        0.98
+      ],
+      "style": "stacked",
+      "tyre": [
+        0.08,
+        0.1,
+        0.22
+      ]
+    }
+  },
+  "cast": {
+    "companions": 480,
+    "constructed": {
+      "props": false,
+      "ride": false,
+      "venue": false
+    },
+    "marks": {
+      "ketchup": [
+        0.86,
+        0.12,
+        0.1
+      ],
+      "mustard": [
+        1.0,
+        0.82,
+        0.1
+      ],
+      "streakAndDrops": false,
+      "style": "stacked"
+    },
+    "people": {
+      "field.batter": [
+        "s-batter"
+      ],
+      "field.catcher": [
+        "s-catcher"
+      ],
+      "field.infielder": [
+        "s-infielder"
+      ],
+      "field.official": [
+        "s-official"
+      ],
+      "field.outfielder": [
+        "s-outfielder"
+      ],
+      "field.pitcher": [
+        "s-pitcher"
+      ],
+      "field.runner": [
+        "s-runner"
+      ],
+      "spectator.adult": [
+        "s-adult-brim",
+        "s-adult-hat",
+        "s-adult-scarf",
+        "s-adult-grid"
+      ],
+      "spectator.child": [
+        "s-child-square",
+        "s-child-block",
+        "s-child-tile"
+      ],
+      "spectator.olderAdult": [
+        "s-older-frame",
+        "s-older-hat",
+        "s-older-bare"
+      ],
+      "spectator.teen": [
+        "s-teen-stack",
+        "s-teen-frame",
+        "s-teen-ridge"
+      ]
+    },
+    "seat": "stacked",
+    "thought": {
+      "fill": [
+        0.96,
+        0.96,
+        0.98
+      ],
+      "ink": [
+        0.08,
+        0.1,
+        0.22
+      ],
+      "style": "stacked"
+    }
+  },
+  "generator": "Stadium engine stadium-bake (stadium-glb-4)",
+  "package": {
+    "digest": "13dad03a740bfd6d942481c57352df9c05159b13c5cfd4c783516eec2f4a507a",
+    "id": "shapes",
+    "revision": 1
+  },
+  "profile": "stadium-glb-4"
+}

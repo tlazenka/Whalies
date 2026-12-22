@@ -1,0 +1,14 @@
+{
+  "generator": "surface",
+  "parameters": {
+    "colors": {
+      "dirt": [
+        0.72,
+        0.5,
+        0.32
+      ]
+    },
+    "part": "dirt"
+  },
+  "style": "stacked"
+}

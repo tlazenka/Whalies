@@ -1,0 +1,20 @@
+{
+  "generator": "effect",
+  "parameters": {
+    "colors": {
+      "ketchup": [
+        0.78,
+        0.1,
+        0.08
+      ],
+      "mustard": [
+        0.98,
+        0.78,
+        0.08
+      ]
+    },
+    "part": "residue",
+    "pattern": "streak and drops"
+  },
+  "style": "rounded"
+}

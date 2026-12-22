@@ -19,6 +19,35 @@ brew install xcodegen && mint install yonaskolb/xcodegen
 cd Apps && xcodegen generate && open Apps/Whaley.xcodeproj
 ```
 
+### Ms Gray Whale-Clooney
+
+### macOS
+
+```sh
+brew install cmake
+```
+
+```sh
+cmake -S Apps/Stadium/Engine -B build/desktop -DSTADIUM_FRONTEND=ON -DPLATFORM=Desktop -DCMAKE_BUILD_TYPE=Release
+cmake --build build/desktop --target stadium-play --parallel
+build/desktop/stadium-play
+```
+
+### Linux
+
+#### Ubuntu 22.04+
+
+```sh
+sudo apt-get update
+sudo apt-get install -y build-essential cmake git libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev
+```
+
+```sh
+cmake -S Apps/Stadium/Engine -B build/desktop -DSTADIUM_FRONTEND=ON -DPLATFORM=Desktop -DCMAKE_BUILD_TYPE=Release
+cmake --build build/desktop --target stadium-play --parallel
+build/desktop/stadium-play
+```
+
 ### WhaleyWebKit
 
 Install JDK 17+ e.g. through (SDKMan)[https://sdkman.io}:

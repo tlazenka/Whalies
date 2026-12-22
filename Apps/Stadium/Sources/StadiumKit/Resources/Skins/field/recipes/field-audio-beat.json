@@ -1,0 +1,11 @@
+{
+  "generator": "audio",
+  "parameters": {
+    "cue": "beat",
+    "length": 0.08,
+    "level": 0.5,
+    "pitch": 57,
+    "voice": "pluck"
+  },
+  "style": "rounded"
+}

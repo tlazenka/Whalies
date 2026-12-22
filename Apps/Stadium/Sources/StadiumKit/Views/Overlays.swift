@@ -117,6 +117,7 @@ struct BubblesOverlay: View {
         let tick = s.tick
         let glow = RideRig.filmGlow(phase: session.filmPhase)
         let locked = RideRig.live(s)?.locked ?? -1
+        let reduced = session.reducedMotion
         // Hide bubbles while the camera leaves the ride's picture, where their coordinates are defined.
         let shown = 1 - RideRig.interludeShare(s, parameters: session.parameters)
         Canvas { context, _ in
@@ -126,10 +127,10 @@ struct BubblesOverlay: View {
                 let colour = m.tint == .red ? Color(red: 1, green: 0.32, blue: 0.36) : Color(red: 0.72, green: 0.48, blue: 1)
                 context.fill(Path(ellipseIn: rect), with: .color(colour.opacity(m.held ? 0.22 : 0.18)))
                 if let aim = m.aim {
-                    let level = m.locked ? 1 : 0.35 + 0.65 * glow
-                    let width = m.locked ? 6 : 2 + 4 * CGFloat(glow) * CGFloat(0.4 + 0.6 * aim)
+                    let style = RideRig.ringStyle(aim: aim, locked: m.locked, glow: glow, reducedMotion: reduced)
+                    let level = style.level, width = CGFloat(style.width)
                     context.stroke(Path(ellipseIn: rect.insetBy(dx: width / 2, dy: width / 2)),
-                                   with: .conicGradient(Self.film, center: m.centre, angle: .degrees(Double(tick) * (m.locked ? 0 : 2))),
+                                   with: .conicGradient(Self.film, center: m.centre, angle: .degrees(Double(tick) * style.turn)),
                                    style: StrokeStyle(lineWidth: width))
                     context.fill(Path(ellipseIn: rect), with: .color(.white.opacity(0.06 + 0.12 * level * aim)))
                     if m.locked {
@@ -143,6 +144,15 @@ struct BubblesOverlay: View {
                 }
                 let shine = CGRect(x: m.centre.x - r * 0.55, y: m.centre.y - r * 0.62, width: r * 0.42, height: r * 0.28)
                 context.fill(Path(ellipseIn: shine), with: .color(.white.opacity(0.55)))
+                if m.finalUse {
+                    // The last use in shape as well as colour: a broken ring, light over dark so it reads on sky or
+                    // stands, between the aiming ring and the lock's cross.
+                    var ring = Path()
+                    ring.addLines(RideRig.finalUsePoints(centre: m.centre, radius: Double(r) * RideRig.finalUseRing))
+                    let line = min(3, max(1.5, r * 0.045))
+                    context.stroke(ring, with: .color(.black.opacity(0.45)), style: StrokeStyle(lineWidth: line + 1.5, lineCap: .round))
+                    context.stroke(ring, with: .color(.white.opacity(0.9)), style: StrokeStyle(lineWidth: line, lineCap: .round))
+                }
             }
             for pop in pops {
                 let age = CGFloat(tick - pop.tick) / 12
@@ -152,7 +162,7 @@ struct BubblesOverlay: View {
             }
         }
         .opacity(shown)
-        .sensoryFeedback(.impact(weight: .medium), trigger: locked) { old, new in old < 0 && new >= 0 }
+        .sensoryFeedback(.impact(weight: .medium), trigger: locked) { old, new in RideRig.lockAcquired(from: old, to: new) }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }

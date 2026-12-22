@@ -1,0 +1,512 @@
+// stadium-play: the ride on the C core, drawn by the raylib front end, for the desktop (macOS, Linux) and the web.
+//
+//   stadium-play [--assets DIR] [--package field|shapes] [--preferences FILE|none] [--seed N]
+//                [--view accepted|centered] [--sound headphones|speakers|off] [--record FILE] [--replay FILE]
+//                [--frames N]
+//
+// The mouse or a finger is the app's finger, mapped to the core's picture as the app maps it. The window's size at the
+// start is the picture (resizing it before the first touch starts the game again on the new picture; later the
+// picture keeps its proportions in the window). The simulation steps at 60 Hz whatever the display's rate.
+//
+//   R   the debug levels in turn (normal, cannon, Whaley, balk, interlude)
+//   P   park or resume the cart        N   play again with a new seed
+//   M   reduced motion                 S   cycle sound (Headphones, Speakers, Off)
+//   A   cycle appearance for the next game (Field, Shapes), which N then plays
+//   C   show what VoiceOver reads for the ride     F, [, ]   VoiceOver's actions: fire a hot dog at the fan, bounce
+//       the left or the right rear wheel (Whaley's lift needs the native game, which this board does not have)
+//
+// Touches are followed as the app follows them (FingerTouchModel): the first is the finger, until it lifts. --view
+// centered plays the proposed centered view (ViewProfile.centered, DD-D3), which new games do not use.
+//
+// The package is the app's appearance (stadium/appearance.h): --package asks for one, else the one chosen last, which
+// the preferences file remembers (on Linux $XDG_CONFIG_HOME/stadium/preferences.json, else ~/.config/...; on macOS
+// ~/Library/Application Support/Stadium/preferences.json; --preferences names another, or none; on the web the
+// browser's localStorage, under the same key, since the page's files go when it reloads). It is checked against
+// its pins before it loads and falls back to Field. When nothing passes, details go to the console and the screen offers
+// Retry (Enter, click or tap) to check the packages again. An appearance change waits for the next new game.
+//
+// The game shuffles seven organ tracks and plays each for 14 bars at 110 BPM. The crowd and cues use the
+// package's palette and continue during the three seconds between songs. S cycles outputs and
+// --sound selects the initial one. Without an audio device the ride
+// plays silently. Headphones and Speakers both pan by equal power here (the app's headphones use HRTF).
+// On the web the browser lets the sound start at the first click or touch.
+//
+// --record writes a version 7 session on quitting. Both stadium and stadium-play replay versions 6 and 7.
+// --replay uses the recording's inputs and parameters, ignoring the mouse. --frames quits
+// after that many frames (one tick each), as the headless smoke test does on PLATFORM Memory.
+//
+// On the web the assets are preloaded at /assets. In the Whaley quadrant the board's native game is Objective-C and
+// stays on Apple platforms: this board shows a placeholder, and a run recorded here carries no Whaley outcomes.
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+#if defined(__EMSCRIPTEN__)
+#include <emscripten/emscripten.h>
+#endif
+
+#include "raylib.h"
+#include "stadium/appearance.h"
+#include "stadium/frontend.h"
+#include "stadium/phone.h"
+#include "stadium/record.h"
+#include "stadium/view.h"
+
+typedef struct play {
+    sc_session session;
+    /// The package showing and the one the next game takes; the front end has the one showing loaded, or none (the
+    /// recovery screen) when nothing passed.
+    sc_appearance appearance;
+    /// On the web, the choice is remembered in the browser's storage rather than a file.
+    bool web_preference;
+    char mascots_dir[1024];
+    sc_frontend *frontend;
+    sc_frontend_options options;
+    sc_frontend_sound *sound;
+    sc_recording replay;
+    bool replaying;
+    /// The touches the last frame saw (the mouse is touch -1): the ride's finger, and those on the fan's phone.
+    sc_touch_model touches;
+    sc_phone_touches phone;
+    int seen_count;
+    long seen[10];
+    Vector2 seen_at[10];
+    bool mouse_down;
+    int frames, frame;
+    /// The frames the recovery screen was drawn on, which a headless run reports.
+    int recovery_frames;
+    double clock;
+    const char *record;
+} play;
+
+static play game;
+
+/// Swift's StadiumSession.play draws a seed in 1...Int32.max; here from the clock.
+static int64_t new_seed(void) {
+    static uint64_t state = 0;
+    if (!state) {
+        state = (uint64_t)time(NULL) * 6364136223846793005ULL + (uint64_t)clock();
+    }
+    state = state * 6364136223846793005ULL + 1442695040888963407ULL;
+    return 1 + (int64_t)((state >> 33) % 2147483647ULL);
+}
+
+/// A touch began, moved or lifted: on the fan's phone while he browses (its screen and Done), else the ride's finger
+/// (FingerTouchModel).
+static void touch_began(play *g, long id, double x, double y) {
+    if (!sc_phone_touch_began(&g->phone, &g->session, id, x, y)) {
+        sc_touch_began(&g->touches, &g->session, id, x, y);
+    }
+}
+
+static void touch_moved(play *g, long id, double x, double y) {
+    if (!sc_phone_touch_moved(&g->phone, &g->session, id, x, y)) {
+        sc_touch_moved(&g->touches, &g->session, id, x, y);
+    }
+}
+
+static void touch_ended(play *g, long id, double x, double y) {
+    if (!sc_phone_touch_ended(&g->phone, &g->session, id, x, y)) {
+        sc_touch_ended(&g->touches, &g->session, id, x, y);
+    }
+}
+
+static void handle_touches(play *g) {
+    float k = g->options.pixel_scale;
+    int count = GetTouchPointCount();
+    if (count > 10) {
+        count = 10;
+    }
+    if (count > 0 || g->seen_count > 0) {
+        // Touch points by id: new ones began, kept ones moved, missing ones lifted where they were last seen.
+        long now[10];
+        Vector2 at[10];
+        for (int i = 0; i < count; i++) {
+            now[i] = (long)GetTouchPointId(i);
+            at[i] = GetTouchPosition(i);
+        }
+        for (int i = 0; i < g->seen_count; i++) {
+            bool kept = false;
+            for (int j = 0; j < count && !kept; j++) {
+                kept = now[j] == g->seen[i];
+            }
+            if (!kept) {
+                touch_ended(g, g->seen[i], g->seen_at[i].x / k, g->seen_at[i].y / k);
+            }
+        }
+        for (int j = 0; j < count; j++) {
+            bool before = false;
+            for (int i = 0; i < g->seen_count && !before; i++) {
+                before = now[j] == g->seen[i];
+            }
+            if (before) {
+                touch_moved(g, now[j], at[j].x / k, at[j].y / k);
+            } else {
+                touch_began(g, now[j], at[j].x / k, at[j].y / k);
+            }
+        }
+        g->seen_count = count;
+        memcpy(g->seen, now, sizeof(long) * (size_t)count);
+        memcpy(g->seen_at, at, sizeof(Vector2) * (size_t)count);
+        return;
+    }
+    // The mouse is one more touch.
+    Vector2 m = GetMousePosition();
+    bool down = IsMouseButtonDown(MOUSE_BUTTON_LEFT);
+    if (down && !g->mouse_down) {
+        touch_began(g, -1, m.x / k, m.y / k);
+    } else if (down) {
+        touch_moved(g, -1, m.x / k, m.y / k);
+    } else if (g->mouse_down) {
+        touch_ended(g, -1, m.x / k, m.y / k);
+    }
+    g->mouse_down = down;
+}
+
+/// The package showing, loaded, its palette given to the sound. A package whose art does not load is a failed
+/// candidate, and Field takes its place; false when none loads, with details in the console.
+static bool load_showing(play *g) {
+    sc_frontend_unload(g->frontend);
+    g->frontend = NULL;
+    for (const sc_appearance_package *showing; (showing = sc_appearance_active(&g->appearance));) {
+        char error[512];
+        g->frontend = sc_frontend_load(showing->dir, g->mascots_dir, error, sizeof error);
+        if (g->frontend) {
+            sc_audio_palette palette = sc_frontend_palette(g->frontend);
+            sc_frontend_sound_palette(g->sound, &palette);
+            return true;
+        }
+        fprintf(stderr, "stadium-play: %s r%lld did not load: %s\n", showing->id, (long long)showing->revision, error);
+        if (!sc_appearance_unloadable(&g->appearance, error)) {
+            break;
+        }
+    }
+    return false;
+}
+
+/// Each candidate the staging rejected, on stderr (a choice that fell back says why).
+static void report_staging(const sc_appearance_staging *staging) {
+    for (int i = 0; i < staging->failure_count; i++) {
+        char *d = sc_skin_rejection_describe(&staging->failures[i]);
+        fprintf(stderr, "stadium-play: %s\n", d ? d : "a package was rejected");
+        free(d);
+    }
+}
+
+#if defined(__EMSCRIPTEN__)
+/// SkinPreference on the web: the page's localStorage under SkinPreference's key, as UserDefaults keeps it, for the
+/// page's own files go when it reloads. Only a pinned id is read back or stored; storage the browser refuses (private
+/// windows can) remembers nothing.
+static void web_preference_load(char out[65]) {
+    const char *stored =
+        emscripten_run_script_string("(function(){try{return localStorage.getItem('" SC_SKIN_PREFERENCE_KEY "')||''}catch(e){return ''}})()");
+    snprintf(out, 65, "%s", stored && strlen(stored) < 65 && sc_skin_pin_for(stored) ? stored : SC_SKIN_DEFAULT_ID);
+}
+
+static void web_preference_save(const char *id) {
+    if (!sc_skin_pin_for(id)) {
+        return;
+    }
+    // A pinned id is letters only, so it goes into the script as it is.
+    char script[256];
+    snprintf(script, sizeof script, "try{localStorage.setItem('" SC_SKIN_PREFERENCE_KEY "','%s')}catch(e){}", id);
+    emscripten_run_script(script);
+}
+#endif
+
+/// The recovery screen's input: Retry on Enter, or a click or tap on it.
+static void handle_recovery(play *g) {
+    float k = g->options.pixel_scale;
+    Vector2 m = GetMousePosition();
+    bool again = IsKeyPressed(KEY_ENTER) || (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
+                                              sc_frontend_recovery_try_again_at(&g->appearance.staging, &g->options, m.x / k, m.y / k));
+    if (!again && IsGestureDetected(GESTURE_TAP)) {
+        Vector2 t = GetTouchPosition(0);
+        again = sc_frontend_recovery_try_again_at(&g->appearance.staging, &g->options, t.x / k, t.y / k);
+    }
+    if (again) {
+        sc_appearance_retry(&g->appearance);
+        report_staging(&g->appearance.staging);
+        load_showing(g);
+    }
+}
+
+static void handle_input(play *g) {
+    sc_session *s = &g->session;
+    handle_touches(g);
+    if (IsKeyPressed(KEY_R)) {
+        sc_session_set_repeat(s, sc_repeat_state_next(sc_session_repeat_state(s)));
+    }
+    if (IsKeyPressed(KEY_P)) {
+        sc_session_set_parked(s, !sc_session_parked(s));
+    }
+    if (IsKeyPressed(KEY_N)) {
+        // A new game stops the session first, which silences the sound; it takes the appearance chosen for it.
+        sc_touch_cancelled(&g->touches, s, g->touches.touch);
+        sc_frontend_sound_silence(g->sound);
+        if (sc_appearance_play_again(&g->appearance, s, new_seed())) {
+            report_staging(&g->appearance.staging);
+            load_showing(g);
+        }
+    }
+    if (IsKeyPressed(KEY_A)) {
+        // The next of the bundled packages, in SkinLibrary.ids' order.
+        int next = 0;
+        for (int i = 0; i < SC_SKIN_BUNDLED; i++) {
+            next = strcmp(sc_skin_pins[i].id, g->appearance.pending) == 0 ? (i + 1) % SC_SKIN_BUNDLED : next;
+        }
+        if (sc_appearance_choose(&g->appearance, sc_skin_pins[next].id) && g->web_preference) {
+#if defined(__EMSCRIPTEN__)
+            web_preference_save(sc_skin_pins[next].id);
+#endif
+        }
+    }
+    if (IsKeyPressed(KEY_S)) {
+        s->audio_output = (s->audio_output + 1) % SC_AUDIO_OUTPUTS;
+        sc_frontend_sound_output(g->sound, s->audio_output);
+    }
+    if (IsKeyPressed(KEY_M)) {
+        g->options.reduced_motion = !g->options.reduced_motion;
+    }
+    if (IsKeyPressed(KEY_C)) {
+        g->options.show_captions = !g->options.show_captions;
+    }
+    // VoiceOver's actions; each runs only while a stroke would be accepted.
+    if (IsKeyPressed(KEY_F)) {
+        sc_session_accessible_shot(s);
+    }
+    if (IsKeyPressed(KEY_LEFT_BRACKET)) {
+        sc_session_accessible_bounce(s, true);
+    }
+    if (IsKeyPressed(KEY_RIGHT_BRACKET)) {
+        sc_session_accessible_bounce(s, false);
+    }
+}
+
+static void step(play *g) {
+    sc_session *s = &g->session;
+    if (g->replaying) {
+        int next = s->snapshot.tick + 1;
+        if (next < g->replay.count) {
+            sc_session_advance_with(s, &g->replay.inputs[next]);
+        }
+    } else {
+        sc_session_advance(s);
+    }
+    sc_frontend_sound_voices(g->sound, s);
+}
+
+static void frame(void) {
+    play *g = &game;
+    if (!g->frontend) {
+        // Neither the chosen package nor Field passed: the ride never starts, and the recovery screen shows.
+        handle_recovery(g);
+        if (!g->frontend) {
+            BeginDrawing();
+            sc_frontend_draw_recovery(&g->appearance.staging, &g->options);
+            EndDrawing();
+            g->frame++;
+            g->recovery_frames++;
+            return;
+        }
+    }
+    if (!g->replaying) {
+        // The first layout's new game keeps the package, as the app's viewResized does.
+        if (IsWindowResized() && sc_session_view_resized(&g->session, (float)GetScreenWidth(), (float)GetScreenHeight(), new_seed())) {
+            sc_frontend_sound_silence(g->sound);
+        }
+        handle_input(g);
+        if (!g->frontend) {
+            // The new game's package did not pass.
+            g->frame++;
+            return;
+        }
+    }
+    if (g->frames > 0) {
+        // Headless: one tick a frame.
+        step(g);
+    } else {
+        // 60 Hz whatever the display does, at most a quarter second's catching up at once.
+        g->clock += GetFrameTime();
+        int ticks = 0;
+        while (g->clock >= 1.0 / 60 && ticks < 15) {
+            step(g);
+            g->clock -= 1.0 / 60;
+            ticks++;
+        }
+        if (ticks == 15) {
+            g->clock = 0;
+        }
+    }
+    sc_frontend_prepare(g->frontend, &g->session, &g->options);
+    BeginDrawing();
+    sc_frontend_draw(g->frontend, &g->session, &g->options);
+    EndDrawing();
+    g->frame++;
+}
+
+/// Where the appearance chosen last is remembered, per platform (on the web, see web_preference_load).
+static void default_preferences(char *out, size_t size) {
+#if defined(__EMSCRIPTEN__)
+    snprintf(out, size, "%s", "");
+#elif defined(__APPLE__)
+    const char *home = getenv("HOME");
+    snprintf(out, size, "%s/Library/Application Support/Stadium/preferences.json", home && home[0] ? home : ".");
+#else
+    const char *config = getenv("XDG_CONFIG_HOME"), *home = getenv("HOME");
+    if (config && config[0] == '/') {
+        snprintf(out, size, "%s/stadium/preferences.json", config);
+    } else {
+        snprintf(out, size, "%s/.config/stadium/preferences.json", home && home[0] ? home : ".");
+    }
+#endif
+}
+
+static int usage(void) {
+    fprintf(stderr, "usage: stadium-play [--assets DIR] [--package field|shapes] [--preferences FILE|none] [--seed N] "
+                    "[--view accepted|centered] [--sound headphones|speakers|off] [--record FILE] [--replay FILE] [--frames N]\n");
+    return 2;
+}
+
+int main(int argc, char **argv) {
+#if defined(__EMSCRIPTEN__)
+    const char *assets = "/assets";
+#else
+    const char *assets = "Apps/Stadium/Assets";
+#endif
+    const char *package = NULL, *replay = NULL, *preferences = NULL;
+    int64_t seed = 0;
+    bool seeded = false;
+    int profile = SC_VIEW_NEW_SESSIONS, output = SC_AUDIO_HEADPHONES;
+    play *g = &game;
+    // Every option takes a value.
+    for (int i = 1; i < argc; i += 2) {
+        const char *a = argv[i], *v = i + 1 < argc ? argv[i + 1] : NULL;
+        if (!v) {
+            return usage();
+        } else if (strcmp(a, "--assets") == 0) {
+            assets = v;
+        } else if (strcmp(a, "--package") == 0) {
+            package = v;
+        } else if (strcmp(a, "--preferences") == 0) {
+            preferences = v;
+        } else if (strcmp(a, "--seed") == 0) {
+            seed = strtoll(v, NULL, 10), seeded = true;
+        } else if (strcmp(a, "--record") == 0) {
+            g->record = v;
+        } else if (strcmp(a, "--replay") == 0) {
+            replay = v;
+        } else if (strcmp(a, "--frames") == 0) {
+            g->frames = atoi(v);
+        } else if (strcmp(a, "--view") == 0) {
+            profile = strcmp(v, "centered") == 0 ? SC_VIEW_CENTERED : strcmp(v, "accepted") == 0 ? SC_VIEW_ACCEPTED : -1;
+            if (profile < 0) {
+                return usage();
+            }
+        } else if (strcmp(a, "--sound") == 0) {
+            output = strcmp(v, "headphones") == 0 ? SC_AUDIO_HEADPHONES : strcmp(v, "speakers") == 0 ? SC_AUDIO_SPEAKERS : strcmp(v, "off") == 0 ? SC_AUDIO_OFF : -1;
+            if (output < 0) {
+                return usage();
+            }
+        } else {
+            return usage();
+        }
+    }
+    char error[512];
+    sc_stadium_parameters p;
+    if (replay) {
+        if (!sc_recording_read(replay, &g->replay, error, sizeof error)) {
+            fprintf(stderr, "stadium-play: %s: %s\n", replay, error);
+            return 1;
+        }
+        g->replaying = true;
+        p = g->replay.parameters;
+    } else {
+        sc_session_base(390, 844, seeded ? seed : new_seed(), &p);
+    }
+    int width = (int)sc_fixed_to_double(p.picture.width), height = (int)sc_fixed_to_double(p.picture.height);
+    SetTraceLogLevel(LOG_WARNING);
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_MSAA_4X_HINT | FLAG_VSYNC_HINT);
+    InitWindow(width, height, "Ms Gray Whale-Clooney");
+    if (!replay) {
+        // The window's own size is the new game's picture, in the view profile asked for.
+        sc_stadium_parameters base;
+        sc_session_base((float)GetScreenWidth(), (float)GetScreenHeight(), p.seed, &base);
+        sc_view_profile_apply(profile, &base, &p);
+    }
+    // The package asked for, else the one chosen last; checked before it loads, with Field to fall back on.
+    char remembered[1024], requested[65];
+    if (!preferences) {
+        default_preferences(remembered, sizeof remembered);
+        preferences = remembered;
+#if defined(__EMSCRIPTEN__)
+        g->web_preference = true;
+#endif
+    } else if (strcmp(preferences, "none") == 0) {
+        preferences = "";
+    }
+    if (package) {
+        snprintf(requested, sizeof requested, "%s", package);
+    } else if (g->web_preference) {
+#if defined(__EMSCRIPTEN__)
+        web_preference_load(requested);
+#endif
+    } else {
+        sc_skin_preference_load(preferences, requested);
+    }
+    sc_appearance_init(&g->appearance, assets, requested, preferences);
+    report_staging(&g->appearance.staging);
+    snprintf(g->mascots_dir, sizeof g->mascots_dir, "%s/mascots", assets);
+    g->options = sc_frontend_options_default();
+    sc_session_init(&g->session, &p);
+    g->session.profile = profile;
+    g->session.audio_output = output;
+    // The sound starts with the showing package's palette, so that it is made once.
+    const sc_appearance_package *showing = sc_appearance_active(&g->appearance);
+    sc_audio_palette palette = showing ? sc_audio_palette_make(showing->cast.audio) : sc_audio_palette_baseline();
+    g->sound = sc_frontend_sound_open(&palette, output);
+    load_showing(g);
+    if (g->replaying) {
+        // The recording's picture, scaled into the window.
+        g->session.view_w = (float)GetScreenWidth();
+        g->session.view_h = (float)GetScreenHeight();
+    }
+#if defined(__EMSCRIPTEN__)
+    emscripten_set_main_loop(frame, 0, 1);
+    return 0;
+#else
+    while (!WindowShouldClose() && (g->frames <= 0 || g->frame < g->frames)) {
+        frame();
+    }
+    int status = 0;
+    if (g->record) {
+        sc_recording r = sc_session_recording(&g->session);
+        if (!sc_recording_write(g->record, &r, error, sizeof error)) {
+            fprintf(stderr, "stadium-play: %s: %s\n", g->record, error);
+            status = 1;
+        }
+    }
+    if (g->frames > 0) {
+        const sc_appearance_package *last = sc_appearance_active(&g->appearance);
+        char shown[96];
+        if (last) {
+            snprintf(shown, sizeof shown, "%s", last->id);
+        } else {
+            snprintf(shown, sizeof shown, "no package (the recovery screen for %d frames)", g->recovery_frames);
+        }
+        printf("stadium-play: %d frames, tick %d, %s, %s\n", g->frame, g->session.snapshot.tick, shown,
+               sc_frontend_sound_playing(g->sound) ? "with sound" : "silent");
+    }
+    sc_frontend_sound_close(g->sound);
+    sc_frontend_unload(g->frontend);
+    sc_appearance_free(&g->appearance);
+    sc_session_free(&g->session);
+    if (g->replaying) {
+        sc_recording_free(&g->replay);
+    }
+    CloseWindow();
+    return status;
+#endif
+}

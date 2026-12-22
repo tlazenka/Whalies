@@ -47,3 +47,7 @@ for SCHEME in Whaley StadiumApp; do
     -archivePath ".build/${SCHEME}Integration.xcarchive" \
     CODE_SIGNING_ALLOWED=NO archive 2>&1 | tee ".build/integration-logs/${SCHEME}-archive.log"
 done
+
+# Both skin packages ship in the archived app exactly as exported, without authoring material.
+"${PYTHON:-python3}" -I Apps/Stadium/Records/Skins/audit_packages.py \
+  --archive .build/StadiumAppIntegration.xcarchive 2>&1 | tee .build/integration-logs/stadium-packages.log
