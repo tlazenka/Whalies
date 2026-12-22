@@ -1,0 +1,11 @@
+{
+  "generator": "audio",
+  "parameters": {
+    "cue": "activity",
+    "length": 0.35,
+    "level": 0.45,
+    "pitch": 62,
+    "voice": "triangle"
+  },
+  "style": "stacked"
+}

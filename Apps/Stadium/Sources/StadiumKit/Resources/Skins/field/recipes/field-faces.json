@@ -1,0 +1,33 @@
+{
+  "generator": "faces",
+  "parameters": {
+    "eyeHeight": 0.08,
+    "eyeSpacing": 0.34,
+    "ink": [
+      0.04,
+      0.04,
+      0.05
+    ],
+    "mouthHeight": -0.45,
+    "open": [
+      0.45,
+      0.12,
+      0.12
+    ],
+    "pupil": 0.075,
+    "signals": [
+      "pensive",
+      "happy",
+      "alarmed",
+      "whistling",
+      "tongueOut",
+      "exasperated"
+    ],
+    "tongue": [
+      0.92,
+      0.44,
+      0.52
+    ]
+  },
+  "style": "rounded"
+}

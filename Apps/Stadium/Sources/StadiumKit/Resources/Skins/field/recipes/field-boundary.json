@@ -1,0 +1,15 @@
+{
+  "generator": "surface",
+  "parameters": {
+    "colors": {
+      "boundary": [
+        0.18,
+        0.353,
+        0.294
+      ]
+    },
+    "part": "boundary",
+    "pattern": "constructed"
+  },
+  "style": "rounded"
+}

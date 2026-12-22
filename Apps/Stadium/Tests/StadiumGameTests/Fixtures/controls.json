@@ -1,0 +1,17 @@
+{
+  "baseline": "e240de2b5b0bf5b1382dc289675dbba8c4e1c791",
+  "measured": "Xcode 27.1 macOS arm64, Stadium integration run 48694568752 (apple job)",
+  "controls": {
+    "ride": {"digest": "66ba97fc1198108a", "eventDigest": "50a413029a536097", "events": 26, "tally": [0, 3, 1, 0, 1, 0, 2, 7, 4, 70, 3, 0, 0, 0, 0], "ticks": 2400},
+    "hand-right": {"digest": "27a22d01625d03e6", "eventDigest": "5a77362fd7a4139e", "events": 6, "tally": [0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], "ticks": 1300},
+    "hand-wrong": {"digest": "ca9118e64e57ae10", "eventDigest": "284aa57dcfa06f44", "events": 6, "tally": [0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0], "ticks": 1300},
+    "hand-early": {"digest": "e94ed3184785658c", "eventDigest": "9a4fb06f75c3d373", "events": 5, "tally": [0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], "ticks": 1300},
+    "hand-cancel": {"digest": "bfbc18dd13247acb", "eventDigest": "d09e01723f7e10f6", "events": 7, "tally": [0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0], "ticks": 1300},
+    "hand-none": {"digest": "8cc3a2db037c6ed7", "eventDigest": "fc4e691d3812f2c9", "events": 2, "tally": [0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0], "ticks": 1300},
+    "fielding": {"digest": "d53c72eaee84ffd8", "eventDigest": "4d899a8ece2e00f", "events": 20, "tally": [1, 4, 0, 0, 3, 1, 2, 0, 0, 100, 0, 1, 100, 0, 0], "ticks": 3700},
+    "pitcher-hold": {"digest": "1c7a61adae832dc6", "eventDigest": "8ba34e7e1d8a6021", "events": 19, "tally": [1, 4, 0, 0, 3, 1, 2, 0, 0, 50, 0, 1, 50, 0, 0], "ticks": 3700},
+    "interlude-static": {"digest": "3dd1ac54e7f1f8d0", "eventDigest": "ad5c3c10d9371172", "events": 4, "tally": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "ticks": 600},
+    "phone-return": {"digest": "6bf5f2f0b5a5bc72", "eventDigest": "7da21fd1d2cfd82", "events": 14, "tally": [1, 4, 0, 0, 3, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0], "ticks": 4700},
+    "native": {"digest": "168d88655a999525", "eventDigest": "1574a3dc88065177", "events": 9, "tally": [0, 0, 0, 0, 0, 0, 0, 0, 0, 300, 0, 0, 0, 2, 1], "ticks": 360}
+  }
+}

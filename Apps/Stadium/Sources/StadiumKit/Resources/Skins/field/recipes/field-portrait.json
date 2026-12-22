@@ -1,0 +1,8 @@
+{
+  "generator": "portrait",
+  "parameters": {
+    "light": 0.8,
+    "outline": 1
+  },
+  "style": "rounded"
+}

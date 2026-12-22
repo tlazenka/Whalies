@@ -57,18 +57,6 @@ extension RideRig {
                                          depth: depth ?? simd_length(c - cam.position) - r))
         }
 
-        mutating func player(x: Double, y: Double, z: Double, body: SIMD3<Float>, shirt: Paint, cap: Paint, legs: Float, across: Bool = false) {
-            let c = SceneMapping.scene(x: x, y: y, z: z)
-            let half = across ? SIMD3<Float>(body.z / 2, body.y / 2, body.x / 2) : body / 2
-            box(.player, at: c, half: half, paint: shirt)
-            if legs > 0 {
-                box(.legs, at: c + SIMD3(0, -(body.y + legs) / 2, 0), half: SIMD3(half.x * 0.8, legs / 2, half.z * 0.8), paint: Look.legs)
-            }
-            let head = c + SIMD3(0, body.y / 2 + 0.17, 0)
-            ball(.playerHead, at: head, radius: 0.13, paint: Look.skin)
-            box(.cap, at: head + SIMD3(0, 0.1, 0), half: SIMD3(0.14, 0.025, 0.14), paint: cap, bias: 0.05)
-        }
-
         mutating func fan(_ p: FanPose, figure: Int) {
             box(.torso, at: p.torso, axes: p.torsoAxes, half: Look.torso / 2, paint: Look.shirt(figure))
             ball(.head, at: p.head, radius: Look.head, paint: Look.skin)
@@ -78,22 +66,77 @@ extension RideRig {
         var sorted: [CrewShot.Piece] { pieces.sorted { $0.depth > $1.depth } }
     }
 
-    private static func field(_ s: StadiumSnapshot, parameters p: StadiumParameters, through cam: PinholeCamera) -> Shot {
+    /// Field coverage: the same participants, teams, equipment, wear and ball as the world.
+    /// `program` names the camera for the display's detail switches: a cut to another program starts them afresh.
+    private static func field(_ s: StadiumSnapshot, context c: PortraitContext, through cam: PinholeCamera, program: Int) -> Shot {
         var shot = Shot(cam)
-        shot.player(x: SceneMapping.mound.x, y: 1.5, z: SceneMapping.mound.z, body: SIMD3(0.45, 0.8, 0.3), shirt: Look.teal, cap: Look.black, legs: 0.85)
-        shot.player(x: 0.12, y: 0.45, z: -0.6, body: SIMD3(0.55, 0.5, 0.5), shirt: Look.red, cap: Look.red, legs: 0)
-        shot.player(x: -0.72, y: 1.2, z: 0.05, body: SIMD3(0.42, 0.72, 0.3), shirt: Look.white, cap: Look.red, legs: 0.8, across: true)
-        for f in Fielder.all where f.who != .atPlate {
-            shot.player(x: f.x.double, y: 1.3, z: f.z.double, body: SIMD3(0.45, 0.72, 0.3), shirt: Look.teal, cap: Look.black, legs: 0.85)
+        let p = Projector(cam)
+        c.feedDetail?.begin(program)
+        // Sizes on the display's smaller rendition, in physical pixels (chapter 19, DD-K2).
+        let display = RideRig.crewSize.y * DetailBands.feedScale
+        let height = Float(FieldGeometry.adultHeight(c.skin))
+        for i in c.field.athletes.indices where c.field.isVisible(i, snapshot: s) {
+            let state = c.field.state(i, snapshot: s)
+            let person = c.field.depiction(i, state: state)
+            let frame = c.field.frame(i, state: state)
+            // The same number and cap device as the world, from the same band, judged on the display.
+            let size = DetailBands.pixels(length: height, distance: simd_length(frame.origin - cam.position),
+                                          fieldOfViewDegrees: cam.fieldOfViewDegrees, displayPixels: display)
+            let legible = c.feedDetail?.update(i, pixels: size) ?? (size >= DetailBands.fine)
+            let kit = c.field.equipment(i, person, skin: c.skin) + (legible ? c.field.marks(i, person) : [])
+            shot.pieces += PortraitDrawing.person(person, frame: frame, through: p, support: kit, as: .athlete).map { piece in
+                var owned = piece
+                owned.athlete = i
+                return owned
+            }
         }
-        for (k, spot) in Fielder.runnerSpots.enumerated() where Base(rawValue: k).map({ s.ride.pitcher.runners.contains($0) }) == true {
-            shot.player(x: spot.x.double, y: 1.3, z: spot.z.double, body: SIMD3(0.42, 0.72, 0.3), shirt: Look.white, cap: Look.red, legs: 0.8)
-        }
-        let ball = SceneMapping.scene(s.ride.pitcher.ball.pos)
+        shot.pieces += wearPieces(c.presenter.wear, near: cam.target, context: c, through: p)
+        // The world's ball: the core's, riding in the selected glove after a catch (chapter 25).
+        let ball = c.field.ballPosition(s, skin: c.skin)
         let depth = simd_length(ball - cam.position) - Look.baseball
-        shot.ball(.glow, at: ball, radius: Look.ballGlow, paint: Look.white, depth: depth + 0.001)
-        shot.ball(.ball, at: ball, radius: Look.baseball, paint: Look.white, depth: depth)
+        shot.ball(.glow, at: ball, radius: Look.ballGlow, paint: c.ballPaint, depth: depth + 0.001)
+        shot.ball(.ball, at: ball, radius: Look.baseball, paint: c.ballPaint, depth: depth)
+        if ConstructedStyle(c.skin).props {
+            // Broad seam arcs belong to the middle band; under it the ball keeps its silhouette alone.
+            let size = DetailBands.pixels(length: 2 * Look.baseball, distance: simd_length(ball - cam.position),
+                                          fieldOfViewDegrees: cam.fieldOfViewDegrees, displayPixels: display)
+            let seams = c.feedDetail?.update(FeedDetail.ballSeams, pixels: size, cutoff: DetailBands.coarse) ?? (size >= DetailBands.coarse)
+            if seams { shot.pieces += seamPieces(on: ball, context: c, through: p, depth: depth) }
+        }
         return shot
+    }
+
+    /// Field r2's seams on the broadcast ball (chapter 18): the library's seam links scaled to the enlarged display ball,
+    /// on the hemisphere facing the camera, as broad arcs without stitches (chapter 19's middle band).
+    private static func seamPieces(on centre: SIMD3<Float>, context c: PortraitContext, through p: Projector, depth: Float) -> [CrewShot.Piece] {
+        let toward: SIMD3<Float> = simd_normalize(p.camera.position - centre)
+        var pieces: [CrewShot.Piece] = []
+        for part in FieldGeometry.propParts(.ball, skin: c.skin, unit: Double(Look.baseball) / 11.5, detail: 1) where part.name.hasSuffix("~") {
+            guard simd_dot(simd_normalize(part.centre), toward) > 0.2,
+                  let outline = p.ellipsoid(centre + part.centre, part.ax, part.ay, part.az, part.radii, segments: 8) else { continue }
+            pieces.append(CrewShot.Piece(part: .trace, points: outline, radius: 0, paint: part.paint, light: 1, depth: depth - 0.002))
+        }
+        return pieces
+    }
+
+    /// Worn turf near what the camera looks at, flat on the ground under everything standing on it.
+    static func wearPieces(_ wear: TurfWear, near target: SIMD3<Float>, radius: Float = 14, context c: PortraitContext,
+                           through p: Projector) -> [CrewShot.Piece] {
+        let worn = c.skin?.recipe(.effectWear)?.color("worn", Paint(0.45, 0.4, 0.22)) ?? Paint(0.45, 0.4, 0.22)
+        let centre = SceneMapping.stadium(target)
+        var pieces: [CrewShot.Piece] = []
+        let half = Float(TurfWear.cell / 2)
+        for (cell, level) in wear.levels {
+            let (x, z) = TurfWear.centre(cell)
+            guard abs(x - centre.x) < Double(radius), abs(z - centre.z) < Double(radius), let stage = TurfWear.stage(level) else { continue }
+            let mid = SceneMapping.scene(x: x, y: 0.012, z: z)
+            let corners = [SIMD3<Float>(-half, 0, -half), SIMD3<Float>(half, 0, -half), SIMD3<Float>(half, 0, half), SIMD3<Float>(-half, 0, half)]
+            let points = corners.compactMap { p.point(mid + $0) }
+            guard points.count == 4 else { continue }
+            pieces.append(CrewShot.Piece(part: .wear, points: points, radius: 0, paint: TurfWear.paint(stage, worn: worn), light: 1,
+                                         depth: p.depth(mid) + 50))
+        }
+        return pieces
     }
 
     static func standsRow(_ point: Vec3, parameters p: StadiumParameters) -> Int? {
@@ -106,28 +149,35 @@ extension RideRig {
         return row
     }
 
-    static func ballShot(_ s: StadiumSnapshot, figures: [Figure], parameters p: StadiumParameters) -> CrewShot {
+    static func ballShot(_ s: StadiumSnapshot, context c: PortraitContext) -> CrewShot {
+        let p = c.parameters
         let cam = Cameras.crewBall(s)
-        var shot = field(s, parameters: p, through: cam)
+        var shot = field(s, context: c, through: cam, program: 0)
         let pos = s.ride.pitcher.ball.pos
         let ball = SceneMapping.scene(pos)
         var backdrop = Look.field
         if let row = standsRow(pos, parameters: p) {
             backdrop = Look.tiers[min(row, Look.tiers.count - 1)].lit(0.8)
-            for (k, f) in figures.enumerated() where k < s.crowd.states.count && simd_length(SceneMapping.scene(f.torso) - ball) < 4 {
-                shot.fan(pose(f, state: s.crowd.states[k]), figure: k)
+            let projector = Projector(cam)
+            for (k, f) in c.figures.enumerated() where k < s.crowd.states.count && simd_length(SceneMapping.scene(f.torso) - ball) < 4 {
+                if let depicted = c.depiction(k, snapshot: s) {
+                    shot.pieces += PortraitDrawing.person(depicted.person, frame: depicted.frame, through: projector,
+                                                          support: c.support(depicted.person))
+                } else {
+                    shot.fan(pose(f, state: s.crowd.states[k]), figure: k)
+                }
             }
         } else {
             let mound = SceneMapping.scene(x: SceneMapping.mound.x, y: 0, z: SceneMapping.mound.z), plate = SIMD3<Float>(0, 0, 0)
             let flat = SIMD3<Float>(ball.x, 0, ball.z)
             if simd_length(flat - mound) < Look.dirtReach || simd_length(flat - plate) < Look.dirtReach { backdrop = Look.dirt }
         }
-        return CrewShot(backdrop: backdrop, pieces: shot.sorted)
+        return CrewShot(backdrop: backdrop, pieces: shot.sorted, outline: c.outline)
     }
 
-    static func pitcherShot(_ s: StadiumSnapshot, parameters p: StadiumParameters) -> CrewShot {
-        let shot = field(s, parameters: p, through: Cameras.crewPitcher(parameters: p))
-        return CrewShot(backdrop: Look.dirt, pieces: shot.sorted)
+    static func pitcherShot(_ s: StadiumSnapshot, context c: PortraitContext) -> CrewShot {
+        let shot = field(s, context: c, through: Cameras.crewPitcher(parameters: c.parameters), program: 1)
+        return CrewShot(backdrop: Look.dirt, pieces: shot.sorted, outline: c.outline)
     }
 
     enum InfieldCut: Int, CaseIterable, Equatable {
@@ -161,43 +211,10 @@ extension RideRig {
         InfieldCut.allCases[(max(0, tick) / infieldCutTicks) % InfieldCut.allCases.count]
     }
 
-    static func infieldShot(_ s: StadiumSnapshot, parameters p: StadiumParameters) -> CrewShot {
-        let shot = field(s, parameters: p, through: Cameras.crewInfield(infieldCut(at: s.tick), parameters: p))
-        return CrewShot(backdrop: Look.dirt, pieces: shot.sorted)
+    static func infieldShot(_ s: StadiumSnapshot, context c: PortraitContext) -> CrewShot {
+        let cut = infieldCut(at: s.tick)
+        let shot = field(s, context: c, through: Cameras.crewInfield(cut, parameters: c.parameters), program: 2 + cut.rawValue)
+        return CrewShot(backdrop: Look.dirt, pieces: shot.sorted, outline: c.outline)
     }
 
-    static func fanShot(_ s: StadiumSnapshot, figures: [Figure], parameters p: StadiumParameters,
-                        flight: (tick: Int, from: SIMD3<Float>, to: SIMD3<Float>, item: Item)?) -> CrewShot? {
-        guard let i = s.ride.interlude.on, figures.indices.contains(i.fan), i.fan < s.crowd.states.count,
-              let cam = Cameras.crewFan(s, figures: figures, parameters: p) else { return nil }
-        let state = s.crowd.states[i.fan]
-        let phoneUp = onHisPhone(s, figure: i.fan)
-        let posed = Self.pose(figures[i.fan], state: state)
-        let fanPose = phoneUp ? lookingDown(posed) : posed
-        var shot = Shot(cam)
-        shot.fan(fanPose, figure: i.fan)
-        let seats = p.stands.seats
-        let inGarden = p.ride.garden.contains(figure: i.fan, seatsARow: seats)
-        if phoneUp {
-            let held = phoneInHand(fanPose)
-            let tilted = (x: fanPose.side, y: turn(SIMD3<Float>(0, 1, 0), about: fanPose.side, by: -phoneTilt),
-                          z: turn(-fanPose.forward, about: fanPose.side, by: -phoneTilt))
-            shot.box(.phone, at: held.phone, axes: tilted, half: Look.phoneBox / 2, paint: Look.phone)
-            if fanPose.hand == nil { shot.ball(.hand, at: held.hand, radius: Look.hand, paint: Look.skin) }
-        }
-        shot.pieces.append(contentsOf: CannonArtwork.pieces(for: flight, at: s.tick, through: cam))
-        let row = i.fan / max(1, seats)
-        let behind = row + 1 < Look.tiers.count ? (inGarden ? Look.gardenSeat : Look.tiers[row + 1]) : Look.wall
-        return CrewShot(backdrop: behind.lit(0.8), pieces: shot.sorted)
-    }
-
-    static func liveShot(_ s: StadiumSnapshot, figures: [Figure], parameters p: StadiumParameters,
-                         flight: (tick: Int, from: SIMD3<Float>, to: SIMD3<Float>, item: Item)? = nil) -> CrewShot? {
-        switch s.ride.pitcher.crew {
-        case .ball: ballShot(s, figures: figures, parameters: p)
-        case .pitcher: pitcherShot(s, parameters: p)
-        case .fan: fanShot(s, figures: figures, parameters: p, flight: flight)
-        case .free: nil
-        }
-    }
 }

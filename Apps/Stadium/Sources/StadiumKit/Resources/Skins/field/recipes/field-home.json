@@ -1,0 +1,42 @@
+{
+  "generator": "team",
+  "parameters": {
+    "colors": {
+      "home": [
+        0.086,
+        0.243,
+        0.314
+      ],
+      "homeAccent": [
+        0.965,
+        0.937,
+        0.843
+      ],
+      "lettering": [
+        0.086,
+        0.243,
+        0.314
+      ],
+      "primary": [
+        0.965,
+        0.937,
+        0.843
+      ],
+      "secondary": [
+        0.086,
+        0.243,
+        0.314
+      ],
+      "trim": [
+        0.086,
+        0.243,
+        0.314
+      ]
+    },
+    "name": "Paper Lanterns",
+    "pattern": "folded tab",
+    "short": "LAN",
+    "side": "home"
+  },
+  "style": "rounded"
+}

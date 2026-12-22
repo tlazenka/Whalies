@@ -1,0 +1,30 @@
+{
+  "generator": "prop",
+  "parameters": {
+    "colors": {
+      "glove": [
+        0.541,
+        0.353,
+        0.173
+      ],
+      "glovePocket": [
+        0.227,
+        0.165,
+        0.118
+      ],
+      "gloveWeb": [
+        0.753,
+        0.545,
+        0.31
+      ],
+      "leather": [
+        0.541,
+        0.353,
+        0.173
+      ]
+    },
+    "part": "glove",
+    "pattern": "constructed"
+  },
+  "style": "rounded"
+}

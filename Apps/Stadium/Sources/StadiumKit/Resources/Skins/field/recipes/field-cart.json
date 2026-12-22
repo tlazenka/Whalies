@@ -1,0 +1,80 @@
+{
+  "generator": "ride",
+  "parameters": {
+    "colors": {
+      "body": [
+        1.0,
+        0.765,
+        0.239
+      ],
+      "cabin": [
+        0.204,
+        0.341,
+        0.416
+      ],
+      "glazing": [
+        0.204,
+        0.341,
+        0.416
+      ],
+      "lamp": [
+        0.945,
+        0.933,
+        0.875
+      ],
+      "lampRear": [
+        0.702,
+        0.188,
+        0.165
+      ],
+      "paint": [
+        1.0,
+        0.765,
+        0.239
+      ],
+      "recess": [
+        0.227,
+        0.247,
+        0.267
+      ],
+      "seam": [
+        0.33,
+        0.25,
+        0.1
+      ],
+      "splash": [
+        0.812,
+        0.263,
+        0.224
+      ],
+      "trim": [
+        0.086,
+        0.149,
+        0.204
+      ]
+    },
+    "part": "vehicle",
+    "pattern": "constructed",
+    "size": {
+      "car.cabinBack": 0.45,
+      "car.cabinFront": -0.86,
+      "car.cabinHalf": 0.7,
+      "car.cowl": 0.72,
+      "car.cupDrop": 0.075,
+      "car.deck": 0.88,
+      "car.nose": 0.4,
+      "car.paintLayer": 1,
+      "car.paneBack": 0.14,
+      "car.paneHalf": 0.76,
+      "car.paneTop": 0.93,
+      "car.screenCorner": 1.0,
+      "car.screenTop": 1.12,
+      "car.screenTopZ": -0.58,
+      "car.tailStation": 131,
+      "car.travel": 0.195,
+      "car.tyreWidth": 0.26,
+      "car.wingGap": 0.2
+    }
+  },
+  "style": "rounded"
+}

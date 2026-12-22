@@ -1,0 +1,27 @@
+Distance treatment (chapter 19 bands: fine 96 px, coarse 24 px; a switch holds within 6% of its cutoff)
+
+Stadium display (board active plane, 480 x 270 feed) in the accepted ride view, iPhone portrait at 3x:
+  smallest rendition 75.1 pt tall at turns 0.9164, 145.8 m from the eye: 0.835 physical px per feed px (DetailBands.feedScale)
+  largest rendition 204.1 pt tall at turns 0.4164, 49.0 m: 2.267 px per feed px; the feed keeps the smaller scale
+
+World view: distance at which each switch turns on (shrinking: off a further 12 % or so out)
+  iPhone portrait 390 x 844 pt @3x, zoom 1: athletes' numbers and cap devices within  39.5 m; car fine paint within  78.0 m
+  iPhone portrait 390 x 844 pt @3x, zoom 2.5: athletes' numbers and cap devices within  98.7 m; car fine paint within 194.9 m
+  iPad 11-inch portrait 834 x 1194 pt @2x, zoom 1: athletes' numbers and cap devices within  37.2 m; car fine paint within  73.5 m
+  iPad 11-inch portrait 834 x 1194 pt @2x, zoom 2.5: athletes' numbers and cap devices within  93.1 m; car fine paint within 183.8 m
+  iPad 11-inch landscape 1194 x 834 pt @2x, zoom 1: athletes' numbers and cap devices within  26.0 m; car fine paint within  51.4 m
+  iPad 11-inch landscape 1194 x 834 pt @2x, zoom 2.5: athletes' numbers and cap devices within  65.0 m; car fine paint within 128.4 m
+  iPad mini landscape 1133 x 744 pt @2x, zoom 1: athletes' numbers and cap devices within  23.2 m; car fine paint within  45.8 m
+  iPad mini landscape 1133 x 744 pt @2x, zoom 2.5: athletes' numbers and cap devices within  58.0 m; car fine paint within 114.5 m
+
+Stadium display, fixed cuts on the smaller rendition (225.4 physical px tall): athletes in the picture, size in px.
+  A cut decides each mark by the cutoff alone; while the program runs, a switch holds inside its band.
+  pitcher (mound)  marks on: pitcher 118; off: -
+  plate            marks on: batter 118, catcher 122, umpire 126; off: -
+  first            marks on: -; off: first 93 (inside the band)
+  second           marks on: -; off: pitcher 68, second 53, short 53
+  third            marks on: -; off: third 91 (inside the band)
+  ball shot: the display ball spans 15 px at a constant 6 m picture, under the coarse band, so it shows no seam arcs; athletes at the ball's depth span 69 px, so marks show only for those much nearer the press box
+  pitcher and plate cuts: the display ball spans 26 px at the target, so its seam arcs show there
+
+detail switch: 13 of 108000 telephoto pixels change (about 3 physical pixels of the reference ride view)

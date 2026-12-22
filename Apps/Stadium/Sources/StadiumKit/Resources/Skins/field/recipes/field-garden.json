@@ -1,0 +1,35 @@
+{
+  "generator": "venue",
+  "parameters": {
+    "colors": {
+      "foliage": [
+        0.271,
+        0.42,
+        0.282
+      ],
+      "foliageHigh": [
+        0.239,
+        0.376,
+        0.251
+      ],
+      "gardenPaving": [
+        0.784,
+        0.702,
+        0.557
+      ],
+      "planter": [
+        0.541,
+        0.522,
+        0.467
+      ],
+      "stem": [
+        0.42,
+        0.353,
+        0.267
+      ]
+    },
+    "part": "garden",
+    "pattern": "constructed"
+  },
+  "style": "rounded"
+}

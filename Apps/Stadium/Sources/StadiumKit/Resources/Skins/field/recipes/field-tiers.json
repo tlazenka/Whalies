@@ -1,0 +1,30 @@
+{
+  "generator": "venue",
+  "parameters": {
+    "colors": {
+      "landing": [
+        0.706,
+        0.702,
+        0.627
+      ],
+      "padding": [
+        0.173,
+        0.345,
+        0.376
+      ],
+      "seatBand": [
+        0.165,
+        0.404,
+        0.439
+      ],
+      "tierUpper": [
+        0.635,
+        0.612,
+        0.525
+      ]
+    },
+    "part": "tier",
+    "pattern": "constructed"
+  },
+  "style": "rounded"
+}

@@ -366,7 +366,15 @@ targets:
         "CODE_SIGN_IDENTITY[sdk=macosx*]": "-"
 
 schemes:
-  StadiumApp: {build: {targets: {StadiumApp: all}}, run: {config: Debug}}
+  StadiumApp:
+    build:
+      targets:
+        StadiumApp: all
+    run:
+      config: Debug
+      # Revision 3's first demonstration in Shapes: enable to start new sessions with that package (DD-R3-8).
+      commandLineArguments:
+        "-com.muttniks.stadium.skin shapes": false
   Whaley: {build: {targets: {Whaley: all}}, run: {config: Debug}}
   WhaleyWebKit:
     build:

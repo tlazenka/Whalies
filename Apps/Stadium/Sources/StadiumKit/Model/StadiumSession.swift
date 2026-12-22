@@ -46,6 +46,9 @@ final class StadiumSession {
     @ObservationIgnored private var phoneStroke: (down: Int, last: CGPoint, travel: Double, tab: PhoneTab)?
     @ObservationIgnored private var phoneTab = PhoneTab.stats
     @ObservationIgnored private(set) var phoneHand = RideRig.PhoneHand()
+    /// Cues sent to the audio engine since the last new game. Inspection only (chapter 33): it stays outside the game
+    /// digest and the recording, and only a simulation step adds to it, never a redraw.
+    @ObservationIgnored private(set) var cuesVoiced = 0
 
     let audio = StadiumAudio()
     private var outputChosen: AudioOutput = .headphones
@@ -62,19 +65,98 @@ final class StadiumSession {
     let explorer = StadiumExplorerStore()
     #endif
 
-    init() {
-        let p = Self.play(.stadium)
+    // The active package stays for the whole session; a menu choice waits for the next new session.
+    private(set) var skinStaging: SkinStaging
+    private(set) var pendingSkin: String
+    private(set) var cast: CrowdCast
+    private(set) var presenter: StadiumPresenter
+    /// Family seating and the field population, built once per session from the seed.
+    private(set) var venue = VenueLayout(groups: [], reservations: [])
+    private(set) var field = FieldCast(athletes: [])
+
+    var skin: ResolvedSkin? { skinStaging.skin }
+
+    init(skin requested: String = SkinPreference.load()) {
+        let p = Self.play(ViewProfile.newSessions.apply(.stadium))
         var fresh = StadiumGame(parameters: p)
         let first = fresh.step(.none)
         parameters = p
         game = fresh
         snapshot = first
         recording = StadiumRecording(parameters: p, inputs: [.none])
+        let staged = SkinLibrary.stageWithFallback(requested)
+        skinStaging = staged
+        pendingSkin = staged.skin?.id ?? requested
+        cast = staged.skin.map { CrowdCast.cast(skin: $0, seed: p.seed, stands: p.stands) } ?? CrowdCast(members: [])
+        var presenter = StadiumPresenter(generation: 0, seed: p.seed, parameters: p)
+        presenter.consume(first, parameters: p, figures: fresh.figures)
+        self.presenter = presenter
+        populate()
         refreshMenu()
     }
 
+    /// Seat the bowl and the field for the active package and the session's seed.
+    private func populate() {
+        audio.palette = AudioPalette(skin: skin)
+        guard let skin else {
+            venue = VenueLayout(groups: [], reservations: [])
+            field = FieldCast(athletes: [])
+            return
+        }
+        venue = VenueLayout.build(skin: skin, cast: cast, seed: parameters.seed, stands: parameters.stands)
+        field = FieldCast.cast(skin: skin, seed: parameters.seed, parameters: parameters)
+    }
+
+    /// Where a package choice is remembered for the next launch; tests use none.
+    var preferences: UserDefaults? = .standard
+
+    /// Limits optional bobbing, loose-piece spin and decorative reactions; phases, targets and arrivals are unchanged.
+    var reducedMotion = false
+
+    /// Where packages are read from: nil reads the app bundle. Tests supply slow or defective sources.
+    @ObservationIgnored var skinSource: (@Sendable (String) -> SkinFileSource?)?
+    /// Prepares the next game's choice off the main actor; its generation token discards late completions.
+    private let stager = SkinStager()
+    /// The complete staged package for the pending choice, once background staging finished and is still current.
+    @ObservationIgnored private(set) var pendingStaging: SkinStaging?
+
+    /// Choose the package for the next new session; the current ride keeps its own.
+    @discardableResult
+    func chooseSkin(_ id: String) -> Task<Void, Never>? {
+        guard SkinLibrary.pinned[id] != nil else { return nil }
+        pendingSkin = id
+        pendingStaging = nil
+        if let preferences { SkinPreference.save(id, preferences) }
+        // Only a current completion is kept, and only for the next new session; it never touches the active package.
+        return stager.stage(id, source: skinSource) { [weak self] staged in
+            guard let self, self.pendingSkin == id else { return }
+            self.pendingStaging = staged
+        }
+    }
+
+    /// Retry staging after a failure, keeping the current recording for diagnosis.
+    func retrySkin() {
+        let staged = SkinLibrary.stageWithFallback(pendingSkin, source: skinSource)
+        skinStaging = staged
+        if let skin = staged.skin { cast = CrowdCast.cast(skin: skin, seed: parameters.seed, stands: parameters.stands) }
+        populate()
+    }
+
+    var portraitContext: PortraitContext {
+        PortraitContext(parameters: parameters, figures: game.figures, skin: skin, cast: cast, presenter: presenter, reducedMotion: reducedMotion,
+                        venue: venue, field: field, feedDetail: feedDetail)
+    }
+
+    /// The stadium display's detail switches (chapter 19). Presentation state only: never read by the simulation.
+    let feedDetail = FeedDetail()
+
+    func crewShot() -> RideRig.CrewShot? { RideRig.crewShot(snapshot, context: portraitContext, flight: lastFlight) }
+
+    func liveShot() -> RideRig.CrewShot? { RideRig.liveShot(snapshot, context: portraitContext, flight: lastFlight) }
+
     func start() {
-        guard timer == nil else { return }
+        // Never start the simulation with missing required bindings.
+        guard timer == nil, skin != nil else { return }
         let t = Timer(timeInterval: 1.0 / 60.0, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.advance() }
         }
@@ -93,11 +175,13 @@ final class StadiumSession {
         return p
     }
 
-    static func base(_ size: SIMD2<Float>) -> StadiumParameters {
-        StadiumParameters.stadium.picture(width: Fixed(Double(size.x)), height: Fixed(Double(size.y)))
+    /// The new-session factory: the only place a view profile applies. Loaded runs keep their recorded view.
+    static func base(_ size: SIMD2<Float>, profile: ViewProfile = ViewProfile.newSessions) -> StadiumParameters {
+        profile.apply(StadiumParameters.stadium.picture(width: Fixed(Double(size.x)), height: Fixed(Double(size.y))))
     }
 
-    func reset(to p: StadiumParameters) {
+    /// A new session; only a deliberate new game applies a pending package choice.
+    func reset(to p: StadiumParameters, applyPendingSkin: Bool = false) {
         let running = timer != nil
         stop()
         var fresh = StadiumGame(parameters: p)
@@ -111,12 +195,30 @@ final class StadiumSession {
         pendingWhaleyFrames = []; lastReceivedWhaleySequence = -1; whaleySessionID = UUID().uuidString
         lastFlight = nil; lastPops = []; filmPhase = 0
         moments = MomentLog(); phone = nil; phoneStroke = nil; phoneTab = .stats; phoneHand = RideRig.PhoneHand()
+        cuesVoiced = 0
+        // A new play discards stale callbacks: a load still running may finish but can no longer land.
+        stager.invalidate()
+        if applyPendingSkin {
+            if pendingSkin != skin?.id {
+                if let ready = pendingStaging, ready.requested == pendingSkin {
+                    skinStaging = ready
+                } else {
+                    skinStaging = SkinLibrary.stageWithFallback(pendingSkin, source: skinSource)
+                }
+            }
+            pendingStaging = nil
+        }
         refreshMenu()
         playID += 1
-        if running { start() }
+        // New play clears deliveries, residue and surface history; the cast is redrawn from the new seed.
+        cast = skin.map { CrowdCast.cast(skin: $0, seed: p.seed, stands: p.stands) } ?? CrowdCast(members: [])
+        presenter = StadiumPresenter(generation: playID, seed: p.seed, parameters: p)
+        presenter.consume(first, parameters: p, figures: fresh.figures)
+        populate()
+        if running && skin != nil { start() }
     }
 
-    func playAgain() { reset(to: Self.play(Self.base(viewSize))) }
+    func playAgain() { reset(to: Self.play(Self.base(viewSize)), applyPendingSkin: true) }
 
     // Publish menu changes separately to avoid invalidating the menu every simulation tick.
     private(set) var menuTally: [RideRig.MenuLine] = []
@@ -362,6 +464,7 @@ final class StadiumSession {
         let before = snapshot.ride.bubbles
         recording.inputs.append(input)
         snapshot = game.step(input)
+        presenter.consume(snapshot, parameters: parameters, figures: game.figures)
         moments.observe(snapshot, parameters: parameters)
         for e in snapshot.ride.events {
             switch e {
@@ -407,27 +510,9 @@ final class StadiumSession {
         audio.update(listener: ear.position, facing: ear.facing, crowd: cheering ? 1.0 : 0.15)
         audio.beeps(listener: ear.position, facing: ear.facing, beeping: beeping)
         audio.groove(tempo: r.tempo.double, beat: r.beat ? RideRig.beatIndex(snapshot) : nil)
-        // Native contacts retire the shared bubble, but its host already plays the pop sound.
-        let nativePops = Set(r.whaley.events.compactMap { event -> Int? in
-            if case .bubbleContact(let id, _, true, _) = event { return id }
-            return nil
-        })
-        for e in r.events {
-            switch e {
-            case .bubble: audio.cue(.bloop)
-            case .grabbed: audio.cue(.swell)
-            case .popped(let id): if !nativePops.contains(id) { audio.cue(.pop) }
-            case .hop(_, _, let onBeat): audio.cue(onBeat ? .boingOnBeat : .boing)
-            case .locked: audio.cue(.lock)
-            case .fired(let item, _, _, _): audio.cue(item == .hotDog ? .hotDog : (item == .bun ? .bun : .mustard))
-            case .result(let result): audio.cue(result.success ? .cheer : .groan)
-            case .captured: audio.cue(.lock)
-            case .thrown(let how, _, _): audio.cue(how == .thrown ? .hotDog : .pop)
-            case .fielded: audio.cue(.bloop)
-            case .balk: audio.cue(.cheer)
-            default: break
-            }
-        }
+        let cues = StadiumAudio.cues(r.events, native: r.whaley.events)
+        cuesVoiced += cues.count
+        for cue in cues { audio.cue(cue) }
     }
 
     private var phoneRound: Int { snapshot.ride.interlude.on?.number ?? snapshot.ride.interlude.count }

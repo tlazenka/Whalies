@@ -1,0 +1,19 @@
+{
+  "generator": "venue",
+  "parameters": {
+    "colors": {
+      "trim": [
+        0.96,
+        0.96,
+        0.98
+      ],
+      "wall": [
+        0.36,
+        0.4,
+        0.48
+      ]
+    },
+    "part": "shell"
+  },
+  "style": "stacked"
+}

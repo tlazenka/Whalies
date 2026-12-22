@@ -1,0 +1,19 @@
+{
+  "generator": "venue",
+  "parameters": {
+    "colors": {
+      "housing": [
+        0.08,
+        0.1,
+        0.22
+      ],
+      "post": [
+        0.36,
+        0.4,
+        0.48
+      ]
+    },
+    "part": "board"
+  },
+  "style": "stacked"
+}

@@ -1,0 +1,19 @@
+{
+  "generator": "surface",
+  "parameters": {
+    "colors": {
+      "base": [
+        0.96,
+        0.96,
+        0.98
+      ],
+      "plate": [
+        0.96,
+        0.96,
+        0.98
+      ]
+    },
+    "part": "base"
+  },
+  "style": "stacked"
+}

@@ -38,8 +38,9 @@ func waterLensRefractsPixelsAndRestoresTheDryFrame(format: MTLPixelFormat) throw
     empty.contents().initializeMemory(as: UInt8.self, repeating: 0, count: byteCount)
     #if os(macOS)
     if upload.storageMode == .managed {
-        upload.didModifyRange(NSRange(location: 0, length: byteCount))
-        empty.didModifyRange(NSRange(location: 0, length: byteCount))
+        // The Xcode 27 SDK exposes only the Range<Int> overlay of didModifyRange.
+        upload.didModifyRange(0..<byteCount)
+        empty.didModifyRange(0..<byteCount)
     }
     #endif
     let readback = try #require(device.makeBuffer(length: byteCount, options: bufferOptions))

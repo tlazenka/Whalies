@@ -1,0 +1,11 @@
+{
+  "generator": "audio",
+  "parameters": {
+    "cue": "request",
+    "length": 0.2,
+    "level": 0.5,
+    "pitch": 79,
+    "voice": "square"
+  },
+  "style": "stacked"
+}

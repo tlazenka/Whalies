@@ -1,0 +1,30 @@
+{
+  "generator": "prop",
+  "parameters": {
+    "colors": {
+      "back": [
+        0.137,
+        0.157,
+        0.173
+      ],
+      "phoneBack": [
+        0.137,
+        0.157,
+        0.173
+      ],
+      "phoneBumper": [
+        0.086,
+        0.149,
+        0.204
+      ],
+      "screen": [
+        0.3,
+        0.55,
+        0.85
+      ]
+    },
+    "part": "phone",
+    "pattern": "constructed"
+  },
+  "style": "rounded"
+}

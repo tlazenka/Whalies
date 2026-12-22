@@ -1,0 +1,14 @@
+{
+  "generator": "prop",
+  "parameters": {
+    "colors": {
+      "bun": [
+        0.98,
+        0.72,
+        0.3
+      ]
+    },
+    "part": "bun"
+  },
+  "style": "stacked"
+}

@@ -1,0 +1,14 @@
+{
+  "generator": "signal",
+  "parameters": {
+    "colors": {
+      "pulse": [
+        0.96,
+        0.72,
+        0.16
+      ]
+    },
+    "part": "beat"
+  },
+  "style": "rounded"
+}

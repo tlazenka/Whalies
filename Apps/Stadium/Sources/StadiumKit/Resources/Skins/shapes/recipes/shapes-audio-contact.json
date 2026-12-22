@@ -1,0 +1,11 @@
+{
+  "generator": "audio",
+  "parameters": {
+    "cue": "contact",
+    "length": 0.1,
+    "level": 0.7,
+    "pitch": 43,
+    "voice": "triangle"
+  },
+  "style": "stacked"
+}

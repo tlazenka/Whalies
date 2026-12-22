@@ -1,0 +1,19 @@
+{
+  "generator": "ride",
+  "parameters": {
+    "colors": {
+      "hub": [
+        0.96,
+        0.96,
+        0.98
+      ],
+      "tyre": [
+        0.08,
+        0.1,
+        0.22
+      ]
+    },
+    "part": "wheel"
+  },
+  "style": "stacked"
+}

@@ -1,0 +1,20 @@
+{
+  "generator": "surface",
+  "parameters": {
+    "colors": {
+      "clay": [
+        0.659,
+        0.365,
+        0.22
+      ],
+      "clayEdge": [
+        0.718,
+        0.42,
+        0.263
+      ]
+    },
+    "part": "dirt",
+    "pattern": "constructed"
+  },
+  "style": "rounded"
+}

@@ -1,0 +1,25 @@
+python3 -I field_study.py check
+
+Toss: while held the palm's centre lies 120-120 mm from the ball's centre (the world ball's radius is 120 mm: the palm on its surface); the throwing hand stays 341 mm or more outside the face's half width
+Catch, second baseman, chest-high ball 2.4 m to his left: the glove's pocket 3 mm from the catch point on the catch tick (within reach); step 2.08 m, rise +0.00 m
+Catch, second baseman, a high ball 3.0 m up, 3 m out: the glove's pocket 606 mm from the catch point on the catch tick (above the leap: the ball drops in over 6 ticks); step 2.73 m, rise +0.60 m
+Catch, second baseman, a ground ball 3.5 m to his right: the glove's pocket 7 mm from the catch point on the catch tick (within reach); step 2.97 m, rise +0.00 m
+Catch, centre fielder, a fly ball descending at 2.6 m: the glove's pocket 206 mm from the catch point on the catch tick (above the leap: the ball drops in over 6 ticks); step 3.46 m, rise +0.60 m
+Catch, catcher, a throw to the plate at 1.1 m: the glove's pocket 16 mm from the catch point on the catch tick (within reach); step 1.90 m, rise +0.00 m
+Catch, pitcher takes his own dropped ball: the glove's pocket 20 mm from the catch point on the catch tick (within reach); step 1.35 m, rise -0.03 m
+Plate: the catcher's pocket opens toward the mound (cosine 1.00); the official's head centre lies 1.6 catcher head radii from the catcher's head as seen from the mound and 2.2 catcher head radii from the catcher's head as seen from the ride in centre field
+Expressions: the balk interval, live flight, completed non-balk coverage, a toss alone and a legal call after a balk resolve as chapter 25's table
+Runners: each faces the mound within 7.5 degrees (headings are sixteenths of a turn)
+
+All checks passed.
+
+python3 -I car_study.py check
+
+Wheels: over 14641 combinations of the hop's 11 distinct lifts, a wheel moves at most 175 mm in its arch (travel 195 mm), at lifts 0.000 0.350 0.350 0.000
+  a front hop at the peak: rear left -86 mm, rear right +88 mm, front left +85 mm, front right -87 mm
+  both fronts at the peak: rear left +2 mm, rear right +2 mm, front left -2 mm, front right -2 mm
+  both lefts at the peak: rear left -4 mm, rear right +4 mm, front left -4 mm, front right +4 mm
+  front left and rear right at the peak: rear left -175 mm, rear right +175 mm, front left +175 mm, front right -175 mm
+Outlets: the drawn outlets ride the shell; the core's emission points ignore the hop, so they stand up to 422 mm apart at lifts 0.350 0.350 0.000 0.350 (single rear hop: 158, 248 mm)
+
+All checks passed.
