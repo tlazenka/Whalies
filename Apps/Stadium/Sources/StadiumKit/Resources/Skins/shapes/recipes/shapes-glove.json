@@ -1,0 +1,14 @@
+{
+  "generator": "prop",
+  "parameters": {
+    "colors": {
+      "leather": [
+        0.6,
+        0.36,
+        0.2
+      ]
+    },
+    "part": "glove"
+  },
+  "style": "stacked"
+}

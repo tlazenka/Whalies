@@ -1,0 +1,14 @@
+{
+  "generator": "surface",
+  "parameters": {
+    "colors": {
+      "wall": [
+        0.08,
+        0.1,
+        0.22
+      ]
+    },
+    "part": "boundary"
+  },
+  "style": "stacked"
+}

@@ -1,0 +1,14 @@
+{
+  "generator": "signal",
+  "parameters": {
+    "colors": {
+      "ink": [
+        0.08,
+        0.1,
+        0.22
+      ]
+    },
+    "part": "music"
+  },
+  "style": "stacked"
+}

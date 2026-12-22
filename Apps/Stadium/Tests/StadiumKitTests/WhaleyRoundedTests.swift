@@ -178,7 +178,9 @@ func whaleysSteppedGrinFollowsTheRoundedFaceWithSmoothLighting() throws {
 }
 
 private func roundedEyeHull(_ points: [SIMD3<Float>]) -> [SIMD2<Float>] {
-    let sorted = points.map { SIMD2($0.x, $0.y) }.sorted { $0.x == $1.x ? $0.y < $1.y : $0.x < $1.x }
+    // Typed steps keep the Linux type checker within its time limit.
+    let flat: [SIMD2<Float>] = points.map { (p: SIMD3<Float>) -> SIMD2<Float> in SIMD2<Float>(p.x, p.y) }
+    let sorted: [SIMD2<Float>] = flat.sorted { (a: SIMD2<Float>, b: SIMD2<Float>) -> Bool in a.x == b.x ? a.y < b.y : a.x < b.x }
     var unique: [SIMD2<Float>] = []
     for p in sorted where unique.last != p { unique.append(p) }
     func half(_ sequence: [SIMD2<Float>]) -> [SIMD2<Float>] {

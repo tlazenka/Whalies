@@ -22,12 +22,16 @@ enum ThoughtArtwork {
             next = frame.isSpinning ? frame.nextSymbol : frame.symbol
             step = frame.isSpinning ? min(11, max(0, Int(frame.progress * 12))) : 0
         }
+
+        init(symbol: ThoughtSymbol, next: ThoughtSymbol, step: Int) {
+            self.symbol = symbol
+            self.next = next
+            self.step = min(11, max(0, step))
+        }
     }
 
-    static let aboveHead: Float = 0.66
     static let ink = Paint(0.11, 0.18, 0.25)
     static let paper = Paint(1, 1, 1)
-    static let well = Paint(0.9, 0.95, 0.98)
 
     private static func ellipse(_ centre: SIMD2<Float>, _ radius: SIMD2<Float>, _ paint: Paint,
                                 layer: Layer = .symbol) -> Shape {
@@ -96,55 +100,5 @@ enum ThoughtArtwork {
             }
             return shapes
         }
-    }
-
-    /// Clip adjacent symbols to one slot; positive y is up.
-    static func shapes(for key: Key) -> [Shape] {
-        var shapes = [ellipse(SIMD2(-0.3, -0.33), SIMD2(repeating: 0.11), ink, layer: .bubble),
-                      ellipse(SIMD2(-0.3, -0.33), SIMD2(repeating: 0.08), paper, layer: .bubble),
-                      ellipse(SIMD2(-0.4, -0.46), SIMD2(repeating: 0.055), ink, layer: .bubble),
-                      ellipse(SIMD2(-0.4, -0.46), SIMD2(repeating: 0.035), paper, layer: .bubble),
-                      ellipse(.zero, SIMD2(0.64, 0.36), ink, layer: .bubble),
-                      ellipse(.zero, SIMD2(0.61, 0.33), paper, layer: .bubble),
-                      Shape(layer: .bubble, points: [SIMD2(-0.41, -0.25), SIMD2(0.41, -0.25), SIMD2(0.41, 0.25), SIMD2(-0.41, 0.25)], paint: well)]
-        let progress: Float = Float(key.step) / 12
-        let travel: Float = 0.65
-        let slots: [(ThoughtSymbol, Float)]
-        if key.step == 0 {
-            slots = [(key.symbol, .zero)]
-        } else {
-            slots = [
-                (key.symbol, -progress * travel),
-                (key.next, (1 - progress) * travel),
-            ]
-        }
-        for (symbol, offset) in slots {
-            for var shape in glyph(symbol) {
-                shape.points = clip(shape.points.map { $0 * 0.34 + SIMD2(0, offset) })
-                if shape.points.count >= 3 { shapes.append(shape) }
-            }
-        }
-        return shapes
-    }
-
-    // Sutherland–Hodgman clipping against the slot bounds.
-    private static func clip(_ source: [SIMD2<Float>]) -> [SIMD2<Float>] {
-        var points = source
-        for (axis, boundary, greater) in [(0, Float(-0.4), true), (0, Float(0.4), false), (1, Float(-0.24), true), (1, Float(0.24), false)] {
-            guard let last = points.last else { return [] }
-            var previous = last
-            var output: [SIMD2<Float>] = []
-            func inside(_ p: SIMD2<Float>) -> Bool { greater ? p[axis] >= boundary : p[axis] <= boundary }
-            for current in points {
-                if inside(current) != inside(previous) {
-                    let t = (boundary - previous[axis]) / (current[axis] - previous[axis])
-                    output.append(previous + (current - previous) * t)
-                }
-                if inside(current) { output.append(current) }
-                previous = current
-            }
-            points = output
-        }
-        return points
     }
 }

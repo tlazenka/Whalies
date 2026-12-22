@@ -1,0 +1,11 @@
+{
+  "generator": "audio",
+  "parameters": {
+    "cue": "contact",
+    "length": 0.12,
+    "level": 0.7,
+    "pitch": 45,
+    "voice": "thump"
+  },
+  "style": "rounded"
+}

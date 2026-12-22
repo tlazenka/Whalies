@@ -1,0 +1,14 @@
+{
+  "generator": "signal",
+  "parameters": {
+    "colors": {
+      "gold": [
+        1,
+        0.78,
+        0.1
+      ]
+    },
+    "part": "star"
+  },
+  "style": "stacked"
+}

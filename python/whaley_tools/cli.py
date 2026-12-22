@@ -64,6 +64,7 @@ def build_parser() -> argparse.ArgumentParser:
     math.set_defaults(module="whaley_tools.stadium.math")
     ballgame = models.add_parser("ballgame", help="Generate the season table and baseball replay fixtures")
     ballgame.add_argument("--table", type=Path, help="Write the Swift season table to this file")
+    ballgame.add_argument("--c-table", type=Path, help="Write the C season table to this file")
     ballgame.add_argument("--fixtures", type=Path, help="Write season and baseball fixtures to this directory")
     ballgame.add_argument("--report", action="store_true", help="Print a replay report (default without output options)")
     ballgame.set_defaults(module="whaley_tools.stadium.ballgame")

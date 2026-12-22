@@ -1,0 +1,38 @@
+{
+  "generator": "effect",
+  "parameters": {
+    "colors": {
+      "backing": [
+        0.235,
+        0.271,
+        0.259
+      ],
+      "fringe": [
+        0.357,
+        0.604,
+        0.431
+      ],
+      "wearBrushed": [
+        0.388,
+        0.635,
+        0.463
+      ],
+      "wearFlat": [
+        0.525,
+        0.682,
+        0.533
+      ],
+      "worn": [
+        0.45,
+        0.4,
+        0.22
+      ]
+    },
+    "part": "wear",
+    "pattern": "constructed",
+    "size": {
+      "wear.height": 0.012
+    }
+  },
+  "style": "rounded"
+}

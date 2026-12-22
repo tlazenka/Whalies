@@ -1,0 +1,19 @@
+{
+  "generator": "prop",
+  "parameters": {
+    "colors": {
+      "back": [
+        0.08,
+        0.1,
+        0.22
+      ],
+      "screen": [
+        0.45,
+        0.7,
+        0.95
+      ]
+    },
+    "part": "phone"
+  },
+  "style": "stacked"
+}

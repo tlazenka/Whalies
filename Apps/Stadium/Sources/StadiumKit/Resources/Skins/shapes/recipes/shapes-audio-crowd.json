@@ -1,0 +1,11 @@
+{
+  "generator": "audio",
+  "parameters": {
+    "cue": "crowd",
+    "length": 0.5,
+    "level": 0.25,
+    "pitch": 0,
+    "voice": "noise"
+  },
+  "style": "stacked"
+}

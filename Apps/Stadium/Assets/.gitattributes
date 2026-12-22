@@ -1,0 +1,4 @@
+# Baked assets (Engine/docs/glb-profile.md): the engine's tests compare these files byte for byte with a fresh bake,
+# so no checkout may convert them.
+*.glb binary
+assets.json -text

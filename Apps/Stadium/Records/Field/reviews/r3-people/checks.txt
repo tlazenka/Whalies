@@ -1,0 +1,92 @@
+Revision 3, milestone 2 (people and seating): checks run on Linux with python3 -I from Records/Field/preview, 2026-12-19.
+The library is built from Sources/FieldConstruction as the app links it. Geometry only: no device, Simulator or Swift toolchain.
+
+== figure_check.py (rig, slots, grip, mouths, miniature) ==
+Port fidelity: rig 1.1e-06 m and slot centres 1.1e-07 m from the Revision 2 Swift reading, 20 Field figures, every pose
+  f-adult-cap-body     seat 0.481 m, soles planted (+0.023 m from the floor), item 84 mm off the palm's centre, 0.40 of its outline across
+  f-adult-hat-body     seat 0.481 m, soles planted (+0.023 m from the floor), item 84 mm off the palm's centre, 0.40 of its outline across
+  f-adult-panel-body   seat 0.481 m, soles planted (+0.023 m from the floor), item 84 mm off the palm's centre, 0.40 of its outline across
+  f-adult-scarf-body   seat 0.497 m, soles planted (+0.023 m from the floor), item 84 mm off the palm's centre, 0.40 of its outline across
+  f-child-bun-body     seat 0.795 m, soles hanging (+0.565 m from the floor), item 75 mm off the palm's centre, 0.40 of its outline across
+  f-child-cap-body     seat 0.795 m, soles hanging (+0.565 m from the floor), item 75 mm off the palm's centre, 0.40 of its outline across
+  f-child-stripe-body  seat 0.728 m, soles hanging (+0.417 m from the floor), item 76 mm off the palm's centre, 0.40 of its outline across
+  f-older-bald-body    seat 0.496 m, soles planted (+0.023 m from the floor), item 84 mm off the palm's centre, 0.40 of its outline across
+  f-older-hat-body     seat 0.481 m, soles planted (+0.023 m from the floor), item 84 mm off the palm's centre, 0.40 of its outline across
+  f-older-specs-body   seat 0.496 m, soles planted (+0.023 m from the floor), item 84 mm off the palm's centre, 0.40 of its outline across
+  f-teen-band-body     seat 0.575 m, soles hanging (+0.113 m from the floor), item 78 mm off the palm's centre, 0.40 of its outline across
+  f-teen-curl-body     seat 0.575 m, soles hanging (+0.113 m from the floor), item 78 mm off the palm's centre, 0.40 of its outline across
+  f-teen-specs-body    seat 0.575 m, soles hanging (+0.113 m from the floor), item 78 mm off the palm's centre, 0.40 of its outline across
+Arrivals: every age 0 to 48 matches the chapter 27 table; each row adds to sixteen; no piece twice; grip empty at 29, held from 30; sixteen arrived at 48 with one in the grip
+Paths: every path leaves the mount and ends on its destination; at the midpoint each wave's four pieces sit 0.42 m round the centre path, balanced to within 0.1 mm
+Settling: at most 90 degrees to turn over the last quarter, at most 22.2 degrees in one tick, and the last travelling sample 2.9 degrees from the resting frame (same end), every spectator, slot and grip from six mounts
+Grip exchange (A at 0, A at 12): first item held 30 to 41; at 42 the second takes the hand and the first rejoins its own loose group until 48, then falls with it
+Miniature: the head turns about the collar top (158.3 mm above the sole); at +7 and -3 degrees the chin clears it by 15.5 and 16.3 mm
+Mouths: all six visible centres within 0.06 mm on the face (shifts in face space: pensive -0.005, happy +0.005, alarmed +0.015, whistling -0.000, tongueOut -0.025, exasperated +0.015)
+
+All checks passed.
+
+== construction_check.py (the Revision 2 parts the refit keeps) ==
+Swift construction reading vs library: 20 Field figures, 172 posed models; every Revision 2 part is still built as often as before, and 3090 untouched parts keep their placement
+  worst centre 8.8e-08 m, radii 3.2e-08 m, axes 2.1e-07
+  refitted around the moving body: forearm, hand, headband, side-band, sleeve-end, upper-arm
+  added by the refit: arm, cap-band, collar, cuff, fingers, hair-side, hair-top, hem, jaw, nose, shoulder, sole, thumb, wrist
+All construction checks passed.
+
+== garment_study.py check (chapter 23) ==
+Dressing: every jaw, nose, neckline, finger, thumb, cuff, sleeve end, hem, sole, hair mass, cap band, wrist and sleeve joins its part in every pose of all 20 figures (0 detached)
+Cuffs: a long sleeve's opening clears the palm by 13.6 mm at least (it never crosses it)
+Soles: every planted sole's underside lies on its support to 0.03 mm and keeps its place through every pose
+Phone: both of the visitor's hands meet the phone's shell, every spectator (each hand's nearest point lies at 0.05 to 0.73 of a shell radius; 1.00 touches)
+Thumbs: the receiving thumb stays outside the delivered item in 13 of 13
+L07 subjects: thickest sleeve adult-cap (75 mm radius), fullest palm adult-cap (105 mm across)
+Fine parts (left out of the distant version): cap-band, collar, cuff, hair-side, hair-top, hem, nose, sole, thumb
+
+All checks passed.
+
+== venue_study.py check (chapter 24: L09 and L10) ==
+L09: the same seed twice gives the same plan; 192 interactive targets; no companion in an aisle or a bay; no two people share a stretch; every group inside its own gap
+L09 against Revision 2: 398 companions in 192 groups keep their seat, role and artwork; 21 side-by-side repeats differ only in turn and gaze
+Seated: 590 people, 192 interactive and 398 companions (3.07 per interactive figure)
+Groups by size: 1: 0, 2: 59, 3: 85, 4: 23, 5: 25
+Mixes: adultAndChild 43, siblingsWithCarer 21, adults 38, multigenerational 53, largeFamily 37
+Reserved: 24 aisles, 2 bays; skipped placements 12; open seats 1508; side-by-side repeats 21, each turned toward its member with its gaze varied (21 companions)
+Per interactive figure by kind of section: lower 2.75-3.50 (n 5); lower bay 2.75-3.00 (n 2); lower garden 3.38-3.38 (n 1); middle 2.50-3.62 (n 7); middle garden 2.88-2.88 (n 1); upper 2.50-3.62 (n 7); upper garden 3.75-3.75 (n 1)
+Busiest section: ring 2 seats 20-27 (upper garden), 30 people
+Group sizes present: 2, 3, 4, 5
+All checks passed.
+L10: every target's thought trail starts on its own head; the nearest other head lies 0.41 half-widths from the trail's anchor (fan 190), against a limit of 0.33
+
+== people_study.py measure (chapter 21: the cast, then each compact adult trial on its approved Revision 2 build) ==
+adult-cap                 4.00 heads  head  458 mm  stature 1.832  shoulders  608 mm (1.62 hw)  arm  614  leg  775  seat  481  planted    0.0  knee  311  aim nose/belly  elbow bend lap  83 chest 103 phone  59 catch  40 ask   5  chin gap mm seate  24.0 phone  16.6 struc  20.8  sole underside  +0.0 mm
+adult-hat                 4.00 heads  head  458 mm  stature 1.832  shoulders  608 mm (1.62 hw)  arm  614  leg  775  seat  481  planted    0.0  knee  311  aim nose/belly  elbow bend lap  83 chest 103 phone  59 catch  40 ask   5  chin gap mm seate  24.0 phone  16.6 struc  20.8  sole underside  +0.0 mm
+adult-panel               4.00 heads  head  458 mm  stature 1.832  shoulders  608 mm (1.62 hw)  arm  614  leg  775  seat  481  planted    0.0  knee  311  aim nose/belly  elbow bend lap  83 chest 103 phone  59 catch  40 ask   5  chin gap mm seate  24.0 phone  16.6 struc  20.8  sole underside  +0.0 mm
+adult-scarf               4.00 heads  head  457 mm  stature 1.828  shoulders  676 mm (1.76 hw)  arm  614  leg  787  seat  497  planted    0.0  knee  304  aim nose/belly  elbow bend lap  87 chest 100 phone  53 catch  40 ask   5  chin gap mm seate  24.6 phone  17.2 struc  20.6  sole underside  +0.0 mm
+child-bun                 3.38 heads  head  340 mm  stature 1.149  shoulders  307 mm (1.05 hw)  arm  357  leg  442  seat  795  hanging  549.0  knee  193  aim nose/skirt  elbow bend lap  92 chest 100 phone  40 catch  40 ask   5  chin gap mm seate  18.7 phone  12.5 struc  15.8  sole underside +537.0 mm
+child-cap                 3.38 heads  head  340 mm  stature 1.149  shoulders  307 mm (1.05 hw)  arm  357  leg  442  seat  795  hanging  549.0  knee  193  aim nose/pelvis  elbow bend lap  92 chest 100 phone  40 catch  40 ask   5  chin gap mm seate  18.7 phone  12.5 struc  15.8  sole underside +537.0 mm
+child-stripe              3.81 heads  head  350 mm  stature 1.333  shoulders  359 mm (1.22 hw)  arm  448  leg  557  seat  728  hanging  399.2  knee  237  aim nose/pelvis  elbow bend lap  94 chest 108 phone  61 catch  40 ask   5  chin gap mm seate  26.3 phone  19.6 struc  22.6  sole underside +388.4 mm
+older-bald                4.00 heads  head  457 mm  stature 1.828  shoulders  581 mm (1.55 hw)  arm  622  leg  780  seat  496  planted    0.0  knee  295  aim head/belly  elbow bend lap  96 chest 117 phone  64 catch  40 ask   5  chin gap mm seate  24.1 phone  18.7 struc  18.7  sole underside  +0.0 mm
+older-hat                 4.00 heads  head  458 mm  stature 1.832  shoulders  550 mm (1.50 hw)  arm  622  leg  775  seat  481  planted    0.0  knee  311  aim nose/belly  elbow bend lap  88 chest 107 phone  66 catch  40 ask   5  chin gap mm seate  24.0 phone  16.8 struc  20.8  sole underside  +0.0 mm
+older-specs               4.00 heads  head  457 mm  stature 1.828  shoulders  581 mm (1.55 hw)  arm  622  leg  780  seat  496  planted    0.0  knee  295  aim head/belly  elbow bend lap  96 chest 117 phone  64 catch  40 ask   5  chin gap mm seate  24.1 phone  18.7 struc  18.7  sole underside  +0.0 mm
+teen-band                 4.63 heads  head  370 mm  stature 1.713  shoulders  385 mm (1.30 hw)  arm  614  leg  777  seat  575  hanging   92.6  knee  331  aim nose/belly  elbow bend lap  90 chest 116 phone  97 catch  40 ask   5  chin gap mm seate  35.1 phone  30.6 struc  31.5  sole underside +82.9 mm
+teen-curl                 4.63 heads  head  370 mm  stature 1.713  shoulders  385 mm (1.30 hw)  arm  614  leg  777  seat  575  hanging   92.6  knee  331  aim nose/belly  elbow bend lap  90 chest 116 phone  97 catch  40 ask   5  chin gap mm seate  35.1 phone  30.6 struc  31.5  sole underside +82.9 mm
+teen-specs                4.63 heads  head  370 mm  stature 1.713  shoulders  385 mm (1.30 hw)  arm  614  leg  777  seat  575  hanging   92.6  knee  331  aim nose/belly  elbow bend lap  90 chest 116 phone  97 catch  40 ask   5  chin gap mm seate  35.1 phone  30.6 struc  31.5  sole underside +82.9 mm
+adult-cap approved R2     4.58 heads  head  400 mm  stature 1.832  shoulders  531 mm (1.62 hw)  arm  640  leg  808  seat  496  planted   -0.0  knee  336  aim nose/belly  elbow bend lap  79 chest 109 phone  87 catch  40 ask   5  chin gap mm seate  25.0 phone  19.8 struc  21.7  sole underside  +0.0 mm
+adult-cap at 4            4.00 heads  head  458 mm  stature 1.832  shoulders  608 mm (1.62 hw)  arm  614  leg  775  seat  481  hanging    7.7  knee  316  aim nose/belly  elbow bend lap  83 chest 102 phone  59 catch  40 ask   5  chin gap mm seate  24.0 phone  16.6 struc  20.8  sole underside  -7.3 mm
+  planted (+0.01 shin)    4.00 heads  head  458 mm  stature 1.832  shoulders  608 mm (1.62 hw)  arm  614  leg  775  seat  481  planted    0.0  knee  311  aim nose/belly  elbow bend lap  83 chest 103 phone  59 catch  40 ask   5  chin gap mm seate  24.0 phone  16.6 struc  20.8  sole underside  +0.0 mm
+adult-cap at 3.75         3.75 heads  head  489 mm  stature 1.832  shoulders  649 mm (1.62 hw)  arm  600  leg  758  seat  473  hanging   18.3  knee  309  aim nose/belly  elbow bend lap  84 chest  99 phone  40 catch  40 ask   5  chin gap mm seate  23.1 phone  13.8 struc  19.3  sole underside  -0.1 mm
+  planted (+0.05 shin)    3.75 heads  head  489 mm  stature 1.832  shoulders  649 mm (1.62 hw)  arm  600  leg  758  seat  473  planted    0.0  knee  286  aim nose/belly  elbow bend lap  86 chest 100 phone  40 catch  40 ask   5  chin gap mm seate  23.1 phone  13.8 struc  19.3  sole underside  +0.0 mm
+adult-scarf approved R2   4.57 heads  head  400 mm  stature 1.828  shoulders  591 mm (1.76 hw)  arm  640  leg  820  seat  513  planted   -0.0  knee  334  aim nose/belly  elbow bend lap  83 chest 107 phone  83 catch  40 ask   5  chin gap mm seate  25.7 phone  20.1 struc  22.1  sole underside  +0.0 mm
+adult-scarf at 4          4.00 heads  head  457 mm  stature 1.828  shoulders  676 mm (1.76 hw)  arm  614  leg  787  seat  497  hanging   12.1  knee  316  aim nose/belly  elbow bend lap  86 chest  99 phone  53 catch  40 ask   5  chin gap mm seate  24.6 phone  17.2 struc  20.6  sole underside  -2.8 mm
+  planted (+0.03 shin)    4.00 heads  head  457 mm  stature 1.828  shoulders  676 mm (1.76 hw)  arm  614  leg  787  seat  497  planted    0.0  knee  304  aim nose/belly  elbow bend lap  87 chest 100 phone  53 catch  40 ask   5  chin gap mm seate  24.6 phone  17.2 struc  20.6  sole underside  +0.0 mm
+adult-scarf at 3.75       3.75 heads  head  487 mm  stature 1.828  shoulders  721 mm (1.76 hw)  arm  601  leg  770  seat  489  hanging   22.6  knee  309  aim nose/belly  elbow bend lap  87 chest  94 phone  40 catch  40 ask   5  chin gap mm seate  23.1 phone  14.5 struc  19.0  sole underside  +4.4 mm
+  planted (+0.06 shin)    3.75 heads  head  487 mm  stature 1.828  shoulders  721 mm (1.76 hw)  arm  601  leg  770  seat  489  planted   -0.0  knee  282  aim nose/belly  elbow bend lap  88 chest  96 phone  40 catch  40 ask   5  chin gap mm seate  23.1 phone  14.5 struc  19.0  sole underside  +0.0 mm
+older-specs approved R2   4.57 heads  head  400 mm  stature 1.828  shoulders  508 mm (1.55 hw)  arm  648  leg  812  seat  512  planted   -0.0  knee  331  aim head/belly  elbow bend lap  91 chest 122 phone  89 catch  40 ask   5  chin gap mm seate  25.3 phone  21.6 struc  20.4  sole underside  +0.0 mm
+older-specs at 4          4.00 heads  head  457 mm  stature 1.828  shoulders  581 mm (1.55 hw)  arm  622  leg  780  seat  496  hanging   18.7  knee  316  aim head/belly  elbow bend lap  95 chest 116 phone  64 catch  40 ask   5  chin gap mm seate  24.1 phone  18.7 struc  18.7  sole underside  +3.8 mm
+  planted (+0.05 shin)    4.00 heads  head  457 mm  stature 1.828  shoulders  581 mm (1.55 hw)  arm  622  leg  780  seat  496  planted    0.0  knee  295  aim head/belly  elbow bend lap  96 chest 117 phone  64 catch  40 ask   5  chin gap mm seate  24.1 phone  18.7 struc  18.7  sole underside  +0.0 mm
+older-specs at 3.75       3.75 heads  head  487 mm  stature 1.828  shoulders  620 mm (1.55 hw)  arm  608  leg  762  seat  488  hanging   29.1  knee  309  aim head/belly  elbow bend lap  97 chest 113 phone  45 catch  40 ask   5  chin gap mm seate  21.7 phone  15.9 struc  16.4  sole underside +10.8 mm
+  planted (+0.09 shin)    3.75 heads  head  487 mm  stature 1.828  shoulders  620 mm (1.55 hw)  arm  608  leg  762  seat  488  planted   -0.0  knee  269  aim head/belly  elbow bend lap  98 chest 115 phone  45 catch  40 ask   5  chin gap mm seate  21.7 phone  15.9 struc  16.4  sole underside  +0.0 mm
+older-hat approved R2     4.58 heads  head  400 mm  stature 1.832  shoulders  480 mm (1.50 hw)  arm  648  leg  808  seat  496  planted   -0.0  knee  336  aim nose/belly  elbow bend lap  83 chest 112 phone  91 catch  40 ask   5  chin gap mm seate  25.0 phone  20.0 struc  21.7  sole underside  +0.0 mm
+older-hat at 4            4.00 heads  head  458 mm  stature 1.832  shoulders  550 mm (1.50 hw)  arm  622  leg  775  seat  481  hanging    7.8  knee  316  aim nose/belly  elbow bend lap  87 chest 107 phone  66 catch  40 ask   5  chin gap mm seate  24.0 phone  16.8 struc  20.7  sole underside  -7.1 mm
+  planted (+0.01 shin)    4.00 heads  head  458 mm  stature 1.832  shoulders  550 mm (1.50 hw)  arm  622  leg  775  seat  481  planted    0.0  knee  311  aim nose/belly  elbow bend lap  88 chest 107 phone  66 catch  40 ask   5  chin gap mm seate  24.0 phone  16.8 struc  20.7  sole underside  +0.0 mm
+older-hat at 3.75         3.75 heads  head  489 mm  stature 1.832  shoulders  586 mm (1.50 hw)  arm  608  leg  758  seat  473  hanging   18.4  knee  309  aim nose/belly  elbow bend lap  90 chest 103 phone  48 catch  40 ask   5  chin gap mm seate  23.1 phone  14.1 struc  19.1  sole underside  +0.0 mm
+  planted (+0.05 shin)    3.75 heads  head  489 mm  stature 1.832  shoulders  586 mm (1.50 hw)  arm  608  leg  758  seat  473  planted    0.0  knee  286  aim nose/belly  elbow bend lap  91 chest 105 phone  48 catch  40 ask   5  chin gap mm seate  23.1 phone  14.1 struc  19.1  sole underside  +0.0 mm

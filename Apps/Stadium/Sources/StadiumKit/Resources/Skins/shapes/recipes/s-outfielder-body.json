@@ -1,0 +1,76 @@
+{
+  "generator": "figure",
+  "parameters": {
+    "anchors": {
+      "crownTop": "crown",
+      "eyeLine": "gaze",
+      "faceFront": "face",
+      "leftPalm": "leftGrip",
+      "leftSole": "leftFoot",
+      "rightPalm": "rightGrip",
+      "rightSole": "rightFoot",
+      "shirtFront": "torso",
+      "skull": "head"
+    },
+    "build": {
+      "chest": 0.68,
+      "depth": 0.95,
+      "foot": 0.13,
+      "forearm": 0.82,
+      "head": 0.38,
+      "hips": 0.78,
+      "lean": 0.03,
+      "limb": 0.14,
+      "neck": 0.15,
+      "shin": 1.02,
+      "shoulders": 1.62,
+      "thigh": 1.05,
+      "torso": 1.45,
+      "upperArm": 0.9,
+      "width": 0.8
+    },
+    "look": {
+      "accent": [
+        0.96,
+        0.96,
+        0.98
+      ],
+      "accessory": "cap",
+      "hair": [
+        0.98,
+        0.7,
+        0.1
+      ],
+      "hairStyle": "curly",
+      "legwear": "trousers",
+      "lower": [
+        0.96,
+        0.96,
+        0.98
+      ],
+      "pattern": "bands",
+      "shirt": [
+        0.98,
+        0.44,
+        0.36
+      ],
+      "shoes": [
+        0.08,
+        0.1,
+        0.22
+      ],
+      "skin": [
+        0.96,
+        0.8,
+        0.66
+      ],
+      "sleeves": "short"
+    },
+    "poses": {
+      "follow": "track",
+      "ready": "stance",
+      "respond": "react"
+    }
+  },
+  "style": "stacked"
+}

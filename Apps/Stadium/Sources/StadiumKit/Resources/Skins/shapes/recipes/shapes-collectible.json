@@ -1,0 +1,29 @@
+{
+  "generator": "prop",
+  "parameters": {
+    "colors": {
+      "body": [
+        0.46,
+        0.3,
+        0.86
+      ],
+      "cap": [
+        0.98,
+        0.7,
+        0.1
+      ],
+      "head": [
+        0.96,
+        0.96,
+        0.98
+      ],
+      "lit": [
+        0.98,
+        0.44,
+        0.36
+      ]
+    },
+    "part": "collectible"
+  },
+  "style": "stacked"
+}

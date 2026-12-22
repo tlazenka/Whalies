@@ -1,0 +1,19 @@
+{
+  "generator": "display",
+  "parameters": {
+    "colors": {
+      "panel": [
+        0.1,
+        0.12,
+        0.16
+      ],
+      "text": [
+        0.97,
+        0.97,
+        0.95
+      ]
+    },
+    "part": "overlay"
+  },
+  "style": "rounded"
+}

@@ -1,0 +1,19 @@
+{
+  "generator": "signal",
+  "parameters": {
+    "colors": {
+      "leather": [
+        0.97,
+        0.97,
+        0.95
+      ],
+      "seam": [
+        0.8,
+        0.18,
+        0.15
+      ]
+    },
+    "part": "baseball"
+  },
+  "style": "rounded"
+}

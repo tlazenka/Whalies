@@ -1,0 +1,33 @@
+{
+  "generator": "ride",
+  "parameters": {
+    "colors": {
+      "hub": [
+        0.165,
+        0.173,
+        0.18
+      ],
+      "rim": [
+        0.8,
+        0.533,
+        0.227
+      ],
+      "spoke": [
+        0.8,
+        0.533,
+        0.227
+      ],
+      "tyre": [
+        0.122,
+        0.145,
+        0.165
+      ]
+    },
+    "part": "wheel",
+    "pattern": "constructed",
+    "size": {
+      "wheel.segments": 36
+    }
+  },
+  "style": "rounded"
+}

@@ -1,0 +1,19 @@
+{
+  "generator": "display",
+  "parameters": {
+    "colors": {
+      "panel": [
+        0.08,
+        0.1,
+        0.22
+      ],
+      "text": [
+        0.96,
+        0.96,
+        0.98
+      ]
+    },
+    "part": "overlay"
+  },
+  "style": "stacked"
+}

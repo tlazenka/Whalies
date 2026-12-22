@@ -11,8 +11,9 @@ import StadiumGame
 @testable import StadiumKit
 
 @MainActor
-private func session(stadium: Bool = true) -> StadiumSession {
-    let s = StadiumSession()
+private func session(stadium: Bool = true, skin: String = SkinLibrary.defaultID) -> StadiumSession {
+    let s = StadiumSession(skin: skin)
+    s.preferences = nil
     s.audioOutput = .off
     s.stop()
     if stadium { s.reset(to: .stadium); s.stop() }
@@ -56,6 +57,23 @@ private func playPitcher(_ s: StadiumSession, _ hand: inout StadiumScript.Pitche
         }
         s.advance()
         if done(s) { return }
+    }
+}
+
+/// The players a board picture shows on its face, once each, by team and role (chapter 33): defense is the home side and
+/// offense the visitor. Counting by team and role reads the same in either package, where shirt colours differ.
+private func players(_ shot: RideRig.CrewShot, field: FieldCast, x: ClosedRange<Float> = 0...480) -> [String] {
+    var shown = Set<Int>()
+    for piece in shot.parts(.player) {
+        guard let i = piece.athlete, field.athletes.indices.contains(i),
+              piece.points.contains(where: { $0.x >= 0 && $0.x <= 480 && $0.y >= 0 && $0.y <= 270 }) else { continue }
+        let centre = piece.points.map(\.x).reduce(0, +) / Float(max(1, piece.points.count))
+        if x.contains(centre) { shown.insert(i) }
+    }
+    return shown.sorted().map { i in
+        let role = field.athletes[i].role
+        let team = role == .fieldBatter || role == .fieldRunner ? "visitor" : (role == .fieldOfficial ? "official" : "home")
+        return "\(team) \(role.rawValue)"
     }
 }
 
@@ -310,17 +328,19 @@ func theCrewsShotHoldsTheDollsFanAloneFromEverySeat() {
 @MainActor
 func theJumbotronDrawsTheFansThoughtFromTheFirstReelTick() throws {
     let s = session()
-    func shot() -> RideRig.CrewShot? {
-        RideRig.crewShot(s.snapshot, figures: s.game.figures, seats: s.parameters.stands.seats,
-                         garden: { s.game.isInGarden($0) }, flight: s.lastFlight)
-    }
+    func shot() -> RideRig.CrewShot? { s.crewShot() }
     #expect(shot() == nil)
     while RideRig.live(s.snapshot) == nil && s.tick < 3000 { s.advance() }
     let inc = try #require(RideRig.live(s.snapshot))
     let first = try #require(shot())
-    #expect(!first.parts(.torso).isEmpty && first.parts(.torso).allSatisfy { $0.paint == Look.shirt(inc.figure) })
-    let head = try #require(first.parts(.head).first)
-    #expect(abs(head.points[0].x - 240) < 0.5 && head.points[0].y > 135)
+    // The close-up draws the fan's own variant: shirt and accent panels from that person's recipe.
+    let look = try #require(s.cast.member(inc.figure)).variant.figure.look
+    #expect(!first.parts(.torso).isEmpty && first.parts(.torso).allSatisfy { $0.paint == look.shirt || $0.paint == look.accent })
+    // The head is one contour round the jaw with the nose inside it (chapter 21): its outline's box is centred.
+    let head = first.parts(.head).flatMap(\.points)
+    let xs = head.map(\.x), ys = head.map(\.y)
+    let middle = SIMD2<Float>(((xs.min() ?? 0) + (xs.max() ?? 0)) / 2, ((ys.min() ?? 0) + (ys.max() ?? 0)) / 2)
+    #expect(!head.isEmpty && abs(middle.x - 240) < 1.5 && middle.y > 135)
     #expect(!first.parts(.thoughtBubble).isEmpty && !first.parts(.thoughtSymbol).isEmpty)
     let firstSymbols = first.parts(.thoughtSymbol).map(\.points)
     ticks(s, 3)
@@ -337,9 +357,12 @@ func theJumbotronDrawsTheFansThoughtFromTheFirstReelTick() throws {
     ticks(s, 1)
     let revealed = try #require(shot())
     #expect(revealed.parts(.head) == beforeReveal.parts(.head))
+    #expect(revealed.parts(.torso) == beforeReveal.parts(.torso), "the request gesture stays in the arm")
     let frame = try #require(inc.thought(at: s.tick))
     #expect(!frame.isSpinning && frame.symbol == inc.symbol)
-    #expect(revealed.parts(.thoughtSymbol).count == ThoughtArtwork.shapes(for: ThoughtArtwork.Key(frame)).filter { $0.layer == .symbol }.count)
+    let context = s.portraitContext
+    let symbols = ThoughtCloud.shapes(for: ThoughtArtwork.Key(frame), style: context.thoughtStyle, palette: context.thoughtPalette)
+    #expect(revealed.parts(.thoughtSymbol).count == symbols.filter { $0.layer == .symbol }.count)
 
     let c = session()
     var hand = StadiumScript.Hand(.right)
@@ -347,10 +370,15 @@ func theJumbotronDrawsTheFansThoughtFromTheFirstReelTick() throws {
     let result = try #require(c.snapshot.ride.lastResult)
     #expect(result.result == .served)
     ticks(c, 19)
-    let caught = try #require(RideRig.crewShot(c.snapshot, figures: c.game.figures, seats: c.parameters.stands.seats,
-                                               garden: { c.game.isInGarden($0) }, flight: c.lastFlight))
-    #expect(caught.parts(.hand).count == 1 && caught.parts(.doll).isEmpty && caught.parts(.dollHead).isEmpty)
-    #expect(caught.parts(.hotDog).count == 1 && !caught.parts(.thoughtSymbol).isEmpty)
+    let caught = try #require(c.crewShot())
+    #expect(!caught.parts(.hand).isEmpty && caught.parts(.doll).isEmpty && caught.parts(.dollHead).isEmpty)
+    #expect(!caught.parts(.thoughtSymbol).isEmpty)
+    // Milestone B retires the 28-piece cannon flight: four waves of four are in the air, nothing has landed yet,
+    // and the close-up shows the fan's marks and the food on him once the last wave arrives.
+    #expect(!caught.parts(.hotDog).isEmpty && caught.parts(.mark).isEmpty)
+    ticks(c, DeliveryTiming.markAge - 19)
+    let landed = try #require(c.crewShot())
+    #expect(!landed.parts(.mark).isEmpty && !landed.parts(.hotDog).isEmpty)
 }
 
 @Test
@@ -373,20 +401,32 @@ func fanBodiesStayStillWhileThoughtsSpinAndSettle() throws {
     }
 }
 
+/// Whether a point lies in a convex counterclockwise polygon, allowing for rounding.
+private func inside(_ p: SIMD2<Float>, _ region: [SIMD2<Float>]) -> Bool {
+    region.indices.allSatisfy { i in
+        let a = region[i], b = region[(i + 1) % region.count]
+        return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x) >= -1e-5
+    }
+}
+
 @Test
-func thoughtSymbolsStayInsideTheirSlotDuringEveryTransition() throws {
+func thoughtSymbolsStayInsideTheCloudDuringEveryTransition() throws {
     var keys: Set<ThoughtArtwork.Key> = []
-    for symbol in ThoughtSymbol.allCases {
-        let thought = FanThought(figure: 0, start: 300, end: 390, spinTicks: 300, symbol: symbol)
-        for tick in 0...300 {
-            let frame = try #require(thought.frame(at: tick))
-            let key = ThoughtArtwork.Key(frame)
-            keys.insert(key)
-            let shapes = ThoughtArtwork.shapes(for: key)
-            #expect(shapes.contains { $0.layer == .bubble })
-            for shape in shapes where shape.layer == .symbol {
-                #expect(shape.points.count >= 3)
-                #expect(shape.points.allSatisfy { $0.x.isFinite && $0.y.isFinite && abs($0.x) <= 0.40001 && abs($0.y) <= 0.24001 })
+    let palette = ThoughtPalette(fill: ThoughtArtwork.paper, ink: ThoughtArtwork.ink)
+    for style in SkinStyle.allCases {
+        let interior = ThoughtCloud.interior(ThoughtCloud.layout(), style: style)
+        for symbol in ThoughtSymbol.allCases {
+            let thought = FanThought(figure: 0, start: 300, end: 390, spinTicks: 300, symbol: symbol)
+            for tick in 0...300 {
+                let frame = try #require(thought.frame(at: tick))
+                let key = ThoughtArtwork.Key(frame)
+                keys.insert(key)
+                let shapes = ThoughtCloud.shapes(for: key, style: style, palette: palette)
+                #expect(shapes.contains { $0.layer == .bubble })
+                for shape in shapes where shape.layer == .symbol {
+                    #expect(shape.points.count >= 3)
+                    #expect(shape.points.allSatisfy { inside($0, interior) }, "\(style) \(symbol) at \(tick)")
+                }
             }
         }
     }
@@ -396,18 +436,24 @@ func thoughtSymbolsStayInsideTheirSlotDuringEveryTransition() throws {
 @Test
 @MainActor
 func thoughtBubblesFitTheCrewPictureAtEverySeatAndFocus() throws {
-    let s = session()
-    let figures = s.game.figures
-    var snapshot = s.snapshot
-    for (i, _) in figures.enumerated() {
-        snapshot.ride.incident = Incident(beep: 0, figure: i, garden: s.game.isInGarden(i), symbol: .hotDog, start: 300, end: 360)
-        for tick in [0, 30, 60, 90, 299, 300] {
-            snapshot.tick = tick
-            let shot = try #require(RideRig.crewShot(snapshot, figures: figures, seats: s.parameters.stands.seats,
-                                                    garden: { s.game.isInGarden($0) }, flight: nil))
-            let points = shot.parts(.thoughtBubble).flatMap(\.points)
-            #expect(!points.isEmpty)
-            #expect(points.allSatisfy { $0.x > 2 && $0.x < 478 && $0.y > 2 && $0.y < 268 }, "fan \(i), tick \(tick)")
+    // B01: every one of the 192 seats as the featured fan, across the focus range, in both packages.
+    for skin in SkinLibrary.ids {
+        let s = session(skin: skin)
+        let figures = s.game.figures
+        let context = s.portraitContext
+        var snapshot = s.snapshot
+        for (i, _) in figures.enumerated() {
+            snapshot.ride.incident = Incident(beep: 0, figure: i, garden: s.game.isInGarden(i), symbol: .hotDog, start: 300, end: 360)
+            for tick in [0, 45, 90, 299, 300] {
+                snapshot.tick = tick
+                let shot = try #require(RideRig.crewShot(snapshot, context: context, flight: nil))
+                let cloud = shot.parts(.thoughtBubble).flatMap(\.points) + shot.parts(.thoughtSymbol).flatMap(\.points)
+                #expect(!cloud.isEmpty)
+                #expect(cloud.allSatisfy { $0.x > 2 && $0.x < 478 && $0.y > 2 && $0.y < 268 }, "\(skin) fan \(i), tick \(tick)")
+                let face = shot.parts(.head).flatMap(\.points) + shot.parts(.pupil).flatMap(\.points) + shot.parts(.mouth).flatMap(\.points)
+                #expect(!face.isEmpty && face.allSatisfy { $0.x > 0 && $0.x < 480 && $0.y > 0 && $0.y < 270 }, "\(skin) fan \(i)'s face")
+                #expect(shot.parts(.torso).contains { piece in piece.points.contains { $0.y > 0 && $0.y < 270 } })
+            }
         }
     }
 }
@@ -568,12 +614,16 @@ func theFanKeepsTheJumbotronWhileBaseballAndTheDrivingViewContinue() throws {
     #expect(simd_length(s.camera.position - kart) < simd_length(cannon.position - kart) * 0.5, "the eye over the gunner's shoulder")
     #expect(abs(simd_dot(s.camera.forward, cannon.forward) - 1) < 0.01, "pointed about as the cannon turret is")
     #expect(has(s) { if case .crew(let subject) = $0 { subject == .ball } else { false } })
-    let capture = RideRig.ballShot(s.snapshot, figures: s.game.figures, parameters: s.parameters)
+    // Field coverage draws the package's own athletes: the home side defends, the visitor bats. Players are counted by
+    // team and role, never by shirt colour, so the check reads the same in either package (chapter 33).
+    let context = s.portraitContext
+    let capture = RideRig.ballShot(s.snapshot, context: context)
     let ball = try #require(capture.parts(.ball).first)
-    #expect(abs(ball.points[0].x - 240) < 0.5 && abs(ball.points[0].y - 135) < 0.5 && ball.radius > 4 && ball.paint == Look.white)
+    #expect(abs(ball.points[0].x - 240) < 0.5 && abs(ball.points[0].y - 135) < 0.5 && ball.radius > 4 && ball.paint == context.ballPaint)
     #expect(capture.parts(.glow).count == 1 && capture.backdrop == Look.dirt)
     let onPicture = { (piece: RideRig.CrewShot.Piece) in piece.points.contains { $0.x >= 0 && $0.x <= 480 && $0.y >= 0 && $0.y <= 270 } }
-    #expect(capture.parts(.player).contains { $0.paint == Look.teal && onPicture($0) }, "the pitcher in the picture")
+    let defending = players(capture, field: context.field)
+    #expect(defending.contains { $0.hasPrefix("home ") }, "the pitcher's side in the picture: \(defending)")
     #expect(capture.parts(.playerHead).contains { onPicture($0) })
     #expect(s.crewLive?.target == SceneMapping.scene(s.snapshot.ride.pitcher.ball.pos) && s.crewLive?.position == Cameras.pressBox)
     var thrownAt: [Int] = []
@@ -589,19 +639,26 @@ func theFanKeepsTheJumbotronWhileBaseballAndTheDrivingViewContinue() throws {
     // The elevated ball meets the batter before reaching the crouched catcher.
     let batterIndex = try #require(Fielder.all.firstIndex { $0.name == "batter" })
     #expect(has(s) { if case .fielded(.atPlate, let by, nil, .illegalPitch) = $0 { by == batterIndex } else { false } })
-    let plate = RideRig.ballShot(s.snapshot, figures: s.game.figures, parameters: s.parameters)
-    #expect(plate.parts(.player).contains { $0.paint == Look.white && onPicture($0) })
-    let catcher = plate.parts(.player).filter { $0.paint == Look.red }
-    #expect(!catcher.isEmpty && catcher.allSatisfy { $0.points.allSatisfy { $0.y > RideRig.crewSize.y } })
+    let plate = RideRig.ballShot(s.snapshot, context: s.portraitContext)
+    let batting = players(plate, field: context.field)
+    #expect(batting.contains { $0.hasPrefix("visitor ") }, "the batter's side in the picture: \(batting)")
+    // The crouched catcher's trunk sits below the picture of the ball at the batter.
+    let field = s.portraitContext.field
+    let catcherIndex = try #require(field.athletes.firstIndex { $0.role == .fieldCatcher })
+    let crouched = field.state(catcherIndex, snapshot: s.snapshot)
+    let catcherBody = field.frame(catcherIndex, heading: crouched.heading).world(field.depiction(catcherIndex, state: crouched).anchors.torso)
+    #expect((Cameras.crewBall(s.snapshot).project(catcherBody, viewSize: RideRig.crewSize)?.y ?? 9999) > RideRig.crewSize.y)
     let plateBall = try #require(plate.parts(.ball).first)
     #expect(abs(plateBall.points[0].x - 240) < 0.5 && abs(plateBall.points[0].y - 135) < 0.5)
     #expect(plate.backdrop == Look.dirt && plate.parts(.ball).count == 1)
     ticks(s, 15)
     #expect(s.tick == 3339 && RideRig.jumbotron(s.snapshot, parameters: s.parameters) == .crew(result: nil))
     #expect(has(s) { if case .crew(let subject) = $0 { subject == .pitcher } else { false } })
-    let him = RideRig.pitcherShot(s.snapshot, parameters: s.parameters)
-    let head = try #require(him.parts(.playerHead).first { onPicture($0) })
-    #expect(abs(head.points[0].x - 240) < 2 && head.points[0].y < 135 && head.points[0].y > 0)
+    let him = RideRig.pitcherShot(s.snapshot, context: s.portraitContext)
+    let head = him.parts(.playerHead).filter { onPicture($0) }.flatMap(\.points)
+    let xs = head.map(\.x), ys = head.map(\.y)
+    let middle = SIMD2<Float>(((xs.min() ?? 0) + (xs.max() ?? 0)) / 2, ((ys.min() ?? 0) + (ys.max() ?? 0)) / 2)
+    #expect(!head.isEmpty && abs(middle.x - 240) < 3 && middle.y < 135 && middle.y > 0)
     #expect(him.parts(.legs).contains { $0.points.allSatisfy { $0.y > 135 } } && him.backdrop == Look.dirt)
     let status = try #require(s.snapshot.ride.lastThrow)
     #expect(status.outcome == .illegalPitch && status.points == 100)
@@ -622,12 +679,35 @@ func theFanKeepsTheJumbotronWhileBaseballAndTheDrivingViewContinue() throws {
     #expect(s.tick == 3526 && RideRig.jumbotron(s.snapshot, parameters: s.parameters) == .crew(result: unanswered))
     #expect(RideRig.balkName(s.snapshot, parameters: s.parameters) == nil)
     ticks(s, 1)
-    #expect(RideRig.jumbotron(s.snapshot, parameters: s.parameters) == .pitcher)
-    #expect(RideRig.balkName(s.snapshot, parameters: s.parameters) == "ILLEGAL PITCH", "the still-current call returns after the fan hold")
+    #expect(s.tick == 3527 && RideRig.jumbotron(s.snapshot, parameters: s.parameters) == .pitcher)
+    // Chapter 08: the missed request's cross still occupies the board, so the current call stays hidden on its own clock.
+    #expect(RideRig.overlays(s.snapshot, parameters: s.parameters).result == unanswered)
+    #expect(RideRig.balkName(s.snapshot, parameters: s.parameters) == nil, "a visible result hides the call")
+    #expect(!RideRig.overlays(s.snapshot, parameters: s.parameters).badge, "and the badge: the cross alone (chapter 30)")
+    #expect(RideRig.balkCall(s.snapshot, parameters: s.parameters) == "ILLEGAL PITCH", "the hidden call is still current")
+    let returned = s.snapshot
     ticks(s, 3339 + s.parameters.ride.alarm.resultShown - 1 - s.tick)
-    #expect(s.tick == 3578 && RideRig.balkName(s.snapshot, parameters: s.parameters) == "ILLEGAL PITCH")
+    #expect(s.tick == 3578 && RideRig.overlays(s.snapshot, parameters: s.parameters).result == unanswered)
+    #expect(RideRig.balkName(s.snapshot, parameters: s.parameters) == nil && !RideRig.overlays(s.snapshot, parameters: s.parameters).badge)
+    #expect(RideRig.balkCall(s.snapshot, parameters: s.parameters) == "ILLEGAL PITCH")
     ticks(s, 1)
+    #expect(s.tick == 3579 && RideRig.balkCall(s.snapshot, parameters: s.parameters) == nil, "the call expires at 3579")
     #expect(RideRig.balkName(s.snapshot, parameters: s.parameters) == nil)
+    // A separate case: had the obstruction ended sooner, the current call returns for what is left of its clock and no longer.
+    var sooner = returned
+    sooner.ride.lastResultTick = 3300
+    let shown = (3527..<3640).filter { t in
+        sooner.tick = t
+        return RideRig.balkName(sooner, parameters: s.parameters) == "ILLEGAL PITCH"
+    }
+    #expect(shown == Array(3540...3578), "clear from 3540, gone at 3579")
+    // Revision 3, chapter 30: once clear, the home badge returns beside the call, and stays when the call expires.
+    sooner.tick = 3539
+    #expect(!RideRig.overlays(sooner, parameters: s.parameters).badge)
+    sooner.tick = 3540
+    #expect(RideRig.overlays(sooner, parameters: s.parameters) == RideRig.BoardOverlays(result: nil, caption: "ILLEGAL PITCH", badge: true))
+    sooner.tick = 3579
+    #expect(RideRig.overlays(sooner, parameters: s.parameters) == RideRig.BoardOverlays(result: nil, caption: nil, badge: true))
     ticks(s, 3608 - s.tick)
     #expect(RideRig.jumbotron(s.snapshot, parameters: s.parameters) == .pitcher)
     ticks(s, 1)
@@ -638,7 +718,7 @@ func theFanKeepsTheJumbotronWhileBaseballAndTheDrivingViewContinue() throws {
     let w = session()
     var wild = StadiumScript.PitcherHand(.wild)
     playPitcher(w, &wild) { has($0) { if case .fielded = $0 { true } else { false } } }
-    let settled = RideRig.ballShot(w.snapshot, figures: w.game.figures, parameters: w.parameters)
+    let settled = RideRig.ballShot(w.snapshot, context: w.portraitContext)
     #expect(settled.parts(.ball).count == 1 && RideRig.jumbotron(w.snapshot, parameters: w.parameters) == .ball)
     if RideRig.standsRow(w.snapshot.ride.pitcher.ball.pos, parameters: w.parameters) != nil {
         #expect(!settled.parts(.torso).isEmpty && settled.backdrop != Look.field && settled.backdrop != Look.dirt)
@@ -780,8 +860,11 @@ func theJumbotronCutsAboutTheInfieldWhileNothingElseIsOn() throws {
     }
     #expect(Cameras.crewInfield(.mound, parameters: p) == Cameras.crewPitcher(parameters: p), "the pitcher framed as while every camera is on him")
     let onPicture = { (piece: RideRig.CrewShot.Piece) in piece.points.contains { $0.x >= 0 && $0.x <= 480 && $0.y >= 0 && $0.y <= 270 } }
-    func shirts(_ shot: RideRig.CrewShot, _ paint: Paint, _ x: ClosedRange<Float> = 0...480) -> Bool {
-        shot.parts(.player).contains { $0.paint == paint && onPicture($0) && x.contains($0.points.map(\.x).reduce(0, +) / 4) }
+    // Players by team and role, never by shirt colour (chapter 33): defense is the home side, offense the visitor.
+    let field = s.portraitContext.field
+    let home = "home", visitor = "visitor"
+    func shows(_ shot: RideRig.CrewShot, _ team: String, _ x: ClosedRange<Float> = 0...480) -> Bool {
+        players(shot, field: field, x: x).contains { $0.hasPrefix(team + " ") }
     }
     func at(_ t: Int) -> StadiumSnapshot {
         while s.snapshot.tick < t { s.advance() }
@@ -790,22 +873,24 @@ func theJumbotronCutsAboutTheInfieldWhileNothingElseIsOn() throws {
     let mound = at(100)
     let runners = mound.ride.pitcher.runners
     #expect(runners.contains(.first) && !runners.contains(.second) && runners.contains(.third))
-    let pitcher = RideRig.infieldShot(mound, parameters: p)
-    #expect(RideRig.infieldCut(at: mound.tick) == .mound && pitcher.backdrop == Look.dirt && shirts(pitcher, Look.teal))
-    #expect(pitcher.parts(.playerHead).contains { onPicture($0) && abs(($0.points.first?.x ?? 0) - 240) < 10 }, "the pitcher in the middle")
-    let plate = RideRig.infieldShot(at(300), parameters: p)
-    #expect(RideRig.infieldCut(at: 300) == .plate && shirts(plate, Look.red) && shirts(plate, Look.white), "the catcher and the batter")
+    let pitcher = RideRig.infieldShot(mound, context: s.portraitContext)
+    #expect(RideRig.infieldCut(at: mound.tick) == .mound && pitcher.backdrop == Look.dirt && shows(pitcher, home))
+    #expect(pitcher.parts(.playerHead).contains { head in
+        onPicture(head) && abs(head.points.map(\.x).reduce(0, +) / Float(max(1, head.points.count)) - 240) < 10
+    }, "the pitcher in the middle")
+    let plate = RideRig.infieldShot(at(300), context: s.portraitContext)
+    #expect(RideRig.infieldCut(at: 300) == .plate && shows(plate, home) && shows(plate, visitor), "the catcher and the batter")
     let board = at(600)
     #expect(RideRig.jumbotron(board, parameters: p) == .board && RideRig.infieldCut(at: 600) == .first)
-    let first = RideRig.infieldShot(board, parameters: p)
-    #expect(shirts(first, Look.teal) && shirts(first, Look.white) && first.backdrop == Look.dirt, "the first baseman and the runner")
-    let second = RideRig.infieldShot(at(800), parameters: p)
-    #expect(RideRig.infieldCut(at: 800) == .second && shirts(second, Look.teal, 0...120) && shirts(second, Look.teal, 360...480))
-    #expect(!shirts(second, Look.white), "nobody on second")
+    let first = RideRig.infieldShot(board, context: s.portraitContext)
+    #expect(shows(first, home) && shows(first, visitor) && first.backdrop == Look.dirt, "the first baseman and the runner")
+    let second = RideRig.infieldShot(at(800), context: s.portraitContext)
+    #expect(RideRig.infieldCut(at: 800) == .second && shows(second, home, 0...120) && shows(second, home, 360...480))
+    #expect(!shows(second, visitor), "nobody on second")
     let result = at(1100)
     if case .result = RideRig.jumbotron(result, parameters: p) {} else { Issue.record("the result's while at 1,100") }
-    let third = RideRig.infieldShot(result, parameters: p)
-    #expect(RideRig.infieldCut(at: 1100) == .third && shirts(third, Look.teal) && shirts(third, Look.white), "the third baseman and the runner")
+    let third = RideRig.infieldShot(result, context: s.portraitContext)
+    #expect(RideRig.infieldCut(at: 1100) == .third && shows(third, home) && shows(third, visitor), "the third baseman and the runner")
 }
 
 @Test

@@ -1,0 +1,11 @@
+{
+  "generator": "audio",
+  "parameters": {
+    "cue": "request",
+    "length": 0.25,
+    "level": 0.6,
+    "pitch": 76,
+    "voice": "chime"
+  },
+  "style": "rounded"
+}

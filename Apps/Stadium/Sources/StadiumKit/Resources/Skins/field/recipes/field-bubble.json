@@ -1,0 +1,29 @@
+{
+  "generator": "ride",
+  "parameters": {
+    "colors": {
+      "held": [
+        0.96,
+        0.72,
+        0.16
+      ],
+      "locked": [
+        0.82,
+        0.22,
+        0.2
+      ],
+      "rim": [
+        0.97,
+        0.97,
+        0.95
+      ],
+      "used": [
+        0.55,
+        0.55,
+        0.57
+      ]
+    },
+    "part": "bubble"
+  },
+  "style": "rounded"
+}

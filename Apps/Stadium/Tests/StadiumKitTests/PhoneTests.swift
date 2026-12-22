@@ -13,7 +13,8 @@ import JSONViewKit
 
 @MainActor
 private func session() -> StadiumSession {
-    let s = StadiumSession()
+    let s = StadiumSession(skin: SkinLibrary.defaultID)
+    s.preferences = nil
     s.audioOutput = .off
     s.stop()
     s.reset(to: .stadium)
@@ -151,8 +152,10 @@ func theInterludeFliesTheViewIntoHisEyesAndBackWithoutACut() throws {
     #expect((eyes.project(RideRig.phoneInHand(bowed).phone, viewSize: size)?.y ?? 9999) > 844)
     step(to: 4055)
     #expect(s.snapshot.ride.interlude.on?.isBrowsing == true && s.camera == eyes)
-    let shot = try #require(RideRig.liveShot(s.snapshot, figures: s.game.figures, parameters: p, flight: s.lastFlight))
-    #expect(shot.parts(.phone).count >= 1 && shot.parts(.head).count == 1 && !shot.parts(.torso).isEmpty && shot.parts(.hand).count == 1)
+    let shot = try #require(s.liveShot())
+    // The same person as in the stands: one head, both hands on the phone, the phone's screen toward his face. Each Field
+    // hand is drawn as its palm, the fingers in the palm's contour, and its own thumb (chapter 23).
+    #expect(shot.parts(.phone).count >= 1 && shot.parts(.head).count == 1 && !shot.parts(.torso).isEmpty && shot.parts(.hand).count == 4)
     #expect(RideRig.onHisPhone(s.snapshot, figure: 153) && !RideRig.onHisPhone(s.snapshot, figure: 152))
     step(to: 4414)
     s.phoneDone()

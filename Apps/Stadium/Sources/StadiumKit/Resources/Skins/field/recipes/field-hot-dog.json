@@ -1,0 +1,50 @@
+{
+  "generator": "prop",
+  "parameters": {
+    "colors": {
+      "bun": [
+        0.839,
+        0.624,
+        0.333
+      ],
+      "bunCut": [
+        0.945,
+        0.851,
+        0.651
+      ],
+      "filling": [
+        0.553,
+        0.227,
+        0.145
+      ],
+      "ketchup": [
+        0.612,
+        0.118,
+        0.082
+      ],
+      "mustard": [
+        0.949,
+        0.757,
+        0.18
+      ],
+      "sausage": [
+        0.553,
+        0.227,
+        0.145
+      ],
+      "sausageTip": [
+        0.353,
+        0.133,
+        0.086
+      ],
+      "stripe": [
+        0.949,
+        0.757,
+        0.18
+      ]
+    },
+    "part": "hotDog",
+    "pattern": "constructed"
+  },
+  "style": "rounded"
+}

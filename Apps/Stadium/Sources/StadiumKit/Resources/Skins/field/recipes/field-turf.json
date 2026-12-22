@@ -1,0 +1,28 @@
+{
+  "generator": "surface",
+  "parameters": {
+    "colors": {
+      "pile": [
+        0.302,
+        0.573,
+        0.416
+      ],
+      "pileJoint": [
+        0.275,
+        0.529,
+        0.373
+      ],
+      "pileTurned": [
+        0.337,
+        0.6,
+        0.439
+      ]
+    },
+    "part": "turf",
+    "pattern": "constructed",
+    "size": {
+      "turf.band": 4.6
+    }
+  },
+  "style": "rounded"
+}

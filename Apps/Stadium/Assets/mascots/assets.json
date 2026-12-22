@@ -1,0 +1,23 @@
+{
+  "assets": {
+    "flame": {
+      "bytes": 44952,
+      "file": "flame.glb",
+      "frame": "flame",
+      "sha256": "24f828a3b5266261d34e60abef537eb39657671896efe9d76d7acc81b5484ad6",
+      "triangles": 528,
+      "vertices": 1584
+    },
+    "whaley": {
+      "bytes": 386972,
+      "file": "whaley.glb",
+      "frame": "whaley",
+      "sha256": "92d0c3793dbd4e57b5279899020b975fc82c25502beb1eed4340b64419de81a3",
+      "triangles": 20155,
+      "vertices": 10617
+    }
+  },
+  "construction": "StadiumKit's FlameMascot and WhaleyMascot, ported to C (stadium/mascots.h)",
+  "generator": "Stadium engine stadium-bake (stadium-glb-6)",
+  "profile": "stadium-glb-6"
+}

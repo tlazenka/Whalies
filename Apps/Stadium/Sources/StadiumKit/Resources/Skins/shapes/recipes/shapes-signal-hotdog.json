@@ -1,0 +1,19 @@
+{
+  "generator": "signal",
+  "parameters": {
+    "colors": {
+      "bun": [
+        0.95,
+        0.68,
+        0.25
+      ],
+      "filling": [
+        0.72,
+        0.18,
+        0.12
+      ]
+    },
+    "part": "hotDog"
+  },
+  "style": "stacked"
+}

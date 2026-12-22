@@ -1,0 +1,20 @@
+{
+  "generator": "venue",
+  "parameters": {
+    "colors": {
+      "banner": [
+        0.46,
+        0.3,
+        0.86
+      ],
+      "lettering": [
+        0.96,
+        0.96,
+        0.98
+      ]
+    },
+    "part": "identity",
+    "text": "SHAPE YARD"
+  },
+  "style": "stacked"
+}

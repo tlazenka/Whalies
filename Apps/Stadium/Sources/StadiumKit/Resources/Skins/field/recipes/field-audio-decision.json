@@ -1,0 +1,11 @@
+{
+  "generator": "audio",
+  "parameters": {
+    "cue": "decision",
+    "length": 0.5,
+    "level": 0.6,
+    "pitch": 69,
+    "voice": "chord"
+  },
+  "style": "rounded"
+}

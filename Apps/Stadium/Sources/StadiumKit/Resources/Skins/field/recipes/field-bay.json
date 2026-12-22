@@ -1,0 +1,15 @@
+{
+  "generator": "venue",
+  "parameters": {
+    "colors": {
+      "landing": [
+        0.706,
+        0.702,
+        0.627
+      ]
+    },
+    "part": "accessibleBay",
+    "pattern": "constructed"
+  },
+  "style": "rounded"
+}

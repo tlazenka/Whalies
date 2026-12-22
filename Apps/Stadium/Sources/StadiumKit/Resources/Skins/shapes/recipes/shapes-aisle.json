@@ -1,0 +1,19 @@
+{
+  "generator": "venue",
+  "parameters": {
+    "colors": {
+      "edge": [
+        0.98,
+        0.44,
+        0.36
+      ],
+      "step": [
+        0.96,
+        0.96,
+        0.98
+      ]
+    },
+    "part": "aisle"
+  },
+  "style": "stacked"
+}

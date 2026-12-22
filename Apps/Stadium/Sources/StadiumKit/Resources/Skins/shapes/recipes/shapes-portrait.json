@@ -1,0 +1,8 @@
+{
+  "generator": "portrait",
+  "parameters": {
+    "light": 0.9,
+    "outline": 2
+  },
+  "style": "stacked"
+}

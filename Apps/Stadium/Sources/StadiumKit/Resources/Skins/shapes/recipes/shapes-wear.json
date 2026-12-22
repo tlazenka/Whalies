@@ -1,0 +1,14 @@
+{
+  "generator": "effect",
+  "parameters": {
+    "colors": {
+      "worn": [
+        0.5,
+        0.45,
+        0.25
+      ]
+    },
+    "part": "wear"
+  },
+  "style": "stacked"
+}

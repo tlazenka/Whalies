@@ -1,0 +1,19 @@
+{
+  "generator": "venue",
+  "parameters": {
+    "colors": {
+      "rail": [
+        0.333,
+        0.439,
+        0.478
+      ]
+    },
+    "part": "aisle",
+    "pattern": "constructed",
+    "size": {
+      "aisle.every": 8,
+      "aisle.half": 0.8
+    }
+  },
+  "style": "rounded"
+}

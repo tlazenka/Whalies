@@ -1,0 +1,80 @@
+{
+  "generator": "figure",
+  "parameters": {
+    "anchors": {
+      "aboveCrown": "thought",
+      "crownTop": "crown",
+      "eyeLine": "gaze",
+      "faceFront": "face",
+      "leftPalm": "leftGrip",
+      "leftSole": "leftFoot",
+      "rightPalm": "rightGrip",
+      "rightSole": "rightFoot",
+      "seatContact": "seat",
+      "shirtFront": "torso",
+      "skull": "head"
+    },
+    "build": {
+      "chest": 0.62,
+      "depth": 0.93,
+      "foot": 0.13,
+      "forearm": 0.62,
+      "head": 0.35,
+      "hips": 0.66,
+      "lean": 0.03,
+      "limb": 0.13,
+      "neck": 0.12,
+      "shin": 0.72,
+      "shoulders": 1.22,
+      "thigh": 0.74,
+      "torso": 1.1,
+      "upperArm": 0.66,
+      "width": 0.84
+    },
+    "look": {
+      "accent": [
+        0.96,
+        0.72,
+        0.16
+      ],
+      "accessory": "none",
+      "hair": [
+        0.1,
+        0.09,
+        0.09
+      ],
+      "hairStyle": "long",
+      "legwear": "trousers",
+      "lower": [
+        0.16,
+        0.2,
+        0.36
+      ],
+      "pattern": "stripe",
+      "shirt": [
+        0.12,
+        0.6,
+        0.62
+      ],
+      "shoes": [
+        0.82,
+        0.22,
+        0.2
+      ],
+      "skin": [
+        0.47,
+        0.31,
+        0.21
+      ],
+      "sleeves": "short"
+    },
+    "poses": {
+      "ask": "request",
+      "catch": "receiving",
+      "flinch": "struck",
+      "scroll": "phone",
+      "sit": "seated"
+    }
+  },
+  "style": "rounded"
+}

@@ -1,0 +1,19 @@
+{
+  "generator": "venue",
+  "parameters": {
+    "colors": {
+      "lawn": [
+        0.3,
+        0.6,
+        0.35
+      ],
+      "seat": [
+        0.58,
+        0.82,
+        0.22
+      ]
+    },
+    "part": "garden"
+  },
+  "style": "stacked"
+}

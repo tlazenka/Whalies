@@ -1,0 +1,14 @@
+{
+  "generator": "prop",
+  "parameters": {
+    "colors": {
+      "wood": [
+        0.86,
+        0.7,
+        0.45
+      ]
+    },
+    "part": "bat"
+  },
+  "style": "stacked"
+}

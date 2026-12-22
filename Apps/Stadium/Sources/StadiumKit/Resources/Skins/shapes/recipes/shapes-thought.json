@@ -1,0 +1,19 @@
+{
+  "generator": "signal",
+  "parameters": {
+    "colors": {
+      "fill": [
+        0.96,
+        0.96,
+        0.98
+      ],
+      "ink": [
+        0.08,
+        0.1,
+        0.22
+      ]
+    },
+    "part": "thought"
+  },
+  "style": "stacked"
+}

@@ -7,6 +7,7 @@ import simd
 #if canImport(AVFAudio)
 import AVFAudio
 #endif
+import StadiumGame
 
 enum AudioOutput: String, CaseIterable, Identifiable {
     case headphones = "Headphones"
@@ -28,6 +29,33 @@ enum Groove {
     ]
     static func rate(bpm: Double) -> Float { Float(min(4, max(0.25, bpm / tempo))) }
     static func segment(beat: Int64) -> Int { Int(((beat % 8) + 8) % 8) }
+}
+
+extension StadiumAudio {
+    /// One tick's cues from the ride's events, in their order (chapter 08's sound table). A bubble the native game popped
+    /// is left to its host, which already plays that pop; every other pop is the ride's own (chapter 32).
+    static func cues(_ events: [RideEvent], native: [WhaleyEvent]) -> [Cue] {
+        let nativePops = Set(native.compactMap { event -> Int? in
+            if case .bubbleContact(let id, _, true, _) = event { return id }
+            return nil
+        })
+        return events.compactMap { e -> Cue? in
+            switch e {
+            case .bubble: .bloop
+            case .grabbed: .swell
+            case .popped(let id): nativePops.contains(id) ? nil : .pop
+            case .hop(_, _, let onBeat): onBeat ? .boingOnBeat : .boing
+            case .locked: .lock
+            case .fired(let item, _, _, _): item == .hotDog ? .hotDog : (item == .bun ? .bun : .mustard)
+            case .result(let result): result.success ? .cheer : .groan
+            case .captured: .lock
+            case .thrown(let how, _, _): how == .thrown ? .hotDog : .pop
+            case .fielded: .bloop
+            case .balk: .cheer
+            default: nil
+            }
+        }
+    }
 }
 
 #if canImport(AVFAudio)
@@ -55,6 +83,17 @@ final class StadiumAudio {
         didSet {
             if output == .off { silence() }
             for p in Array(beepers.values) { p.renderingAlgorithm = algorithm }
+        }
+    }
+
+    /// The active package's palette; changing it rebuilds the cue buffers, never queues a cue.
+    var palette: AudioPalette = .baseline {
+        didSet {
+            guard palette != oldValue, started else { return }
+            // Continuous layers pick up the new buffers at their next beat or level step; nothing is replayed.
+            beepBuffer = Self.beep(format: format, palette: palette)
+            grooveBeats = Self.groove(format: format, palette: palette)
+            for cue in Cue.allCases { cueBuffers[cue] = Self.cue(cue, format: format, palette: palette) }
         }
     }
 
@@ -112,10 +151,10 @@ final class StadiumAudio {
         environment.reverbParameters.enable = true
         environment.reverbParameters.loadFactoryReverbPreset(.largeHall)
         environment.reverbParameters.level = -18
-        beepBuffer = Self.beep(format: format)
+        beepBuffer = Self.beep(format: format, palette: palette)
         crowdBuffer = Self.crowd(format: format)
-        grooveBeats = Self.groove(format: format)
-        for cue in Cue.allCases { cueBuffers[cue] = Self.cue(cue, format: format) }
+        grooveBeats = Self.groove(format: format, palette: palette)
+        for cue in Cue.allCases { cueBuffers[cue] = Self.cue(cue, format: format, palette: palette) }
         do {
             try engine.start()
             started = true
@@ -155,7 +194,8 @@ final class StadiumAudio {
     func update(listener: SIMD3<Float>, facing: SIMD3<Float>, crowd: Float) {
         guard output != .off, startIfNeeded() else { return }
         face(listener, facing)
-        crowdPlayer.volume += max(-0.05, min(0.05, max(0, min(1, crowd)) * 0.55 - crowdPlayer.volume))
+        let bed = Float(palette.level(.audioCrowd))
+        crowdPlayer.volume += max(-0.05, min(0.05, max(0, min(1, crowd)) * 0.55 * bed - crowdPlayer.volume))
     }
 
     func beeps(listener: SIMD3<Float>, facing: SIMD3<Float>, beeping: [(figure: Int, position: SIMD3<Float>)]) {
@@ -214,13 +254,14 @@ final class StadiumAudio {
         return Double(noise >> 8) / Double(1 << 24) * 2 - 1
     }
 
-    static func beep(format: AVAudioFormat) -> AVAudioPCMBuffer? {
-        make(format, seconds: 1.0) { t, _ in
+    static func beep(format: AVAudioFormat, palette: AudioPalette = .baseline) -> AVAudioPCMBuffer? {
+        let hz = 2400 * palette.ratio(.audioRequest), level = 0.32 * palette.level(.audioRequest)
+        return make(format, seconds: 1.0) { t, _ in
             let on = (t < 0.12) || (t >= 0.2 && t < 0.32)
             guard on else { return 0 }
             let k = t < 0.12 ? t : t - 0.2
             let amp = min(1, k / 0.005) * min(1, (0.12 - k) / 0.01)
-            return amp * (sin(2 * Double.pi * 2400 * t) >= 0 ? 0.32 : -0.32)
+            return amp * (sin(2 * Double.pi * hz * t) >= 0 ? level : -level)
         }
     }
 
@@ -234,8 +275,9 @@ final class StadiumAudio {
     }
 
     // Render twice and slice the second pass so notes ring across the loop boundary.
-    static func groove(format: AVAudioFormat) -> [AVAudioPCMBuffer] {
+    static func groove(format: AVAudioFormat, palette: AudioPalette = .baseline) -> [AVAudioPCMBuffer] {
         let rate = format.sampleRate
+        let pitch = palette.ratio(.audioBeat), gain = palette.level(.audioBeat)
         let step = 60 / Groove.tempo / 4
         let bars = step * Double(Groove.steps)
         guard let whole = make(format, seconds: bars * 2, { t, noise in
@@ -261,11 +303,14 @@ final class StadiumAudio {
                 if dt < 0 { dt += bars }
                 guard dt < length + 0.08 else { continue }
                 let release = dt < length ? 1 : exp(-(dt - length) / 0.025)
-                let hz = note.hz * (1 + 0.06 * exp(-dt / 0.03))
-                let phase = 2 * Double.pi * hz * dt
-                v += (sin(phase) + 0.35 * sin(2 * phase) + 0.12 * sin(3 * phase)) * min(1, dt / 0.006) * (0.55 + 0.45 * exp(-dt / 0.18)) * release * 0.55
+                let hz = note.hz * pitch * (1 + 0.06 * exp(-dt / 0.03))
+                let body = palette.tone(hz * dt, role: .audioBeat) { cycles in
+                    let phase = 2 * Double.pi * cycles
+                    return sin(phase) + 0.35 * sin(2 * phase) + 0.12 * sin(3 * phase)
+                }
+                v += body * min(1, dt / 0.006) * (0.55 + 0.45 * exp(-dt / 0.18)) * release * 0.55
             }
-            return max(-1, min(1, v * 0.8))
+            return max(-1, min(1, v * 0.8 * gain))
         }), let source = whole.floatChannelData?[0] else { return [] }
         let beat = AVAudioFrameCount(rate * step * 4)
         var out: [AVAudioPCMBuffer] = []
@@ -280,57 +325,76 @@ final class StadiumAudio {
     }
 
     private static func glide(_ format: AVAudioFormat, seconds: Double, from f0: Double, to f1: Double, level: Double,
+                              palette: AudioPalette = .baseline, role: SkinRole = .audioActivity,
                               envelope: @escaping (Double) -> Double) -> AVAudioPCMBuffer? {
         var phase = 0.0
         let rate = format.sampleRate
+        let ratio = palette.ratio(role), gain = level * palette.level(role)
         return make(format, seconds: seconds) { t, _ in
             let k = t / seconds
-            phase += (f0 + (f1 - f0) * k) / rate
+            phase += (f0 + (f1 - f0) * k) * ratio / rate
             phase -= phase.rounded(.down)
-            return envelope(t) * level * (sin(2 * Double.pi * phase) + 0.2 * sin(4 * Double.pi * phase))
+            return envelope(t) * gain * palette.tone(phase, role: role) { c in sin(2 * Double.pi * c) + 0.2 * sin(4 * Double.pi * c) }
         }
     }
 
-    static func cue(_ cue: Cue, format: AVAudioFormat) -> AVAudioPCMBuffer? {
+    /// Each cue keeps its event and shape; the palette sets its voice, pitch and level by audio role.
+    static func cue(_ cue: Cue, format: AVAudioFormat, palette: AudioPalette = .baseline) -> AVAudioPCMBuffer? {
+        // Bubble and lock cues are activity, contacts and arriving items are contact, calls are decision, and the
+        // on-beat chime is beat; the request beep and crowd bed take their own roles elsewhere.
+        let contact = palette.ratio(.audioContact), touch = palette.level(.audioContact)
+        let activity = palette.ratio(.audioActivity), busy = palette.level(.audioActivity)
+        let beat = palette.ratio(.audioBeat), accent = palette.level(.audioBeat)
         switch cue {
         case .bloop:
-            return glide(format, seconds: 0.18, from: 300, to: 900, level: 0.35) { t in min(1, t / 0.01) * exp(-t / 0.08) }
+            return glide(format, seconds: 0.18, from: 300, to: 900, level: 0.35, palette: palette) { t in min(1, t / 0.01) * exp(-t / 0.08) }
         case .swell:
-            return glide(format, seconds: 0.12, from: 500, to: 700, level: 0.25) { t in min(1, t / 0.06) * min(1, (0.12 - t) / 0.03) }
+            return glide(format, seconds: 0.12, from: 500, to: 700, level: 0.25, palette: palette) { t in min(1, t / 0.06) * min(1, (0.12 - t) / 0.03) }
         case .pop:
-            return make(format, seconds: 0.08) { t, noise in min(1, t / 0.002) * exp(-t / 0.015) * (0.6 * white(&noise) + 0.4 * sin(2 * Double.pi * 1400 * t)) * 0.7 }
+            return make(format, seconds: 0.08) { t, noise in
+                min(1, t / 0.002) * exp(-t / 0.015) * (0.6 * white(&noise) + 0.4 * sin(2 * Double.pi * 1400 * activity * t)) * 0.7 * busy
+            }
         case .boing, .boingOnBeat:
             let chime = cue == .boingOnBeat
             return make(format, seconds: 0.35) { t, _ in
                 let wobble = 1 + 0.25 * sin(2 * Double.pi * 14 * t) * exp(-t / 0.12)
-                var v = sin(2 * Double.pi * 150 * wobble * t) * min(1, t / 0.004) * exp(-t / 0.12) * 0.45
-                if chime { v += sin(2 * Double.pi * 1568 * t) * min(1, t / 0.002) * exp(-t / 0.09) * 0.18 }
+                let body = palette.tone(150 * contact * wobble * t, role: .audioContact) { sin(2 * Double.pi * $0) }
+                var v = body * min(1, t / 0.004) * exp(-t / 0.12) * 0.45 * touch
+                if chime {
+                    let ring = palette.tone(1568 * beat * t, role: .audioBeat) { sin(2 * Double.pi * $0) }
+                    v += ring * min(1, t / 0.002) * exp(-t / 0.09) * 0.18 * accent
+                }
                 return v
             }
         case .lock:
-            return glide(format, seconds: 0.14, from: 900, to: 1800, level: 0.22) { t in min(1, t / 0.004) * min(1, (0.14 - t) / 0.04) }
+            return glide(format, seconds: 0.14, from: 900, to: 1800, level: 0.22, palette: palette) { t in min(1, t / 0.004) * min(1, (0.14 - t) / 0.04) }
         case .hotDog:
-            return glide(format, seconds: 0.25, from: 140, to: 50, level: 0.8) { t in min(1, t / 0.004) * exp(-t / 0.07) }
+            return glide(format, seconds: 0.25, from: 140, to: 50, level: 0.8, palette: palette, role: .audioContact) { t in min(1, t / 0.004) * exp(-t / 0.07) }
         case .bun:
             var low = 0.0
             return make(format, seconds: 0.22) { t, noise in
                 low += (white(&noise) - low) * 0.05
-                return min(1, t / 0.01) * exp(-t / 0.06) * low * 2.2
+                return min(1, t / 0.01) * exp(-t / 0.06) * low * 2.2 * touch
             }
         case .mustard:
             var low = 0.0
             return make(format, seconds: 0.3) { t, noise in
                 low += (white(&noise) - low) * (0.1 + 1.5 * t)
-                return min(1, t / 0.01) * min(1, (0.3 - t) / 0.08) * low * 0.9
+                return min(1, t / 0.01) * min(1, (0.3 - t) / 0.08) * low * 0.9 * touch
             }
         case .cheer:
+            let decision = palette.ratio(.audioDecision), gain = palette.level(.audioDecision)
             return make(format, seconds: 0.9) { t, _ in
                 let env = min(1, t / 0.02) * min(1, (0.9 - t) / 0.3)
-                let chord = [523.25, 659.25, 783.99].reduce(0.0) { $0 + sin(2 * Double.pi * $1 * t) }
-                return env * chord * 0.15
+                let chord = [523.25, 659.25, 783.99].reduce(0.0) { sum, hz in
+                    sum + palette.tone(hz * decision * t, role: .audioDecision) { sin(2 * Double.pi * $0) }
+                }
+                return env * chord * 0.15 * gain
             }
         case .groan:
-            return glide(format, seconds: 0.7, from: 330, to: 180, level: 0.3) { t in min(1, t / 0.03) * min(1, (0.7 - t) / 0.25) }
+            return glide(format, seconds: 0.7, from: 330, to: 180, level: 0.3, palette: palette, role: .audioDecision) { t in
+                min(1, t / 0.03) * min(1, (0.7 - t) / 0.25)
+            }
         }
     }
 }
@@ -339,6 +403,7 @@ final class StadiumAudio {
     enum Cue: CaseIterable { case bloop, swell, pop, boing, boingOnBeat, lock, hotDog, bun, mustard, cheer, groan }
 
     var output: AudioOutput = .headphones
+    var palette: AudioPalette = .baseline
 
     func update(listener: SIMD3<Float>, facing: SIMD3<Float>, crowd: Float) {}
     func beeps(listener: SIMD3<Float>, facing: SIMD3<Float>, beeping: [(figure: Int, position: SIMD3<Float>)]) {}

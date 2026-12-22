@@ -1,0 +1,2 @@
+# Golden frames (stadium-frames): compared pixel by pixel, so no checkout may convert them.
+*.png binary

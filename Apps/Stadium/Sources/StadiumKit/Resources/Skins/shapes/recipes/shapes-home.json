@@ -1,0 +1,27 @@
+{
+  "generator": "team",
+  "parameters": {
+    "colors": {
+      "primary": [
+        0.98,
+        0.44,
+        0.36
+      ],
+      "secondary": [
+        0.96,
+        0.96,
+        0.98
+      ],
+      "trim": [
+        0.08,
+        0.1,
+        0.22
+      ]
+    },
+    "name": "Squares",
+    "pattern": "chevrons",
+    "short": "SQ",
+    "side": "home"
+  },
+  "style": "stacked"
+}

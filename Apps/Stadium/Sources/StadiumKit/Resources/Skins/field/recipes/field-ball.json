@@ -1,0 +1,25 @@
+{
+  "generator": "prop",
+  "parameters": {
+    "colors": {
+      "ball": [
+        0.965,
+        0.937,
+        0.843
+      ],
+      "leather": [
+        0.965,
+        0.937,
+        0.843
+      ],
+      "seam": [
+        0.627,
+        0.282,
+        0.18
+      ]
+    },
+    "part": "ball",
+    "pattern": "constructed"
+  },
+  "style": "rounded"
+}

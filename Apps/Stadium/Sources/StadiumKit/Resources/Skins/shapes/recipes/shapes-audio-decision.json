@@ -1,0 +1,11 @@
+{
+  "generator": "audio",
+  "parameters": {
+    "cue": "decision",
+    "length": 0.45,
+    "level": 0.55,
+    "pitch": 67,
+    "voice": "square"
+  },
+  "style": "stacked"
+}

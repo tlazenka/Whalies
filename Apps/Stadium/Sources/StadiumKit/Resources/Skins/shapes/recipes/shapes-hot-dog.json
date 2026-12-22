@@ -1,0 +1,24 @@
+{
+  "generator": "prop",
+  "parameters": {
+    "colors": {
+      "bun": [
+        0.98,
+        0.72,
+        0.3
+      ],
+      "filling": [
+        0.8,
+        0.2,
+        0.14
+      ],
+      "stripe": [
+        0.98,
+        0.7,
+        0.1
+      ]
+    },
+    "part": "hotDog"
+  },
+  "style": "stacked"
+}

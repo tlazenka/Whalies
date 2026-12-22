@@ -119,7 +119,21 @@ extension RideRig {
 
     /// Projected pieces in painter's order, farthest first.
     struct CrewShot: Equatable {
-        enum Part: Equatable { case torso, head, hand, doll, glow, dollHead, thoughtBubble, thoughtSymbol, hotDog, ball, player, playerHead, cap, legs, phone }
+        enum Part: Equatable {
+            case torso, head, hand, doll, glow, dollHead, thoughtBubble, thoughtSymbol, hotDog, ball, player, playerHead, cap, legs, phone
+            case pupil, mouth, accessory, limb, mark, seat, badge, neighbour, neighbourFace, wear
+            /// A link of a constructed chain (a seam, a ribbon, a sausage): shaded like its neighbours, without an outline,
+            /// so the chain reads as one form.
+            case trace
+
+            /// Flat parts draw without shading or an outline.
+            var isFlat: Bool {
+                switch self {
+                case .thoughtBubble, .thoughtSymbol, .pupil, .mouth, .mark, .badge, .neighbourFace, .wear: true
+                default: false
+                }
+            }
+        }
 
         struct Piece: Equatable {
             var part: Part
@@ -128,74 +142,18 @@ extension RideRig {
             var paint: Paint
             var light: Double
             var depth: Float
+            /// The field participant (a FieldCast index) a piece of field coverage belongs to. Drawing ignores it; checks
+            /// count players by team and role with it, the same in either package, never by shirt colour (chapter 33).
+            var athlete: Int? = nil
         }
 
         var backdrop: Paint
         var pieces: [Piece]
+        /// Outline weight for shaded pieces, from the package's close-up treatment.
+        var outline: Float = 1
 
         func parts(_ part: Part) -> [Piece] { pieces.filter { $0.part == part } }
     }
 
     static let crewSize = SIMD2<Float>(480, 270)
-
-    static func crewShot(_ s: StadiumSnapshot, figures: [Figure], seats: Int, garden: (Int) -> Bool,
-                         flight: (tick: Int, from: SIMD3<Float>, to: SIMD3<Float>, item: Item)?) -> CrewShot? {
-        guard let inc = crewDoll(s), let p = dollFanPose(s, inc, figures: figures),
-              let cam = Cameras.crew(s, figures: figures) else { return nil }
-        let size = crewSize
-        let tanHalf = Float(tan(Double(cam.fieldOfViewDegrees) * Double.pi / 360))
-        var pieces: [CrewShot.Piece] = []
-
-        func box(_ part: CrewShot.Part, at c: SIMD3<Float>, axes a: (x: SIMD3<Float>, y: SIMD3<Float>, z: SIMD3<Float>),
-                 half h: SIMD3<Float>, paint: Paint, bias: Float = 0) {
-            let x = a.x * h.x, y = a.y * h.y, z = a.z * h.z
-            for (out, u, v) in [(x, y, z), (-x, y, z), (y, x, z), (-y, x, z), (z, x, y), (-z, x, y)] {
-                let mid = c + out, n = simd_normalize(out)
-                guard simd_dot(n, cam.position - mid) > 0 else { continue }
-                let onPicture = [mid + u + v, mid - u + v, mid - u - v, mid + u - v].compactMap { cam.project($0, viewSize: size) }
-                guard onPicture.count == 4 else { continue }
-                pieces.append(CrewShot.Piece(part: part, points: onPicture, radius: 0, paint: paint,
-                                             light: Look.light(n, toward: cam.position - mid), depth: simd_length(mid - cam.position) - bias))
-            }
-        }
-        // Sort discs by their near surface, unless a layer supplies its own depth.
-        func ball(_ part: CrewShot.Part, at c: SIMD3<Float>, radius r: Float, paint: Paint, depth: Float? = nil) {
-            let ahead = simd_dot(c - cam.position, cam.forward)
-            guard ahead > 0.05, let q = cam.project(c, viewSize: size) else { return }
-            pieces.append(CrewShot.Piece(part: part, points: [q], radius: r * size.y / 2 / (ahead * tanHalf), paint: paint, light: 1,
-                                         depth: depth ?? simd_length(c - cam.position) - r))
-        }
-
-        let up = SIMD3<Float>(0, 1, 0), level = (x: p.side, y: up, z: -p.forward)
-        box(.torso, at: p.torso, axes: p.torsoAxes, half: Look.torso / 2, paint: Look.shirt(inc.figure))
-        ball(.head, at: p.head, radius: Look.head, paint: Look.skin)
-        if let hand = p.hand { ball(.hand, at: hand, radius: Look.hand, paint: Look.skin) }
-        if s.crowd.states[inc.figure] != .catching {
-            let d = dollPose(p, tick: s.tick, lit: s.ride.lit)
-            box(.doll, at: d.body, axes: level, half: Look.dollBody / 2, paint: Look.doll)
-            // Place the glow behind the head in painter's order.
-            let headDepth = simd_length(d.head - cam.position) - Look.dollHead
-            if d.lit { ball(.glow, at: d.head, radius: Look.dollHead * 1.9, paint: Look.dollLit, depth: headDepth + 0.001) }
-            ball(.dollHead, at: d.head, radius: Look.dollHead, paint: d.lit ? Look.dollLit : Look.doll, depth: headDepth)
-        }
-        if let thought = inc.thought(at: s.tick) {
-            let centre = p.head + SIMD3(0, ThoughtArtwork.aboveHead, 0)
-            let toward = simd_normalize(cam.position - centre)
-            let right = simd_normalize(simd_cross(SIMD3<Float>(0, 1, 0), toward))
-            let up = simd_cross(toward, right)
-            let shapes = ThoughtArtwork.shapes(for: ThoughtArtwork.Key(thought))
-            for (layer, shape) in shapes.enumerated() {
-                let corners = shape.points.compactMap { cam.project(centre + right * $0.x + up * $0.y, viewSize: size) }
-                guard corners.count == shape.points.count else { continue }
-                pieces.append(CrewShot.Piece(part: shape.layer == .bubble ? .thoughtBubble : .thoughtSymbol,
-                                             points: corners, radius: 0, paint: shape.paint, light: 1,
-                                             depth: simd_length(centre - cam.position) - Float(layer) * 0.0001))
-            }
-        }
-        pieces.append(contentsOf: CannonArtwork.pieces(for: flight, at: s.tick, through: cam))
-
-        let row = inc.figure / max(1, seats)
-        let behind = row + 1 < Look.tiers.count ? (garden(inc.figure) ? Look.gardenSeat : Look.tiers[row + 1]) : Look.wall
-        return CrewShot(backdrop: behind.lit(0.8), pieces: pieces.sorted { $0.depth > $1.depth })
-    }
 }

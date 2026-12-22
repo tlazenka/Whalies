@@ -1,0 +1,42 @@
+{
+  "generator": "venue",
+  "parameters": {
+    "colors": {
+      "bezel": [
+        0.086,
+        0.149,
+        0.204
+      ],
+      "case": [
+        0.169,
+        0.227,
+        0.271
+      ],
+      "caseShade": [
+        0.114,
+        0.161,
+        0.2
+      ],
+      "housing": [
+        0.08,
+        0.08,
+        0.08
+      ],
+      "post": [
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "part": "board",
+    "pattern": "constructed",
+    "size": {
+      "board.band": 0.025,
+      "board.canopyReach": 0.035,
+      "board.caseDepth": 0.1,
+      "board.header": 0.14,
+      "board.lip": 0.035
+    }
+  },
+  "style": "rounded"
+}

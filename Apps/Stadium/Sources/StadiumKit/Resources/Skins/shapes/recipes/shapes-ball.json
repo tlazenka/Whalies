@@ -1,0 +1,19 @@
+{
+  "generator": "prop",
+  "parameters": {
+    "colors": {
+      "leather": [
+        0.96,
+        0.96,
+        0.98
+      ],
+      "seam": [
+        0.98,
+        0.44,
+        0.36
+      ]
+    },
+    "part": "ball"
+  },
+  "style": "stacked"
+}

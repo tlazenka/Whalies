@@ -1,0 +1,15 @@
+{
+  "generator": "ride",
+  "parameters": {
+    "colors": {
+      "pipe": [
+        0.36,
+        0.4,
+        0.48
+      ]
+    },
+    "count": 2,
+    "part": "outlet"
+  },
+  "style": "stacked"
+}

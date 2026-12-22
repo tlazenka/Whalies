@@ -1,0 +1,24 @@
+{
+  "generator": "venue",
+  "parameters": {
+    "colors": {
+      "back": [
+        0.08,
+        0.1,
+        0.22
+      ],
+      "front": [
+        0.12,
+        0.32,
+        0.8
+      ],
+      "middle": [
+        0.46,
+        0.3,
+        0.86
+      ]
+    },
+    "part": "tier"
+  },
+  "style": "stacked"
+}

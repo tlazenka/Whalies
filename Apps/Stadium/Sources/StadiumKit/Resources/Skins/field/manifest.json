@@ -1,0 +1,590 @@
+{
+  "catalog": "field-resources",
+  "id": "field",
+  "name": "Field",
+  "revision": 3,
+  "roles": {
+    "audio.activity": "field-audio-activity",
+    "audio.beat": "field-audio-beat",
+    "audio.contact": "field-audio-contact",
+    "audio.crowd": "field-audio-crowd",
+    "audio.decision": "field-audio-decision",
+    "audio.request": "field-audio-request",
+    "display.field": "field-board-picture",
+    "display.nativeGame": {
+      "service": "whaley.embedded"
+    },
+    "display.overlay": "field-overlay",
+    "display.phone": {
+      "service": "phone.explorer"
+    },
+    "display.portrait": "field-portrait",
+    "effect.lens": {
+      "service": "baseline.waterLens"
+    },
+    "effect.residue": "field-sauce",
+    "effect.spray": "field-spray",
+    "effect.wear": "field-wear",
+    "field.batter": [
+      {
+        "anchors": {
+          "crown": "crownTop",
+          "face": "faceFront",
+          "gaze": "eyeLine",
+          "head": "skull",
+          "leftFoot": "leftSole",
+          "leftGrip": "leftPalm",
+          "rightFoot": "rightSole",
+          "rightGrip": "rightPalm",
+          "torso": "shirtFront"
+        },
+        "closeUp": "field-portrait",
+        "expressions": "field-faces",
+        "poses": {
+          "react": "respond",
+          "stance": "ready",
+          "track": "follow"
+        },
+        "variant": "f-batter",
+        "world": "f-batter-body"
+      }
+    ],
+    "field.catcher": [
+      {
+        "anchors": {
+          "crown": "crownTop",
+          "face": "faceFront",
+          "gaze": "eyeLine",
+          "head": "skull",
+          "leftFoot": "leftSole",
+          "leftGrip": "leftPalm",
+          "rightFoot": "rightSole",
+          "rightGrip": "rightPalm",
+          "torso": "shirtFront"
+        },
+        "closeUp": "field-portrait",
+        "expressions": "field-faces",
+        "poses": {
+          "react": "respond",
+          "stance": "ready",
+          "track": "follow"
+        },
+        "variant": "f-catcher",
+        "world": "f-catcher-body"
+      }
+    ],
+    "field.infielder": [
+      {
+        "anchors": {
+          "crown": "crownTop",
+          "face": "faceFront",
+          "gaze": "eyeLine",
+          "head": "skull",
+          "leftFoot": "leftSole",
+          "leftGrip": "leftPalm",
+          "rightFoot": "rightSole",
+          "rightGrip": "rightPalm",
+          "torso": "shirtFront"
+        },
+        "closeUp": "field-portrait",
+        "expressions": "field-faces",
+        "poses": {
+          "react": "respond",
+          "stance": "ready",
+          "track": "follow"
+        },
+        "variant": "f-infielder",
+        "world": "f-infielder-body"
+      }
+    ],
+    "field.official": [
+      {
+        "anchors": {
+          "crown": "crownTop",
+          "face": "faceFront",
+          "gaze": "eyeLine",
+          "head": "skull",
+          "leftFoot": "leftSole",
+          "leftGrip": "leftPalm",
+          "rightFoot": "rightSole",
+          "rightGrip": "rightPalm",
+          "torso": "shirtFront"
+        },
+        "closeUp": "field-portrait",
+        "expressions": "field-faces",
+        "poses": {
+          "react": "respond",
+          "stance": "ready",
+          "track": "follow"
+        },
+        "variant": "f-official",
+        "world": "f-official-body"
+      }
+    ],
+    "field.outfielder": [
+      {
+        "anchors": {
+          "crown": "crownTop",
+          "face": "faceFront",
+          "gaze": "eyeLine",
+          "head": "skull",
+          "leftFoot": "leftSole",
+          "leftGrip": "leftPalm",
+          "rightFoot": "rightSole",
+          "rightGrip": "rightPalm",
+          "torso": "shirtFront"
+        },
+        "closeUp": "field-portrait",
+        "expressions": "field-faces",
+        "poses": {
+          "react": "respond",
+          "stance": "ready",
+          "track": "follow"
+        },
+        "variant": "f-outfielder",
+        "world": "f-outfielder-body"
+      }
+    ],
+    "field.pitcher": [
+      {
+        "anchors": {
+          "crown": "crownTop",
+          "face": "faceFront",
+          "gaze": "eyeLine",
+          "head": "skull",
+          "leftFoot": "leftSole",
+          "leftGrip": "leftPalm",
+          "rightFoot": "rightSole",
+          "rightGrip": "rightPalm",
+          "torso": "shirtFront"
+        },
+        "closeUp": "field-portrait",
+        "expressions": "field-faces",
+        "poses": {
+          "react": "respond",
+          "stance": "ready",
+          "track": "follow"
+        },
+        "variant": "f-pitcher",
+        "world": "f-pitcher-body"
+      }
+    ],
+    "field.runner": [
+      {
+        "anchors": {
+          "crown": "crownTop",
+          "face": "faceFront",
+          "gaze": "eyeLine",
+          "head": "skull",
+          "leftFoot": "leftSole",
+          "leftGrip": "leftPalm",
+          "rightFoot": "rightSole",
+          "rightGrip": "rightPalm",
+          "torso": "shirtFront"
+        },
+        "closeUp": "field-portrait",
+        "expressions": "field-faces",
+        "poses": {
+          "react": "respond",
+          "stance": "ready",
+          "track": "follow"
+        },
+        "variant": "f-runner",
+        "world": "f-runner-body"
+      }
+    ],
+    "performer.driver": {
+      "service": "baseline.flame"
+    },
+    "performer.mascot": {
+      "service": "baseline.whaley"
+    },
+    "prop.ball": "field-ball",
+    "prop.bat": "field-bat",
+    "prop.bun": "field-bun",
+    "prop.collectible": "field-collectible",
+    "prop.glove": "field-glove",
+    "prop.hotDog": "field-hot-dog",
+    "prop.mustard": "field-mustard",
+    "prop.phone": "field-phone",
+    "ride.bubble": "field-bubble",
+    "ride.deliveryMount": "field-mount",
+    "ride.outlet": "field-outlets",
+    "ride.vehicle": "field-cart",
+    "ride.wheel": "field-wheel",
+    "signal.baseball": "field-signal-baseball",
+    "signal.beat": "field-signal-beat",
+    "signal.call": "field-signal-call",
+    "signal.correct": "field-signal-correct",
+    "signal.hotDog": "field-signal-hotdog",
+    "signal.incorrect": "field-signal-incorrect",
+    "signal.lock": "field-signal-lock",
+    "signal.music": "field-signal-music",
+    "signal.star": "field-signal-star",
+    "signal.thought": "field-thought",
+    "spectator.adult": [
+      {
+        "anchors": {
+          "crown": "crownTop",
+          "face": "faceFront",
+          "gaze": "eyeLine",
+          "head": "skull",
+          "leftFoot": "leftSole",
+          "leftGrip": "leftPalm",
+          "rightFoot": "rightSole",
+          "rightGrip": "rightPalm",
+          "seat": "seatContact",
+          "thought": "aboveCrown",
+          "torso": "shirtFront"
+        },
+        "closeUp": "field-portrait",
+        "expressions": "field-faces",
+        "poses": {
+          "phone": "scroll",
+          "receiving": "catch",
+          "request": "ask",
+          "seated": "sit",
+          "struck": "flinch"
+        },
+        "variant": "f-adult-cap",
+        "world": "f-adult-cap-body"
+      },
+      {
+        "anchors": {
+          "crown": "crownTop",
+          "face": "faceFront",
+          "gaze": "eyeLine",
+          "head": "skull",
+          "leftFoot": "leftSole",
+          "leftGrip": "leftPalm",
+          "rightFoot": "rightSole",
+          "rightGrip": "rightPalm",
+          "seat": "seatContact",
+          "thought": "aboveCrown",
+          "torso": "shirtFront"
+        },
+        "closeUp": "field-portrait",
+        "expressions": "field-faces",
+        "poses": {
+          "phone": "scroll",
+          "receiving": "catch",
+          "request": "ask",
+          "seated": "sit",
+          "struck": "flinch"
+        },
+        "variant": "f-adult-hat",
+        "world": "f-adult-hat-body"
+      },
+      {
+        "anchors": {
+          "crown": "crownTop",
+          "face": "faceFront",
+          "gaze": "eyeLine",
+          "head": "skull",
+          "leftFoot": "leftSole",
+          "leftGrip": "leftPalm",
+          "rightFoot": "rightSole",
+          "rightGrip": "rightPalm",
+          "seat": "seatContact",
+          "thought": "aboveCrown",
+          "torso": "shirtFront"
+        },
+        "closeUp": "field-portrait",
+        "expressions": "field-faces",
+        "poses": {
+          "phone": "scroll",
+          "receiving": "catch",
+          "request": "ask",
+          "seated": "sit",
+          "struck": "flinch"
+        },
+        "variant": "f-adult-scarf",
+        "world": "f-adult-scarf-body"
+      },
+      {
+        "anchors": {
+          "crown": "crownTop",
+          "face": "faceFront",
+          "gaze": "eyeLine",
+          "head": "skull",
+          "leftFoot": "leftSole",
+          "leftGrip": "leftPalm",
+          "rightFoot": "rightSole",
+          "rightGrip": "rightPalm",
+          "seat": "seatContact",
+          "thought": "aboveCrown",
+          "torso": "shirtFront"
+        },
+        "closeUp": "field-portrait",
+        "expressions": "field-faces",
+        "poses": {
+          "phone": "scroll",
+          "receiving": "catch",
+          "request": "ask",
+          "seated": "sit",
+          "struck": "flinch"
+        },
+        "variant": "f-adult-panel",
+        "world": "f-adult-panel-body"
+      }
+    ],
+    "spectator.child": [
+      {
+        "anchors": {
+          "crown": "crownTop",
+          "face": "faceFront",
+          "gaze": "eyeLine",
+          "head": "skull",
+          "leftFoot": "leftSole",
+          "leftGrip": "leftPalm",
+          "rightFoot": "rightSole",
+          "rightGrip": "rightPalm",
+          "seat": "seatContact",
+          "thought": "aboveCrown",
+          "torso": "shirtFront"
+        },
+        "closeUp": "field-portrait",
+        "expressions": "field-faces",
+        "poses": {
+          "phone": "scroll",
+          "receiving": "catch",
+          "request": "ask",
+          "seated": "sit",
+          "struck": "flinch"
+        },
+        "variant": "f-child-cap",
+        "world": "f-child-cap-body"
+      },
+      {
+        "anchors": {
+          "crown": "crownTop",
+          "face": "faceFront",
+          "gaze": "eyeLine",
+          "head": "skull",
+          "leftFoot": "leftSole",
+          "leftGrip": "leftPalm",
+          "rightFoot": "rightSole",
+          "rightGrip": "rightPalm",
+          "seat": "seatContact",
+          "thought": "aboveCrown",
+          "torso": "shirtFront"
+        },
+        "closeUp": "field-portrait",
+        "expressions": "field-faces",
+        "poses": {
+          "phone": "scroll",
+          "receiving": "catch",
+          "request": "ask",
+          "seated": "sit",
+          "struck": "flinch"
+        },
+        "variant": "f-child-stripe",
+        "world": "f-child-stripe-body"
+      },
+      {
+        "anchors": {
+          "crown": "crownTop",
+          "face": "faceFront",
+          "gaze": "eyeLine",
+          "head": "skull",
+          "leftFoot": "leftSole",
+          "leftGrip": "leftPalm",
+          "rightFoot": "rightSole",
+          "rightGrip": "rightPalm",
+          "seat": "seatContact",
+          "thought": "aboveCrown",
+          "torso": "shirtFront"
+        },
+        "closeUp": "field-portrait",
+        "expressions": "field-faces",
+        "poses": {
+          "phone": "scroll",
+          "receiving": "catch",
+          "request": "ask",
+          "seated": "sit",
+          "struck": "flinch"
+        },
+        "variant": "f-child-bun",
+        "world": "f-child-bun-body"
+      }
+    ],
+    "spectator.olderAdult": [
+      {
+        "anchors": {
+          "crown": "crownTop",
+          "face": "faceFront",
+          "gaze": "eyeLine",
+          "head": "skull",
+          "leftFoot": "leftSole",
+          "leftGrip": "leftPalm",
+          "rightFoot": "rightSole",
+          "rightGrip": "rightPalm",
+          "seat": "seatContact",
+          "thought": "aboveCrown",
+          "torso": "shirtFront"
+        },
+        "closeUp": "field-portrait",
+        "expressions": "field-faces",
+        "poses": {
+          "phone": "scroll",
+          "receiving": "catch",
+          "request": "ask",
+          "seated": "sit",
+          "struck": "flinch"
+        },
+        "variant": "f-older-specs",
+        "world": "f-older-specs-body"
+      },
+      {
+        "anchors": {
+          "crown": "crownTop",
+          "face": "faceFront",
+          "gaze": "eyeLine",
+          "head": "skull",
+          "leftFoot": "leftSole",
+          "leftGrip": "leftPalm",
+          "rightFoot": "rightSole",
+          "rightGrip": "rightPalm",
+          "seat": "seatContact",
+          "thought": "aboveCrown",
+          "torso": "shirtFront"
+        },
+        "closeUp": "field-portrait",
+        "expressions": "field-faces",
+        "poses": {
+          "phone": "scroll",
+          "receiving": "catch",
+          "request": "ask",
+          "seated": "sit",
+          "struck": "flinch"
+        },
+        "variant": "f-older-hat",
+        "world": "f-older-hat-body"
+      },
+      {
+        "anchors": {
+          "crown": "crownTop",
+          "face": "faceFront",
+          "gaze": "eyeLine",
+          "head": "skull",
+          "leftFoot": "leftSole",
+          "leftGrip": "leftPalm",
+          "rightFoot": "rightSole",
+          "rightGrip": "rightPalm",
+          "seat": "seatContact",
+          "thought": "aboveCrown",
+          "torso": "shirtFront"
+        },
+        "closeUp": "field-portrait",
+        "expressions": "field-faces",
+        "poses": {
+          "phone": "scroll",
+          "receiving": "catch",
+          "request": "ask",
+          "seated": "sit",
+          "struck": "flinch"
+        },
+        "variant": "f-older-bald",
+        "world": "f-older-bald-body"
+      }
+    ],
+    "spectator.teen": [
+      {
+        "anchors": {
+          "crown": "crownTop",
+          "face": "faceFront",
+          "gaze": "eyeLine",
+          "head": "skull",
+          "leftFoot": "leftSole",
+          "leftGrip": "leftPalm",
+          "rightFoot": "rightSole",
+          "rightGrip": "rightPalm",
+          "seat": "seatContact",
+          "thought": "aboveCrown",
+          "torso": "shirtFront"
+        },
+        "closeUp": "field-portrait",
+        "expressions": "field-faces",
+        "poses": {
+          "phone": "scroll",
+          "receiving": "catch",
+          "request": "ask",
+          "seated": "sit",
+          "struck": "flinch"
+        },
+        "variant": "f-teen-band",
+        "world": "f-teen-band-body"
+      },
+      {
+        "anchors": {
+          "crown": "crownTop",
+          "face": "faceFront",
+          "gaze": "eyeLine",
+          "head": "skull",
+          "leftFoot": "leftSole",
+          "leftGrip": "leftPalm",
+          "rightFoot": "rightSole",
+          "rightGrip": "rightPalm",
+          "seat": "seatContact",
+          "thought": "aboveCrown",
+          "torso": "shirtFront"
+        },
+        "closeUp": "field-portrait",
+        "expressions": "field-faces",
+        "poses": {
+          "phone": "scroll",
+          "receiving": "catch",
+          "request": "ask",
+          "seated": "sit",
+          "struck": "flinch"
+        },
+        "variant": "f-teen-curl",
+        "world": "f-teen-curl-body"
+      },
+      {
+        "anchors": {
+          "crown": "crownTop",
+          "face": "faceFront",
+          "gaze": "eyeLine",
+          "head": "skull",
+          "leftFoot": "leftSole",
+          "leftGrip": "leftPalm",
+          "rightFoot": "rightSole",
+          "rightGrip": "rightPalm",
+          "seat": "seatContact",
+          "thought": "aboveCrown",
+          "torso": "shirtFront"
+        },
+        "closeUp": "field-portrait",
+        "expressions": "field-faces",
+        "poses": {
+          "phone": "scroll",
+          "receiving": "catch",
+          "request": "ask",
+          "seated": "sit",
+          "struck": "flinch"
+        },
+        "variant": "f-teen-specs",
+        "world": "f-teen-specs-body"
+      }
+    ],
+    "support.seat": "field-chair",
+    "support.wheelchair": "field-wheelchair",
+    "surface.base": "field-bases",
+    "surface.boundary": "field-boundary",
+    "surface.dirt": "field-dirt",
+    "surface.line": "field-lines",
+    "surface.turf": "field-turf",
+    "team.home": "field-home",
+    "team.visitor": "field-visitor",
+    "venue.accessibleBay": "field-bay",
+    "venue.aisle": "field-aisle",
+    "venue.board": "field-board",
+    "venue.garden": "field-garden",
+    "venue.identity": "field-identity",
+    "venue.seat": "field-seat-row",
+    "venue.shell": "field-shell",
+    "venue.tier": "field-tiers"
+  },
+  "schema": 1
+}

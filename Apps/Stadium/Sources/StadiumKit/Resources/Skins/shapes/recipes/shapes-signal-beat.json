@@ -1,0 +1,14 @@
+{
+  "generator": "signal",
+  "parameters": {
+    "colors": {
+      "pulse": [
+        0.98,
+        0.7,
+        0.1
+      ]
+    },
+    "part": "beat"
+  },
+  "style": "stacked"
+}

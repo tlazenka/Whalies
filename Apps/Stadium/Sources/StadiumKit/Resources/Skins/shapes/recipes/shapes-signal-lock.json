@@ -1,0 +1,14 @@
+{
+  "generator": "signal",
+  "parameters": {
+    "colors": {
+      "ring": [
+        0.98,
+        0.44,
+        0.36
+      ]
+    },
+    "part": "lock"
+  },
+  "style": "stacked"
+}

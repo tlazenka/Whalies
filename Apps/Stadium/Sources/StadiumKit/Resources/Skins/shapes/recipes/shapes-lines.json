@@ -1,0 +1,14 @@
+{
+  "generator": "surface",
+  "parameters": {
+    "colors": {
+      "line": [
+        0.96,
+        0.96,
+        0.98
+      ]
+    },
+    "part": "line"
+  },
+  "style": "stacked"
+}

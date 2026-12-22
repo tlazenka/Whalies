@@ -1,0 +1,20 @@
+{
+  "generator": "surface",
+  "parameters": {
+    "colors": {
+      "grass": [
+        0.26,
+        0.58,
+        0.3
+      ],
+      "infield": [
+        0.3,
+        0.64,
+        0.34
+      ]
+    },
+    "part": "turf",
+    "pattern": "tiles"
+  },
+  "style": "stacked"
+}

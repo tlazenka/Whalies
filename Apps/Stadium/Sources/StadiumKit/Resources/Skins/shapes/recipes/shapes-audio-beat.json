@@ -1,0 +1,11 @@
+{
+  "generator": "audio",
+  "parameters": {
+    "cue": "beat",
+    "length": 0.06,
+    "level": 0.45,
+    "pitch": 55,
+    "voice": "square"
+  },
+  "style": "stacked"
+}

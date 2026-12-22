@@ -1,0 +1,14 @@
+{
+  "generator": "display",
+  "parameters": {
+    "colors": {
+      "frame": [
+        0.08,
+        0.1,
+        0.22
+      ]
+    },
+    "part": "field"
+  },
+  "style": "stacked"
+}

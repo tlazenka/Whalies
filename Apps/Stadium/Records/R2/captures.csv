@@ -1,0 +1,8 @@
+capture_id,control,seed_or_parameters,tick_or_rule,view,purpose,build,device,evidence_id,status
+CAP-01,ride,StadiumParameters.stadium (seed 20261101),"0, 60 and every 300 ticks through one lap",Ride view,Opening loop,,,,Not run
+CAP-02,ride,StadiumParameters.stadium,Tick of least ground distance from the cart to the board centre with zoom 1 and no cutaway,Ride view and board,Closest display pass,,,,Not run
+CAP-03,hand-right,StadiumParameters.stadium,"First hop on the scripted beat, then 20 ticks later",Ride view,One hop and turn,,,,Not run
+CAP-04,hand-right,StadiumParameters.stadium,"Delivery tick and ages 29, 30, 36, 42, 47, 48 and 72",Ride view and crew close-up,Request and delivery sequence,,,,Not run
+CAP-05,phone-return,StadiumParameters.stadium,"4415 (Done), 4423, 4565 (return)",Phone overlay and ride view,Phone return,,,,Not run
+CAP-06,fielding,StadiumParameters.stadium,"3339 (call), 3497 (result), 3527 (pitcher coverage)",Board and ride view,Sporting call,,,,Not run
+CAP-07,native,ControlScenarios.nativeInputs(),Each recorded native observation tick,Board,Board carry,,,,Not run

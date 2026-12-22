@@ -1,0 +1,366 @@
+{
+ "board": {
+  "centre": [
+   43.0,
+   24.0,
+   119.5
+  ],
+  "corners": {
+   "order": "top-left, top-right, bottom-right, bottom-left (viewer)",
+   "stadium": [
+    [
+     32.332,
+     30.75,
+     125.0223
+    ],
+    [
+     53.1181,
+     30.75,
+     113.025
+    ],
+    [
+     53.1181,
+     17.25,
+     113.025
+    ],
+    [
+     32.332,
+     17.25,
+     125.0223
+    ]
+   ]
+  },
+  "faceOffset": 0.55,
+  "facingTurns": 0.583313,
+  "height": 13.5,
+  "normalTowardField": [
+   -0.4998901795129309,
+   -0.8660887993886826
+  ],
+  "source": "StadiumParameters.stadium, Cameras.jumbotronCorners",
+  "viewerHeadingTurns": 0.083313,
+  "width": 24.0
+ },
+ "bowl": {
+  "accessibleSeats": [
+   6,
+   38
+  ],
+  "aisleAfterSeats": [
+   3,
+   11,
+   19,
+   27,
+   35,
+   43,
+   51,
+   59
+  ],
+  "aisleHalfWidth": 0.8,
+  "bayClear": 1.6,
+  "bayRow": 0,
+  "companionPitch": 0.62,
+  "garden": {
+   "firstSeat": 20,
+   "seats": 5
+  },
+  "groupGap": 0.9,
+  "headHeight": 1.4,
+  "headRadius": 0.25,
+  "interactive": 192,
+  "pitch": [
+   6.872233929727672,
+   7.264933011426397,
+   7.6576320931251205
+  ],
+  "r1Treads": "4 m deep about each row radius, top at the row floor",
+  "r1Wall": {
+   "behindBackRow": 2.6,
+   "height": 12.0,
+   "thickness": 0.6
+  },
+  "rows": [
+   {
+    "floor": 2.0,
+    "head": 3.4,
+    "radius": 70.0,
+    "torso": 2.8
+   },
+   {
+    "floor": 4.5,
+    "head": 5.9,
+    "radius": 74.0,
+    "torso": 5.3
+   },
+   {
+    "floor": 7.0,
+    "head": 8.4,
+    "radius": 78.0,
+    "torso": 7.8
+   }
+  ],
+  "seat0": [
+   0.0,
+   2.0,
+   -25.0
+  ],
+  "seatsPerRow": 64,
+  "source": "StandsParameters.stadium, VenueLayout, CrowdCast.accessibleSeats",
+  "startTurns": 0.5,
+  "torsoHeight": 0.8,
+  "torsoRadius": 0.45
+ },
+ "camera": {
+  "aim": "the board centre, offset in yaw; the pitcher fade moves the eye (onHim)",
+  "behind": 9.0,
+  "picture": [
+   390.0,
+   844.0
+  ],
+  "pitchBelowDegrees": 18.0,
+  "pitchRangeDegrees": [
+   -12.0,
+   12.0
+  ],
+  "source": "ViewParameters (RideParameters.stadium), TurretCamera",
+  "tanHalfV": 0.57735,
+  "up": 3.2,
+  "yawOffsetDegrees": 10.0,
+  "zoomMax": 2.5
+ },
+ "car": {
+  "bodyOrigin": 0.59,
+  "driver": {
+   "flameRadius": 0.3,
+   "forward": 0.2,
+   "height": 1.15,
+   "left": 0.35
+  },
+  "fade": "opacity 1 to 0.4 with the pitcher fade",
+  "hop": {
+   "lift": 0.35,
+   "pitchGain": 0.1,
+   "pitchRule": "(front - rear) * 0.1 rad",
+   "rollGain": 0.18,
+   "rollRule": "(left - right) * 0.18 rad, left = rear left + front left",
+   "shape": "0.35 sin(pi t / ticks) per wheel",
+   "ticks": 20
+  },
+  "mascot": {
+   "height": 2.2,
+   "orbit": 0.6,
+   "rule": "0.6 m behind the turret heading, turning with it"
+  },
+  "outlets": {
+   "aft": 1.45,
+   "height": 0.32,
+   "r1Pipe": {
+    "length": 0.4,
+    "radius": 0.06
+   },
+   "side": 0.4
+  },
+  "r1Body": {
+   "cabin": [
+    1.43,
+    0.48,
+    1.85
+   ],
+   "height": 0.5,
+   "length": 4.1,
+   "width": 1.66
+  },
+  "rideHeight": 0.25,
+  "source": "BullpenCartParameters (RideParameters.stadium), StadiumScene, RideRig.hopLift and rock",
+  "turret": {
+   "barrel": [
+    0.2,
+    0.2,
+    1.0
+   ],
+   "barrelForward": 0.55,
+   "box": [
+    0.6,
+    0.4,
+    0.7
+   ],
+   "height": 1.75,
+   "ring": {
+    "centre": 1.47,
+    "height": 0.3,
+    "radius": 0.4
+   }
+  },
+  "wheels": {
+   "back": 1.1,
+   "centreHeight": 0.34,
+   "front": 1.1,
+   "r1Width": 0.26,
+   "radius": 0.34,
+   "side": 0.78
+  }
+ },
+ "field": {
+  "bases": {
+   "first": [
+    19.4,
+    19.4
+   ],
+   "second": [
+    0.0,
+    38.8
+   ],
+   "third": [
+    -19.4,
+    19.4
+   ]
+  },
+  "centre": [
+   0.0,
+   45.0
+  ],
+  "diamondCentre": [
+   0.0,
+   19.4
+  ],
+  "dirtDiamondHalfDiagonal": 21.213203435596427,
+  "fieldEdge": 66.0,
+  "foulLines": [
+   [
+    0.0,
+    0.0,
+    64.0,
+    64.0
+   ],
+   [
+    0.0,
+    0.0,
+    -64.0,
+    64.0
+   ]
+  ],
+  "infieldGrassHalfDiagonal": 12.727922061357857,
+  "mound": [
+   0.0,
+   0.25,
+   18.44
+  ],
+  "moundRadius": 2.7,
+  "plate": [
+   0.0,
+   0.0
+  ],
+  "source": "KartParameters.fieldCentre, VenueScene (R1), Wear.swift Ground, Cameras.swift SceneMapping.mound"
+ },
+ "fielders": {
+  "batter": [
+   -0.9,
+   -0.4
+  ],
+  "catcher": [
+   0.0,
+   -1.5
+  ],
+  "centre": [
+   0.0,
+   102.0
+  ],
+  "first": [
+   18.9,
+   18.6
+  ],
+  "left": [
+   -30.0,
+   85.0
+  ],
+  "right": [
+   30.0,
+   85.0
+  ],
+  "runners": [
+   [
+    18.0,
+    20.8
+   ],
+   [
+    -1.4,
+    37.4
+   ],
+   [
+    -17.9,
+    18.0
+   ]
+  ],
+  "second": [
+   6.0,
+   33.0
+  ],
+  "short": [
+   -6.0,
+   33.0
+  ],
+  "source": "Fielder.all, Fielder.runnerSpots (StadiumGame/Pitcher.swift)",
+  "third": [
+   -18.9,
+   18.6
+  ],
+  "umpire": [
+   0.0,
+   -2.6
+  ]
+ },
+ "frames": {
+  "board": "u viewer's right along the active width, v up, n toward the field centre",
+  "car": "x right, y up, z aft; origin 0.59 m above ground at rest",
+  "figure": "x right, y up, z backward; seat surface y = 0, row floor y = -seatHeight",
+  "stadium": "x toward first base, y up, z from home plate toward centre field; scene = (x, y, -z)"
+ },
+ "people": {
+  "A": 1.832,
+  "adultHeadHeight": 0.4,
+  "adultStandingHeads": 4.58,
+  "grips": "per person: FigureAnchors.leftGrip and rightGrip in figure-local space, posed first",
+  "source": "f-adult-cap-body.json build, FigureBuild.standingHeads"
+ },
+ "phone": {
+  "overlay": "live screen rectangle frame.screen, drawn 18 pt wider and 30 pt taller with its bezel",
+  "source": "Look.phoneBox (world prop), FanPhone (overlay)",
+  "worldBox": [
+   0.08,
+   0.16,
+   0.012
+  ]
+ },
+ "rings": [
+  {
+   "headHeight": 3.4,
+   "radius": 70.0,
+   "row": 0
+  },
+  {
+   "headHeight": 5.9,
+   "radius": 74.0,
+   "row": 1
+  },
+  {
+   "headHeight": 8.4,
+   "radius": 78.0,
+   "row": 2
+  }
+ ],
+ "route": {
+  "corridor": [
+   45.0,
+   55.0
+  ],
+  "cruiseSpeed": 6.0,
+  "points": 64,
+  "railHalf": 4.4,
+  "ringRadius": 50.0,
+  "roadHalf": 5.0,
+  "source": "RideParameters.stadium, KartParameters.stadium",
+  "startTurns": 0.5
+ },
+ "source": "develop 6d37695 (Revision 1 complete, dfef06d, plus the manual-only integration workflow)",
+ "units": "metres and turns unless noted"
+}

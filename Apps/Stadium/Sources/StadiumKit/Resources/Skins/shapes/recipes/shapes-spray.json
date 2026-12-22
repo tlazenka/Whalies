@@ -1,0 +1,14 @@
+{
+  "generator": "effect",
+  "parameters": {
+    "colors": {
+      "water": [
+        0.2,
+        0.6,
+        1
+      ]
+    },
+    "part": "spray"
+  },
+  "style": "stacked"
+}
