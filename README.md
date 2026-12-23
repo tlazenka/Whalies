@@ -1,13 +1,15 @@
 # 🇪🇪 Gray Whale 🇪🇪
 
-_Scala.js live at https://tlazenka.github.io/WhaleyWeb/_
+_Whaley26 (Scala.js) live at https://tlazenka.github.io/WhaleyWeb/_
+
+_Ms Gray Whale-Clooney (Wasm/raylib) live at https://tlazenka.github.io/MsGrayWhale-Clooney_
 
 ## iOS/Mac
 
 | Scheme | App | Destinations | | |
 | --- | --- | --- |  --- |  --- |
 | `Whaley` | SpriteKit Gray Whale | iOS Simulator, iPhone/iPad, Mac Catalyst | <img width="1206" height="2622" alt="whale2" src="https://github.com/user-attachments/assets/e7ef54a6-72e1-4a68-9d3f-6dd1da4a91dc" /> | <img width="1206" height="2622" alt="whale1" src="https://github.com/user-attachments/assets/54d286b6-f2a3-4226-b5cc-384d3b6bd4f6" /> |
-| `StadiumApp` | RealityKit WhaleKart | iPhone/iPad/Mac Catalyst | <img width="1206" height="2622" alt="kart2" src="https://github.com/user-attachments/assets/3406f47f-f658-447f-bdc9-9feea5b155d6" /> | <img width="1206" height="2622" alt="kart1" src="https://github.com/user-attachments/assets/31dd6409-b29c-4c3f-ac54-ff22fb610b3c" /> |
+| | Ms Gray Whale-Clooney | Mac/Linux/Wasm | <img width="502" height="988" alt="Screenshot 2026-12-22 at 7 57 43 PM" src="https://github.com/user-attachments/assets/09791cdc-9ee2-421d-b787-18c65fb2475f" /> | <img width="502" height="988" alt="Screenshot 2026-12-22 at 7 58 30 PM" src="https://github.com/user-attachments/assets/ad14e7ff-685d-4e10-8824-14a2c127af40" /> |
 | `WhaleyCLI` | whaley/whaley-relay | Mac | <img width="664" height="295" alt="cli1" src="https://github.com/user-attachments/assets/7e07cfc4-7f7b-4a1e-9bd7-99608b445c12" /> |
 | `Whaley2010` | cocos2d Gray Whale ca. 2010 | iPhone/iPad/Mac Catalyst | | |
 | `WhaleyWebKit` | Scala.js/Canvas game bundled for `WKWebView` | iPhone/iPad/Mac Catalyst | | |
