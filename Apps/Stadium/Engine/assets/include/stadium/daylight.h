@@ -11,6 +11,7 @@ extern "C" {
 /// Terrace and field details in scene coordinates. Foul lines sit above wear, turf and clay below.
 void sc_field_terrace(const sc_package *pkg, sc_art *a, sc_roles *roles);
 void sc_field_grounds(const sc_package *pkg, sc_art *a, sc_roles *roles);
+void sc_field_outfield(const sc_package *pkg, sc_art *a, sc_roles *roles);
 
 /// Outfield cloud banks in scene coordinates and the home ribbons in the board's own frame.
 void sc_field_clouds(const sc_package *pkg, sc_art *a, sc_roles *roles);

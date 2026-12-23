@@ -142,9 +142,9 @@ void sc_fan_phone_in_hand(const sc_fan_pose *p, sc_v3f *phone, sc_v3f *hand);
 
 // MARK: RideRig
 
-/// The core's logical picture on a view: scaled by height and centred, so a resize keeps the recorded picture.
+/// The core's logical picture centred on the view, including any extra room for a split Jumbotron.
 typedef struct sc_picture_map {
-    double scale, offset_x;
+    double scale, offset_x, offset_y;
 } sc_picture_map;
 
 sc_picture_map sc_picture_map_make(const sc_picture_parameters *picture, float view_w, float view_h);
@@ -207,6 +207,10 @@ double sc_ride_cart_opacity(const sc_snapshot *s);
 double sc_ride_beat_glow(const sc_snapshot *s);
 /// Whether the last result still shows.
 bool sc_ride_showing_result(const sc_snapshot *s, const sc_stadium_parameters *p);
+/// A balk's headline for the three seconds starting on the call tick.
+const char *sc_ride_balk_call(const sc_snapshot *s, const sc_stadium_parameters *p);
+/// A live call alongside a request, its reaction or a fan with a question. Phone visits keep the whole board.
+const char *sc_board_split_call(const sc_snapshot *s, const sc_stadium_parameters *p, int shows);
 /// How far the screen-space bubbles have faded for the interlude, 0..1.
 double sc_ride_interlude_share(const sc_snapshot *s, const sc_stadium_parameters *p);
 /// The phone's offset from 0 (raised) to 1 (hidden); false outside the interlude.

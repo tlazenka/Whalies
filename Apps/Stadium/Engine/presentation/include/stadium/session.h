@@ -50,6 +50,14 @@ typedef struct sc_whaley_assist {
     bool down;
 } sc_whaley_assist;
 
+/// A player-initiated visit borrows the presentation's phone and camera, leaving the game clock stopped.
+typedef struct sc_rule_reader {
+    bool active, reduced_motion;
+    int tick;
+    double scroll;
+    sc_interlude_snapshot previous;
+} sc_rule_reader;
+
 typedef struct sc_session {
     sc_stadium_parameters parameters;
     sc_game game;
@@ -90,6 +98,7 @@ typedef struct sc_session {
     sc_flight last_flight;
     /// The fan's finger on his phone (StadiumSession.phoneHand, milestone 5b), started again with each interlude.
     sc_phone_hand phone_hand;
+    sc_rule_reader reader;
     /// StadiumSession.cuesVoiced (milestone 5d): the cues this game's ticks have sent to the sound (sc_audio_cues of
     /// each tick's events), whether or not a front end plays them. Inspection only: outside the game and its
     /// recording, and only a tick adds to it.

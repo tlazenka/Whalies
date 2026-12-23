@@ -52,7 +52,7 @@ static bool check_rotation(void) {
     int current = p.order[0];
     sc_audio a;
     sc_audio_init(&a);
-    enum { gap = 3 * SC_AUDIO_RATE };
+    enum { gap = 5 * SC_AUDIO_RATE };
     bool ok = fe_load_music(&a, &p) && a.rotation.next && a.rotation.duration == FE_SONG_FRAMES && !a.rotation.gap_remaining;
     sc_audio_groove_at(&a, 90, false, 0);
     unsigned seen = 0;

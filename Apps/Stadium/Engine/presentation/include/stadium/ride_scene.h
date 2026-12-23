@@ -50,6 +50,8 @@ typedef struct sc_cart_look {
     bool detail;
     /// The service fitting's measurements (cart-turntable.glb's extras.fitting); unused unless constructed.
     fc_fitting fitting;
+    /// Keep the initial pose throughout each impulse while preserving aim and launch positions.
+    bool reduced_motion;
 } sc_cart_look;
 
 typedef struct sc_cart_placement {
@@ -75,6 +77,9 @@ int sc_cart_scene(const sc_snapshot *s, const sc_stadium_parameters *p, const sc
 
 /// The barrel's pivot in the turret's frame.
 extern const sc_v3f sc_cart_barrel_pivot;
+
+/// The lip of the Field barrel in world coordinates. Its firing axis is -barrel->z.
+sc_v3f sc_cart_barrel_tip(const sc_frame *barrel);
 
 #ifdef __cplusplus
 }

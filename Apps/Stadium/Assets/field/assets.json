@@ -97,20 +97,28 @@
       "vertices": 3840
     },
     "grounds": {
-      "bytes": 446444,
+      "bytes": 516292,
       "file": "grounds.glb",
       "frame": "scene",
-      "sha256": "ae88c8c799eaedb1f056b58c47db518b2d094bdbc0fc239d682093efcc2f3217",
-      "triangles": 9176,
-      "vertices": 15952
+      "sha256": "73f1d12eedf0b4a40f24a398ea78911aa7e72b5be616816064ae896f7c23efd7",
+      "triangles": 10574,
+      "vertices": 18378
+    },
+    "outfield": {
+      "bytes": 419292,
+      "file": "outfield.glb",
+      "frame": "scene",
+      "sha256": "dff89131bcc6be0df98cbf4b653ed8b166931c2470002604ce8b8dc1c371e48f",
+      "triangles": 7014,
+      "vertices": 14928
     },
     "person-f-adult-cap": {
-      "bytes": 340416,
+      "bytes": 354448,
       "file": "person-f-adult-cap.glb",
       "frame": "figure",
-      "sha256": "560f75da82b6233647016144cd0b4a13660dd13072f42ebbcab2f25fa8b4e272",
-      "triangles": 13452,
-      "vertices": 7262
+      "sha256": "3756684846fc71f9b18d3771455ce30c4b597408fc2d3d474a78bb5c9bb91107",
+      "triangles": 13720,
+      "vertices": 7650
     },
     "person-f-adult-hat": {
       "bytes": 351276,
@@ -161,12 +169,12 @@
       "vertices": 6996
     },
     "person-f-child-cap": {
-      "bytes": 320324,
+      "bytes": 334356,
       "file": "person-f-child-cap.glb",
       "frame": "figure",
-      "sha256": "484b3ea72ec8a190a63a23a21b54f1a93373354c9d5c36ed5aab3b16f9a0c002",
-      "triangles": 12556,
-      "vertices": 6806
+      "sha256": "b48bc9b4d81f37e031d6340f9fe6aed9acca81f27fac296d1361b9fb87e27bb9",
+      "triangles": 12824,
+      "vertices": 7194
     },
     "person-f-child-stripe": {
       "bytes": 339172,
@@ -393,12 +401,12 @@
       "vertices": 80
     },
     "terrace": {
-      "bytes": 678068,
+      "bytes": 761184,
       "file": "terrace.glb",
       "frame": "scene",
-      "sha256": "25756bb2582356741460656f108c1f53ed6d8887abd30a0f667a5aa4f516a47e",
-      "triangles": 14665,
-      "vertices": 24069
+      "sha256": "819259066a256461a92e49018145013204a72116eaed49c11405336e38449b3a",
+      "triangles": 16189,
+      "vertices": 27117
     },
     "venue": {
       "bytes": 3889252,

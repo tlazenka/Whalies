@@ -4,7 +4,7 @@ PYTHON ?= python3
   web-server whaley2010-verify \
   whaley2010-project whaley3d-verify whaley-archive-check whaley2010-archive-check \
   whaley-scala-check whaley-scala-web whaley-scala-native whaley-scala-run web-server-smoke stadium-integration-check \
-  whaley-pages whaley-pages-check whaley-pages-publish
+  whaley-pages whaley-pages-check whaley-pages-publish whale-clooney whale-clooney-pages wasm
 
 test:
 	swift test
@@ -59,6 +59,22 @@ whaley-pages-check: whaley-pages
 
 whaley-pages-publish: whaley-pages-check
 	"$(PYTHON)" python/whaley.py web publish
+
+whale-clooney:
+	cmake -S Apps/Stadium/Engine -B build/desktop -DCMAKE_BUILD_TYPE=Release \
+		-DSTADIUM_FRONTEND=ON -DPLATFORM=Desktop -DBUILD_TESTING=OFF
+	cmake --build build/desktop --parallel --target whale-clooney
+
+wasm: whale-clooney-pages
+
+whale-clooney-pages:
+	emcmake cmake -S Apps/Stadium/Engine -B build/web -DCMAKE_BUILD_TYPE=Release \
+		-DSTADIUM_FRONTEND=ON -DPLATFORM=Web -DBUILD_TESTING=OFF
+	cmake --build build/web --parallel --target whale-clooney
+	mkdir -p build/pages
+	cp build/web/whale-clooney.html build/pages/index.html
+	cp build/web/whale-clooney.js build/web/whale-clooney.wasm build/web/whale-clooney.data build/pages/
+	touch build/pages/.nojekyll
 
 whaley-scala-native:
 	"$(PYTHON)" python/whaley.py sbt -- nativeApp/stageNative

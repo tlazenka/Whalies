@@ -529,6 +529,11 @@ static void ride(dec *d, const sc_json *j, sc_ride_parameters *r) {
     r->alarm.lock_radius = d_int(d, a, "lockRadius");
     r->alarm.item_radius = d_int(d, a, "itemRadius");
     r->alarm.result_shown = d_count(d, a, "resultShown");
+    r->alarm.quiet_in_pitcher_view = a && sc_json_get(a, "quietInPitcherView") && d_bool(d, a, "quietInPitcherView");
+    r->alarm.protect_balk = a && sc_json_get(a, "protectBalk") && d_bool(d, a, "protectBalk");
+    if (r->alarm.protect_balk && !r->alarm.quiet_in_pitcher_view) {
+        dfail(d, "The three-second balk display requires a quiet pitcher view.");
+    }
 
     const sc_json *g = d_object(d, j, "garden");
     r->garden.first_seat = d_count(d, g, "firstSeat");
@@ -729,6 +734,12 @@ static sc_json *ride_json(const sc_ride_parameters *r) {
     set_int(a, "lockRadius", r->alarm.lock_radius);
     set_int(a, "itemRadius", r->alarm.item_radius);
     set_int(a, "resultShown", r->alarm.result_shown);
+    if (r->alarm.quiet_in_pitcher_view) {
+        set_bool(a, "quietInPitcherView", true);
+    }
+    if (r->alarm.protect_balk) {
+        set_bool(a, "protectBalk", true);
+    }
     sc_json_set(o, "alarm", a);
 
     sc_json *g = sc_json_object();
@@ -1127,13 +1138,13 @@ bool sc_recording_decode(const sc_json *j, sc_recording *out, char *error, size_
     }
     const sc_json *version = sc_json_get(j, "version");
     int recorded = version ? (int)as_int(&d, version, "version") : 1;
-    if (!d.failed && recorded != SC_RECORDING_VERSION_SWIFT && recorded != SC_RECORDING_VERSION) {
+    if (!d.failed && (recorded < SC_RECORDING_VERSION_SWIFT || recorded > SC_RECORDING_VERSION)) {
         dfail(&d, "This Stadium recording uses different gameplay rules. Record a new run with this version of Stadium.");
     }
     out->version = recorded;
     stadium_parameters(&d, d_object(&d, j, "parameters"), &out->parameters);
     if (!d.failed && recorded != sc_recording_version(&out->parameters)) {
-        dfail(&d, "The request probability does not match this Stadium recording version.");
+        dfail(&d, "The fan request rules do not match this Stadium recording version.");
     }
     const sc_json *inputs = d_array(&d, j, "inputs", 0, 1 << 30);
     if (inputs && !d.failed) {

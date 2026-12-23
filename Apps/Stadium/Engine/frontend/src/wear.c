@@ -30,6 +30,7 @@ typedef struct fe_wear_tile {
 
 struct fe_wear {
     bool constructed;
+    const fe_daylight *day;
     int look_count;
     fe_wear_look looks[8];
     /// What fc_build_wear reads (Field), from wear.glb's root node.
@@ -47,7 +48,7 @@ struct fe_wear {
     int scratch;
 };
 
-fe_wear *fe_wear_load(const char *package_dir, bool constructed, char *error, size_t size) {
+fe_wear *fe_wear_load(const char *package_dir, bool constructed, const fe_daylight *day, char *error, size_t size) {
     char path[1024];
     snprintf(path, sizeof path, "%s/wear.glb", package_dir);
     size_t n = 0;
@@ -61,6 +62,7 @@ fe_wear *fe_wear_load(const char *package_dir, bool constructed, char *error, si
     }
     fe_wear *w = calloc(1, sizeof *w);
     w->constructed = constructed;
+    w->day = day;
     const sc_json *materials = sc_json_get(g.json, "materials");
     for (int i = 0; materials && i < materials->count && w->look_count < 8; i++) {
         const sc_json *m = materials->items[i];
@@ -135,7 +137,7 @@ static const fe_wear_look *look_named(const fe_wear *w, const char *name) {
 
 /// Uploads triangles as meshes of at most 65,535 vertices each (raylib's indices are 16-bit), lit once in the scene.
 static void add_meshes(fe_wear_tile *t, const fe_wear_look *look, const float *positions, const float *normals, const uint32_t *indices,
-                       uint32_t index_count, uint32_t vertex_count, sc_v3f sun) {
+                       uint32_t index_count, uint32_t vertex_count, sc_v3f sun, const fe_daylight *day) {
     int32_t *remap = malloc(sizeof(int32_t) * (vertex_count > 0 ? vertex_count : 1));
     uint32_t at = 0;
     while (at < index_count) {
@@ -184,6 +186,7 @@ static void add_meshes(fe_wear_tile *t, const fe_wear_look *look, const float *p
         memset(r->colors, 255, 4 * used);
         UploadMesh(r, false);
         fe_light_mesh(m, sun, 1, true);
+        fe_shade_mesh(day, r);
         at = end;
     }
     free(remap);
@@ -212,7 +215,7 @@ static void build_tile(fe_wear *w, fe_wear_tile *t, const sc_turf_wear *grid, sc
             uint32_t vc = fc_mesh_vertex_count(mesh, slot), ic = fc_mesh_index_count(mesh, slot);
             if (ic > 0) {
                 add_meshes(t, look_named(w, fc_slot_name(slot)), fc_mesh_positions(mesh, slot), fc_mesh_normals(mesh, slot), fc_mesh_indices(mesh, slot), ic, vc,
-                           sun);
+                           sun, w->day);
             }
         }
         fc_mesh_destroy(mesh);
@@ -223,7 +226,7 @@ static void build_tile(fe_wear *w, fe_wear_tile *t, const sc_turf_wear *grid, sc
             const sc_art_batch *batch = &art.batch[b];
             if (batch->index_count > 0) {
                 add_meshes(t, look_named(w, batch->material.name), batch->positions, batch->normals, batch->indices, batch->index_count,
-                           batch->vertex_count, sun);
+                           batch->vertex_count, sun, NULL);
             }
         }
         sc_art_free(&art);

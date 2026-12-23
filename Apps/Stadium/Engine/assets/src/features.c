@@ -51,6 +51,48 @@ static int rim(const fc_part *bar, float h, fc_part *out) {
     return 16;
 }
 
+typedef struct cap_point {
+    float x, y, z;
+} cap_point;
+
+/// Sample the crown from its button toward the brim. Zero longitude faces forward (-Z).
+static cap_point crown(const fc_part *cap, float angle, float longitude) {
+    return (cap_point){cap->radii[0] * sinf(angle) * sinf(longitude), cap->radii[1] * cosf(angle),
+                       -cap->radii[2] * sinf(angle) * cosf(longitude)};
+}
+
+/// Short overlapping lengths of piping, measured in the cap's own frame.
+static fc_part piping(const fc_part *cap, cap_point a, cap_point b, float radius) {
+    float dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, run = hypotf(dx, dz);
+    fc_part f = detail(cap, 1, "piping~", FC_PAINT_SHIRT, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2,
+                       (hypotf(run, dy) + radius) / 2, radius, radius, atan2f(dz, dx), atan2f(dy, run));
+    f.shape = 1;
+    return f;
+}
+
+/// Frame the front panel between two seams and sew a diamond into it. Players have
+/// their own club marks. At crowd distance just the contrasting bill remains.
+static int fan_cap(const fc_part *cap, float h, fc_part *out) {
+    enum { STEPS = 5 };
+    _Static_assert(SC_FEATURE_PARTS >= 2 + 2 * (STEPS + 2), "crown, button, seams and diamond");
+    int n = 1;
+    out[n++] = detail(cap, h, "button~", FC_PAINT_SHIRT, 0, cap->radii[1] / h, 0, 0.054f, 0.032f, 0.054f, 0, 0);
+    const float quarter = 1.5707963f;
+    for (int side = -1; side <= 1; side += 2) {
+        cap_point last = crown(cap, 0, 0);
+        // Continue just past the equator to meet the band.
+        for (int i = 1; i <= STEPS; i++) {
+            cap_point next = crown(cap, 1.10f * quarter * i / STEPS, side * 0.4f * quarter);
+            out[n++] = piping(cap, last, next, 0.011f * h);
+            last = next;
+        }
+        cap_point corner = crown(cap, 0.75f * quarter, side * 0.18f * quarter);
+        out[n++] = piping(cap, crown(cap, 0.55f * quarter, 0), corner, 0.019f * h);
+        out[n++] = piping(cap, corner, crown(cap, 0.95f * quarter, 0), 0.019f * h);
+    }
+    return n;
+}
+
 static int head_details(const sc_person *p, const fc_part *head, bool coarse, fc_part *out) {
     float h = p->build.head, w = p->build.width, d = p->build.depth;
     int hair = p->look.hair, accessory = p->look.accessory, n = 0;
@@ -142,6 +184,8 @@ int sc_field_features(const sc_person *p, const fc_part *part, bool coarse, fc_p
     } else if (!strcmp(part->name, "hair") && p->look.hair == FC_HAIR_BALD) {
         *out = detail(part, h, "hair", part->slot, 0, 0.055f, -0.020f,
                       p->build.width / 2 + 0.024f, 0.165f, p->build.depth * 0.35f, 0, 0);
+    } else if (!strcmp(part->name, "cap") && !p->standing && !coarse) {
+        return fan_cap(part, h, out);
     } else if (!strcmp(part->name, "cap-band")) {
         // Join the crown and bill along the forehead. Keep the cap device on its old surface.
         *out = detail(part, h, "cap-band", part->slot, 0, 0.044f, -0.015f,
@@ -152,6 +196,9 @@ int sc_field_features(const sc_person *p, const fc_part *part, bool coarse, fc_p
         return 2;
     } else if (!strcmp(part->name, "cap-brim")) {
         out->shape = 0;
+        if (!p->standing) {
+            out->slot = FC_PAINT_SHIRT;
+        }
         out->radii[0] = 0.415f * p->build.width * h;
         out->radii[2] = 0.218f * h;
         for (int k = 0; k < 3; k++) {

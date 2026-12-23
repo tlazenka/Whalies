@@ -22,6 +22,9 @@ typedef enum sc_thought_layer { SC_THOUGHT_BUBBLE, SC_THOUGHT_SYMBOL } sc_though
 #define SC_THOUGHT_POINTS 64
 #define SC_THOUGHT_SHAPES 96
 
+/// A board-only symbol. The gameplay reel draws only from sc_thought_symbol.
+#define SC_THOUGHT_QUESTION '?'
+
 /// ThoughtArtwork.Shape: one flat polygon.
 typedef struct sc_thought_shape {
     int layer;

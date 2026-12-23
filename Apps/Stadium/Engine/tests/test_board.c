@@ -402,7 +402,9 @@ static void the_fan_keeps_the_board_while_baseball_continues(void) {
     const sc_pitcher_parameters *pz = &p->ride.pitcher;
     CHECK(sc_crew_live(&s->snapshot, s->game.figures, s->game.figure_count, p, &live) && same_v3(live.target, sc_scene(sc_pitcher_point(pz, pz->middle))),
           "the press box camera on the pitcher's middle");
-    CHECK(s->snapshot.ride.last_throw_tick == 3339 && sc_ride_balk_name(&s->snapshot, p) == NULL, "called at 3339, the fan's reel hides it");
+    CHECK(s->snapshot.ride.last_throw_tick == 3339 && sc_ride_balk_name(&s->snapshot, p) == NULL, "called at 3339, no caption across the reel");
+    const char *split = sc_board_split_call(&s->snapshot, p, sc_ride_jumbotron(&s->snapshot, p, &has, &carried));
+    CHECK(split && strcmp(split, "ILLEGAL PITCH") == 0, "the ruling has its own panel while the reel spins");
     ticks(s, 3437 - s->snapshot.tick);
     sc_incident revealed = s->snapshot.ride.incident;
     sc_thought_frame thought;
@@ -417,29 +419,30 @@ static void the_fan_keeps_the_board_while_baseball_continues(void) {
     CHECK(sc_ride_jumbotron(&s->snapshot, p, &has, &carried) == SC_BOARD_CREW && has && same_result(&carried, &unanswered) &&
               sc_ride_balk_name(&s->snapshot, p) == NULL,
           "the crew's programme carries it");
+    ticks(s, 3518 - s->snapshot.tick);
+    split = sc_board_split_call(&s->snapshot, p, SC_BOARD_CREW);
+    CHECK(s->snapshot.tick == 3518 && split && strcmp(split, "ILLEGAL PITCH") == 0 && sc_ride_balk_name(&s->snapshot, p) == NULL,
+          "the cross and the ruling share the last split frame");
+    ticks(s, 1);
+    CHECK(s->snapshot.tick == 3519 && !sc_ride_balk_call(&s->snapshot, p) && !sc_board_split_call(&s->snapshot, p, SC_BOARD_CREW),
+          "the split expires exactly three seconds after tick 3339");
     ticks(s, sc_incident_crew_end(&revealed) - 1 - s->snapshot.tick);
     CHECK(s->snapshot.tick == 3526 && sc_ride_jumbotron(&s->snapshot, p, &has, &carried) == SC_BOARD_CREW && has && same_result(&carried, &unanswered) &&
-              sc_ride_balk_name(&s->snapshot, p) == NULL,
-          "to 3526");
+              !sc_ride_balk_name(&s->snapshot, p) && !sc_board_split_call(&s->snapshot, p, SC_BOARD_CREW),
+          "the fan keeps the cross alone through 3526");
     ticks(s, 1);
     sc_board_overlays o = sc_ride_board_overlays(&s->snapshot, p);
     CHECK(s->snapshot.tick == 3527 && sc_ride_jumbotron(&s->snapshot, p, &has, &carried) == SC_BOARD_PITCHER, "the pitcher's programme at 3527");
-    // Chapter 08: the missed request's cross still occupies the board, so the current call stays hidden on its own clock.
-    CHECK(o.has_result && same_result(&o.result, &unanswered) && sc_ride_balk_name(&s->snapshot, p) == NULL, "a visible result hides the call");
+    CHECK(!sc_board_split_call(&s->snapshot, p, SC_BOARD_PITCHER), "the pitcher returns to full width when fan coverage ends");
+    CHECK(o.has_result && same_result(&o.result, &unanswered) && !sc_ride_balk_name(&s->snapshot, p), "the cross outlasts the call");
     CHECK(!o.badge, "and the badge: the cross alone (chapter 30)");
-    const char *call = sc_ride_balk_call(&s->snapshot, p);
-    CHECK(call && strcmp(call, "ILLEGAL PITCH") == 0, "the hidden call is still current");
-    sc_snapshot returned = s->snapshot;
-    ticks(s, 3339 + p->ride.alarm.result_shown - 1 - s->snapshot.tick);
-    o = sc_ride_board_overlays(&s->snapshot, p);
-    call = sc_ride_balk_call(&s->snapshot, p);
-    CHECK(s->snapshot.tick == 3578 && o.has_result && same_result(&o.result, &unanswered) && sc_ride_balk_name(&s->snapshot, p) == NULL && !o.badge &&
-              call && strcmp(call, "ILLEGAL PITCH") == 0,
-          "to 3578, the call hidden but current");
-    ticks(s, 1);
-    CHECK(s->snapshot.tick == 3579 && sc_ride_balk_call(&s->snapshot, p) == NULL && sc_ride_balk_name(&s->snapshot, p) == NULL, "the call expires at 3579");
-    // A separate case: had the obstruction ended sooner, the current call returns for what is left of its clock.
-    sc_snapshot sooner = returned;
+    // A later call still gets its own panel after the crew leaves, while the cross masks the standalone caption.
+    sc_snapshot sooner = s->snapshot;
+    sooner.ride.last_throw = call_at(SC_OUTCOME_ILLEGAL_PITCH, 3399);
+    sooner.ride.last_throw_tick = 3399;
+    split = sc_board_split_call(&sooner, p, SC_BOARD_PITCHER);
+    CHECK(split && strcmp(split, "ILLEGAL PITCH") == 0 && !sc_ride_balk_name(&sooner, p), "a lingering cross cannot hide the split");
+    // If the cross clears sooner, the standalone caption returns for the remaining 39 ticks.
     sooner.ride.last_result_tick = 3300;
     int first = -1, last = -1, count = 0;
     for (int t = 3527; t < 3640; t++) {
@@ -514,11 +517,18 @@ static void fan_priority_keeps_expired_balks_away(void) {
           "a dropped ball, 50 points, called now");
     CHECK(sc_ride_jumbotron(s, &d.s.parameters, &has, &r) == SC_BOARD_CREW, "the fan's reel on");
     CHECK(sc_ride_balk_name(s, &d.s.parameters) == NULL, "a balk cannot cover the fan reel");
+    const char *split = sc_board_split_call(s, &d.s.parameters, SC_BOARD_CREW);
+    CHECK(split && strcmp(split, "DROPPED BALL") == 0, "the dropped ball beside the reel");
     sc_incident fan = s->ride.incident;
     CHECK(s->ride.has_incident, "his request");
+    // Move just the call earlier to exercise expiry during the request.
+    sc_snapshot earlier = *s;
+    earlier.ride.last_throw_tick = s->tick - SC_BALK_DISPLAY_TICKS;
+    CHECK(sc_ride_jumbotron(&earlier, &d.s.parameters, &has, &r) == SC_BOARD_CREW && !sc_board_split_call(&earlier, &d.s.parameters, SC_BOARD_CREW),
+          "the fan returns to full width on the call's expiry tick");
     ticks(&d.s, sc_incident_crew_end(&fan) - d.s.snapshot.tick);
     CHECK(sc_ride_jumbotron(s, &d.s.parameters, &has, &r) != SC_BOARD_CREW, "the reel over");
-    CHECK(s->tick >= s->ride.last_throw_tick + d.s.parameters.ride.alarm.result_shown, "the call's clock run out");
+    CHECK(s->tick >= s->ride.last_throw_tick + SC_BALK_DISPLAY_TICKS, "the call's clock run out");
     CHECK(sc_ride_balk_name(s, &d.s.parameters) == NULL, "an expired call does not return after the fan");
     board_close(&d);
     board k;
@@ -532,6 +542,7 @@ static void fan_priority_keeps_expired_balks_away(void) {
     CHECK(s->ride.has_last_throw && s->ride.last_throw.outcome == SC_OUTCOME_PICKOFF && s->ride.last_throw.points == 0 && s->ride.last_throw_tick == s->tick,
           "a pickoff, no points, called now");
     CHECK(sc_ride_balk_name(s, &k.s.parameters) == NULL, "no headline for a pickoff");
+    CHECK(!sc_board_split_call(s, &k.s.parameters, SC_BOARD_CREW), "a pickoff cannot split the fan picture");
     board_close(&k);
 }
 
@@ -1260,19 +1271,19 @@ static void the_result_stands_alone(void) {
         sc_board_overlays covered = sc_ride_board_overlays(&c, p);
         CHECK(covered.has_result && !covered.caption && !covered.badge, "crew %d: the mark alone", crews[k]);
         // The obstruction ends early (a result from tick 0 clears at 240): the call returns for its remaining ticks, the
-        // badge beside it, and the badge stays when the call expires at 340.
+        // badge beside it, and the badge stays when the call expires at 280.
         c = constructed(&base, 240, crews[k], false, NULL, 0);
         sc_board_overlays back = sc_ride_board_overlays(&c, p), want = {false, {0}, "ILLEGAL PITCH", true};
         CHECK(sc_board_overlays_equal(&back, &want), "crew %d: the call returns beside the badge", crews[k]);
         bool all = true;
-        for (int t = 240; t <= 339; t++) {
+        for (int t = 240; t <= 279; t++) {
             c = constructed(&base, t, crews[k], false, NULL, 0);
             all = all && sc_ride_board_overlays(&c, p).caption != NULL;
         }
-        CHECK(all, "crew %d: through 339", crews[k]);
-        c = constructed(&base, 340, crews[k], false, NULL, 0);
+        CHECK(all, "crew %d: through 279", crews[k]);
+        c = constructed(&base, 280, crews[k], false, NULL, 0);
         sc_board_overlays after = sc_ride_board_overlays(&c, p), later = {false, {0}, NULL, true};
-        CHECK(sc_board_overlays_equal(&after, &later), "crew %d: the badge alone at 340", crews[k]);
+        CHECK(sc_board_overlays_equal(&after, &later), "crew %d: the badge alone at 280", crews[k]);
     }
     // A featured fan or the phone: neither the caption nor the badge, with or without a result.
     sc_incident featured = incident(120, 160);
@@ -1328,7 +1339,7 @@ static void a_call_keeps_its_own_clock(void) {
         return;
     }
     const sc_stadium_parameters *p = &b.s.parameters;
-    CHECK(p->ride.alarm.result_shown == 240, "a result shows 240 ticks");
+    CHECK(p->ride.alarm.result_shown == 240 && SC_BALK_DISPLAY_TICKS == 180, "fan results last four seconds and balks last three");
     sc_snapshot base = b.s.snapshot;
     base.ride.has_last_throw = true;
     base.ride.last_throw = call_at(SC_OUTCOME_ILLEGAL_PITCH, 100);
@@ -1339,23 +1350,23 @@ static void a_call_keeps_its_own_clock(void) {
     CHECK(sc_ride_balk_call(&c, p) == NULL, "none at 99");
     c = constructed(&base, 100, SC_CREW_PITCHER, false, NULL, -1);
     CHECK(sc_ride_balk_call(&c, p) && strcmp(sc_ride_balk_call(&c, p), "ILLEGAL PITCH") == 0, "from 100");
-    c = constructed(&base, 339, SC_CREW_FAN, false, NULL, -1);
-    CHECK(sc_ride_balk_call(&c, p) && strcmp(sc_ride_balk_call(&c, p), "ILLEGAL PITCH") == 0, "through 339, shown or not");
-    c = constructed(&base, 340, SC_CREW_PITCHER, false, NULL, -1);
-    CHECK(sc_ride_balk_call(&c, p) == NULL, "none at 340");
-    // A cutaway from 120 through 199 suppresses it; clear at 200 it returns for the remaining 140 ticks only.
+    c = constructed(&base, 279, SC_CREW_FAN, false, NULL, -1);
+    CHECK(sc_ride_balk_call(&c, p) && strcmp(sc_ride_balk_call(&c, p), "ILLEGAL PITCH") == 0, "through 279, shown or not");
+    c = constructed(&base, 280, SC_CREW_PITCHER, false, NULL, -1);
+    CHECK(sc_ride_balk_call(&c, p) == NULL, "none at 280");
+    // A cutaway suppresses the standalone caption from 120 through 199. It returns for the remaining 80 ticks.
     int shown = 0;
     bool right = true;
     for (int t = 90; t < 460; t++) {
         int crew = t >= 120 && t <= 199 ? SC_CREW_FAN : SC_CREW_PITCHER;
         c = constructed(&base, t, crew, false, NULL, -1);
         bool on = sc_ride_balk_name(&c, p) != NULL;
-        bool want = (t >= 100 && t <= 119) || (t >= 200 && t <= 339);
+        bool want = (t >= 100 && t <= 119) || (t >= 200 && t <= 279);
         right = right && on == want;
         shown += on;
     }
-    CHECK(right && shown - 20 == 140, "shown 100 to 119 and 200 to 339 (%d)", shown);
-    // A result covering 200 through 339 means the call never reappears; one expiring after 339 cannot revive it.
+    CHECK(right && shown - 20 == 80, "shown 100 to 119 and 200 to 279 (%d)", shown);
+    // A fan result covering the rest of the caption window cannot revive the caption on expiry.
     bool never = true;
     for (int t = 200; t < 460; t++) {
         int crew = t >= 120 && t <= 199 ? SC_CREW_FAN : SC_CREW_PITCHER;
@@ -1367,10 +1378,36 @@ static void a_call_keeps_its_own_clock(void) {
     bool clock = true;
     for (int t = 90; t < 460; t++) {
         c = constructed(&base, t, SC_CREW_PITCHER, false, NULL, -1);
-        clock = clock && (sc_ride_balk_call(&c, p) != NULL) == (t >= 100 && t <= 339);
+        clock = clock && (sc_ride_balk_call(&c, p) != NULL) == (t >= 100 && t <= 279);
     }
-    CHECK(clock, "the call's own clock, 100 through 339");
+    CHECK(clock, "the call's own clock, 100 through 279");
     board_close(&b);
+}
+
+static void every_balk_gets_three_seconds_of_split_screen(void) {
+    sc_stadium_parameters p;
+    sc_session_base(390, 844, 20261101, &p);
+    sc_snapshot base = {0};
+    base.ride.has_last_throw = true;
+    base.ride.last_throw_tick = 100;
+    sc_incident live = incident(90, 310);
+    const char *const titles[] = {"UNOCCUPIED BASE", "ILLEGAL PITCH", "NO BALL ON RUBBER", "DROPPED BALL", NULL, NULL};
+    for (int outcome = SC_OUTCOME_UNOCCUPIED_BASE; outcome <= SC_OUTCOME_HIS_OWN; outcome++) {
+        base.ride.last_throw = call_at(outcome, 100);
+        for (int feed = SC_BOARD_CREW; feed <= SC_BOARD_BOARD; feed++) {
+            sc_snapshot c = constructed(&base, 99, SC_CREW_FREE, feed == SC_BOARD_WHALEY, feed == SC_BOARD_CREW ? &live : NULL,
+                                        feed == SC_BOARD_RESULT ? 95 : -1);
+            c.ride.jumbo.has_zoom = feed == SC_BOARD_WHALEY;
+            for (; c.tick <= 280; c.tick++) {
+                const char *want = c.tick >= 100 && c.tick < 280 ? titles[outcome] : NULL;
+                const char *split = sc_board_split_call(&c, &p, feed);
+                if (want ? !split || strcmp(split, want) != 0 : split != NULL) {
+                    break;
+                }
+            }
+            CHECK(c.tick == 281, "outcome %d on %s: split mismatch at tick %d", outcome, sc_board_shows_name(feed), c.tick);
+        }
+    }
 }
 
 static void the_overlay_table_holds(void) {
@@ -1404,6 +1441,9 @@ static void the_overlay_table_holds(void) {
     CHECK(!phone.caption && phone.has_result && !phone.badge, "the phone: the result");
     c = constructed(&base, 150, SC_CREW_FAN, false, NULL, -1);
     sc_board_overlays phone_call = sc_ride_board_overlays(&c, p);
+    CHECK(sc_board_split_call(&c, p, SC_BOARD_FAN), "a fan feed alone cannot interrupt the split");
+    c.ride.interlude.has_on = true;
+    CHECK(sc_ride_balk_call(&c, p) && !sc_board_split_call(&c, p, SC_BOARD_FAN), "a current call leaves the phone visit full width");
     c = constructed(&base, 400, SC_CREW_FAN, false, NULL, -1);
     CHECK(!phone_call.caption && !sc_ride_board_overlays(&c, p).badge, "the phone: no caption, no badge");
     // A featured request hides the caption and the badge, live or in its post-decision hold.
@@ -1437,8 +1477,9 @@ static void the_overlay_table_holds(void) {
     sc_snapshot wild = constructed(&base, 150, SC_CREW_PITCHER, false, NULL, -1);
     wild.ride.last_throw = call_at(SC_OUTCOME_NO_BALL, 100);
     const char *call = sc_ride_balk_name(&wild, p);
-    CHECK(call && strcmp(call, "NO BALL ON RUBBER") == 0 && sc_board_caption_scale(call, true) == 1,
-          "the shorter no-ball caption fits beside the badge at full size");
+    const char *split = sc_board_split_call(&wild, p, SC_BOARD_PITCHER);
+    CHECK(call && split && strcmp(split, call) == 0 && strcmp(call, "NO BALL ON RUBBER") == 0 && sc_board_caption_scale(call, true) == 1,
+          "the no-ball caption moves to the split beside the question fan");
     sc_snapshot dropped = constructed(&base, 150, SC_CREW_PITCHER, false, NULL, -1);
     dropped.ride.last_throw = call_at(SC_OUTCOME_DROPPED, 100);
     CHECK(sc_ride_balk_name(&dropped, p) && strcmp(sc_ride_balk_name(&dropped, p), sc_outcome_headline(SC_OUTCOME_DROPPED)) == 0, "a dropped ball's call");
@@ -1631,6 +1672,23 @@ static void the_badge_and_the_caption_on_the_face(void) {
         }
         CHECK(top == 270 - (int)heights[k], "the strip %g points tall over programme %d (from row %d)", heights[k], programmes[k], top);
     }
+    // Split a checked fan and a clear mound. Even the longest reason must fit entirely in its panel.
+    sc_canvas mound;
+    sc_canvas_init(&mound, c.w, c.h);
+    sc_canvas_clear(&mound, sc_rgba_make(0, 0, 0, 0));
+    sc_board_split_draw(&c, &mound, "NO BALL ON RUBBER");
+    CHECK(pixel(&c, 120, 240).a > 0.99f && pixel(&c, 360, 217).a == 0, "the check is centred under the fan and stays off the pitcher");
+    int first = c.w, last = -1;
+    for (int y = 225; y < c.h; y++) {
+        for (int x = 243; x < c.w; x++) {
+            if (pixel(&c, x, y).r < 0.5f) {
+                first = x < first ? x : first;
+                last = x > last ? x : last;
+            }
+        }
+    }
+    CHECK(first >= 246 && last < 475 && last - first > 200, "the long ruling leaves margins on both sides (%d to %d)", first, last);
+    sc_canvas_free(&mound);
     // The venue's L, as its glyph table has it: a stem and a foot of 0.8 units in a 4 by 6 cell.
     float quads[8][8];
     int nq = sc_art_lettering_quads("L", 6, quads, 8);
@@ -1648,6 +1706,7 @@ void test_board_overlays(void) {
     the_result_stands_alone();
     the_longest_call_fits_beside_either_badge();
     a_call_keeps_its_own_clock();
+    every_balk_gets_three_seconds_of_split_screen();
     the_overlay_table_holds();
     the_home_badge_comes_from_the_package();
     the_badge_and_the_caption_on_the_face();

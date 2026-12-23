@@ -844,6 +844,10 @@ static void assisted_on(float height, int64_t seed, int jump, int *shots_out, in
     int shots = 0, ticked = 0, wrong = -1, below = 0;
     while (shots < 5 && s->snapshot.tick < 6000) {
         while (!sc_ride_live(&s->snapshot) && s->snapshot.tick < 6000) {
+            // Skipping a reel at the pitcher can move the next request past the first phone visit.
+            if (s->snapshot.ride.interlude.has_on && sc_interlude_is_browsing(&s->snapshot.ride.interlude.on)) {
+                sc_session_done(s);
+            }
             sc_session_advance(s);
         }
         const sc_incident *live = sc_ride_live(&s->snapshot);
@@ -851,8 +855,11 @@ static void assisted_on(float height, int64_t seed, int jump, int *shots_out, in
             break;
         }
         int start = live->start, end = live->end;
-        while (s->snapshot.tick < start) {
+        while (sc_ride_live(&s->snapshot) && s->snapshot.tick < start) {
             sc_session_advance(s);
+        }
+        if (!sc_ride_live(&s->snapshot)) {
+            continue;
         }
         sc_session_accessible_shot(s);
         script_again a = {true, false, 0, 0, 0, false};
@@ -898,6 +905,74 @@ static void check_assisted_script(void) {
     // The bound: a carry that reaches step 200 lifts the finger.
     assisted_on(844, stadium().seed, 16, &shots, &ticked, &wrong, &below);
     CHECK(shots >= 4 && wrong < 0, "carried to the 200-step bound: the first difference at tick %d", wrong);
+}
+
+static void park_at_pitcher(sc_session *s) {
+    sc_ride_tally before = s->snapshot.ride.tally;
+    sc_session_set_repeat(s, SC_REPEAT_PITCHER);
+    sc_session_set_parked(s, true);
+    sc_session_advance(s);
+    const sc_ride_snapshot *r = &s->snapshot.ride;
+    CHECK(r->repeat.has_parked_at && r->cannon_quiet && !r->has_incident && !r->lit && !r->interlude.has_on &&
+              sc_ride_reticle(&s->snapshot) < 0 && !sc_game_held_bubble(&s->game), "parking at the pitcher clears the fan and lock");
+    CHECK(!has_event(s, SC_EVENT_FIRED) && !has_event(s, SC_EVENT_RESULT) && !r->has_last_result && !s->last_flight.has &&
+              s->presenter.delivery_count == 0, "no new shot or reaction, and no waves left in flight");
+    CHECK(r->tally.points == before.points && r->tally.served == before.served && r->tally.wrong == before.wrong &&
+              r->tally.held_fire == before.held_fire, "the switch neither judges a request nor undoes a completed shot");
+}
+
+static void check_balk_zone_entry(void) {
+    sc_stadium_parameters p;
+    sc_session_base(390, 844, 20261101, &p);
+    sc_session *s = malloc(sizeof *s);
+    sc_session_init(s, &p);
+    advance_to_live(s);
+    CHECK(!s->game.in_view && s->snapshot.tick < s->game.incident.start, "a reel is spinning away from the pitcher");
+    sc_session_set_repeat(s, SC_REPEAT_PITCHER);
+    bool silent = true;
+    for (int i = 0; i < 3600; i++) {
+        sc_session_advance(s);
+        const sc_ride_snapshot *r = &s->snapshot.ride;
+        silent &= r->cannon_quiet && !r->has_incident && !r->has_last_result && !r->lit && !r->interlude.has_on &&
+                  !has_event(s, SC_EVENT_BEEP) && !has_event(s, SC_EVENT_FIRED) && !has_event(s, SC_EVENT_RESULT);
+    }
+    CHECK(silent, "selecting Balk cancels the reel immediately and keeps the approach and turns clear");
+    sc_session_set_repeat(s, SC_REPEAT_CANNON);
+    sc_session_set_parked(s, true);
+    for (int i = 0; i < 1800 && !sc_ride_live(&s->snapshot); i++) {
+        sc_session_advance(s);
+    }
+    CHECK(!s->snapshot.ride.cannon_quiet && sc_ride_live(&s->snapshot), "a fresh request is available back at the cannon");
+    sc_session_free(s);
+    for (int fired = 0; fired <= 1; fired++) {
+        sc_session_init(s, &p);
+        advance_to_live(s);
+        sc_incident inc = s->snapshot.ride.incident;
+        ticks(s, inc.start - s->snapshot.tick);
+        sc_session_accessible_shot(s);
+        while (s->has_assist && s->snapshot.tick < inc.end && !sc_incident_is_locked(&s->game.incident)) {
+            sc_session_advance(s);
+        }
+        CHECK(s->has_assist && sc_incident_is_locked(&s->game.incident), "the next assisted input releases a locked reticle");
+        if (fired) {
+            sc_session_advance(s);
+            CHECK(has_event(s, SC_EVENT_FIRED) && s->last_flight.has && s->presenter.delivery_count > 0, "a launch one tick before entry");
+        }
+        park_at_pitcher(s);
+        if (!fired) {
+            CHECK(s->inputs[s->input_count - 1].finger.phase == SC_TOUCH_ENDED && sc_session_accepts_stroke(s), "release lands on the entry tick");
+        }
+        sc_session_free(s);
+    }
+    sc_session_init(s, &p);
+    sc_session_set_repeat(s, SC_REPEAT_INTERLUDE);
+    sc_session_set_parked(s, true);
+    ticks(s, p.ride.interlude.turn_ticks + 1);
+    sc_session_done(s);
+    CHECK(s->pending_done, "Done is queued during a scheduled phone visit");
+    park_at_pitcher(s);
+    CHECK(s->inputs[s->input_count - 1].done && !s->pending_done, "the switch consumes Done without a departure shot");
+    end_session(s);
 }
 
 static void check_assisted_shot_beside_the_balk_feed(void) {
@@ -1280,7 +1355,7 @@ static void check_captions(void) {
 
 static bool same_view(const sc_view_parameters *a, const sc_view_parameters *b) { return memcmp(a, b, sizeof *a) == 0; }
 
-// The same seed reaches the same spectator. Only the draw changes on starting a fresh raylib game.
+// The same seed reaches the same first spectator before the pitcher comes into view.
 static void check_request_odds(void) {
     sc_stadium_parameters p = stadium();
     p.seed = 9;
@@ -1294,9 +1369,10 @@ static void check_request_odds(void) {
     ticks(s, 940);
     sc_recording fresh = sc_session_recording(s);
     inc = sc_ride_live(&s->snapshot);
-    CHECK(fresh.version == 7 && fresh.parameters.crowd.hot_dog_percent == 40 && inc && inc->figure == 25
-              && inc->symbol == SC_SYMBOL_MUSTARD && !sc_symbol_requires_hot_dog(inc->symbol),
-          "play again records the new odds and fan 25 reveals mustard at tick 940");
+    CHECK(fresh.version == 9 && fresh.parameters.ride.alarm.quiet_in_pitcher_view && fresh.parameters.ride.alarm.protect_balk &&
+              fresh.parameters.crowd.hot_dog_percent == 40 && inc && inc->figure == 25 && inc->symbol == SC_SYMBOL_MUSTARD &&
+              !sc_symbol_requires_hot_dog(inc->symbol),
+          "play again records the new fan rules and fan 25 reveals mustard at tick 940");
     end_session(s);
 }
 
@@ -1310,6 +1386,11 @@ static void check_views(void) {
     sc_session_base(390, 844, shipped.seed, &base);
     CHECK(base.crowd.hot_dog_percent == 40 && shipped.crowd.hot_dog_percent == 50, "new games use 40%% and version 6 retains its draw");
     base.crowd.hot_dog_percent = shipped.crowd.hot_dog_percent;
+    CHECK(base.ride.alarm.protect_balk && !shipped.ride.alarm.protect_balk, "new games reserve three seconds for each balk");
+    base.ride.alarm.protect_balk = shipped.ride.alarm.protect_balk;
+    CHECK(base.ride.alarm.quiet_in_pitcher_view && !shipped.ride.alarm.quiet_in_pitcher_view && !sc_stadium_parameters_equal(&base, &shipped),
+          "new games suppress requests around the pitcher and version 6 retains its timing");
+    base.ride.alarm.quiet_in_pitcher_view = shipped.ride.alarm.quiet_in_pitcher_view;
     CHECK(sc_stadium_parameters_equal(&base, &shipped), "the standard picture keeps the other stadium parameters");
     sc_view_profile_apply(SC_VIEW_CENTERED, &shipped, &others);
     CHECK(!same_view(&others.ride.view, &shipped.ride.view), "the candidate changes the view");
@@ -1318,7 +1399,8 @@ static void check_views(void) {
     // Resizing before play restarts with the accepted view; resizing during interaction changes nothing.
     sc_session *r = new_session();
     sc_session_view_resized(r, 393, 852, 7);
-    CHECK(r->parameters.crowd.hot_dog_percent == 40, "an early resize keeps the new request odds");
+    CHECK(r->parameters.crowd.hot_dog_percent == 40 && r->parameters.ride.alarm.quiet_in_pitcher_view && r->parameters.ride.alarm.protect_balk,
+          "an early resize keeps the new fan rules and balk hold");
     CHECK(same_view(&r->parameters.ride.view, &shipped.ride.view) && r->snapshot.tick == 0, "a resize before play keeps the accepted view");
     ticks(r, 10);
     CHECK(sc_session_finger_began(r, 120, 300), "a finger");
@@ -1784,6 +1866,7 @@ void test_play_assists(void) {
     check_bounces_and_shots();
     check_bounce_spots();
     check_bounce_layouts();
+    check_balk_zone_entry();
     check_assisted_shot_beside_the_balk_feed();
     check_assisted_script();
     check_whaley_lift();

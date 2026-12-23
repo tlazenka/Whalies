@@ -798,6 +798,7 @@ static void the_ball_kept_too_long_is_called(void) {
     trace_free(&t);
 }
 
+// The Swift control below retains its fourth request. New raylib sessions skip that slot entirely.
 static void the_dolls_reach_across_the_field_while_the_pitcher_is_in_view(void) {
     sc_stadium_parameters p = balk_parameters();
     sc_game *g = malloc(sizeof(sc_game));
@@ -845,6 +846,49 @@ static void the_throws_are_judged_as_the_rules_read(void) {
     CHECK(same(balks, n, want, 4), "the four balks are the first four outcomes");
 }
 
+static void the_cannon_stays_quiet_through_the_balk_zone(void) {
+    for (int wide = 0; wide <= 1; wide++) {
+        sc_stadium_parameters p = balk_parameters();
+        p.ride.alarm.quiet_in_pitcher_view = true;
+        p.ride.alarm.protect_balk = true;
+        p.crowd.hot_dog_percent = SC_HOT_DOG_PERCENT;
+        if (wide) {
+            p.picture = (sc_picture_parameters){F(844), F(390)};
+        }
+        sc_game g;
+        sc_game_init(&g, &p);
+        sc_input in = sc_input_none();
+        bool live = false, cancelled = false, left = false, resumed = false, silent = true;
+        int entries = 0;
+        bool quiet = false;
+        for (int t = 0; t < 7800; t++) {
+            in.done = g.has_interlude && sc_interlude_is_browsing(&g.interlude);
+            sc_snapshot s = sc_game_step(&g, &in);
+            const sc_ride_snapshot *r = &s.ride;
+            sc_turret_camera ride = sc_turret_camera_make(s.car.x, s.car.z, &p, r->zoom, r->pitcher.fade, NULL);
+            bool zone = r->pitcher.in_view || sc_game_pitcher_in_view(&g, &ride) || (s.car.progress >= F(282) && s.car.progress <= F(310));
+            if (zone && !quiet) {
+                entries++;
+                cancelled |= live;
+            }
+            left |= quiet && !zone && t > 3000;
+            resumed |= left && !zone && has_event(&s, SC_EVENT_BEEP);
+            live = r->has_incident && sc_incident_is_live(&r->incident);
+            quiet = zone;
+            silent &= r->cannon_quiet == zone;
+            if (zone) {
+                silent &= !r->lit && !r->has_incident && !r->has_last_result && !r->interlude.has_on && g.thought_count == 0 &&
+                          !has_event(&s, SC_EVENT_BEEP) && !has_event(&s, SC_EVENT_LOCKED) && !has_event(&s, SC_EVENT_FIRED) &&
+                          !has_event(&s, SC_EVENT_RESULT);
+            }
+        }
+        CHECK(silent && entries >= 2, "no fan activity on repeated passes through the balk zone (wide %d)", wide);
+        CHECK(!wide || cancelled, "a spinning request cancels on entering the wider pitcher view");
+        CHECK(resumed, "fresh requests resume after leaving the zone (wide %d)", wide);
+        sc_game_free(&g);
+    }
+}
+
 void rules_balk(void) {
     the_throws_are_judged_as_the_rules_read();
     the_balk_story_tells_its_story();
@@ -855,4 +899,5 @@ void rules_balk(void) {
     the_captured_ball_rides_in_the_bubble();
     the_ball_kept_too_long_is_called();
     the_dolls_reach_across_the_field_while_the_pitcher_is_in_view();
+    the_cannon_stays_quiet_through_the_balk_zone();
 }

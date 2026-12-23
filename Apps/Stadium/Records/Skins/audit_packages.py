@@ -10,7 +10,7 @@ affected package. With --archive the same audit runs on the packages found insid
 .xcarchive, which must hold every approved package and no authoring material. Usage:
 
     python3 -I Apps/Stadium/Records/Skins/audit_packages.py
-    python3 -I Apps/Stadium/Records/Skins/audit_packages.py --archive .build/StadiumAppIntegration.xcarchive
+    python3 -I Apps/Stadium/Records/Skins/audit_packages.py --archive path/to/App.xcarchive
 
 Exit status 0 when every package passes, 1 when any is blocked.
 """
