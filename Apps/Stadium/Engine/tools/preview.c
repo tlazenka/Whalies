@@ -900,6 +900,7 @@ int main(int argc, char **argv) {
         board = strcmp(assets->keys[i], "board") == 0 ? i : board;
     }
     loaded *clouds = named(models, assets->count, "clouds"), *trim = named(models, assets->count, "board-trim");
+    loaded *skyline = named(models, assets->count, "outfield");
     loaded *terrace = named(models, assets->count, "terrace"), *grounds = named(models, assets->count, "grounds");
     Color sky = {196, 214, 232, 255};
     Color daylight = {110, 186, 227, 255};
@@ -922,6 +923,9 @@ int main(int argc, char **argv) {
             // A ring at field scale. Look out from the centre instead of framing its bounding box.
             Camera3D outfield = {{0, 2, -40}, {0, 32, -150}, {0, 1, 0}, 50, CAMERA_PERSPECTIVE};
             failures += !render(argv[2], path, outfield, 0.5, 3000, clouds, 1, daylight);
+        } else if (&models[i] == skyline) {
+            Camera3D view = {{0, 7, -45}, {40, 19, -140}, {0, 1, 0}, 45, CAMERA_PERSPECTIVE};
+            failures += !render(argv[2], path, view, 0.5, 3000, skyline, 1, daylight);
         } else if (&models[i] == terrace || &models[i] == grounds) {
             Camera3D study = &models[i] == terrace ? (Camera3D){{20, 4, -79}, {42, 7, -115}, {0, 1, 0}, 32, CAMERA_PERSPECTIVE}
                                                    : (Camera3D){{24, 102, -50}, {0, 0, -45}, {0, 1, 0}, 66, CAMERA_PERSPECTIVE};
@@ -958,7 +962,7 @@ int main(int argc, char **argv) {
     }
     if (venue >= 0 && board >= 0) {
         // Scene coordinates: home plate at the origin, the field toward -z (stadium z negated).
-        loaded scene[6] = {models[venue], models[board]};
+        loaded scene[7] = {models[venue], models[board]};
         int count = 2;
         if (trim) {
             scene[count++] = *trim;
@@ -973,6 +977,9 @@ int main(int argc, char **argv) {
         }
         if (clouds) {
             scene[count++] = *clouds;
+        }
+        if (skyline) {
+            scene[count++] = *skyline;
         }
         if (terrace) {
             scene[count++] = *terrace;

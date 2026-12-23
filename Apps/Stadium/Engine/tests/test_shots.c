@@ -465,6 +465,33 @@ static void thought_bubbles_fit_the_crew_picture_at_every_seat_and_focus(void) {
     }
 }
 
+static void question_fits_the_fan_half(int which) {
+    board b;
+    if (!board_open(&b, which)) {
+        return;
+    }
+    sc_shot shot;
+    sc_shot_init(&shot);
+    const sc_snapshot *s = &b.s.snapshot;
+    int fit = 0;
+    for (int fan = 0; fan < b.people.figure_count; fan++) {
+        const int parts[] = {SC_SHOT_PART_THOUGHT_BUBBLE, SC_SHOT_PART_THOUGHT_SYMBOL, SC_SHOT_PART_HEAD};
+        float box[4];
+        if (sc_question_fan_shot(&b.context, s, fan, &shot) && count_of(&shot, SC_SHOT_PART_HEAD) > 0 &&
+            count_of(&shot, SC_SHOT_PART_THOUGHT_BUBBLE) > 0 && count_of(&shot, SC_SHOT_PART_THOUGHT_SYMBOL) == 2 &&
+            box_of(&shot, parts, 3, box) && box[0] > 123 && box[1] < 357 && box[2] > 0 && box[3] < SC_CREW_H) {
+            fit++;
+        }
+    }
+    CHECK(fit == b.people.figure_count && fit > 0, "%s: the question and face clear the split-screen divider at every seat (%d of %d)",
+          package_ids[which], fit, b.people.figure_count);
+    CHECK(!s->ride.has_incident && !sc_crew_shot(&b.context, s, &shot), "a question does not start a request");
+    CHECK(!sc_question_fan_shot(&b.context, s, -1, &shot) && !sc_question_fan_shot(&b.context, s, b.people.figure_count, &shot) && shot.count == 0,
+          "an unknown questioner leaves no picture");
+    sc_shot_free(&shot);
+    board_close(&b);
+}
+
 // Check real pose changes as well as the framing sweep above. A request used to drop the left hand
 // to the lap, taking the pedestal below the bottom edge while the right arm waved.
 static void the_collectible_stays_in_the_request_picture(int which) {
@@ -786,6 +813,7 @@ void test_shots_close_ups(void) {
     the_board_draws_the_fans_thought_from_the_first_reel_tick();
     thought_bubbles_fit_the_crew_picture_at_every_seat_and_focus();
     for (int which = 0; which < 2; which++) {
+        question_fits_the_fan_half(which);
         the_collectible_stays_in_the_request_picture(which);
     }
     the_crew_shot_shows_the_recipients_marks();
@@ -2002,7 +2030,7 @@ void test_shots_pins(void) {
         {portraits, "    static func backdrop(", shots, "sc_paint sc_shot_backdrop("},
         {portraits, "    static func portraitBounds(", shots, "static int portrait_bounds("},
         {cameras, "    static func crew(on f: Figure, focus: Double)", shots, "sc_pinhole sc_camera_crew_on("},
-        {cameras, "    static func crew(_ s: StadiumSnapshot, figures: [Figure])", shots, "bool sc_camera_crew("},
+        {cameras, "    static func crew(_ s: StadiumSnapshot, figures: [Figure])", shots, "static sc_pinhole thought_camera("},
         {support, "    static func constructedChair(", shots, "int sc_constructed_chair("},
         {items, "    func parts(_ item: ItemKind)", shots, "int sc_item_parts("},
         {views, "enum ShotDrawing {", shots, "void sc_shot_draw("},

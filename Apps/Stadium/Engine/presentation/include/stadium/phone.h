@@ -3,9 +3,7 @@
 // has dropped, the hands round it, and what a touch on it reaches. Everything is in view points, y down, in Double as
 // CGPoint and CGSize are.
 //
-// The phone's screen shows a placeholder, the WhaleyWebKit app's icon, where the app hosts the moments' feed and
-// Wrapped (JSONViewKit's explorer in a tab view), which wait; the placeholder's Done stands at the screen's top right,
-// where the app's toolbar puts its Done.
+// A question on the board opens the rules on the phone. Scheduled visits keep the WhaleyWebKit placeholder.
 
 #ifndef STADIUM_PHONE_H
 #define STADIUM_PHONE_H
@@ -45,6 +43,27 @@ typedef struct sc_phone_frame {
 /// RideRig.phoneFrame: a 320 by 568 screen, 140 to 300 wide, centred across the view and at 0.6 of its height where
 /// that fits between a ceiling and a foot.
 sc_phone_frame sc_phone_frame_make(float view_w, float view_h);
+
+/// The fan on the left of an ordinary balk, or -1 when that panel is unavailable.
+int sc_rule_fan(const struct sc_session *s);
+bool sc_rule_hit(const struct sc_session *s, double x, double y);
+bool sc_rule_open(struct sc_session *s);
+void sc_rule_advance(struct sc_session *s);
+/// Positive distances in view points move down the page.
+void sc_rule_scroll(struct sc_session *s, double dy);
+double sc_rule_scroll_limit(const struct sc_session *s);
+sc_phone_frame sc_phone_frame_for(const struct sc_session *s);
+
+/// A fixed width keeps line breaks stable when the phone changes orientation.
+#define SC_RULE_WIDTH 320
+#define SC_RULE_SECTIONS 3
+#define SC_RULE_LINE 26
+typedef struct sc_rule_page {
+    const char *title, *reference;
+    const char *heading[SC_RULE_SECTIONS], *text[SC_RULE_SECTIONS];
+    int top[SC_RULE_SECTIONS], height;
+} sc_rule_page;
+sc_rule_page sc_rule_page_make(const struct sc_session *s);
 
 /// RideRig.handRest: where the finger waits, below the screen to its right, in the screen's points.
 sc_point sc_hand_rest(double screen_w, double screen_h);

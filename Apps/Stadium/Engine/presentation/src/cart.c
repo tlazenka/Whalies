@@ -20,6 +20,10 @@ sc_v3f sc_cart_on_body(const sc_cart_pose *pose, sc_v3f local) { return add(pose
 static bool wheel_is_left(int wheel) { return wheel == SC_WHEEL_REAR_LEFT || wheel == SC_WHEEL_FRONT_LEFT; }
 static bool wheel_is_rear(int wheel) { return wheel == SC_WHEEL_REAR_LEFT || wheel == SC_WHEEL_REAR_RIGHT; }
 
+sc_v3f sc_cart_turret_centre(const sc_snapshot *s, const sc_stadium_parameters *p) {
+    return sc_scene_xyz(sc_fixed_to_double(s->car.x), sc_fixed_to_double(p->muzzle_height) - 0.15, sc_fixed_to_double(s->car.z));
+}
+
 sc_cart_pose sc_cart_pose_make(const sc_snapshot *s, const sc_stadium_parameters *p, const fc_fitting *t) {
     const sc_car *c = &s->car;
     const sc_bullpen_cart_parameters *h = &p->ride.bullpen_cart;
@@ -45,7 +49,7 @@ sc_cart_pose sc_cart_pose_make(const sc_snapshot *s, const sc_stadium_parameters
     float origin = (float)sc_fixed_to_double(h->wheel_height) + SC_RIDE_HEIGHT;
     sc_v3f hubs = add(sc_scene_xyz(sc_fixed_to_double(c->x), sc_fixed_to_double(h->wheel_height), sc_fixed_to_double(c->z)), V(0, pose.rise, 0));
     pose.body = add(hubs, mul(pose.up, SC_RIDE_HEIGHT));
-    pose.turret = sc_scene_xyz(sc_fixed_to_double(c->x), sc_fixed_to_double(p->muzzle_height) - 0.15, sc_fixed_to_double(c->z));
+    pose.turret = sc_cart_turret_centre(s, p);
     for (int k = 0; k < 4; k++) {
         sc_vec3 centre = sc_kart_point(c, wheel_is_left(k) ? -h->wheel_side : h->wheel_side, wheel_is_rear(k) ? -h->wheel_back : h->wheel_front,
                                        h->wheel_height);

@@ -28,9 +28,9 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Install XcodeGen
-        run: brew install xcodegen
-      - name: Build, test, and archive the shared native implementations
+      - name: Install XcodeGen and CMake
+        run: brew install xcodegen cmake
+      - name: Test shared code, archive Whaley and build whale-clooney for macOS
         run: bash scripts/check-stadium-integration.sh
       - name: Preserve compiler and test output
         if: always()

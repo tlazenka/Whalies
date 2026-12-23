@@ -11,6 +11,12 @@
 
 // MARK: DeliveryTiming
 
+/// The same wave drives the launch sample, barrel recoil and muzzle flash.
+static int firing_wave(int item, int age) {
+    int waves = item == SC_ITEM_HOT_DOG ? SC_DELIVERY_WAVES : 1;
+    return age >= 0 && age < sc_delivery_start(waves) ? age / SC_DELIVERY_WAVE_DELAY : -1;
+}
+
 int sc_delivery_accumulated(int age) {
     if (!(age <= SC_DELIVERY_MARK_AGE)) {
         return 0;
@@ -390,7 +396,7 @@ static bool delivery_equal(const sc_delivery *a, const sc_delivery *b) {
     return sc_delivery_id_equal(a->id, b->id) && a->item == b->item && a->recipient == b->recipient && a->part == b->part &&
            a->requester == b->requester && a->departure == b->departure && a->from.x == b->from.x && a->from.y == b->from.y &&
            a->from.z == b->from.z && a->away.x == b->away.x && a->away.y == b->away.y && a->away.z == b->away.z &&
-           a->grip_position == b->grip_position;
+           a->grip_position == b->grip_position && a->launched == b->launched && memcmp(a->launch, b->launch, sizeof a->launch) == 0;
 }
 
 bool sc_presenter_equal(const sc_presenter *a, const sc_presenter *b) {
@@ -444,6 +450,10 @@ void sc_presenter_consume(sc_presenter *pr, const sc_snapshot *s, const sc_stadi
         return;
     }
     sc_wheel_track_step(&pr->wheels, s, p, &pr->wear);
+    if (s->ride.cannon_quiet) {
+        // Discard every wave, including those still waiting to leave the barrel. Keep marks already made.
+        pr->delivery_count = 0;
+    }
     for (int ordinal = 0; ordinal < s->ride.event_count; ordinal++) {
         sc_delivery d;
         if (!sc_delivery_make(&s->ride.events[ordinal], ordinal, s, pr->generation, pr->seed, p, figures, figure_count, &d)) {
@@ -460,8 +470,15 @@ void sc_presenter_consume(sc_presenter *pr, const sc_snapshot *s, const sc_stadi
         pr->catching[i] = i < s->crowd_count && s->crowd[i] == SC_CROWD_CATCHING;
     }
     for (int i = 0; i < pr->delivery_count; i++) {
-        const sc_delivery *d = &pr->deliveries[i];
-        if (sc_delivery_marks_recipient(d) && sc_delivery_age(d, pr->tick) >= SC_DELIVERY_MARK_AGE) {
+        sc_delivery *d = &pr->deliveries[i];
+        int age = sc_delivery_age(d, pr->tick);
+        // Sample at departure, even when this tick isn't drawn. Earlier waves must not follow the moving cart.
+        int wave = firing_wave(d->item, age);
+        if (wave >= 0 && age == sc_delivery_start(wave)) {
+            d->launch[wave] = sc_cart_launch(s, p, d->away);
+            d->launched |= 1u << wave;
+        }
+        if (sc_delivery_marks_recipient(d) && age >= SC_DELIVERY_MARK_AGE) {
             sc_residue_commit(&pr->residue, d, pr->seed);
         }
     }
@@ -508,4 +525,10 @@ int sc_flight_active_age(const sc_flight *f, int tick) {
     }
     float distance = length(sub(f->to, f->from));
     return isfinite(distance) && distance > 0.001f ? (int)age : -1;
+}
+
+int sc_cannon_pulse_age(const sc_flight *flight, int tick) {
+    int age = sc_flight_active_age(flight, tick);
+    int wave = age < 0 ? -1 : firing_wave(flight->item, age);
+    return wave < 0 ? -1 : age - sc_delivery_start(wave);
 }

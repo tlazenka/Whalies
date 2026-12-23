@@ -219,7 +219,7 @@ void sc_audio_free(sc_audio *a);
 /// Before starting, copy a mono loop at SC_AUDIO_RATE. The first active tick plays it at its original speed.
 /// Returns false on invalid input, allocation failure or an already started mixer, leaving the choice unchanged.
 bool sc_audio_set_music(sc_audio *a, const float *samples, int frames);
-/// Before starting, set the playing time in frames per song. A three-second gap follows each song.
+/// Before starting, set the playing time in frames per song. A five-second gap follows each song.
 /// On failure the first loop still plays.
 bool sc_audio_rotate_music(sc_audio *a, int duration);
 /// StadiumAudio.startIfNeeded: makes the sounds (one that cannot be made is none, and its player stays silent) and

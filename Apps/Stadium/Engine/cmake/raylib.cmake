@@ -173,7 +173,7 @@ macro(stadium_raylib build)
     if(${build})
         # raylib's own build, only for what links it. Its platform is chosen per build folder: Memory, the software
         # renderer with a memory framebuffer, needs no window, GPU or X11 (the previews and golden frames); Desktop
-        # (GLFW) and Web (Emscripten, the default under emcmake) are for stadium-play.
+        # (GLFW) and Web (Emscripten, the default under emcmake) are for whale-clooney.
         if(EMSCRIPTEN)
             set(PLATFORM Web CACHE STRING "raylib platform: Memory, Desktop or Web")
         else()
@@ -181,5 +181,9 @@ macro(stadium_raylib build)
         endif()
         set(BUILD_EXAMPLES OFF CACHE BOOL "Build the raylib examples")
         add_subdirectory("${raylib_SOURCE_DIR}" "${raylib_BINARY_DIR}" EXCLUDE_FROM_ALL)
+        if(EMSCRIPTEN)
+            # The browser and audio backends use EM_ASM, which requires the GNU C dialect.
+            set_property(TARGET raylib PROPERTY C_EXTENSIONS ON)
+        endif()
     endif()
 endmacro()

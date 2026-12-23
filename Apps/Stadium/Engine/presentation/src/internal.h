@@ -18,6 +18,11 @@
 /// Look.head: a fan's head radius as the crew shots and the eyes' camera take it.
 #define LOOK_HEAD 0.25f
 
+/// The bearing stays level as the suspension moves. Both the cart and the presenter
+/// use it to place the barrel, including ticks when no frame is rendered.
+sc_v3f sc_cart_turret_centre(const sc_snapshot *s, const sc_stadium_parameters *p);
+sc_v3f sc_cart_launch(const sc_snapshot *s, const sc_stadium_parameters *p, sc_v3f target);
+
 static inline sc_v3f V(float x, float y, float z) {
     sc_v3f v = {x, y, z};
     return v;

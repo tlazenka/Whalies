@@ -54,7 +54,14 @@ typedef struct sc_alarm_parameters {
     int first_lo, first_hi, gap_lo, gap_hi, lead, fit, leniency, flash_ticks;
     sc_fixed max_depth, band_left, band_right, band_top, band_bottom, clear_height, clear_margin, lock_radius, item_radius;
     int result_shown;
+    /// Suppress fan requests in the Balk stretch and pitcher view. Older recordings allow both at once.
+    bool quiet_in_pitcher_view;
+    /// Keep each balk on the board and delay the next cannon request until it clears.
+    bool protect_balk;
 } sc_alarm_parameters;
+
+/// Three seconds at 60 Hz, starting on the tick of the call.
+#define SC_BALK_DISPLAY_TICKS 180
 
 typedef struct sc_garden_parameters {
     int first_seat, seats, one_in;
@@ -768,7 +775,9 @@ typedef struct sc_ride_snapshot {
     int streak;
     int64_t last_beat;
     int lap, next_alarm;
-    /// The resolved incident is retained until the next one so presentation can finish.
+    /// Cancel outstanding cannon effects as well as fan requests in the balk zone.
+    bool cannon_quiet;
+    /// Outside the balk zone a resolved incident is retained until the next one so presentation can finish.
     bool has_incident;
     sc_incident incident;
     bool lit;
@@ -864,6 +873,7 @@ typedef struct sc_game {
     int streak;
     int64_t last_beat;
     int next_alarm;
+    bool alarm_deferred;
     bool has_incident;
     sc_incident incident;
     /// The scheduled thoughts (at most one) and whether each is called off.
@@ -924,6 +934,8 @@ typedef struct sc_game {
     bool done_asked;
     /// Figures caught this tick, one flag per figure.
     bool *caught;
+    /// Which fan's catch pose belongs to the cannon rather than a baseball, or -1.
+    int cannon_catcher;
     int event_count, event_capacity;
     sc_ride_event *events;
     sc_digest digest;

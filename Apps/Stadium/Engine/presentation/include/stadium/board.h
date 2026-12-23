@@ -25,9 +25,6 @@
 extern "C" {
 #endif
 
-/// RideRig.balkCall: a balk's headline from its call tick for the result's while, shown or not; NULL otherwise.
-const char *sc_ride_balk_call(const sc_snapshot *s, const sc_stadium_parameters *p);
-
 /// RideRig.BoardOverlays: the result the board carries, the call's caption and whether the home badge shows (on live
 /// ball, pitcher or infield coverage while no result shows, beside a call too).
 typedef struct sc_board_overlays {
@@ -99,6 +96,9 @@ void sc_board_caption_draw(sc_canvas *c, const char *text, bool beside_badge);
 /// over Whaley's programme, else 57), the badge where the overlays and the package have one, and the caption beside
 /// it or not.
 void sc_board_overlays_draw(sc_canvas *c, const sc_board_overlays *o, int shows, const sc_board_looks *looks);
+
+/// Combine two equal-size board pictures after painting the fan's own overlays. Preserve the scale of both cameras.
+void sc_board_split_draw(sc_canvas *fan, const sc_canvas *pitcher, const char *call);
 
 #ifdef __cplusplus
 }

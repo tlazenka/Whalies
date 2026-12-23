@@ -93,7 +93,8 @@ static void check_file(const char *dir, const char *name, const sc_json *entry, 
     bool painted = person || support;
     bool face = strcmp(name, "prop-collectible-face") == 0;
     cgltf_size support_meshes = support ? (face ? 7 : field && strncmp(name, "wheelchair", 10) == 0 && strcmp(name, "wheelchair-box") != 0 ? 2 : 1) : 0;
-    bool trim = strcmp(name, "board-trim") == 0, daylight = trim || strcmp(name, "clouds") == 0 || strcmp(name, "terrace") == 0 || strcmp(name, "grounds") == 0;
+    bool trim = strcmp(name, "board-trim") == 0;
+    bool daylight = trim || !strcmp(name, "clouds") || !strcmp(name, "terrace") || !strcmp(name, "grounds") || !strcmp(name, "outfield");
     if (daylight) {
         EXPECT(field && primitives && data->materials_count > 0, "Field's daylight art in stadium-glb-4");
     } else {

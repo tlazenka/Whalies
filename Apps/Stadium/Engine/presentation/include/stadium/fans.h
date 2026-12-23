@@ -67,6 +67,9 @@ int sc_delivery_placements(const sc_delivery *d, const sc_piece_view *pieces, in
                            const sc_frame *frame, bool reduced_motion, sc_piece_placement *out, int cap);
 
 #define SC_PEOPLE_PIECES (SC_PRESENTER_DELIVERIES * SC_DELIVERY_PIECES)
+/// One delivery as seen from the field and by the crew's cameras.
+int sc_people_delivery(const sc_people *c, const sc_presenter *pr, const sc_snapshot *s, const sc_delivery *d, bool reduced_motion,
+                       sc_piece_placement *out, int cap);
 /// PeopleScene.mirrorDeliveries: every visible piece of every delivery the presenter has under way; returns the count.
 int sc_people_deliveries(const sc_people *c, const sc_presenter *pr, const sc_snapshot *s, bool reduced_motion, sc_piece_placement *out,
                          int cap);
