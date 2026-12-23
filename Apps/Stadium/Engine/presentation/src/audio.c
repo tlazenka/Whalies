@@ -503,7 +503,7 @@ bool sc_audio_set_music(sc_audio *a, const float *samples, int frames) {
 }
 
 // Fade out during the last 10 ms of the song. The gap starts after its full playing time.
-enum { MUSIC_FADE = SC_AUDIO_RATE / 100, MUSIC_GAP = 3 * SC_AUDIO_RATE };
+enum { MUSIC_FADE = SC_AUDIO_RATE / 100, MUSIC_GAP = 5 * SC_AUDIO_RATE };
 
 bool sc_audio_rotate_music(sc_audio *a, int duration) {
     if (!a || a->started || !a->music || a->rotation.next || duration < MUSIC_FADE || a->music->frames < MUSIC_FADE) {

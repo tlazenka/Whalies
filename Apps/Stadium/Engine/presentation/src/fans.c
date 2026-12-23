@@ -233,8 +233,12 @@ sc_frame sc_delivery_rest(sc_v3f from, const sc_frame *resting, int wave, int po
     return from_fc(&out);
 }
 
+static sc_v3f wave_origin(const sc_delivery *d, int wave) {
+    return (unsigned)wave < SC_DELIVERY_WAVES && (d->launched & (1u << wave)) ? d->launch[wave] : d->from;
+}
+
 static sc_frame rest_from(const sc_delivery *d, const sc_frame *place, int wave, int position) {
-    return sc_delivery_rest(d->from, place, wave, position);
+    return sc_delivery_rest(wave_origin(d, wave), place, wave, position);
 }
 
 /// DeliveryArt.slot: a slot on the recipient, end for end as the piece arrived.
@@ -277,12 +281,13 @@ int sc_delivery_placements(const sc_delivery *d, const sc_piece_view *pieces, in
         sc_frame place;
         switch (piece->kind) {
         case SC_PIECE_TRAVELLING: {
+            sc_v3f from = wave_origin(d, piece->id.wave);
             if (!recipient || !frame) {
-                place = sc_delivery_travel(d->from, d->away, piece->id.wave, piece->id.position, piece->progress);
+                place = sc_delivery_travel(from, d->away, piece->id.wave, piece->id.position, piece->progress);
                 break;
             }
             sc_frame resting = hot_dogs ? rest(d, &piece->id, recipient, frame) : slot(d, &piece->id, sc_piece_index(&piece->id), recipient, frame);
-            sc_frame path = sc_delivery_travel(d->from, resting.origin, piece->id.wave, piece->id.position, piece->progress);
+            sc_frame path = sc_delivery_travel(from, resting.origin, piece->id.wave, piece->id.position, piece->progress);
             // Over the last quarter of flight each hot dog turns into its resting frame, so nothing rolls on arrival
             // (chapter 27); the standalone items keep their 20-tick path unchanged.
             place = hot_dogs ? sc_delivery_settle(&path, &resting, piece->progress) : path;
@@ -325,19 +330,30 @@ int sc_delivery_placements(const sc_delivery *d, const sc_piece_view *pieces, in
     return n;
 }
 
+int sc_people_delivery(const sc_people *c, const sc_presenter *pr, const sc_snapshot *s, const sc_delivery *d, bool reduced_motion,
+                       sc_piece_placement *out, int cap) {
+    sc_piece_view views[SC_DELIVERY_PIECES];
+    int count = sc_presenter_pieces(pr, d, views);
+    sc_depiction recipient;
+    sc_frame frame;
+    sc_person_key key;
+    bool known = d->recipient >= 0 && sc_spectator_key(c, s, d->recipient, &key) && sc_spectator_depiction(c, d->recipient, &key, &recipient) &&
+                 sc_spectator_frame(c, d->recipient, &frame);
+    // Shapes uses the original logical muzzle. Field uses the actual tip for each wave, in the world and on the board.
+    sc_delivery plain;
+    if (!c->package->constructed_ride) {
+        plain = *d;
+        plain.launched = 0;
+        d = &plain;
+    }
+    return sc_delivery_placements(d, views, count, known ? &recipient : NULL, known ? &frame : NULL, reduced_motion, out, cap);
+}
+
 int sc_people_deliveries(const sc_people *c, const sc_presenter *pr, const sc_snapshot *s, bool reduced_motion, sc_piece_placement *out,
                          int cap) {
     int used = 0;
     for (int i = 0; i < pr->delivery_count && used < cap; i++) {
-        const sc_delivery *d = &pr->deliveries[i];
-        sc_piece_view views[SC_DELIVERY_PIECES];
-        int count = sc_presenter_pieces(pr, d, views);
-        sc_depiction recipient;
-        sc_frame frame;
-        sc_person_key key;
-        bool known = d->recipient >= 0 && sc_spectator_key(c, s, d->recipient, &key) && sc_spectator_depiction(c, d->recipient, &key, &recipient) &&
-                     sc_spectator_frame(c, d->recipient, &frame);
-        used += sc_delivery_placements(d, views, count, known ? &recipient : NULL, known ? &frame : NULL, reduced_motion, out + used, cap - used);
+        used += sc_people_delivery(c, pr, s, &pr->deliveries[i], reduced_motion, out + used, cap - used);
     }
     return used;
 }

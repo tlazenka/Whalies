@@ -114,6 +114,7 @@ void sc_game_init(sc_game *g, const sc_stadium_parameters *p) {
     sc_stands_figures(&g->parameters.stands, g->figures, g->figure_count);
     sc_crowd_init(&g->crowd, g->figure_count, &g->parameters.crowd);
     g->caught = calloc((size_t)(g->figure_count > 0 ? g->figure_count : 1), sizeof(bool));
+    g->cannon_catcher = -1;
     g->rng = sc_rng_seeded(p->seed);
     g->next_bubble_id = 1;
     g->current_x = -SC_ONE;
@@ -496,6 +497,24 @@ static void zoom_toward(sc_game *g) {
         sc_fixed fit = sc_clamp(need, pz->zoom_in, SC_ONE);
         target = SC_ONE + sc_mul(fit - SC_ONE, g->fade);
     }
+    // Once the throw is settled, use the lead-in to the call to fit the tappable fan as well as the
+    // pitcher. Fitting only the board centre can leave the entire question bubble off a portrait screen.
+    const sc_alarm_parameters *a = &g->parameters.ride.alarm;
+    bool settling = g->has_throw && g->ball.state == SC_BALL_SETTLED && sc_outcome_is_balk(g->throw_in_play.outcome);
+    int display = a->protect_balk ? SC_BALK_DISPLAY_TICKS : a->result_shown;
+    bool showing = g->has_last_throw && g->tick - g->last_throw_tick < display && sc_outcome_is_balk(g->last_throw.outcome);
+    if (a->quiet_in_pitcher_view && (settling || showing)) {
+        sc_vec3 corners[4];
+        sc_screen_corners(&g->screen, corners);
+        sc_fixed sx = base.half_width - sc_mul(w, pz->garden_margin);
+        sc_fixed sy = base.half_height - sc_mul(h, pz->garden_margin);
+        for (int i = 0; i < 4; i++) {
+            if (sc_turret_project(&base, corners[i], &qx, &qy, &depth)) {
+                target = sc_max(target, sc_max(sc_div(sc_abs(qx - base.half_width), sx), sc_div(sc_abs(qy - base.half_height), sy)));
+            }
+        }
+        target = sc_min(target, v->zoom_max);
+    }
     sc_fixed diff = target - g->zoom;
     if (sc_abs(diff) <= v->zoom_snap) {
         g->zoom = target;
@@ -837,6 +856,30 @@ static int contacts(sc_game *g, started_hop started[4]) {
 
 // MARK: Fans
 
+static bool cannon_quiet(const sc_game *g) {
+    if (!g->parameters.ride.alarm.quiet_in_pitcher_view) {
+        return false;
+    }
+    // Protect the whole Balk stretch even on a narrow screen, and the full pitcher view on wider screens.
+    // Use progress on the ring so parking, turnarounds and later laps behave just like the first pass.
+    const sc_stretch *zone = &g->parameters.ride.repeat.pitcher;
+    if (g->in_view || sc_floor_mod(g->car.progress - zone->values[0], sc_track_total(&g->track)) <= zone->values[1] - zone->values[0]) {
+        return true;
+    }
+    if (!g->parameters.ride.alarm.protect_balk) {
+        return false;
+    }
+    // Include the selected level's approach and turns, and any extra pitcher view during a zoom.
+    if (g->repeat_state == SC_REPEAT_PITCHER) {
+        return true;
+    }
+    if (g->zoom > SC_ONE || g->fade > 0) {
+        sc_turret_camera ride = sc_turret_camera_make(g->car.x, g->car.z, &g->parameters, g->zoom, g->fade, NULL);
+        return sc_game_pitcher_in_view(g, &ride);
+    }
+    return false;
+}
+
 static bool alarm_fire(sc_game *g, int t, const sc_turret_camera *cam) {
     const sc_alarm_parameters *a = &g->parameters.ride.alarm;
     sc_fixed w = g->parameters.picture.width, h = g->parameters.picture.height;
@@ -882,6 +925,7 @@ static bool alarm_fire(sc_game *g, int t, const sc_turret_camera *cam) {
     int symbol = sc_symbol_draw(&g->rng, figure + t, g->parameters.crowd.hot_dog_percent);
     int start = t + a->lead;
     bool in_garden = sc_game_is_in_garden(g, figure);
+    g->alarm_deferred = false;
     g->has_incident = true;
     sc_incident inc = {t, figure, in_garden, symbol, start, start + a->leniency, 0, -1, -1, SC_ITEM_HOT_DOG, -1, -1, -1};
     g->incident = inc;
@@ -898,11 +942,15 @@ static bool alarm_fire(sc_game *g, int t, const sc_turret_camera *cam) {
     return true;
 }
 
+static void next_alarm_after(sc_game *g, int end) {
+    const sc_alarm_parameters *a = &g->parameters.ride.alarm;
+    g->next_alarm = end + (int)sc_rng_between(&g->rng, a->gap_lo, a->gap_hi);
+}
+
 static void finish(sc_game *g, int t, int result) {
     if (!g->has_incident) {
         return;
     }
-    const sc_alarm_parameters *a = &g->parameters.ride.alarm;
     sc_incident *inc = &g->incident;
     inc->ended = t;
     inc->result = result;
@@ -925,7 +973,7 @@ static void finish(sc_game *g, int t, int result) {
     sc_alarm_result r = {inc->beep, inc->figure, inc->garden, inc->symbol, inc->item, result, t, inc->shot};
     g->last_result = r;
     g->last_result_tick = t;
-    g->next_alarm = t + (int)sc_rng_between(&g->rng, a->gap_lo, a->gap_hi);
+    next_alarm_after(g, t);
     event_value(g, SC_EVENT_RESULT, result);
 }
 
@@ -952,24 +1000,23 @@ static void push_fired(sc_game *g, int item, bool hit, const sc_hit *h) {
     e->distance = hit ? h->distance : 0;
 }
 
+/// Save the aim before releasing the reticle. The cart can cross into the balk zone on this same tick.
+typedef struct cannon_release {
+    bool pending;
+    sc_picture_point aim;
+} cannon_release;
+
 /// Cast from the rendered eye and expand each target by the item radius.
-static void fire(sc_game *g, int t, const sc_turret_camera *cam) {
-    if (!g->has_incident || !(t < g->incident.end)) {
-        return;
-    }
-    int i = bubble_index(g, g->incident.locked);
-    if (i < 0) {
-        return;
-    }
+static void fire(sc_game *g, int t, const sc_turret_camera *cam, sc_picture_point aim) {
     sc_incident inc = g->incident;
-    sc_bubble b = g->bubbles[i];
     sc_hit hit;
-    bool found = sc_first_hit(cam->eye, sc_turret_ray(cam, b.x, b.y), g->figures, g->figure_count, g->parameters.ride.alarm.item_radius,
+    bool found = sc_first_hit(cam->eye, sc_turret_ray(cam, aim.x, aim.y), g->figures, g->figure_count, g->parameters.ride.alarm.item_radius,
                               NULL, &hit);
     g->incident.shot = t;
     push_fired(g, inc.item, found, &hit);
     if (found && inc.item == SC_ITEM_HOT_DOG) {
         g->caught[hit.figure] = true;
+        g->cannon_catcher = hit.figure;
     }
     finish(g, t, sc_shot_judge(found ? hit.figure : -1, inc.figure, inc.symbol, inc.item, t >= inc.start && t < inc.end));
 }
@@ -1114,6 +1161,13 @@ static void end_throw(sc_game *g, int t, int who, int by, int base) {
     th->base = base;
     th->outcome = outcome;
     th->call = t + pz->call_delay;
+    // A quick second throw must not replace the first ruling before its last frame.
+    if (g->parameters.ride.alarm.protect_balk && g->has_last_throw && sc_outcome_is_balk(g->last_throw.outcome)) {
+        int until = g->last_throw_tick + SC_BALK_DISPLAY_TICKS;
+        if (th->call < until) {
+            th->call = until;
+        }
+    }
     sc_ride_event *e = push_event(g, SC_EVENT_FIELDED);
     e->who = who;
     e->by = by;
@@ -1189,6 +1243,9 @@ static void fly(sc_game *g, int t) {
                 who = SC_CATCHER_FAN;
                 by = k;
                 g->caught[k] = true;
+                if (g->cannon_catcher == k) {
+                    g->cannon_catcher = -1;
+                }
                 break;
             }
         }
@@ -1347,7 +1404,7 @@ static void pitcher_watch(sc_game *g, int t, const sc_turret_camera *cam) {
 // MARK: Touches
 
 /// Locked reticles follow the fan; cancellation drops a captured ball without throwing it.
-static void finger_phase(sc_game *g, const sc_finger_input *finger, int t, const sc_turret_camera *cam) {
+static void finger_phase(sc_game *g, const sc_finger_input *finger, int t, const sc_turret_camera *cam, cannon_release *release) {
     int phase = finger->phase;
     sc_fixed x = finger->x, y = finger->y;
     if (phase != SC_TOUCH_NONE) {
@@ -1374,7 +1431,14 @@ static void finger_phase(sc_game *g, const sc_finger_input *finger, int t, const
             return;
         }
         if (phase == SC_TOUCH_ENDED) {
-            fire(g, t, cam);
+            const sc_bubble *b = sc_game_bubble(g, g->incident.locked);
+            if (b && t < g->incident.end) {
+                release->aim = sc_pp(b->x, b->y);
+                release->pending = g->parameters.ride.alarm.quiet_in_pitcher_view;
+                if (!release->pending) {
+                    fire(g, t, cam, release->aim);
+                }
+            }
             let_go_of_reticle(g);
             g->touch_sustained = false;
             return;
@@ -1601,6 +1665,7 @@ static void interlude_shot(sc_game *g, int t, const sc_turret_camera *cam) {
     push_fired(g, SC_ITEM_HOT_DOG, found, &hit);
     if (found) {
         g->caught[hit.figure] = true;
+        g->cannon_catcher = hit.figure;
     }
 }
 
@@ -1787,6 +1852,48 @@ void sc_water_schedule_advance(sc_water_schedule *w, int tick, int round, bool c
 
 // MARK: The tick
 
+static int balk_display_until(const sc_game *g) {
+    if (!g->parameters.ride.alarm.protect_balk) {
+        return 0;
+    }
+    // pitcher_watch posts the call later in this same tick, after fan requests would normally start.
+    if (g->has_throw && g->ball.state == SC_BALL_SETTLED && g->throw_in_play.call == g->tick &&
+        sc_outcome_is_balk(g->throw_in_play.outcome)) {
+        return g->tick + SC_BALK_DISPLAY_TICKS;
+    }
+    return g->has_last_throw && sc_outcome_is_balk(g->last_throw.outcome) ? g->last_throw_tick + SC_BALK_DISPLAY_TICKS : 0;
+}
+
+static void cancel_cannon(sc_game *g, int t) {
+    // Skip ordinary slots inside the zone. A request deferred by a ruling waits for the exit instead.
+    const sc_alarm_parameters *a = &g->parameters.ride.alarm;
+    if (g->has_incident && sc_incident_is_live(&g->incident)) {
+        next_alarm_after(g, g->incident.end);
+    } else if (g->next_alarm <= t && !g->alarm_deferred) {
+        next_alarm_after(g, t + a->lead + a->leniency);
+    }
+    if (g->has_incident && sc_incident_is_locked(&g->incident)) {
+        let_go_of_reticle(g);
+        g->touch_sustained = false;
+        push_event(g, SC_EVENT_UNLOCKED);
+    }
+    // Retire the reel and any lingering reaction without judging a missed request or awarding held fire.
+    g->has_incident = false;
+    g->thought_count = 0;
+    g->has_last_result = false;
+    g->last_result_tick = -1;
+    if (g->cannon_catcher >= 0) {
+        if (g->crowd.states[g->cannon_catcher] == SC_CROWD_CATCHING) {
+            g->crowd.remaining[g->cannon_catcher] = 0;
+        }
+        g->cannon_catcher = -1;
+    }
+    // A parked level switch can move an ordinary phone visit here. End it without a departure shot.
+    if (g->has_interlude) {
+        interlude_end(g, t);
+    }
+}
+
 typedef struct crowd_context {
     const sc_game *game;
     int tick;
@@ -1819,8 +1926,9 @@ sc_snapshot sc_game_step(sc_game *g, const sc_input *input) {
         memset(&g->bullpen_cart, 0, sizeof(g->bullpen_cart));
     }
     // The phone owns touches during an interlude.
+    cannon_release release = {0};
     if (!g->has_interlude) {
-        finger_phase(g, &input->finger, t, &cam);
+        finger_phase(g, &input->finger, t, &cam, &release);
     }
     for (int i = 0; i < g->bubble_count;) {
         if (advance_actions(g, i)) {
@@ -1893,15 +2001,31 @@ sc_snapshot sc_game_step(sc_game *g, const sc_input *input) {
     }
     // Rebuild the camera after driving before choosing or tracking world-space targets.
     fade_toward(g);
+    bool quiet = cannon_quiet(g);
+    int until = balk_display_until(g);
+    bool holding = t < until;
+    if (holding && g->next_alarm < until && !(g->has_incident && sc_incident_is_live(&g->incident))) {
+        g->next_alarm = until;
+        g->alarm_deferred = true;
+    }
+    if (quiet) {
+        cancel_cannon(g, t);
+    } else if (release.pending) {
+        fire(g, t, &cam, release.aim);
+    }
     zoom_toward(g);
     sc_turret_camera cam2 = sc_game_camera(g);
     g->turret = cam2.turret;
-    interlude_phase(g, t, &cam2);
-    if (!(g->has_incident && sc_incident_is_live(&g->incident)) && t >= g->next_alarm && !g->has_interlude && !g->interlude_pending) {
-        alarm_fire(g, t, &cam2);
-    }
-    if (g->has_incident && sc_incident_is_live(&g->incident)) {
-        watch(g, t, &cam2);
+    if (!quiet) {
+        if (!holding) {
+            interlude_phase(g, t, &cam2);
+            if (!(g->has_incident && sc_incident_is_live(&g->incident)) && t >= g->next_alarm && !g->has_interlude && !g->interlude_pending) {
+                alarm_fire(g, t, &cam2);
+            }
+        }
+        if (g->has_incident && sc_incident_is_live(&g->incident)) {
+            watch(g, t, &cam2);
+        }
     }
     pitcher_watch(g, t, &cam2);
     defer_thought_for_camera(g, t);
@@ -1978,6 +2102,7 @@ sc_snapshot sc_game_step(sc_game *g, const sc_input *input) {
     ride->last_beat = g->last_beat;
     ride->lap = g->lap;
     ride->next_alarm = g->next_alarm;
+    ride->cannon_quiet = quiet;
     ride->has_incident = g->has_incident;
     ride->incident = g->incident;
     ride->lit = lit;

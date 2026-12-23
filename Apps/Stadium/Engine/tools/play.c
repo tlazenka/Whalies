@@ -1,8 +1,8 @@
-// stadium-play: the ride on the C core, drawn by the raylib front end, for the desktop (macOS, Linux) and the web.
+// whale-clooney: the ride on the C core, drawn by the raylib front end, for the desktop (macOS, Linux) and the web.
 //
-//   stadium-play [--assets DIR] [--package field|shapes] [--preferences FILE|none] [--seed N]
-//                [--view accepted|centered] [--sound headphones|speakers|off] [--record FILE] [--replay FILE]
-//                [--frames N]
+//   whale-clooney [--assets DIR] [--package field|shapes] [--preferences FILE|none] [--seed N]
+//                 [--view accepted|centered] [--sound headphones|speakers|off] [--record FILE] [--replay FILE]
+//                 [--frames N]
 //
 // The mouse or a finger is the app's finger, mapped to the core's picture as the app maps it. The window's size at the
 // start is the picture (resizing it before the first touch starts the game again on the new picture; later the
@@ -26,12 +26,12 @@
 // Retry (Enter, click or tap) to check the packages again. An appearance change waits for the next new game.
 //
 // The game shuffles seven organ tracks and plays each for 14 bars at 110 BPM. The crowd and cues use the
-// package's palette and continue during the three seconds between songs. S cycles outputs and
+// package's palette and continue during the five seconds between songs. S cycles outputs and
 // --sound selects the initial one. Without an audio device the ride
 // plays silently. Headphones and Speakers both pan by equal power here (the app's headphones use HRTF).
 // On the web the browser lets the sound start at the first click or touch.
 //
-// --record writes a version 7 session on quitting. Both stadium and stadium-play replay versions 6 and 7.
+// --record writes a version 9 session on quitting. Both stadium and whale-clooney replay versions 6 through 9.
 // --replay uses the recording's inputs and parameters, ignoring the mouse. --frames quits
 // after that many frames (one tick each), as the headless smoke test does on PLATFORM Memory.
 //
@@ -93,7 +93,7 @@ static int64_t new_seed(void) {
     return 1 + (int64_t)((state >> 33) % 2147483647ULL);
 }
 
-/// A touch began, moved or lifted: on the fan's phone while he browses (its screen and Done), else the ride's finger
+/// The question on the board, the fan's phone while he browses (its screen and Done), or the ride's finger
 /// (FingerTouchModel).
 static void touch_began(play *g, long id, double x, double y) {
     if (!sc_phone_touch_began(&g->phone, &g->session, id, x, y)) {
@@ -178,7 +178,7 @@ static bool load_showing(play *g) {
             sc_frontend_sound_palette(g->sound, &palette);
             return true;
         }
-        fprintf(stderr, "stadium-play: %s r%lld did not load: %s\n", showing->id, (long long)showing->revision, error);
+        fprintf(stderr, "whale-clooney: %s r%lld did not load: %s\n", showing->id, (long long)showing->revision, error);
         if (!sc_appearance_unloadable(&g->appearance, error)) {
             break;
         }
@@ -190,7 +190,7 @@ static bool load_showing(play *g) {
 static void report_staging(const sc_appearance_staging *staging) {
     for (int i = 0; i < staging->failure_count; i++) {
         char *d = sc_skin_rejection_describe(&staging->failures[i]);
-        fprintf(stderr, "stadium-play: %s\n", d ? d : "a package was rejected");
+        fprintf(stderr, "whale-clooney: %s\n", d ? d : "a package was rejected");
         free(d);
     }
 }
@@ -236,6 +236,21 @@ static void handle_recovery(play *g) {
 static void handle_input(play *g) {
     sc_session *s = &g->session;
     handle_touches(g);
+    if (!s->reader.active && IsKeyPressed(KEY_ENTER)) {
+        sc_rule_open(s);
+    }
+    if (s->reader.active) {
+        s->reader.reduced_motion = g->options.reduced_motion;
+        double delta = -GetMouseWheelMoveV().y * 42;
+        if (IsKeyDown(KEY_UP) || IsKeyDown(KEY_DOWN)) {
+            delta += (IsKeyDown(KEY_DOWN) - IsKeyDown(KEY_UP)) * 300 * GetFrameTime();
+        }
+        sc_rule_scroll(s, delta);
+        if (IsKeyPressed(KEY_BACKSPACE) || IsKeyPressed(KEY_ENTER)) {
+            sc_session_done(s);
+        }
+        return;
+    }
     if (IsKeyPressed(KEY_R)) {
         sc_session_set_repeat(s, sc_repeat_state_next(sc_session_repeat_state(s)));
     }
@@ -287,6 +302,11 @@ static void handle_input(play *g) {
 
 static void step(play *g) {
     sc_session *s = &g->session;
+    if (s->reader.active) {
+        // Never replay the frozen tick's sound cues or turn a rulebook visit into recorded game input.
+        sc_session_advance(s);
+        return;
+    }
     if (g->replaying) {
         int next = s->snapshot.tick + 1;
         if (next < g->replay.count) {
@@ -365,7 +385,7 @@ static void default_preferences(char *out, size_t size) {
 }
 
 static int usage(void) {
-    fprintf(stderr, "usage: stadium-play [--assets DIR] [--package field|shapes] [--preferences FILE|none] [--seed N] "
+    fprintf(stderr, "usage: whale-clooney [--assets DIR] [--package field|shapes] [--preferences FILE|none] [--seed N] "
                     "[--view accepted|centered] [--sound headphones|speakers|off] [--record FILE] [--replay FILE] [--frames N]\n");
     return 2;
 }
@@ -418,7 +438,7 @@ int main(int argc, char **argv) {
     sc_stadium_parameters p;
     if (replay) {
         if (!sc_recording_read(replay, &g->replay, error, sizeof error)) {
-            fprintf(stderr, "stadium-play: %s: %s\n", replay, error);
+            fprintf(stderr, "whale-clooney: %s: %s\n", replay, error);
             return 1;
         }
         g->replaying = true;
@@ -484,7 +504,7 @@ int main(int argc, char **argv) {
     if (g->record) {
         sc_recording r = sc_session_recording(&g->session);
         if (!sc_recording_write(g->record, &r, error, sizeof error)) {
-            fprintf(stderr, "stadium-play: %s: %s\n", g->record, error);
+            fprintf(stderr, "whale-clooney: %s: %s\n", g->record, error);
             status = 1;
         }
     }
@@ -496,7 +516,7 @@ int main(int argc, char **argv) {
         } else {
             snprintf(shown, sizeof shown, "no package (the recovery screen for %d frames)", g->recovery_frames);
         }
-        printf("stadium-play: %d frames, tick %d, %s, %s\n", g->frame, g->session.snapshot.tick, shown,
+        printf("whale-clooney: %d frames, tick %d, %s, %s\n", g->frame, g->session.snapshot.tick, shown,
                sc_frontend_sound_playing(g->sound) ? "with sound" : "silent");
     }
     sc_frontend_sound_close(g->sound);

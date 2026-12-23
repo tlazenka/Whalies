@@ -1,4 +1,4 @@
-// JSON recordings: StadiumRecording (Swift version 6 and raylib version 7) with its parameters and sparse inputs, the kart's
+// JSON recordings: StadiumRecording (Swift version 6 and raylib versions 7 through 9) with its parameters and sparse inputs, the kart's
 // Recording and BallgameParameters. Decoding follows Swift's synthesized Codable: unknown keys are ignored, missing
 // required keys are an error, and optional input fields may be absent. Encoding writes sorted keys.
 
@@ -16,13 +16,21 @@ extern "C" {
 
 // MARK: Stadium
 
-/// The Swift controls and older runs use the version 6 draw. Version 7 records raylib's request probability.
-/// Both keep the phone open until a recorded Done input. Earlier timed visits produce different snapshots.
+/// The Swift controls use the version 6 draw. Version 7 records raylib's request probability.
+/// Version 8 suspends requests during pitcher views. Version 9 protects the three-second balk display.
 #define SC_RECORDING_VERSION_SWIFT 6
-#define SC_RECORDING_VERSION 7
+#define SC_RECORDING_VERSION_ODDS 7
+#define SC_RECORDING_VERSION_PITCHER 8
+#define SC_RECORDING_VERSION 9
 
 static inline int sc_recording_version(const sc_stadium_parameters *p) {
-    return p->crowd.hot_dog_percent == SC_V6_HOT_DOG_PERCENT ? SC_RECORDING_VERSION_SWIFT : SC_RECORDING_VERSION;
+    if (p->ride.alarm.protect_balk) {
+        return SC_RECORDING_VERSION;
+    }
+    if (p->ride.alarm.quiet_in_pitcher_view) {
+        return SC_RECORDING_VERSION_PITCHER;
+    }
+    return p->crowd.hot_dog_percent == SC_V6_HOT_DOG_PERCENT ? SC_RECORDING_VERSION_SWIFT : SC_RECORDING_VERSION_ODDS;
 }
 
 typedef struct sc_recording {

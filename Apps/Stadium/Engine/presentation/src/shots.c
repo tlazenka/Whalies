@@ -302,14 +302,18 @@ sc_pinhole sc_camera_crew_on(const sc_figure *f, double focus) {
     return camera;
 }
 
+static sc_pinhole thought_camera(const sc_figure *fan, double focus) {
+    sc_pinhole camera = sc_camera_crew_on(fan, focus);
+    camera.target = add(camera.target, V(0, 0.27f, 0));
+    camera.fov_degrees = 16;
+    return camera;
+}
+
 bool sc_camera_crew(const sc_snapshot *s, const sc_figure *figures, int figure_count, sc_pinhole *out) {
     if (!s->ride.has_incident || s->ride.incident.figure < 0 || s->ride.incident.figure >= figure_count) {
         return false;
     }
-    *out = sc_camera_crew_on(&figures[s->ride.incident.figure], sc_camera_crew_focus(s));
-    // Leave room for the thought reel above the fan.
-    out->target = add(out->target, V(0, 0.27f, 0));
-    out->fov_degrees = 16;
+    *out = thought_camera(&figures[s->ride.incident.figure], sc_camera_crew_focus(s));
     return true;
 }
 
@@ -1103,17 +1107,10 @@ static void delivery_pieces(const sc_shot_context *c, const sc_snapshot *s, cons
     const sc_cast_package *pkg = c->people->package;
     for (int k = 0; k < pr->delivery_count; k++) {
         const sc_delivery *d = &pr->deliveries[k];
-        sc_piece_view views[SC_DELIVERY_PIECES];
-        int nv = sc_presenter_pieces(pr, d, views);
-        sc_person_key key;
-        sc_depiction recipient;
-        sc_frame frame;
-        bool known = d->recipient >= 0 && sc_spectator_key(c->people, s, d->recipient, &key) &&
-                     sc_spectator_depiction(c->people, d->recipient, &key, &recipient) && sc_spectator_frame(c->people, d->recipient, &frame);
         sc_figure_part parts[96];
         int np = sc_item_parts(pkg, d->item, parts, 96);
         sc_piece_placement places[SC_DELIVERY_PIECES];
-        int n = sc_delivery_placements(d, views, nv, known ? &recipient : NULL, known ? &frame : NULL, c->reduced_motion, places, SC_DELIVERY_PIECES);
+        int n = sc_people_delivery(c->people, pr, s, d, c->reduced_motion, places, SC_DELIVERY_PIECES);
         for (int i = 0; i < n; i++) {
             item_pieces(&places[i].frame, parts, np, p, out);
         }
@@ -1193,8 +1190,7 @@ static void collectible_pieces(const sc_shot_context *c, const sc_depiction *per
 
 /// RideRig.portraitBounds: what the close-up keeps in view. The raised request hand and the cloud top count from the
 /// first reel tick, so the framing, head and torso stay still through spin, settle and reveal.
-static int portrait_bounds(const sc_incident *inc, const sc_depiction *person, const sc_frame *frame, bool holds, const sc_shot_context *c,
-                           int tick, sc_v3f out[5]) {
+static int portrait_bounds(const sc_depiction *person, const sc_frame *frame, bool holds, bool cloud, const sc_shot_context *c, sc_v3f out[5]) {
     sc_anchors a;
     sc_depiction_anchors(person, &a);
     int n = 0;
@@ -1209,8 +1205,7 @@ static int portrait_bounds(const sc_incident *inc, const sc_depiction *person, c
     if (holds) {
         out[n++] = add(sc_collectible_base(&a, frame), V(0, 0.38f, 0));
     }
-    sc_thought_frame thought;
-    if (sc_incident_thought(inc, tick, &thought)) {
+    if (cloud) {
         sc_v2f lower, upper;
         sc_thought_bounds(c->people->package->thought_style, 0, &lower, &upper);
         out[n++] = add(world(frame, a.thought), V(0, upper.y + 0.02f, 0));
@@ -1250,40 +1245,53 @@ static void person_with_marks(const sc_shot_context *c, int figure, const sc_dep
     sc_portrait_marks(marks, nm, person, frame, &c->people->package->marks, p, out);
 }
 
-bool sc_crew_shot(const sc_shot_context *c, const sc_snapshot *s, sc_shot *out) {
+static bool fan_portrait(const sc_shot_context *c, const sc_snapshot *s, int fan, double focus, const sc_thought_frame *thought, sc_shot *out) {
     sc_shot_clear(out);
-    const sc_incident *inc = sc_ride_crew_doll(s);
-    sc_pinhole base;
-    if (!inc || inc->figure < 0 || inc->figure >= c->people->figure_count || inc->figure >= s->crowd_count ||
-        !sc_camera_crew(s, c->people->figures, c->people->figure_count, &base)) {
+    if (fan < 0 || fan >= c->people->figure_count || fan >= s->crowd_count) {
         return false;
     }
     sc_depiction person;
     sc_frame frame;
-    if (!depicted(c, s, inc->figure, &person, &frame)) {
+    if (!depicted(c, s, fan, &person, &frame)) {
         return false;
     }
-    bool holds = sc_holds_collectible(s, inc->figure);
+    sc_pinhole base = thought_camera(&c->people->figures[fan], focus);
+    bool holds = sc_holds_collectible(s, fan);
     sc_v3f keep[5];
-    int nk = portrait_bounds(inc, &person, &frame, holds, c, s->tick, keep);
+    int nk = portrait_bounds(&person, &frame, holds, thought != NULL, c, keep);
     sc_pinhole camera = sc_camera_portrait(&base, keep, nk, 6);
     sc_projector p = sc_projector_make(&camera);
-    neighbour_pieces(c, inc->figure, &p, out);
-    person_with_marks(c, inc->figure, &person, &frame, &p, out);
+    neighbour_pieces(c, fan, &p, out);
+    person_with_marks(c, fan, &person, &frame, &p, out);
     if (holds) {
         collectible_pieces(c, &person, &frame, s, &p, out);
     }
     delivery_pieces(c, s, &p, out);
-    sc_thought_frame thought;
-    if (sc_incident_thought(inc, s->tick, &thought)) {
+    if (thought) {
         sc_anchors a;
         sc_depiction_anchors(&person, &a);
-        sc_cloud_pieces(&thought, world(&frame, a.thought), c->people->package, &p, out);
+        sc_cloud_pieces(thought, world(&frame, a.thought), c->people->package, &p, out);
     }
-    out->backdrop = sc_shot_backdrop(c->parameters, inc->figure);
+    out->backdrop = sc_shot_backdrop(c->parameters, fan);
     out->outline = c->people->package->board.outline;
     sc_shot_sort(out);
     return true;
+}
+
+bool sc_crew_shot(const sc_shot_context *c, const sc_snapshot *s, sc_shot *out) {
+    const sc_incident *inc = sc_ride_crew_doll(s);
+    if (!inc) {
+        sc_shot_clear(out);
+        return false;
+    }
+    sc_thought_frame thought;
+    bool shown = sc_incident_thought(inc, s->tick, &thought);
+    return fan_portrait(c, s, inc->figure, sc_camera_crew_focus(s), shown ? &thought : NULL, out);
+}
+
+bool sc_question_fan_shot(const sc_shot_context *c, const sc_snapshot *s, int fan, sc_shot *out) {
+    const sc_thought_frame question = {SC_THOUGHT_QUESTION, SC_THOUGHT_QUESTION, 1, false};
+    return fan_portrait(c, s, fan, 1, &question, out);
 }
 
 /// The phone in the visitor's hands as the fan's close-up draws it: its centre and its axes (x across, y along, z the

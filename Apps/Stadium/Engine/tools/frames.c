@@ -12,9 +12,10 @@
 // the check fails when more than 0.5% of its pixels differ by more than 24 in a channel, or the mean difference passes
 // 1.0, so another compiler's rounding passes and a changed picture does not.
 //
-// The mustard close-up uses a fresh raylib session with seed 9. The other stories retain the Swift controls.
+// The pitcher and mustard stories use the current raylib rules. The rulebook uses ticks since opening the wild pitch's
+// question bubble. The ride and ordinary phone visit retain the Swift controls.
 //
-// The package is staged as stadium-play stages it (stadium/appearance.h), and must pass as itself. --from starts on
+// The package is staged as whale-clooney stages it (stadium/appearance.h), and must pass as itself. --from starts on
 // another package, chooses --package for the next game and draws the menu saying so (<from>-chosen-<package>.png),
 // then plays again (milestone 6a): the stories then draw with the package the switch loaded, against the same golden
 // frames. --recovery stages --package in ASSETS (an empty folder, say) expecting nothing to pass, and writes the
@@ -53,6 +54,7 @@ static const frame frames[] = {
     {"ride", 940, false, "fan 85's thought cloud over his head in the stands, a hot dog in it", false},
     {"ride", 940, true, "the crew moved in on fan 85, his request revealed, his collectible in his hand", false},
     {"ride", 940, false, "the menu as the app's hidden menu lists it, and what VoiceOver reads and offers for fan 85's request", true},
+    {"ride", 956, false, "the first wave leaves the cannon for fan 85", false},
     {"ride", 966, false, "the served hot dog's waves in flight to fan 85", false},
     {"ride", 966, true, "fan 85 catching, the check on the board", false},
     {"ride", 1004, true, "the hot dogs on fan 85, his marks, the check still on the board", false},
@@ -64,9 +66,17 @@ static const frame frames[] = {
     {"ride", 2200, true, "the infield's third base cut: the third baseman and the runner", false},
     {"mustard", 940, true, "fan 25 reveals the mustard bottle on the new reel", false},
     {"balk", 3200, false, "the cart faded so the pitcher shows through it", false},
-    {"wild", 3560, true, "the wild pitch's ball where it settled, from the press box, under the missed request's cross", false},
-    {"wild", 3760, true, "the pitcher, the call's caption beside the home badge", false},
+    {"balk", 3345, true, "the question fan and the illegal pitch ruling inside the balk zone", false},
+    {"balk", 3437, true, "the same question as the cart leaves the pitcher stretch", false},
+    {"balk", 3497, true, "the rule remains available without a missed request", false},
+    {"balk", 3518, true, "the final frame of the three-second ruling", false},
+    {"balk", 3519, true, "the full-width feed after the ruling clears", false},
+    {"wild", 3560, true, "the wild pitch's ball where it settled, from the press box", false},
+    {"wild", 3760, true, "the question fan beside the pitcher and the call", false},
     {"wild", 3880, true, "the pitcher once the call has expired, the badge alone", false},
+    {"rules", 90, true, "the same fan reading the rule on his phone", false},
+    {"rules", 90, false, "the rule and the play that prompted the question", false},
+    {"rules", 120, false, "scrolled to the ruling for the runners", false},
     {"interlude", 3940, false, "the phone visit flying in over the stands toward fan 153", false},
     {"interlude", 3961, false, "fan 153 among his companions, his phone on his palms", false},
     {"interlude", 3961, true, "the crew turning in on fan 153 and his phone", false},
@@ -154,6 +164,7 @@ static int run_story(const char *name, sc_frontend *f, const char *out_dir, cons
     sc_stadium_parameters_default(&base);
     int count = 0;
     sc_input *inputs;
+    bool rules = strcmp(name, "rules") == 0;
     if (strcmp(name, "ride") == 0) {
         p = base;
         inputs = sc_script_inputs(SC_HAND_RIDE, &p, -1, &count);
@@ -170,25 +181,43 @@ static int run_story(const char *name, sc_frontend *f, const char *out_dir, cons
             inputs[t] = sc_input_none();
         }
         inputs[4101].done = true;
-    } else if (strcmp(name, "wild") == 0) {
-        // The pitcher's wild throw with the shipped parameters (SessionTests' wild hand): the ball's coverage, then the
-        // pitcher's with the call and the badge.
-        p = base;
+    } else if (strcmp(name, "wild") == 0 || rules) {
+        sc_session_base(390, 844, base.seed, &p);
         count = 4000;
         inputs = sc_script_pitcher_inputs(SC_PITCH_WILD, &p, count);
     } else {
-        sc_script_balk_parameters(&base, &p);
+        sc_session_base(390, 844, SC_BALK_STORY_SEED, &p);
         count = SC_SCRIPT_BALK_TICKS;
         inputs = sc_script_pitcher_inputs(SC_BALK_STORY_KIND, &p, count);
     }
     sc_session s;
     sc_session_init(&s, &p);
     int written = 0, touched = -1;
+    if (rules) {
+        for (int t = 1; t <= 3760; t++) {
+            sc_session_advance_with(&s, &inputs[t]);
+        }
+        if (!sc_rule_open(&s)) {
+            fprintf(stderr, "stadium-frames: no question fan for the wild pitch\n");
+            (*failures)++;
+            sc_session_free(&s);
+            sc_inputs_free(inputs, count);
+            return 0;
+        }
+    }
     for (size_t i = 0; i < sizeof frames / sizeof frames[0]; i++) {
         if (strcmp(frames[i].story, name) != 0) {
             continue;
         }
-        while (s.snapshot.tick < frames[i].tick && s.snapshot.tick + 1 < count) {
+        if (rules) {
+            while (s.reader.tick < frames[i].tick) {
+                sc_session_advance(&s);
+            }
+            if (frames[i].tick > p.ride.interlude.turn_ticks) {
+                sc_rule_scroll(&s, sc_rule_scroll_limit(&s));
+            }
+        }
+        while (!rules && s.snapshot.tick < frames[i].tick && s.snapshot.tick + 1 < count) {
             touch_phone(&s, name, &touched);
             sc_session_advance_with(&s, &inputs[s.snapshot.tick + 1]);
         }
@@ -355,6 +384,7 @@ int main(int argc, char **argv) {
     int written = (from ? 1 : 0) + run_story("ride", f, out_dir, golden, package, &failures) + run_story("balk", f, out_dir, golden, package, &failures) +
                   run_story("wild", f, out_dir, golden, package, &failures) + run_story("interlude", f, out_dir, golden, package, &failures);
     written += run_story("mustard", f, out_dir, golden, package, &failures);
+    written += run_story("rules", f, out_dir, golden, package, &failures);
     printf("%s %s%s%s: %d pictures, %d failed\n", failures ? "FAIL" : "ok", package, from ? " after " : "", from ? from : "", written, failures);
     sc_frontend_unload(f);
     sc_appearance_free(&a);

@@ -17,17 +17,18 @@ sc_picture_map sc_picture_map_make(const sc_picture_parameters *picture, float v
     sc_picture_map m;
     m.scale = view_h > 0 && h > 0 ? (double)view_h / h : 1;
     m.offset_x = (double)view_w / 2 - sc_fixed_to_double(picture->width) / 2 * m.scale;
+    m.offset_y = 0;
     return m;
 }
 
 void sc_picture_map_view(const sc_picture_map *m, sc_fixed x, sc_fixed y, double *vx, double *vy) {
     *vx = m->offset_x + sc_fixed_to_double(x) * m->scale;
-    *vy = sc_fixed_to_double(y) * m->scale;
+    *vy = m->offset_y + sc_fixed_to_double(y) * m->scale;
 }
 
 void sc_picture_map_picture(const sc_picture_map *m, double vx, double vy, sc_fixed *x, sc_fixed *y) {
     *x = sc_fixed_from_double((vx - m->offset_x) / m->scale);
-    *y = sc_fixed_from_double(vy / m->scale);
+    *y = sc_fixed_from_double((vy - m->offset_y) / m->scale);
 }
 
 double sc_picture_map_length(const sc_picture_map *m, sc_fixed v) { return sc_fixed_to_double(v) * m->scale; }
@@ -134,6 +135,22 @@ double sc_ride_beat_glow(const sc_snapshot *s) {
 
 bool sc_ride_showing_result(const sc_snapshot *s, const sc_stadium_parameters *p) {
     return s->ride.has_last_result && s->tick - s->ride.last_result_tick < p->ride.alarm.result_shown;
+}
+
+const char *sc_ride_balk_call(const sc_snapshot *s, const sc_stadium_parameters *p) {
+    (void)p;
+    if (!s->ride.has_last_throw || !sc_outcome_rule(s->ride.last_throw.outcome) || s->tick < s->ride.last_throw_tick ||
+        s->tick - s->ride.last_throw_tick >= SC_BALK_DISPLAY_TICKS) {
+        return NULL;
+    }
+    // The scoreboard uses the shorter call. Recorded play and rule reports keep the full headline.
+    int outcome = s->ride.last_throw.outcome;
+    return outcome == SC_OUTCOME_NO_BALL ? "NO BALL ON RUBBER" : sc_outcome_headline(outcome);
+}
+
+const char *sc_board_split_call(const sc_snapshot *s, const sc_stadium_parameters *p, int shows) {
+    (void)shows;
+    return s->ride.interlude.has_on ? NULL : sc_ride_balk_call(s, p);
 }
 
 // MARK: The interlude

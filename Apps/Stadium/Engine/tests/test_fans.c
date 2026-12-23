@@ -22,6 +22,7 @@
 #include "swift_source.h"
 #include "stadium/fans.h"
 #include "stadium/field_cast.h"
+#include "stadium/ride_scene.h"
 #include "stadium/script.h"
 #include "stadium/session.h"
 #include "stadium/shirt.h"
@@ -1451,6 +1452,81 @@ static void the_thought_origin_follows_the_visible_crown(void) {
     CHECK(crown_count > 4, "hair and headwear change the visible crown (%d)", crown_count);
 }
 
+static bool target_locked(const sc_session *s) {
+    const sc_incident *inc = sc_ride_live(&s->snapshot);
+    return inc && inc->locked >= 0;
+}
+
+static sc_frame aimed_barrel(const sc_session *s, sc_v3f target, bool reduced_motion) {
+    sc_cart_look look = {.constructed = true, .reduced_motion = reduced_motion};
+    sc_cart_placement placed[SC_CART_PLACEMENTS];
+    int n = sc_cart_scene(&s->snapshot, &s->parameters, &look, s->presenter.wheels.roll, s->game.figures, s->game.figure_count, &s->last_flight, placed);
+    sc_frame pieces[SC_CART_PIECES] = {0};
+    for (int i = 0; i < n; i++) {
+        pieces[placed[i].piece] = placed[i].frame;
+    }
+    sc_frame barrel = pieces[SC_PIECE_BARREL], turret = pieces[SC_PIECE_TURRET];
+    sc_v3f delta = sub3(target, barrel.origin);
+    CHECK(-dot3(delta, barrel.z) > 0.999999f * sqrtf(dot3(delta, delta)), "the barrel points at the fan in yaw and pitch");
+    sc_v3f seat = sub3(pieces[SC_PIECE_WHALEY].origin, turret.origin);
+    CHECK(fabsf(dot3(seat, turret.x)) < 1e-5f && fabsf(dot3(seat, turret.z) - 0.6f) < 1e-5f, "Whaley stays in the turning cradle");
+    return barrel;
+}
+
+static void each_wave_leaves_the_moving_barrel(void) {
+    const sc_cast_package *field = test_cast_package(0);
+    if (!field) {
+        return;
+    }
+    sc_stadium_parameters p = stadium();
+    sc_session s;
+    sc_session_init(&s, &p);
+    sc_hand h;
+    sc_hand_init(&h, SC_HAND_RIGHT);
+    play(&s, &h, 3000, target_locked);
+    CHECK(target_locked(&s), "the right hand locks onto a fan");
+    if (target_locked(&s)) {
+        aimed_barrel(&s, sc_scene(sc_figure_head(&s.game.figures[s.snapshot.ride.incident.figure])), false);
+    }
+    play(&s, &h, 3000, has_result);
+    CHECK(s.presenter.delivery_count == 1 && s.last_flight.item == SC_ITEM_HOT_DOG, "one hot dog volley");
+    sc_people people;
+    sc_people_make(&people, field, &s.parameters, s.game.figures, s.game.figure_count);
+    sc_v3f tips[SC_DELIVERY_WAVES];
+    for (int age = 0; age < sc_delivery_start(SC_DELIVERY_WAVES) && s.presenter.delivery_count == 1; age++) {
+        const sc_delivery *d = &s.presenter.deliveries[0];
+        int wave = age / SC_DELIVERY_WAVE_DELAY, phase = age % SC_DELIVERY_WAVE_DELAY;
+        CHECK(sc_cannon_pulse_age(&s.last_flight, s.snapshot.tick) == phase, "one impulse for each wave");
+        sc_frame barrel = aimed_barrel(&s, d->away, false), steady = aimed_barrel(&s, d->away, true);
+        float kick = dot3(sub3(barrel.origin, steady.origin), steady.z);
+        if (phase == 0) {
+            CHECK(kick == 0, "the barrel is back at full extension at launch");
+            tips[wave] = sc_frame_point(&barrel, sc_v3f_make(0, 0, -0.5f));
+            CHECK(wave == 0 || dist3(tips[wave], tips[wave - 1]) > 0.01f, "the cart moves between waves");
+            sc_piece_placement pieces[SC_DELIVERY_PIECES];
+            int count = sc_people_deliveries(&people, &s.presenter, &s.snapshot, false, pieces, SC_DELIVERY_PIECES);
+            int at_tip = 0;
+            for (int i = 0; i < count; i++) {
+                at_tip += pieces[i].id.wave == wave && dist3(pieces[i].frame.origin, tips[wave]) < 1e-5f;
+            }
+            CHECK(at_tip == SC_DELIVERY_PER_WAVE, "wave %d starts at the drawn lip", wave);
+        } else {
+            CHECK(kick > 0, "the barrel recoils along its axis unless motion is reduced");
+        }
+        for (int w = 0; w <= wave; w++) {
+            CHECK(dist3(d->launch[w], tips[w]) < 1e-5f, "wave %d keeps its own world origin", w);
+        }
+        advance(&s, 1);
+    }
+    CHECK(sc_cannon_pulse_age(&s.last_flight, s.snapshot.tick) == -1, "the cannon stops while the volley is still in flight");
+    sc_flight single = s.last_flight;
+    single.item = SC_ITEM_BUN;
+    CHECK(sc_cannon_pulse_age(&single, single.tick) == 0 && sc_cannon_pulse_age(&single, single.tick + SC_DELIVERY_WAVE_DELAY) == -1,
+          "a standalone item gives one pulse");
+    sc_people_free(&people);
+    sc_session_free(&s);
+}
+
 static void reduced_motion_stills_the_loose_pieces_but_keeps_every_arrival(void) {
     const sc_cast_package *field = test_cast_package(0);
     if (!field) {
@@ -2340,6 +2416,7 @@ void test_fans_world(void) {
     mustard_is_a_yellow_squeeze_bottle();
     the_cloud_is_one_continuous_fill();
     the_thought_origin_follows_the_visible_crown();
+    each_wave_leaves_the_moving_barrel();
     reduced_motion_stills_the_loose_pieces_but_keeps_every_arrival();
     the_delivery_owns_whaleys_gaze_until_its_final_arrival();
     both_packages_place_the_same_food();

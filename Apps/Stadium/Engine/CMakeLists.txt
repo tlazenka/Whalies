@@ -16,7 +16,7 @@ option(STADIUM_SANITIZE "Build with the address and undefined-behaviour sanitize
 option(STADIUM_BUILD_TOOLS "Build the stadium, whalekart and stadium-bake commands" ON)
 option(STADIUM_RAYLIB "Check the .glb assets with the vendored raylib 6.2's cgltf" ON)
 option(STADIUM_PREVIEW "Build raylib (software renderer, no window) and stadium-preview, which renders the assets" OFF)
-option(STADIUM_FRONTEND "Build raylib, the raylib front end, stadium-play and (on PLATFORM Memory) stadium-frames" OFF)
+option(STADIUM_FRONTEND "Build raylib, the raylib front end, whale-clooney and (on PLATFORM Memory) stadium-frames" OFF)
 
 if(MSVC)
     set(stadium_warnings /W4)
@@ -69,14 +69,14 @@ endif()
 add_library(stadium_presentation STATIC presentation/src/scene.c presentation/src/ride.c presentation/src/cart.c
     presentation/src/mascots.c presentation/src/ride_scene.c presentation/src/session.c presentation/src/variation.c
     presentation/src/deliveries.c presentation/src/thought.c presentation/src/canvas.c presentation/src/wear.c
-    presentation/src/access.c presentation/src/view.c presentation/src/phone.c presentation/src/audio.c)
+    presentation/src/access.c presentation/src/view.c presentation/src/phone.c presentation/src/rulebook.c presentation/src/audio.c)
 target_include_directories(stadium_presentation PUBLIC presentation/include)
 target_link_libraries(stadium_presentation PUBLIC stadium_core field_construction)
 target_compile_options(stadium_presentation PRIVATE ${stadium_warnings})
 
 # The .glb writer (no dependencies beyond the core's JSON) and the bake of a package's static art.
 add_library(stadium_assets STATIC assets/src/glb.c assets/src/bake.c assets/src/people.c assets/src/seating.c
-    assets/src/wheelchair.c assets/src/wear.c assets/src/art.c assets/src/daylight.c assets/src/terrace.c assets/src/grounds.c
+    assets/src/wheelchair.c assets/src/wear.c assets/src/art.c assets/src/daylight.c assets/src/terrace.c assets/src/grounds.c assets/src/outfield.c
     assets/src/shirt.c assets/src/shapes.c assets/src/stacked.c
     assets/src/features.c assets/src/hands.c assets/src/collectible.c assets/src/bake_mascots.c assets/src/skin.c)
 target_include_directories(stadium_assets PUBLIC assets/include)
@@ -112,8 +112,8 @@ endif()
 
 # The raylib front end (milestone 3a): the ride drawn on the C core with the .glb art.
 if(STADIUM_FRONTEND)
-    add_library(stadium_frontend STATIC frontend/src/frontend.c frontend/src/people.c frontend/src/wear.c frontend/src/overlays.c
-        frontend/src/sound.c frontend/src/music.c)
+    add_library(stadium_frontend STATIC frontend/src/frontend.c frontend/src/people.c frontend/src/stands.c frontend/src/wear.c frontend/src/overlays.c
+        frontend/src/sound.c frontend/src/music.c frontend/src/lighting.c)
     target_include_directories(stadium_frontend PUBLIC frontend/include)
     target_link_libraries(stadium_frontend PUBLIC raylib stadium_cast stadium_presentation stadium_assets)
     if(NOT PLATFORM STREQUAL "Web")
@@ -142,20 +142,20 @@ if(STADIUM_BUILD_TOOLS)
     endif()
 
     if(STADIUM_FRONTEND)
-        add_executable(stadium-play tools/play.c)
-        target_link_libraries(stadium-play PRIVATE stadium_frontend)
-        target_compile_options(stadium-play PRIVATE ${stadium_warnings})
+        add_executable(whale-clooney tools/play.c)
+        target_link_libraries(whale-clooney PRIVATE stadium_frontend)
+        target_compile_options(whale-clooney PRIVATE ${stadium_warnings})
         if(PLATFORM STREQUAL "Web")
             # Emscripten builds the preloaded .data at link time. Track edits to each file
             # and changes to the file list, including removals and additions with old timestamps.
             set(stadium_shell "${CMAKE_CURRENT_SOURCE_DIR}/frontend/shell.html")
             file(GLOB_RECURSE stadium_web_files CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../Assets/*")
-            set(stadium_web_list "${CMAKE_CURRENT_BINARY_DIR}/stadium-play-assets.txt")
+            set(stadium_web_list "${CMAKE_CURRENT_BINARY_DIR}/whale-clooney-assets.txt")
             file(CONFIGURE OUTPUT "${stadium_web_list}" CONTENT "@stadium_web_files@" @ONLY)
-            set_target_properties(stadium-play PROPERTIES SUFFIX ".html"
+            set_target_properties(whale-clooney PROPERTIES SUFFIX ".html"
                                   LINK_DEPENDS "${stadium_shell};${stadium_web_files};${stadium_web_list}")
             # The JSON reader alone uses a 64 KiB block. Heap growth does not grow the WebAssembly stack.
-            target_link_options(stadium-play PRIVATE -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1048576 -sUSE_GLFW=3
+            target_link_options(whale-clooney PRIVATE -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1048576 -sUSE_GLFW=3
                                 --shell-file "${stadium_shell}" --preload-file "${CMAKE_CURRENT_SOURCE_DIR}/../Assets@/assets")
         endif()
         if(PLATFORM STREQUAL "Memory")
@@ -280,7 +280,13 @@ if(BUILD_TESTING)
         target_link_libraries(stadium_music_tests PRIVATE stadium_frontend)
         target_compile_options(stadium_music_tests PRIVATE ${stadium_warnings})
         add_test(NAME frontend.music COMMAND stadium_music_tests)
-        # The golden frames, and stadium-play's loop run headless for a few seconds of play.
+        add_executable(stadium_stands_tests tests/test_stands.c)
+        target_link_libraries(stadium_stands_tests PRIVATE stadium_frontend)
+        target_compile_options(stadium_stands_tests PRIVATE ${stadium_warnings})
+        add_test(NAME frontend.stands COMMAND stadium_stands_tests)
+        # The headless job builds the frame tool explicitly before running the frontend tests.
+        add_dependencies(stadium-frames stadium_stands_tests)
+        # The golden frames, and whale-clooney's loop run headless for a few seconds of play.
         file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/frames")
         foreach(package field shapes)
             add_test(NAME frontend.frames-${package}
@@ -298,13 +304,13 @@ if(BUILD_TESTING)
                  --recovery --package shapes --check "${CMAKE_CURRENT_SOURCE_DIR}/tests/frames")
         # With the sound off: a test plays nothing aloud, and opens no device; and it neither reads nor writes the
         # remembered choice of appearance.
-        add_test(NAME frontend.play COMMAND stadium-play --assets "${CMAKE_CURRENT_SOURCE_DIR}/../Assets" --frames 240 --sound off --preferences none)
+        add_test(NAME frontend.play COMMAND whale-clooney --assets "${CMAKE_CURRENT_SOURCE_DIR}/../Assets" --frames 240 --sound off --preferences none)
         # With no package that passes, the recovery screen shows and the ride never starts.
-        add_test(NAME frontend.play-recovery COMMAND stadium-play --assets "${CMAKE_CURRENT_BINARY_DIR}/no-packages" --frames 30 --sound off --preferences none)
+        add_test(NAME frontend.play-recovery COMMAND whale-clooney --assets "${CMAKE_CURRENT_BINARY_DIR}/no-packages" --frames 30 --sound off --preferences none)
         set_tests_properties(frontend.play-recovery PROPERTIES PASS_REGULAR_EXPRESSION "30 frames, tick 0, no package \\(the recovery screen for 30 frames\\), silent")
         # A package that passes its checks but whose art does not load falls back to Field, and with Field's unloadable
         # too stops at the recovery screen (a copy of the packages in the scratch folder).
-        add_test(NAME frontend.play-unloadable COMMAND ${CMAKE_COMMAND} -DPLAY=$<TARGET_FILE:stadium-play> "-DASSETS=${CMAKE_CURRENT_SOURCE_DIR}/../Assets"
+        add_test(NAME frontend.play-unloadable COMMAND ${CMAKE_COMMAND} -DPLAY=$<TARGET_FILE:whale-clooney> "-DASSETS=${CMAKE_CURRENT_SOURCE_DIR}/../Assets"
                  "-DSCRATCH=${stadium_scratch}" -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/unloadable.cmake")
         if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
             # The sound on a device that plays nothing aloud: ALSA's null device (no PulseAudio server to reach), so the
@@ -312,7 +318,7 @@ if(BUILD_TESTING)
             # ride runs silent and the test still passes.
             file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/alsa")
             file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/alsa/.asoundrc" "pcm.!default { type null }\n")
-            add_test(NAME frontend.play-sound COMMAND stadium-play --assets "${CMAKE_CURRENT_SOURCE_DIR}/../Assets" --frames 60 --sound speakers
+            add_test(NAME frontend.play-sound COMMAND whale-clooney --assets "${CMAKE_CURRENT_SOURCE_DIR}/../Assets" --frames 60 --sound speakers
                      --preferences none)
             set_tests_properties(frontend.play-sound PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "60 frames, tick 60, field, (with sound|silent)"
                 ENVIRONMENT "HOME=${CMAKE_CURRENT_BINARY_DIR}/alsa;PULSE_SERVER=unix:${CMAKE_CURRENT_BINARY_DIR}/alsa/no-server")

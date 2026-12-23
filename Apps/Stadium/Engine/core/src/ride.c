@@ -113,7 +113,7 @@ void sc_stadium_parameters_default(sc_stadium_parameters *p) {
     r->hop = (sc_hop_parameters){20, F(1.0 / 30.0), F(1.0 / 120.0)};
     r->beat = (sc_beat_parameters){F(76.0), F(104.0), F(0.15), 10, 8};
     r->alarm = (sc_alarm_parameters){480, 720, 360, 600, 300, 60, 60, 15, F(110.0), F(0.08), F(0.92), F(0.12), F(0.62), F(2.8), F(20.0),
-                                     F(12.0), F(0.15), 240};
+                                     F(12.0), F(0.15), 240, false, false};
     r->garden = (sc_garden_parameters){20, 5, 3};
     pitcher_stadium(&r->pitcher);
     sc_whaley_parameters *w = &r->whaley;

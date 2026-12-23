@@ -17,16 +17,6 @@
 static inline double dmin_s(double x, double y) { return y < x ? y : x; }
 static inline double dmax_s(double x, double y) { return y >= x ? y : x; }
 
-const char *sc_ride_balk_call(const sc_snapshot *s, const sc_stadium_parameters *p) {
-    if (!s->ride.has_last_throw || !sc_outcome_is_balk(s->ride.last_throw.outcome) || !(s->tick >= s->ride.last_throw_tick) ||
-        !(s->tick - s->ride.last_throw_tick < p->ride.alarm.result_shown)) {
-        return NULL;
-    }
-    // The scoreboard uses the shorter call. Recorded play and rule reports keep the full headline.
-    int outcome = s->ride.last_throw.outcome;
-    return outcome == SC_OUTCOME_NO_BALL ? "NO BALL ON RUBBER" : sc_outcome_headline(outcome);
-}
-
 sc_board_overlays sc_ride_board_overlays(const sc_snapshot *s, const sc_stadium_parameters *p) {
     sc_board_overlays o;
     memset(&o, 0, sizeof o);
@@ -221,4 +211,44 @@ void sc_board_overlays_draw(sc_canvas *c, const sc_board_overlays *o, int shows,
     if (o->caption) {
         sc_board_caption_draw(c, o->caption, badge);
     }
+}
+
+// MARK: Simultaneous fan and mound coverage
+
+static void band(sc_canvas *c, float x, float y, float w, float h, sc_rgba colour) {
+    float k = c->w / SC_CREW_W;
+    sc_v2f rect[] = {{x * k, y * k}, {(x + w) * k, y * k}, {(x + w) * k, (y + h) * k}, {x * k, (y + h) * k}};
+    int n = 4;
+    sc_canvas_paint fill = sc_canvas_solid(colour);
+    sc_canvas_fill(c, rect, &n, 1, &fill);
+}
+
+static void panel_title(sc_canvas *c, const char *text, double y, double size, sc_rgba colour) {
+    double room = SC_CREW_W / 2 - 16;
+    size = dmin_s(size, room / sc_board_text_width(text, 1));
+    double x = SC_CREW_W * 0.75 - sc_board_text_width(text, size) / 2;
+    sc_board_text_draw(c, text, x, y - size * SC_LETTERING_LINE / 2, size, colour);
+}
+
+void sc_board_split_draw(sc_canvas *fan, const sc_canvas *pitcher, const char *call) {
+    if (!call || !*call || fan->w != pitcher->w || fan->h != pitcher->h) {
+        return;
+    }
+    // Both feeds frame their subject on the centre line. Crop the sides, keeping the thought and the result strip at full height.
+    int left = fan->w / 2, right = fan->w - left;
+    for (int y = 0; y < fan->h; y++) {
+        float *row = fan->pixels + 4 * y * fan->w;
+        const float *other = pitcher->pixels + 4 * y * fan->w;
+        memmove(row, row + 4 * (right / 2), (size_t)left * 4 * sizeof(float));
+        memcpy(row + 4 * left, other + 4 * (left / 2), (size_t)right * 4 * sizeof(float));
+    }
+    const sc_rgba navy = {0.04f, 0.13f, 0.21f, 1}, gold = {1, 0.80f, 0.25f, 1}, cream = {1, 0.98f, 0.88f, 1};
+    const float half = SC_CREW_W / 2;
+    band(fan, half, 0, half, 41, navy);
+    band(fan, half, 41, half, 3, gold);
+    band(fan, half, SC_CREW_H - 45, half, 45, gold);
+    band(fan, half - 3, 0, 6, SC_CREW_H, navy);
+    band(fan, half - 1, 0, 2, SC_CREW_H, cream);
+    panel_title(fan, "BALK", 20.5, 37, cream);
+    panel_title(fan, call, SC_CREW_H - 22.5, 30, navy);
 }

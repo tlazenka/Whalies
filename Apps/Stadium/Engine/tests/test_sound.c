@@ -1076,9 +1076,9 @@ static void changing_songs(void) {
         float expected = 0.25f * (float)(fade - i - 1) / fade * SC_AUDIO_GROOVE_VOLUME;
         smooth = smooth && fabsf(out[2 * (5 + i)] - expected) < 1e-6f;
     }
-    int gap = 3 * SC_AUDIO_RATE - 3;
+    int gap = 5 * SC_AUDIO_RATE - 3;
     CHECK(smooth && !a.rotation.ready && a.groove_player.position == 0 && a.rotation.gap_remaining == gap && out[2 * length - 1] == 0,
-          "the final 10 ms fade out before the three-second gap");
+          "the final 10 ms fade out before the five-second gap");
     sc_audio_set_output(&a, SC_AUDIO_OFF);
     sc_audio_render(&a, out, length);
     CHECK(a.rotation.gap_remaining == gap, "mute pauses the gap between songs");

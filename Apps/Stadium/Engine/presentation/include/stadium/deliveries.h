@@ -98,6 +98,10 @@ typedef struct sc_delivery {
     sc_v3f from, away;
     /// Which of the first wave's pieces goes to the receiving hand.
     int grip_position;
+    /// Field's barrel moves between waves. Capture the lip at each launch while retaining
+    /// the original mount for the Revision 1 cart. Bit w records a sample for wave w.
+    sc_v3f launch[SC_DELIVERY_WAVES];
+    unsigned launched;
 } sc_delivery;
 
 static inline bool sc_delivery_hot_dogs(const sc_delivery *d) { return d->item == SC_ITEM_HOT_DOG; }
@@ -250,6 +254,8 @@ typedef struct sc_flight {
 #define SC_CANNON_DURATION (SC_DELIVERY_TRAVEL + (SC_DELIVERY_WAVES - 1) * SC_DELIVERY_WAVE_DELAY)
 /// CannonArtwork.activeAge: the shot's age while it owns the gaze (until its last arrival), or -1.
 int sc_flight_active_age(const sc_flight *f, int tick);
+/// Ticks since this wave left the barrel, or -1 between volleys. A bun or mustard has one impulse.
+int sc_cannon_pulse_age(const sc_flight *flight, int tick);
 
 #ifdef __cplusplus
 }

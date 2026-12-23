@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Compile the two consumers, execute the native contracts, and link real archives.
+# Test the shared Stadium package, build the raylib game and archive Whaley for iOS.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
@@ -9,6 +9,7 @@ if [[ "$(uname -s)" != Darwin ]] || ! command -v xcodebuild >/dev/null; then
   exit 2
 fi
 command -v xcodegen >/dev/null || { echo "Install XcodeGen (brew install xcodegen)." >&2; exit 2; }
+command -v cmake >/dev/null || { echo "Install CMake (brew install cmake)." >&2; exit 2; }
 # Hostless Simulator tests load their bundles directly from DerivedData. Keep
 # those products outside protected checkout locations such as ~/Documents.
 # A stable suffix keeps separate checkouts from sharing one build database.
@@ -30,24 +31,13 @@ xcodebuild -project Apps/Whaley.xcodeproj -scheme WhaleyCompatibilityTests \
   -derivedDataPath "$STADIUM_DERIVED_DATA_PATH" \
   CODE_SIGNING_ALLOWED=NO test 2>&1 | tee .build/integration-logs/native-tests.log
 
-xcodebuild -project Apps/Whaley.xcodeproj -scheme StadiumApp \
-  -configuration Debug -destination 'generic/platform=iOS Simulator' \
+xcodebuild -project Apps/Whaley.xcodeproj -scheme Whaley \
+  -configuration Release -destination 'generic/platform=iOS' \
   -derivedDataPath "$STADIUM_DERIVED_DATA_PATH" \
-  CODE_SIGNING_ALLOWED=NO build 2>&1 | tee .build/integration-logs/stadium-simulator.log
+  -archivePath .build/WhaleyIntegration.xcarchive \
+  CODE_SIGNING_ALLOWED=NO archive 2>&1 | tee .build/integration-logs/Whaley-archive.log
 
-xcodebuild -project Apps/Whaley.xcodeproj -scheme StadiumApp \
-  -configuration Debug -destination 'platform=macOS,variant=Mac Catalyst' \
-  -derivedDataPath "$STADIUM_DERIVED_DATA_PATH" \
-  CODE_SIGNING_ALLOWED=NO build 2>&1 | tee .build/integration-logs/stadium-catalyst.log
-
-for SCHEME in Whaley StadiumApp; do
-  xcodebuild -project Apps/Whaley.xcodeproj -scheme "$SCHEME" \
-    -configuration Release -destination 'generic/platform=iOS' \
-    -derivedDataPath "$STADIUM_DERIVED_DATA_PATH" \
-    -archivePath ".build/${SCHEME}Integration.xcarchive" \
-    CODE_SIGNING_ALLOWED=NO archive 2>&1 | tee ".build/integration-logs/${SCHEME}-archive.log"
-done
-
-# Both skin packages ship in the archived app exactly as exported, without authoring material.
 "${PYTHON:-python3}" -I Apps/Stadium/Records/Skins/audit_packages.py \
-  --archive .build/StadiumAppIntegration.xcarchive 2>&1 | tee .build/integration-logs/stadium-packages.log
+  2>&1 | tee .build/integration-logs/stadium-packages.log
+
+make whale-clooney 2>&1 | tee .build/integration-logs/whale-clooney.log

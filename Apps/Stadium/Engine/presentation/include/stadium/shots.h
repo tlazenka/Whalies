@@ -237,6 +237,8 @@ sc_paint sc_shot_backdrop(const sc_stadium_parameters *p, int figure);
 /// RideRig.crewShot: the featured person, their thought, held collectible, marks and food, framed together; false when
 /// the board has no featured fan to show.
 bool sc_crew_shot(const sc_shot_context *c, const sc_snapshot *s, sc_shot *out);
+/// A seated fan with a question about the call. Uses the crew's portrait framing without starting a request.
+bool sc_question_fan_shot(const sc_shot_context *c, const sc_snapshot *s, int fan, sc_shot *out);
 /// RideRig.fanShot: the phone visitor, with the same hand, phone and marks as the world; false without a visit.
 bool sc_fan_shot(const sc_shot_context *c, const sc_snapshot *s, sc_shot *out);
 /// RideRig.liveShot for the fan's coverage: the phone visitor while the crew covers him; false otherwise (the ball's

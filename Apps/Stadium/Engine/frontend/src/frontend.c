@@ -130,6 +130,12 @@ bool fe_art_load(fe_art *a, const char *dir, const char *name, bool dynamic, fc_
         const sc_json *prims = sc_json_get(meshes->items[mesh->integer], "primitives");
         for (int k = 0; ok && k < prims->count; k++) {
             const sc_json *prim = prims->items[k], *attributes = sc_json_get(prim, "attributes");
+            const sc_json *material = materials->items[sc_json_get(prim, "material")->integer];
+            const sc_json *paint = sc_json_get(material, "name");
+            // Outfield supplies the crowns on Field's existing trunks and branches.
+            if (a->double_sided && !strcmp(name, "venue") && paint && paint->string && !strcmp(paint->string, "foliageHigh")) {
+                continue;
+            }
             uint32_t vc = 0, nc = 0, ic = 0;
             float *positions = sc_glb_floats(&g, (int)sc_json_get(attributes, "POSITION")->integer, &vc);
             float *normals = sc_glb_floats(&g, (int)sc_json_get(attributes, "NORMAL")->integer, &nc);
@@ -142,7 +148,6 @@ bool fe_art_load(fe_art *a, const char *dir, const char *name, bool dynamic, fc_
                 }
                 fe_mesh *m = &a->meshes[a->mesh_count++];
                 memset(m, 0, sizeof *m);
-                const sc_json *material = materials->items[sc_json_get(prim, "material")->integer];
                 const sc_json *base = sc_json_get(sc_json_get(material, "pbrMetallicRoughness"), "baseColorFactor");
                 for (int c = 0; c < 3; c++) {
                     m->srgb[c] = fe_to_srgb(base ? (float)base->items[c]->number : 1);
@@ -257,7 +262,8 @@ struct sc_frontend {
     bool constructed;
     /// Toward the package's sun, in the scene.
     sc_v3f sun;
-    fe_art venue, board, clouds, board_trim, terrace, grounds, body, detail, wheel, turret, barrel, turntable, strut[3], flame, whaley;
+    fe_daylight *day;
+    fe_art venue, board, clouds, outfield, board_trim, terrace, grounds, body, detail, wheel, turret, barrel, turntable, strut[3], flame, whaley;
     sc_cart_look look;
     /// The constructed car's longest extent, the size its fine paint is judged by.
     float cart_length;
@@ -265,7 +271,7 @@ struct sc_frontend {
     uint64_t detail_game;
     RenderTexture2D face;
     /// The face's picture as the canvas paints it (stadium/shots.h), its bytes and the texture they go up in.
-    sc_canvas canvas;
+    sc_canvas canvas, mound;
     unsigned char *canvas_bytes;
     Texture2D canvas_texture;
     // The construction sign is static until coverage or the board overlays change.
@@ -290,7 +296,7 @@ struct sc_frontend {
     Texture2D phone_texture;
     sc_canvas_block phone_block;
     bool phone_painted;
-    double phone_key[7];
+    double phone_key[13];
 };
 
 sc_frontend_options sc_frontend_options_default(void) {
@@ -326,6 +332,7 @@ sc_frontend *sc_frontend_load(const char *package_dir, const char *mascots_dir, 
     if (f->constructed) {
         static const char *const struts[3] = {"cart-strut-lower", "cart-strut-middle", "cart-strut-upper"};
         ok = fe_art_load(&f->clouds, package_dir, "clouds", false, NULL, error, size) &&
+             fe_art_load(&f->outfield, package_dir, "outfield", false, NULL, error, size) &&
              fe_art_load(&f->board_trim, package_dir, "board-trim", false, NULL, error, size) &&
              fe_art_load(&f->terrace, package_dir, "terrace", false, NULL, error, size) &&
              fe_art_load(&f->grounds, package_dir, "grounds", false, NULL, error, size) &&
@@ -349,19 +356,25 @@ sc_frontend *sc_frontend_load(const char *package_dir, const char *mascots_dir, 
     f->look.constructed = f->constructed;
     f->cart_length = fmaxf(0.5f, f->body.extent);
     f->sun = f->constructed ? sun_from(sc_scene_xyz(62, 118, 112)) : sun_from(sc_scene_xyz(40, 90, -30));
+    if (f->constructed) {
+        f->day = fe_daylight_make(f->sun, &f->venue, &f->board);
+    }
     // The static art is lit once, in the scene.
-    fe_art *statics[] = {&f->venue, &f->board, &f->clouds, &f->board_trim, &f->terrace, &f->grounds};
+    fe_art *statics[] = {&f->venue, &f->board, &f->clouds, &f->outfield, &f->board_trim, &f->terrace, &f->grounds};
     for (size_t i = 0; i < sizeof statics / sizeof statics[0]; i++) {
         for (int k = 0; k < statics[i]->mesh_count; k++) {
             fe_light_mesh(&statics[i]->meshes[k], f->sun, 1, statics[i]->double_sided);
+            if (statics[i] == &f->venue || statics[i] == &f->grounds || statics[i] == &f->terrace) {
+                fe_shade_mesh(f->day, &statics[i]->meshes[k].mesh);
+            }
         }
     }
-    f->people = fe_people_load(package_dir, f->constructed, error, size);
+    f->people = fe_people_load(package_dir, f->constructed, f->day, error, size);
     if (!f->people) {
         sc_frontend_unload(f);
         return NULL;
     }
-    f->wear = fe_wear_load(package_dir, f->constructed, error, size);
+    f->wear = fe_wear_load(package_dir, f->constructed, f->day, error, size);
     if (!f->wear) {
         sc_frontend_unload(f);
         return NULL;
@@ -376,7 +389,7 @@ sc_frontend *sc_frontend_load(const char *package_dir, const char *mascots_dir, 
     sc_shot_init(&f->shot);
     sc_feed_detail_init(&f->feed_detail);
     f->canvas_bytes = malloc((size_t)face_w * (size_t)face_h * 4);
-    if (!sc_canvas_init(&f->canvas, face_w, face_h) || !f->canvas_bytes) {
+    if (!sc_canvas_init(&f->canvas, face_w, face_h) || !sc_canvas_init(&f->mound, face_w, face_h) || !f->canvas_bytes) {
         snprintf(error, size, "no memory for the board's face");
         sc_frontend_unload(f);
         return NULL;
@@ -402,13 +415,15 @@ void sc_frontend_unload(sc_frontend *f) {
     if (!f) {
         return;
     }
-    fe_art *all[] = {&f->venue, &f->board, &f->clouds, &f->board_trim, &f->terrace, &f->grounds, &f->body, &f->detail, &f->wheel, &f->turret,
+    fe_art *all[] = {&f->venue, &f->board, &f->clouds, &f->outfield, &f->board_trim, &f->terrace, &f->grounds,
+                     &f->body, &f->detail, &f->wheel, &f->turret,
                      &f->barrel, &f->turntable, &f->strut[0], &f->strut[1], &f->strut[2], &f->flame, &f->whaley};
     for (size_t i = 0; i < sizeof all / sizeof all[0]; i++) {
         fe_art_unload(all[i]);
     }
     fe_people_unload(f->people);
     fe_wear_unload(f->wear);
+    free(f->day);
     if (f->face.id) {
         UnloadRenderTexture(f->face);
     }
@@ -416,6 +431,7 @@ void sc_frontend_unload(sc_frontend *f) {
         UnloadTexture(f->canvas_texture);
     }
     sc_canvas_free(&f->canvas);
+    sc_canvas_free(&f->mound);
     free(f->canvas_bytes);
     if (f->phone_picture.data) {
         UnloadImage(f->phone_picture);
@@ -522,14 +538,20 @@ void sc_frontend_prepare(sc_frontend *f, const sc_session *s, const sc_frontend_
     int shows = sc_ride_jumbotron(snap, &s->parameters, &has_result, &result);
     const sc_people *people = fe_people_cast_for(f->people, s, f->sun);
     sc_board_overlays overlays = sc_ride_board_overlays(snap, &s->parameters);
-    bool sign = shows == SC_BOARD_WHALEY;
+    const char *call = sc_board_split_call(snap, &s->parameters, shows);
+    int fan = call ? sc_rule_fan(s) : -1;
+    bool sign = shows == SC_BOARD_WHALEY && !call && !s->reader.active;
     if (sign && f->showing_sign && sc_board_overlays_equal(&f->sign_overlays, &overlays)) {
         return;
     }
     f->showing_sign = sign;
     bool drawn = false;
-    if (!sign && people) {
-        sc_coverage_context c = {{people, &s->presenter, &s->parameters, o->reduced_motion}, fe_people_field(f->people), &f->feed_detail};
+    sc_coverage_context c = {{people, &s->presenter, &s->parameters, o->reduced_motion}, fe_people_field(f->people), &f->feed_detail};
+    if (people && s->reader.active) {
+        drawn = sc_fan_shot(&c.shot, snap, &f->shot);
+    } else if (people && fan >= 0) {
+        drawn = sc_question_fan_shot(&c.shot, snap, fan, &f->shot);
+    } else if (!sign && people) {
         switch (shows) {
         case SC_BOARD_CREW: drawn = sc_crew_shot(&c.shot, snap, &f->shot); break;
         case SC_BOARD_BALL:
@@ -541,6 +563,10 @@ void sc_frontend_prepare(sc_frontend *f, const sc_session *s, const sc_frontend_
             break;
         }
     }
+    if (call && !drawn) {
+        sc_infield_shot(&c, snap, &f->shot);
+        drawn = true;
+    }
     if (sign) {
         construction_sign(&f->canvas, f->phone_picture, &overlays);
         f->sign_overlays = overlays;
@@ -551,7 +577,16 @@ void sc_frontend_prepare(sc_frontend *f, const sc_session *s, const sc_frontend_
     }
     // The result strip, home badge and call caption stay above the programme.
     const sc_board_looks *looks = &fe_people_package(f->people)->board;
-    sc_board_overlays_draw(&f->canvas, &overlays, shows, looks);
+    if ((!call || shows == SC_BOARD_CREW) && !s->reader.active) {
+        sc_board_overlays_draw(&f->canvas, &overlays, shows, looks);
+    }
+    if (call) {
+        // Reuse the shot storage once the fan is painted. Leave the primary feed's detail switches alone.
+        c.feed_detail = NULL;
+        sc_pitcher_shot(&c, snap, &f->shot);
+        sc_shot_draw(&f->shot, &f->mound);
+        sc_board_split_draw(&f->canvas, &f->mound, call);
+    }
     sc_canvas_bytes(&f->canvas, true, f->canvas_bytes);
     UpdateTexture(f->canvas_texture, f->canvas_bytes);
     BeginTextureMode(f->face);
@@ -710,13 +745,20 @@ static void draw_phone(sc_frontend *f, const sc_session *s, const sc_frontend_op
     if (w <= 0 || h <= 0 || !phone_canvas_for(f, w, h)) {
         return;
     }
-    // Painted again only when what it shows moves: the phone's drop, the finger, the press.
-    double key[7] = {overlay.offset, overlay.hands.tip.x, overlay.hands.tip.y, overlay.hands.pressed, overlay.hands_shown, (double)k, overlay.frame.screen_w};
+    // The page can scroll even when the user is not moving the finger (wheel and keyboard).
+    const sc_throw_status *play = &s->snapshot.ride.last_throw;
+    double key[] = {overlay.offset, overlay.hands.tip.x, overlay.hands.tip.y, overlay.hands.pressed, overlay.hands_shown, (double)k,
+                    overlay.frame.screen_w, overlay.frame.screen_h, s->reader.active, s->reader.scroll, play->outcome, play->how, play->who};
+    _Static_assert(sizeof key == sizeof f->phone_key, "phone image cache must include the full key");
     if (!f->phone_painted || memcmp(key, f->phone_key, sizeof key) != 0) {
         sc_canvas_block old = f->phone_block;
         sc_canvas_clear_block(&f->phone_canvas, old);
-        sc_phone_picture picture = {f->phone_picture.data, f->phone_picture.width, f->phone_picture.height};
-        f->phone_block = sc_phone_overlay_draw(&f->phone_canvas, &f->phone_layer, &overlay, f->phone_picture.data ? &picture : NULL, k);
+        Image screen = s->reader.active ? fe_rule_screen(s, &overlay) : f->phone_picture;
+        sc_phone_picture picture = {screen.data, screen.width, screen.height};
+        f->phone_block = sc_phone_overlay_draw(&f->phone_canvas, &f->phone_layer, &overlay, screen.data ? &picture : NULL, k);
+        if (s->reader.active && screen.data) {
+            UnloadImage(screen);
+        }
         sc_canvas_block both = f->phone_painted ? sc_canvas_block_union(old, f->phone_block) : (sc_canvas_block){0, 0, w, h};
         if (both.x1 > both.x0 && both.y1 > both.y0) {
             // Straight alpha, which raylib's software renderer composites as the GPU does: it leaves blend modes to
@@ -747,27 +789,9 @@ static void field_sky(float fov, sc_v3f forward, sc_v3f up) {
     DrawRectangleGradientV(0, top, GetScreenWidth(), bottom - top, blue, haze);
 }
 
-/// A soft patch on the field, aligned to the subject. The perimeter fades to nothing. Draw in one
-/// triangle batch after the turf and its wear, just below the line paint (0.030 m).
-static void shadow(sc_v3f at, sc_v3f right, sc_v3f aft, float rx, float rz, float alpha) {
-    static const float ring[][2] = {
-        {1, 0}, {0.93f, 0.55f}, {0.71f, 0.88f}, {0, 1}, {-0.71f, 0.88f}, {-0.93f, 0.55f},
-        {-1, 0}, {-0.93f, -0.55f}, {-0.71f, -0.88f}, {0, -1}, {0.71f, -0.88f}, {0.93f, -0.55f}
-    };
-    for (int i = 0; i < 12; i++) {
-        rlColor4ub(12, 36, 48, (unsigned char)(255 * alpha));
-        rlVertex3f(at.x, at.y, at.z);
-        rlColor4ub(12, 36, 48, 0);
-        for (int k = i + 1; k >= i; k--) {
-            float x = rx * ring[k % 12][0], z = rz * ring[k % 12][1];
-            rlVertex3f(at.x + x * right.x + z * aft.x, at.y, at.z + x * right.z + z * aft.z);
-        }
-    }
-}
-
 /// The cart's broad shadow follows the sun. Each smaller contact patch follows its own hub and
 /// weakens on lift. These are transient lighting only, independent of the persistent wear grid.
-static void cart_shadow(const sc_cart_pose *pose, const sc_bullpen_cart_parameters *cart, sc_v3f sun, float opacity) {
+static void cart_shadow(const sc_cart_pose *pose, const sc_bullpen_cart_parameters *cart, sc_v3f sun, float opacity, const fe_daylight *day) {
     float side = (float)sc_fixed_to_double(cart->wheel_side);
     float axle = (float)sc_fixed_to_double(cart->wheel_height);
     float length = (float)(sc_fixed_to_double(cart->wheel_front) + sc_fixed_to_double(cart->wheel_back));
@@ -775,17 +799,47 @@ static void cart_shadow(const sc_cart_pose *pose, const sc_bullpen_cart_paramete
     at.x -= sun.x * at.y / sun.y;
     at.z -= sun.z * at.y / sun.y;
     at.y = 0.026f;
-    rlDisableDepthMask();
-    rlBegin(RL_TRIANGLES);
-    shadow(at, pose->right, pose->aft, side + 0.62f, 0.5f * length + 1.05f, 0.82f * opacity);
+    float shade = fe_shade_at(day, (float[]){at.x, at.y, at.z});
+    fe_shadow(at, pose->right, pose->aft, side + 0.56f, 0.5f * length + 1.00f, (0.72f - 0.27f * shade) * opacity);
     for (int k = 0; k < 4; k++) {
         at = pose->wheels[k];
         float lift = fmaxf(at.y - axle, 0);
         at.y = 0.028f;
-        shadow(at, pose->right, pose->aft, 0.32f, 0.48f, 0.74f * opacity / (1 + 14 * lift));
+        fe_shadow(at, pose->right, pose->aft, 0.30f, 0.46f, 0.74f * opacity / (1 + 14 * lift));
+    }
+}
+
+/// A short burst of air around the bore. The open centre leaves the departing food visible.
+static void cannon_pop(sc_frame barrel, int age, float opacity) {
+    if (age < 0 || opacity <= 0) {
+        return;
+    }
+    barrel.origin = sc_cart_barrel_tip(&barrel);
+    float t = (float)age / SC_DELIVERY_WAVE_DELAY;
+    float alpha = opacity * (1 - t * t);
+    float start = 0.09f + 0.26f * t, width = 0.034f * (1 - 0.6f * t);
+    float z = -0.025f - 0.42f * t;
+    rlDrawRenderBatchActive();
+    rlDisableDepthMask();
+    rlDisableBackfaceCulling();
+    rlBegin(RL_QUADS);
+    for (int i = 0; i < 8; i++) {
+        float angle = (float)M_PI * (i + 0.5f) / 4;
+        float x = cosf(angle), y = sinf(angle), length = (i % 2 ? 0.15f : 0.24f) * (1 - 0.6f * t);
+        float mid = start + 0.4f * length, tip = start + length;
+        sc_v3f rays[] = {{x * start, y * start, z},
+                         {x * mid - y * width, y * mid + x * width, z - 0.3f * length},
+                         {x * tip, y * tip, z - length},
+                         {x * mid + y * width, y * mid - x * width, z - 0.3f * length}};
+        rlColor4ub(255, i % 2 ? 209 : 252, i % 2 ? 79 : 221, (unsigned char)(235 * alpha));
+        for (int j = 0; j < 4; j++) {
+            sc_v3f v = sc_frame_point(&barrel, rays[j]);
+            rlVertex3f(v.x, v.y, v.z);
+        }
     }
     rlEnd();
     rlDrawRenderBatchActive();
+    rlEnableBackfaceCulling();
     rlEnableDepthMask();
 }
 
@@ -817,15 +871,26 @@ void sc_frontend_draw(sc_frontend *f, const sc_session *s, const sc_frontend_opt
         f->detail_game = s->serial;
     }
     f->look.detail = sc_detail_switch_update(&f->detail_switch, pixels) && f->constructed;
+    f->look.reduced_motion = o->reduced_motion;
     sc_cart_placement placed[SC_CART_PLACEMENTS];
     int n = sc_cart_scene(snap, p, &f->look, s->presenter.wheels.roll, s->game.figures, s->game.figure_count, &s->last_flight, placed);
     float opacity = (float)sc_ride_cart_opacity(snap);
     fe_people_update(f->people, s, &pin, view_pixels, f->sun, o->reduced_motion);
     fe_wear_update(f->wear, s, f->sun);
-    rlSetClipPlanes(FE_NEAR_PLANE, FE_FAR_PLANE);
+    // The grass, clay and wheel tracks are millimetres apart. Reserve depth precision on the open
+    // field, keeping the short near plane for the eyes in the stands and close passes by the cart.
+    double near_plane = FE_NEAR_PLANE;
+    if (f->constructed) {
+        float wall = 66 - hypotf(pin.position.x, pin.position.z + 45);
+        float clearance = fminf(wall - 1, distance - 3);
+        float above = fminf(2, 0.25f * pin.position.y);
+        near_plane = fmax(near_plane, fminf(clearance, above));
+    }
+    rlSetClipPlanes(near_plane, FE_FAR_PLANE);
     BeginMode3D(camera);
     if (f->constructed) {
         draw_art(f, &f->clouds, -1, NULL, 1, 0);
+        draw_art(f, &f->outfield, -1, NULL, 1, 0);
     }
     for (int pass = 0; pass < 2; pass++) {
         draw_art(f, &f->venue, -1, NULL, 1, pass);
@@ -838,7 +903,13 @@ void sc_frontend_draw(sc_frontend *f, const sc_session *s, const sc_frontend_opt
             fe_wear_draw(f->wear, f->material);
             if (f->constructed) {
                 draw_art(f, &f->board_trim, -1, NULL, 1, 0);
-                cart_shadow(&pose, &p->ride.bullpen_cart, f->sun, opacity);
+                rlDisableDepthMask();
+                rlBegin(RL_TRIANGLES);
+                cart_shadow(&pose, &p->ride.bullpen_cart, f->sun, opacity, f->day);
+                fe_athlete_shadows(f->people, f->sun);
+                rlEnd();
+                rlDrawRenderBatchActive();
+                rlEnableDepthMask();
             }
             fe_people_draw(f->people, f->sun, f->material);
         }
@@ -846,6 +917,9 @@ void sc_frontend_draw(sc_frontend *f, const sc_session *s, const sc_frontend_opt
             int node;
             fe_art *a = piece_art(f, placed[i].piece, &node);
             draw_art(f, a, node, &placed[i].frame, opacity, pass);
+            if (pass == 1 && placed[i].piece == SC_PIECE_BARREL && f->constructed && !o->reduced_motion) {
+                cannon_pop(placed[i].frame, sc_cannon_pulse_age(&s->last_flight, snap->tick), opacity);
+            }
         }
     }
     // The board's face over the scene: no scene geometry occludes it (ScreenFace), on its corners when they can be drawn.
@@ -876,6 +950,9 @@ void sc_frontend_draw(sc_frontend *f, const sc_session *s, const sc_frontend_opt
     EndMode3D();
     draw_bubbles(s, o);
     draw_phone(f, s, o);
+    if (s->reader.active) {
+        return;
+    }
     draw_top_bar(s, o, f->package_name);
     fe_caption_update(&f->caption, s, o->show_captions);
     if (o->show_captions) {

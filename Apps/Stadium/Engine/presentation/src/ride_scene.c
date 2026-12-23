@@ -14,10 +14,14 @@ const char *const sc_cart_piece_names[SC_CART_PIECES] = {
 
 const sc_v3f sc_cart_barrel_pivot = {0, 0.1f, -0.55f};
 
-sc_v3f sc_cart_whaley_origin(const sc_snapshot *s, const sc_stadium_parameters *p) {
+static sc_v3f cradle(const sc_snapshot *s, const sc_stadium_parameters *p, double heading) {
     double gx, gz;
-    sc_scene_forward(sc_fixed_to_double(s->turret), &gx, &gz);
+    sc_scene_forward(heading, &gx, &gz);
     return sc_scene_xyz(sc_fixed_to_double(s->car.x) - gx * 0.6, sc_fixed_to_double(p->muzzle_height) + 0.3, sc_fixed_to_double(s->car.z) - gz * 0.6);
+}
+
+sc_v3f sc_cart_whaley_origin(const sc_snapshot *s, const sc_stadium_parameters *p) {
+    return cradle(s, p, sc_fixed_to_double(s->turret));
 }
 
 const sc_water_spray *sc_ride_spray_shown(const sc_snapshot *s, bool firing) {
@@ -51,6 +55,36 @@ static sc_frame placed(sc_v3f origin, sc_frame turn) {
     return turn;
 }
 
+sc_v3f sc_cart_barrel_tip(const sc_frame *barrel) {
+    // fc_build_mount sets the back of the sleeve at local +0.45 m and its lip 0.95 m forward.
+    return sub(barrel->origin, mul(barrel->z, 0.5f));
+}
+
+typedef struct cannon {
+    double heading;
+    sc_frame turret, barrel;
+} cannon;
+
+static cannon mount(sc_v3f centre, double heading, float pitch) {
+    sc_frame turret = placed(centre, sc_scene_orientation(heading));
+    sc_frame barrel = placed(sc_cart_barrel_pivot, sc_frame_turn(V(1, 0, 0), pitch));
+    return (cannon){heading, turret, sc_frame_compose(&turret, &barrel)};
+}
+
+// Solve the two joints separately. The pivot is forward of the vertical axis, so
+// the elevation is measured from the pivot after the turret has turned.
+static cannon point_at(sc_v3f centre, sc_v3f target) {
+    sc_v3f d = sub(target, centre);
+    double heading = sc_scene_heading(d.x, -d.z);
+    float distance = hypotf(d.x, d.z) + sc_cart_barrel_pivot.z;
+    return mount(centre, heading, atan2f(d.y - sc_cart_barrel_pivot.y, fmaxf(0, distance)));
+}
+
+sc_v3f sc_cart_launch(const sc_snapshot *s, const sc_stadium_parameters *p, sc_v3f target) {
+    cannon gun = point_at(sc_cart_turret_centre(s, p), target);
+    return sc_cart_barrel_tip(&gun.barrel);
+}
+
 /// A turn of `angle` about `axis` through `pivot`, in its parent's frame.
 static sc_frame hinge(sc_v3f pivot, sc_v3f axis, float angle) {
     sc_frame at = sc_frame_at(pivot), back = sc_frame_at(V(-pivot.x, -pivot.y, -pivot.z));
@@ -81,14 +115,25 @@ int sc_cart_scene(const sc_snapshot *s, const sc_stadium_parameters *p, const sc
         }
         out[n++] = (sc_cart_placement){SC_PIECE_WHEEL, k, placed(pose.wheels[k], turned)};
     }
-    sc_frame turret = placed(pose.turret, sc_scene_orientation(sc_fixed_to_double(s->turret)));
-    out[n++] = (sc_cart_placement){SC_PIECE_TURRET, -1, turret};
-    sc_frame barrel = placed(sc_cart_barrel_pivot, sc_frame_turn(V(1, 0, 0), sc_ride_barrel_pitch(s, p, figures, figure_count)));
-    out[n++] = (sc_cart_placement){SC_PIECE_BARREL, -1, sc_frame_compose(&turret, &barrel)};
+    // The sight and camera keep the core's bearing. Field's visible mount follows the
+    // reticle and the actual recipient independently of the view through the sight.
+    sc_v3f aim;
+    bool aiming = sc_ride_whaley_aim(s, p, figures, figure_count, flight, &aim);
+    cannon gun = look->constructed && aiming ? point_at(pose.turret, aim)
+                                           : mount(pose.turret, sc_fixed_to_double(s->turret), sc_ride_barrel_pitch(s, p, figures, figure_count));
+    int age = sc_cannon_pulse_age(flight, s->tick);
+    if (look->constructed && !look->reduced_motion && age > 0) {
+        // The wave leaves at full extension. Kick back on the next tick, then ease
+        // the sleeve out to the launch position before the next wave.
+        float remaining = (float)(SC_DELIVERY_WAVE_DELAY - age) / (SC_DELIVERY_WAVE_DELAY - 1);
+        gun.barrel.origin = add(gun.barrel.origin, mul(gun.barrel.z, 0.13f * remaining * remaining));
+    }
+    out[n++] = (sc_cart_placement){SC_PIECE_TURRET, -1, gun.turret};
+    out[n++] = (sc_cart_placement){SC_PIECE_BARREL, -1, gun.barrel};
     if (look->constructed) {
         // The turntable rides the deck's race and turns with the turret; the strut's stages lie along the line from the
         // deck's pivot to the bearing's, the middle stage centred between the other two.
-        sc_frame spin = sc_frame_turn(V(0, 1, 0), (float)(-(sc_fixed_to_double(s->turret) - sc_fixed_to_double(c->heading)) * 2 * M_PI));
+        sc_frame spin = sc_frame_turn(V(0, 1, 0), (float)(-(gun.heading - sc_fixed_to_double(c->heading)) * 2 * M_PI));
         sc_frame table = sc_frame_compose(&shell, &spin);
         out[n++] = (sc_cart_placement){SC_PIECE_TURNTABLE, -1, placed(pose.race, table)};
         float strut_length;
@@ -106,10 +151,8 @@ int sc_cart_scene(const sc_snapshot *s, const sc_stadium_parameters *p, const sc
     sc_frame flame = sc_frame_compose(&shell, &flame_roll);
     out[n++] = (sc_cart_placement){SC_PIECE_FLAME, -1, placed(pose.driver, flame)};
     // Whaley sits in the dish's cradle and looks where a shot flies or the reticle aims; cannon fire hides the spray.
-    sc_v3f aim;
-    bool aiming = sc_ride_whaley_aim(s, p, figures, figure_count, flight, &aim);
     bool firing = sc_flight_active_age(flight, s->tick) >= 0;
-    sc_whaley_pose w = sc_whaley_motion(sc_cart_whaley_origin(s, p), sc_fixed_to_double(c->heading), aiming ? &aim : NULL,
+    sc_whaley_pose w = sc_whaley_motion(cradle(s, p, gun.heading), sc_fixed_to_double(c->heading), aiming ? &aim : NULL,
                                         sc_ride_spray_shown(s, firing), s->tick, s->ride.beat_phase);
     sc_frame body = sc_whaley_frame(&w);
     out[n++] = (sc_cart_placement){SC_PIECE_WHALEY, -1, body};

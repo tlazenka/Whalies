@@ -12,6 +12,14 @@
 #include "stadium/cast.h"
 #include "stadium/glb.h"
 
+/// The visible portion of a fan's rulebook, including the fixed toolbar. Caller unloads the image.
+Image fe_rule_screen(const sc_session *s, const sc_phone_overlay *overlay);
+
+/// Indices of adjacent pairs in runs of empty chairs, up to capacity pairs in row order.
+int fe_stand_pairs(const fc_chair *chairs, int count, int64_t seed, int *starts, int capacity);
+/// A neighbour's hand pose over eight ride beats. Zero rests, 1..6 lift, 7..12 close the hands.
+int fe_applause(int64_t beat_phase, int group, int position, bool reduced_motion);
+
 /// Four-bar loops at 110 BPM. Fourteen bars per song (56 beats, about 30.55 seconds).
 #define FE_MUSIC_TRACKS 7
 #define FE_MUSIC_FRAMES ((16 * 60 * SC_AUDIO_RATE + 55) / 110)
@@ -64,6 +72,15 @@ typedef struct fe_art {
     float extent;
 } fe_art;
 
+/// Field's fixed sun. A height map projected along its rays is shared by the venue,
+/// seating and wear tiles. The front end owns it for the lifetime of the package.
+typedef struct fe_daylight fe_daylight;
+fe_daylight *fe_daylight_make(sc_v3f sun, const fe_art *venue, const fe_art *board);
+float fe_shade_at(const fe_daylight *day, const float p[3]);
+void fe_shade_mesh(const fe_daylight *day, Mesh *mesh);
+/// Submit a soft patch to the current ground shadow triangle batch.
+void fe_shadow(sc_v3f at, sc_v3f right, sc_v3f aft, float rx, float rz, float alpha);
+
 unsigned char *fe_read_file(const char *path, size_t *size);
 float fe_to_srgb(float linear);
 /// A node's own transform as a frame: translation, then rotation, then scale.
@@ -92,7 +109,7 @@ typedef struct fe_wear fe_wear;
 
 /// Loads the package's wear look (wear.glb's paints, and what fc_build_wear reads for a constructed package). NULL with
 /// the reason on failure.
-fe_wear *fe_wear_load(const char *package_dir, bool constructed, char *error, size_t size);
+fe_wear *fe_wear_load(const char *package_dir, bool constructed, const fe_daylight *day, char *error, size_t size);
 void fe_wear_unload(fe_wear *w);
 /// Rebuilds every tile whose version changed since it was built, and every tile for a new game.
 void fe_wear_update(fe_wear *w, const sc_session *s, sc_v3f sun);
@@ -129,10 +146,11 @@ void fe_caption_draw(const fe_caption *c, const sc_session *s, const sc_frontend
 // MARK: The people (people.c)
 
 typedef struct fe_people fe_people;
+void fe_athlete_shadows(const fe_people *p, sc_v3f sun);
 
 /// Loads a package's people, their supports, the seating's parts and the props they hold or play with. NULL with the
 /// reason on failure.
-fe_people *fe_people_load(const char *package_dir, bool constructed, char *error, size_t size);
+fe_people *fe_people_load(const char *package_dir, bool constructed, const fe_daylight *day, char *error, size_t size);
 void fe_people_unload(fe_people *p);
 /// Brings the people to the session's tick: recasts and reseats them for a new game, poses whoever changed, and switches
 /// each one's detail by its size in the picture.

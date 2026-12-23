@@ -10,8 +10,6 @@ packages:
     path: ../
   WhaleyCocos2D:
     path: ../Packages/WhaleyCocos2D
-  Stadium:
-    path: Stadium
 
 targetTemplates:
   WhaleyRuntimeConsumer:
@@ -334,47 +332,7 @@ targets:
         # sbt and the packager write generated files outside the script sandbox.
         ENABLE_USER_SCRIPT_SANDBOXING: NO
 
-  StadiumApp:
-    productName: WhaleKart
-    templates: [iOSDemo, WhaleyRuntimeConsumer]
-    platform: auto
-    supportedDestinations: [iOS, macCatalyst]
-    deploymentTarget: "18.0"
-    sources:
-      - path: ./StadiumApp
-    dependencies:
-      - package: Stadium
-        product: StadiumKit
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.muttniks.stadium
-        PRODUCT_NAME: WhaleKart
-        INFOPLIST_KEY_CFBundleDisplayName: WhaleKart
-        INFOPLIST_KEY_UILaunchStoryboardName: LaunchScreen
-        INFOPLIST_KEY_UILaunchScreen_Generation: NO
-        MARKETING_VERSION: "1.0"
-        CURRENT_PROJECT_VERSION: "1"
-        INFOPLIST_KEY_CFBundleShortVersionString: "$(MARKETING_VERSION)"
-        INFOPLIST_KEY_CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
-        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
-        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait"
-        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
-        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        SWIFT_VERSION: "5.0"
-        SUPPORTS_MACCATALYST: YES
-        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
-        "CODE_SIGN_IDENTITY[sdk=macosx*]": "-"
-
 schemes:
-  StadiumApp:
-    build:
-      targets:
-        StadiumApp: all
-    run:
-      config: Debug
-      # Revision 3's first demonstration in Shapes: enable to start new sessions with that package (DD-R3-8).
-      commandLineArguments:
-        "-com.muttniks.stadium.skin shapes": false
   Whaley: {build: {targets: {Whaley: all}}, run: {config: Debug}}
   WhaleyWebKit:
     build:

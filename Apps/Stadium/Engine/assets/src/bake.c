@@ -1960,19 +1960,23 @@ static bool bake_art(sc_bake *b, const sc_package *pkg, art_asset *a, const char
 
 static bool bake_daylight(sc_bake *b, const sc_package *pkg, const sc_stadium_parameters *p, char *error, size_t size) {
     sc_glb_trs placement = sc_bake_board_placement(p);
-    sc_art clouds = {0}, trim = {0}, terrace = {0}, grounds = {0};
-    sc_roles sky_roles = {0}, trim_roles = {0}, terrace_roles = {0}, ground_roles = {0};
+    sc_art clouds = {0}, trim = {0}, terrace = {0}, grounds = {0}, outfield = {0};
+    sc_roles sky_roles = {0}, trim_roles = {0}, terrace_roles = {0}, ground_roles = {0}, outfield_roles = {0};
     sc_field_clouds(pkg, &clouds, &sky_roles);
     sc_field_board_trim(pkg, &trim, &trim_roles);
     art_asset sky = {"clouds", "scene", "Cloud banks beyond the ridge, in scene coordinates.", &clouds, &sky_roles, NULL, NULL};
     art_asset header = {"board-trim", "board", "Folded home ribbons above the picture, on the housing's frame.", &trim, &trim_roles, &placement, NULL};
     sc_field_terrace(pkg, &terrace, &terrace_roles);
     sc_field_grounds(pkg, &grounds, &ground_roles);
+    sc_field_outfield(pkg, &outfield, &outfield_roles);
     art_asset stands = {"terrace", "scene", "Seating tiers, awnings and clubhouse trim.", &terrace, &terrace_roles, NULL, NULL};
-    art_asset field = {"grounds", "scene", "Grass nap and raked clay under the wheel wear, with raised foul lines.", &grounds, &ground_roles, NULL, NULL};
+    art_asset field = {"grounds", "scene", "Cross-mown turf and raked clay under the wheel wear, with raised foul lines.", &grounds, &ground_roles, NULL, NULL};
+    art_asset skyline = {"outfield", "scene", "Park trees, brick blocks and the distant skyline.", &outfield, &outfield_roles, NULL, NULL};
     const char *origin = "Field daylight (stadium/daylight.h)";
     bool ok = bake_art(b, pkg, &sky, origin, error, size) && bake_art(b, pkg, &header, origin, error, size) &&
-              bake_art(b, pkg, &stands, origin, error, size) && bake_art(b, pkg, &field, origin, error, size);
+              bake_art(b, pkg, &stands, origin, error, size) && bake_art(b, pkg, &field, origin, error, size) &&
+              bake_art(b, pkg, &skyline, origin, error, size);
+    sc_art_free(&outfield);
     sc_art_free(&grounds);
     sc_art_free(&terrace);
     sc_art_free(&clouds);

@@ -11,7 +11,7 @@
 typedef struct terrace {
     sc_art *art;
     float cx, cz;
-    int navy, blue, paper, gold, shade, dark, sun, stone, shadow;
+    int navy, blue, paper, gold, shade, dark, sun, stone, shadow, enamel;
 } terrace;
 
 typedef struct edge {
@@ -70,10 +70,46 @@ static float aisle_distance(const sc_stands *stands, int every, float mid, float
     return fabsf(remainderf(mid - first, every * pitch)) * TAU * r;
 }
 
+/// Follow the joints of fc_venue's 2.3 m pads. A pair of diagonal stripes on every fifth
+/// pad sits above the lower boundary wall, clear of the rolled top and gold coping.
+static void wall_stripes(terrace *t, float face, float top) {
+    float padding = face - 0.12f;
+    int count = (int)floorf(TAU * padding / 2.3f);
+    float r = padding - 0.05f;
+    for (int i = 2; i < count; i += 5) {
+        float mid = TAU * (i + 0.5f) / count, s = sinf(mid), c = cosf(mid);
+        float x = t->cx + r * s, z = t->cz - r * c;
+        const float normal[3] = {-s, 0, c};
+        for (int j = 0; j < 2; j++) {
+            float a = j * 0.48f - 0.64f, b = a + 0.36f, lean = 0.44f;
+            const float q[][3] = {
+                {x + a * c, top - 0.94f, z + a * s}, {x + b * c, top - 0.94f, z + b * s},
+                {x + (b + lean) * c, top - 0.40f, z + (b + lean) * s}, {x + (a + lean) * c, top - 0.40f, z + (a + lean) * s},
+            };
+            sc_art_quad(t->art, j ? t->paper : t->gold, q, normal);
+        }
+    }
+}
+
+/// Recess the enamel panels below the projecting lip. Leave a strip of the original
+/// concrete between bays and turn the bottom edge back towards the riser.
+static void riser(terrace *t, float a, float b, float face, float top) {
+    float joint = 0.05f / (face * TAU);
+    float r = face - 0.065f;
+    a += joint;
+    b -= joint;
+    band(t, t->dark, a, b, face - 0.02f, top - 1.15f, r, top - 1.06f);
+    band(t, t->enamel, a, b, r, top - 1.06f, r, top - 0.48f);
+    band(t, t->navy, a, b, r, top - 0.48f, r, top - 0.19f);
+}
+
 static void tiers(terrace *t, const sc_stands *stands, int piers, int every, float half) {
     for (int row = 0; row < stands->row_count; row++) {
         float seat = (float)sc_fixed_to_double(stands->rows[row].radius);
         float top = (float)sc_fixed_to_double(stands->rows[row].base), face = seat - 2;
+        if (row == 0) {
+            wall_stripes(t, face, top);
+        }
         for (int i = 0; i < 2 * piers; i++) {
             float a = (float)i / (2 * piers), b = (float)(i + 1) / (2 * piers);
             float gap = aisle_distance(stands, every, (a + b) / 2, face);
@@ -88,7 +124,7 @@ static void tiers(terrace *t, const sc_stands *stands, int piers, int every, flo
             band(t, t->stone, a, b, seat - 0.81f, top + 0.006f, seat - 0.38f, top + 0.006f);
             band(t, t->shadow, a, b, seat - 0.38f, top + 0.006f, seat + 0.39f, top + 0.006f);
             if (row > 0) {
-                band(t, t->dark, a, b, face - 0.05f, top - 0.41f, face - 0.05f, top - 0.16f);
+                riser(t, a, b, face, top);
                 band(t, row == 1 ? t->blue : t->navy, a, b, face - 0.11f, top - 0.21f, face - 0.11f, top - 0.06f);
                 band(t, t->paper, a, b, face - 0.11f, top - 0.06f, face, top + 0.005f);
                 if ((i + 2 * row) % 4 == 0) {
@@ -181,6 +217,7 @@ void sc_field_terrace(const sc_package *pkg, sc_art *art, sc_roles *roles) {
     t.shade = sc_art_unlit(art, "awningShade", (double[]){0.43, 0.47, 0.47}, false);
     t.stone = sc_art_unlit(art, "tierPenumbra", (double[]){0.49, 0.47, 0.41}, false);
     t.shadow = sc_art_unlit(art, "tierShade", (double[]){0.36, 0.37, 0.35}, false);
+    t.enamel = sc_art_unlit(art, "tierEnamel", (double[]){0.20, 0.36, 0.42}, false);
     sc_roles_use(roles, "venue.shell");
     sc_roles_use(roles, "venue.aisle");
     sc_roles_use(roles, "spectator.adult");

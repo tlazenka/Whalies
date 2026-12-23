@@ -14,13 +14,14 @@ name: Stadium engine (C)
 # it is checked against), the sound (the cue table, the palettes, every synthesized sound written again from the
 # Swift's lines, and the mixer), and skin switching (the baked packages staged against their pins and records, the choice
 # for the next game, the recovery screen and the remembered choice), ported from StadiumKit. The raylib front end: its
-# golden frames rendered headless, a switch of package and the recovery screen among them, and stadium-play built for a
+# golden frames rendered headless, a switch of package and the recovery screen among them, and whale-clooney built for a
 # desktop window and for the Web. The Swift the ports follow is pinned, so the Swift files they
 # follow trigger this workflow too. Linux only.
 on:
   push:
     branches: [develop]
     paths:
+      - "Makefile"
       - "Apps/Stadium/Engine/**"
       - "Apps/Stadium/Assets/**"
       - "Apps/Stadium/Sources/FieldConstruction/**"
@@ -86,6 +87,7 @@ on:
       - ".github/workflows/stadium-engine.yml"
   pull_request:
     paths:
+      - "Makefile"
       - "Apps/Stadium/Engine/**"
       - "Apps/Stadium/Assets/**"
       - "Apps/Stadium/Sources/FieldConstruction/**"
@@ -226,8 +228,8 @@ jobs:
           -DSTADIUM_WARNINGS_AS_ERRORS=ON
           -DSTADIUM_FRONTEND=ON
       - name: Build
-        run: cmake --build build/headless --parallel --target stadium-frames stadium-play stadium stadium_music_tests
-      - name: The golden frames, and stadium-play's loop headless
+        run: cmake --build build/headless --parallel --target stadium-frames whale-clooney stadium stadium_music_tests
+      - name: The golden frames, and whale-clooney's loop headless
         run: ctest --test-dir build/headless --output-on-failure -R '^frontend[.]'
       - name: Keep the frames
         if: always()
@@ -239,7 +241,7 @@ jobs:
 
   play-desktop:
     runs-on: ubuntu-24.04
-    name: stadium-play for a desktop window (GLFW)
+    name: whale-clooney for a desktop window (GLFW)
     steps:
       - uses: actions/checkout@v4
       - name: X11 and OpenGL development packages
@@ -253,31 +255,22 @@ jobs:
           -DPLATFORM=Desktop
           -DBUILD_TESTING=OFF
       - name: Build
-        run: cmake --build build/desktop --parallel --target stadium-play
+        run: cmake --build build/desktop --parallel --target whale-clooney
 
   play-web:
     runs-on: ubuntu-24.04
-    name: stadium-play for the Web (Emscripten)
+    name: whale-clooney for the Web (Emscripten)
     steps:
       - uses: actions/checkout@v4
       - uses: mymindstorm/setup-emsdk@v14
-      - name: Configure
-        run: >
-          emcmake cmake -S Apps/Stadium/Engine -B build/web
-          -DCMAKE_BUILD_TYPE=Release
-          -DSTADIUM_FRONTEND=ON
-          -DBUILD_TESTING=OFF
-      - name: Build
-        run: cmake --build build/web --parallel --target stadium-play
+      - name: Build the GitHub Pages site
+        run: make wasm
       - name: Keep the page
         uses: actions/upload-artifact@v4
         with:
-          name: stadium-play-web
-          path: |
-            build/web/stadium-play.html
-            build/web/stadium-play.js
-            build/web/stadium-play.wasm
-            build/web/stadium-play.data
+          name: whale-clooney-pages
+          path: build/pages/
+          include-hidden-files: true
           if-no-files-found: error
 
   season-table:

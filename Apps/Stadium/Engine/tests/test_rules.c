@@ -996,16 +996,54 @@ static void thought_rules(void) {
     j = sc_recording_encode(&r);
     sc_recording back;
     bool round_trip = sc_recording_decode(j, &back, error, sizeof error);
-    CHECK(round_trip && back.version == 7 && back.parameters.crowd.hot_dog_percent == 40 && sc_recording_equal(&back, &r),
-          "version 7 recordings retain the raylib draw");
+    CHECK(round_trip && back.version == 7 && back.parameters.crowd.hot_dog_percent == 40 && !back.parameters.ride.alarm.quiet_in_pitcher_view &&
+              sc_recording_equal(&back, &r),
+          "version 7 recordings retain the raylib draw and allow requests during pitcher views");
     sc_recording_free(&back);
     sc_json_set(j, "version", sc_json_int(6));
     CHECK(!sc_recording_decode(j, &back, error, sizeof error), "a version 6 recording cannot use the new odds");
     sc_recording_free(&back);
+    sc_json_set(j, "version", sc_json_int(8));
+    CHECK(!sc_recording_decode(j, &back, error, sizeof error), "a version 8 recording must specify the pitcher rule");
+    sc_recording_free(&back);
+    sc_json_free(j);
+
+    r.parameters.ride.alarm.quiet_in_pitcher_view = true;
+    r.version = sc_recording_version(&r.parameters);
+    j = sc_recording_encode(&r);
+    CHECK(sc_recording_decode(j, &back, error, sizeof error) && back.version == 8 && back.parameters.ride.alarm.quiet_in_pitcher_view &&
+              !back.parameters.ride.alarm.protect_balk && sc_recording_equal(&back, &r),
+          "version 8 recordings keep the quiet pitcher view and request odds");
+    sc_recording_free(&back);
+    sc_json_set(j, "version", sc_json_int(7));
+    CHECK(!sc_recording_decode(j, &back, error, sizeof error), "a version 7 recording cannot change the timing of fan requests");
+    sc_recording_free(&back);
+    sc_json_set(j, "version", sc_json_int(9));
+    CHECK(!sc_recording_decode(j, &back, error, sizeof error), "a version 9 recording must specify the balk hold");
+    sc_recording_free(&back);
+    sc_json_free(j);
+
+    r.parameters.ride.alarm.protect_balk = true;
+    r.version = sc_recording_version(&r.parameters);
+    j = sc_recording_encode(&r);
+    CHECK(sc_recording_decode(j, &back, error, sizeof error) && back.version == 9 && back.parameters.ride.alarm.protect_balk &&
+              back.parameters.ride.alarm.quiet_in_pitcher_view && sc_recording_equal(&back, &r),
+          "version 9 recordings keep both the quiet pitcher view and three-second balk hold");
+    sc_recording_free(&back);
+    sc_json_set(j, "version", sc_json_int(8));
+    CHECK(!sc_recording_decode(j, &back, error, sizeof error), "a version 8 recording cannot enable the new balk hold");
+    sc_recording_free(&back);
+    sc_json_free(j);
+    r.parameters.ride.alarm.quiet_in_pitcher_view = false;
+    j = sc_recording_encode(&r);
+    CHECK(!sc_recording_decode(j, &back, error, sizeof error), "version 9 cannot disable cancellation in the balk zone");
+    sc_recording_free(&back);
     sc_json_free(j);
 
     // A roll of 35 is still a decoy in recordings saved with the earlier 33% setting.
+    r.parameters.ride.alarm.protect_balk = false;
     r.parameters.crowd.hot_dog_percent = 33;
+    r.version = sc_recording_version(&r.parameters);
     j = sc_recording_encode(&r);
     sc_rng previous = sc_rng_seeded(0), current = previous;
     CHECK(sc_recording_decode(j, &back, error, sizeof error) && sc_recording_equal(&back, &r) &&
@@ -1015,7 +1053,7 @@ static void thought_rules(void) {
     sc_recording_free(&back);
     sc_json_free(j);
 
-    r.version = SC_RECORDING_VERSION;
+    r.version = SC_RECORDING_VERSION_ODDS;
     r.parameters.crowd.hot_dog_percent = SC_V6_HOT_DOG_PERCENT;
     j = sc_recording_encode(&r);
     CHECK(!sc_recording_decode(j, &back, error, sizeof error), "a version 7 recording must specify the new odds");

@@ -524,7 +524,7 @@ static void neither_passes(void) {
     CHECK(!s.package && s.failure_count == 1 && same(s.failures[0].package, "field") && same(s.requested, "field"), "a failed Field is tried once");
     sc_appearance_staging_free(&s);
     // Stage the Field additions with the rest of its art. Shapes remains independent.
-    static const char *const daylight[] = {"board-trim.glb", "clouds.glb", "grounds.glb", "terrace.glb"};
+    static const char *const daylight[] = {"board-trim.glb", "clouds.glb", "grounds.glb", "terrace.glb", "outfield.glb"};
     CHECK(copy_packages("daylight", false, root), "a copy for testing Field's daylight art");
     for (size_t i = 0; i < SC_COUNT(daylight); i++) {
         CHECK(take_away(root, "field", daylight[i]), "the copy includes %s", daylight[i]);

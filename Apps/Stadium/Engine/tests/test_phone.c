@@ -370,12 +370,195 @@ static void the_phone_takes_its_touches(void) {
     sc_session_free(&s);
 }
 
+static void pitcher_at(sc_session *s, int hand, int tick, bool legacy) {
+    sc_stadium_parameters p = stadium();
+    if (!legacy) {
+        sc_session_base(390, 844, p.seed, &p);
+    }
+    sc_session_init(s, &p);
+    sc_input *inputs = sc_script_pitcher_inputs(hand, &p, 4000);
+    for (int t = s->snapshot.tick + 1; t <= tick; t++) {
+        sc_session_advance_with(s, &inputs[t]);
+    }
+    sc_inputs_free(inputs, 4000);
+}
+
+/// Project a point halfway down the board, a fraction u across it, through the current ride camera.
+static sc_point board_point(const sc_session *s, float u) {
+    sc_v3f corners[4];
+    sc_camera_jumbotron_corners(&s->parameters, corners);
+    sc_v3f at = {corners[0].x + u * (corners[1].x - corners[0].x), (corners[0].y + corners[3].y) / 2,
+                 corners[0].z + u * (corners[1].z - corners[0].z)};
+    sc_pinhole camera = sc_session_camera(s);
+    float x = -1, y = -1;
+    CHECK(sc_pinhole_project(&camera, at, s->view_w, s->view_h, &x, &y), "project the board for the tap");
+    return sc_point_make(x, y);
+}
+
+static void the_rule_page_matches_the_throw(void) {
+    static const struct {
+        int outcome, how, who;
+        const char *title, *reference, *play;
+    } cases[] = {
+        {SC_OUTCOME_UNOCCUPIED_BASE, SC_RELEASE_THROWN, SC_CATCHER_AT_BASE, "Unoccupied base", "6.02(a)(4)", "no runner"},
+        {SC_OUTCOME_ILLEGAL_PITCH, SC_RELEASE_THROWN, SC_CATCHER_AT_PLATE, "Illegal pitch", "6.02(a)(5), 6.02(a)(7)", "home plate"},
+        {SC_OUTCOME_NO_BALL, SC_RELEASE_HELD, SC_CATCHER_NOBODY, "No ball on the rubber", "6.02(a)(8), 6.02(a)(9)", "held the ball"},
+        {SC_OUTCOME_NO_BALL, SC_RELEASE_THROWN, SC_CATCHER_FAN, "No ball on the rubber", "6.02(a)(8), 6.02(a)(9)", "fan caught"},
+        {SC_OUTCOME_NO_BALL, SC_RELEASE_THROWN, SC_CATCHER_NOBODY, "No ball on the rubber", "6.02(a)(8), 6.02(a)(9)", "Nobody fielded"},
+        {SC_OUTCOME_DROPPED, SC_RELEASE_DROPPED, SC_CATCHER_NOBODY, "Dropped ball", "6.02(a)(11)", "lost the ball"},
+    };
+    sc_session s = {0};
+    s.snapshot.ride.has_last_throw = true;
+    sc_throw_status *play = &s.snapshot.ride.last_throw;
+    for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
+        play->outcome = cases[i].outcome;
+        play->how = cases[i].how;
+        play->who = cases[i].who;
+        sc_rule_page page = sc_rule_page_make(&s);
+        CHECK(page.title && !strcmp(page.title, cases[i].title) && page.reference && !strcmp(page.reference, cases[i].reference) &&
+                  page.text[0] && strstr(page.text[0], cases[i].play) && page.text[1] && page.text[2] && page.height > page.top[2],
+              "%s explains the play and cites %s (%s)", cases[i].title, cases[i].reference, cases[i].play);
+    }
+    play->outcome = SC_OUTCOME_PICKOFF;
+    sc_rule_page none = sc_rule_page_make(&s);
+    CHECK(!none.title && !none.reference && none.height == 0, "a pickoff has no balk page");
+}
+
+static void the_split_delays_the_next_request(void) {
+    // The plate call starts in the zone. The wild pitch lands after the cart leaves it.
+    for (int scenario = 0; scenario < 3; scenario++) {
+        bool wild = scenario == 1, parked = scenario == 2;
+        sc_stadium_parameters p;
+        sc_session_base(390, 844, 20261101, &p);
+        int call = wild ? 3632 : 3339;
+        int end = call + SC_BALK_DISPLAY_TICKS;
+        p.ride.alarm.first_lo = p.ride.alarm.first_hi = wild ? call : call + 60;
+        sc_session s;
+        sc_session_init(&s, &p);
+        sc_input *inputs = sc_script_pitcher_inputs(wild ? SC_PITCH_WILD : SC_PITCH_PLATE, &p, end + 1);
+        bool protected = true;
+        for (int t = 1; t <= end; t++) {
+            if (parked && t == call + 1) {
+                inputs[t].repeat = SC_REPEAT_PITCHER;
+                inputs[t].parked = 1;
+            }
+            sc_session_advance_with(&s, &inputs[t]);
+            if (t == call) {
+                CHECK(s.snapshot.ride.cannon_quiet == !wild && s.snapshot.ride.last_throw_tick == t, "ruling starts at %d", call);
+            }
+            if (t >= call && t < end) {
+                protected &= sc_rule_fan(&s) >= 0 && s.snapshot.ride.next_alarm == end &&
+                             !s.snapshot.ride.has_incident && !s.snapshot.ride.interlude.has_on && s.snapshot.ride.tally.alarms == 0;
+            }
+        }
+        CHECK(protected, "a full three seconds with the question fan and no cannon activity from %d", call);
+        CHECK(!sc_ride_balk_call(&s.snapshot, &p), "the call clears at %d", end);
+        if (parked) {
+            ticks(&s, 300);
+            CHECK(s.snapshot.ride.cannon_quiet && !s.snapshot.ride.has_incident && s.snapshot.ride.tally.alarms == 0,
+                  "the end of a ruling cannot start a request while still parked at Balk");
+            sc_session_set_repeat(&s, SC_REPEAT_CANNON);
+            sc_session_advance(&s);
+        }
+        CHECK(sc_ride_live(&s.snapshot) && s.snapshot.ride.incident.beep == s.snapshot.tick && s.snapshot.ride.tally.alarms == 1,
+              "the delayed request starts once when both the zone and the ruling clear at %d", s.snapshot.tick);
+        sc_inputs_free(inputs, end + 1);
+        sc_session_free(&s);
+    }
+}
+
+static void a_balk_rule_is_a_visit_without_a_shot(void) {
+    sc_session s;
+    pitcher_at(&s, SC_PITCH_PLATE, 3345, true);
+    sc_point reel = board_point(&s, 0.25f);
+    CHECK(sc_ride_balk_call(&s.snapshot, &s.parameters) && sc_ride_crew_doll(&s.snapshot) && sc_rule_fan(&s) < 0 && !sc_rule_hit(&s, reel.x, reel.y),
+          "older recordings retain the reel beside the balk");
+    sc_session_free(&s);
+
+    pitcher_at(&s, SC_PITCH_PLATE, 3345, false);
+    sc_session_view_resized(&s, 280, 900, 7);
+    sc_pinhole camera = sc_session_camera(&s);
+    sc_v3f corners[4];
+    sc_camera_jumbotron_corners(&s.parameters, corners);
+    for (int k = 0; k < 4; k++) {
+        float x, y;
+        CHECK(sc_pinhole_project(&camera, corners[k], s.view_w, s.view_h, &x, &y) && x >= 0 && y >= 0 && x < s.view_w && y < s.view_h,
+              "corner %d of the split is visible after resizing to a narrower window", k);
+    }
+    sc_point question = board_point(&s, 0.25f);
+    CHECK(s.snapshot.ride.cannon_quiet && !sc_ride_crew_doll(&s.snapshot) && sc_rule_hit(&s, question.x, question.y) &&
+              sc_rule_open(&s), "the same pitch in a new game offers the rule immediately");
+    CHECK(s.reader.active && s.snapshot.ride.last_throw.outcome == SC_OUTCOME_ILLEGAL_PITCH, "the balk visit is independent of the cannon");
+    sc_session_free(&s);
+
+    pitcher_at(&s, SC_PITCH_WILD, 3760, false);
+    int fan = sc_rule_fan(&s), inputs = s.input_count, tick = s.game.tick, points = s.game.tally.points;
+    sc_digest digest = s.game.digest;
+    CHECK(s.snapshot.ride.last_throw.outcome == SC_OUTCOME_NO_BALL && fan >= 0 && fan < s.snapshot.crowd_count, "the wild throw offers a question fan");
+    sc_point left = board_point(&s, 0.25f), right = board_point(&s, 0.75f);
+    sc_phone_touches t = {0};
+    CHECK(!sc_rule_hit(&s, right.x, right.y) && !sc_phone_touch_began(&t, &s, 1, right.x, right.y), "the pitcher half does not open the rule");
+    CHECK(sc_rule_hit(&s, left.x, left.y) && sc_phone_touch_began(&t, &s, 2, left.x, left.y), "the question half opens the rule");
+    sc_phone_touch_ended(&t, &s, 2, left.x, left.y);
+    CHECK(s.reader.active && s.snapshot.ride.interlude.has_on && s.snapshot.ride.interlude.on.fan == fan, "the camera visits the fan from the board");
+    ticks(&s, s.parameters.ride.interlude.turn_ticks + s.parameters.ride.alarm.result_shown);
+    sc_phone_overlay o;
+    sc_phone_overlay_make(&s, &o);
+    CHECK(o.shown && o.accepts_input && s.reader.scroll == 0 && !sc_session_accepts_stroke(&s), "the rule stays open past the normal call timer");
+    double x = o.screen.x + o.screen.w / 2, y = o.screen.y + o.screen.h / 2;
+    CHECK(sc_phone_touch_began(&t, &s, 3, x, y) && sc_phone_touch_moved(&t, &s, 3, x, y - 60) && s.reader.scroll > 0, "drag up to read more");
+    double down = s.reader.scroll;
+    CHECK(sc_phone_touch_moved(&t, &s, 3, x, y - 30) && s.reader.scroll < down, "drag down to read earlier lines");
+    sc_phone_touch_ended(&t, &s, 3, x, y - 30);
+    double end = sc_rule_scroll_limit(&s);
+    sc_rule_scroll(&s, end + 100);
+    CHECK(end > 0 && s.reader.scroll == end, "wheel scrolling stops at the foot of the rule");
+    sc_rule_scroll(&s, -end - 100);
+    CHECK(s.reader.scroll == 0, "wheel scrolling stops at the top");
+
+    x = o.done.x + o.done.w / 2;
+    y = o.done.y + o.done.h / 2;
+    CHECK(sc_phone_touch_began(&t, &s, 4, x, y) && sc_phone_touch_ended(&t, &s, 4, x, y), "tap Done");
+    for (int i = 0; s.reader.active && i < 300; i++) {
+        sc_session_advance(&s);
+    }
+    CHECK(!s.reader.active && !s.snapshot.ride.interlude.has_on && sc_session_accepts_stroke(&s), "the ride accepts input again");
+    CHECK(s.snapshot.tick == 3760 && s.game.tick == tick && s.input_count == inputs && s.queue_count == 0 && !s.pending_done,
+          "no game tick, recorded touch or pending Done from reading");
+    CHECK(s.game.digest.value == digest.value && s.game.tally.points == points && sc_rule_fan(&s) == fan, "the same call and score await the player");
+    sc_session_advance(&s);
+    bool fired = false;
+    for (int i = 0; i < s.snapshot.ride.event_count; i++) {
+        fired = fired || s.snapshot.ride.events[i].kind == SC_EVENT_FIRED;
+    }
+    CHECK(!fired && s.snapshot.tick == 3761 && s.input_count == inputs + 1 && !s.inputs[inputs].done, "play resumes without a departure hot dog");
+
+    CHECK(sc_rule_open(&s), "the current rule can be reopened");
+    s.reader.reduced_motion = true;
+    sc_session_advance(&s);
+    sc_phone_overlay_make(&s, &o);
+    CHECK(o.accepts_input && s.reader.scroll == 0, "reduced motion opens at the top in one step");
+    sc_session_view_resized(&s, 844, 390, 7);
+    double landscape = sc_rule_scroll_limit(&s);
+    sc_rule_scroll(&s, landscape + 100);
+    CHECK(landscape > end && s.reader.scroll == landscape, "the shorter screen scrolls to the same last line");
+    sc_session_view_resized(&s, 390, 844, 7);
+    CHECK(s.reader.scroll == end, "rotating back clamps the scroll to the portrait limit");
+    sc_session_done(&s);
+    sc_session_advance(&s);
+    CHECK(!s.reader.active && !s.snapshot.ride.interlude.has_on && s.snapshot.tick == 3761, "reduced motion returns in one step without advancing play");
+    sc_session_free(&s);
+}
+
 void test_phone_geometry(void) {
     the_phone_is_directly_ahead_of_his_eyes();
     the_fans_finger_follows_yours();
     the_phone_through_a_visit();
     the_finger_follows_touches_and_starts_again();
     the_phone_takes_its_touches();
+    the_rule_page_matches_the_throw();
+    the_split_delays_the_next_request();
+    a_balk_rule_is_a_visit_without_a_shot();
 }
 
 // MARK: The canvas

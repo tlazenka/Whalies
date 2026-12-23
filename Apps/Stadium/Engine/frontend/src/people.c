@@ -3,7 +3,7 @@
 // the featured fan's hand and the phone in the visitor's, as StadiumKit's PeopleScene, VenueEntities.mirrorSeating and
 // StadiumScene draw them; and (milestone 3c) the deliveries' pieces, the condiment marks on the fans they reached and
 // the featured fan's thought cloud. The presentation (stadium/cast.h, stadium/field_cast.h, stadium/fans.h) decides
-// who is where in what pose; this file only poses the baked files and draws them.
+// the cast and poses. Field also seats background pairs and lets neighbours clap in close-ups.
 //
 // Each person is posed on the CPU from its skinned file: the joints' transforms for its skeleton (sc_person_pose) times
 // the file's inverse bind matrices move every vertex, which rides wholly on one joint. A person's mesh (body, mouth,
@@ -493,6 +493,13 @@ typedef struct fe_instance {
     Mesh residue;
 } fe_instance;
 
+typedef struct fe_neighbour {
+    sc_companion companion;
+    fe_instance body;
+    float contact; // The existing pan height for a background seat, zero for a fitted chair.
+    int applause;
+} fe_neighbour;
+
 static void instance_release(fe_instance *in) {
     if (in->built) {
         UnloadMesh(in->mesh);
@@ -517,13 +524,16 @@ struct fe_people {
     /// The delivered items (prop-hot-dog, -bun, -mustard), in sc_item order.
     fe_art items[3];
     fc_params *seating;
+    const fe_daylight *day;
     /// The game the people are cast for (sc_session.serial; 0 before the first) and whether they are.
     uint64_t game;
     bool cast_made;
     sc_people people;
     sc_field_cast field;
     int spectator_count, neighbour_count;
-    fe_instance *spectators, *neighbours, athletes[SC_FIELD_ATHLETES];
+    fe_instance *spectators, athletes[SC_FIELD_ATHLETES];
+    sc_v3f athlete_heads[SC_FIELD_ATHLETES];
+    fe_neighbour *neighbours;
     /// The seating, placed for the game's occupied seats and lit in the scene, in meshes of at most 65,535 vertices.
     int seating_count, seating_capacity;
     Mesh *seating_meshes;
@@ -545,8 +555,9 @@ struct fe_people {
 
 static const char *const signal_names[6] = {"pensive", "happy", "alarmed", "whistling", "tongueOut", "exasperated"};
 
-fe_people *fe_people_load(const char *package_dir, bool constructed, char *error, size_t size) {
+fe_people *fe_people_load(const char *package_dir, bool constructed, const fe_daylight *day, char *error, size_t size) {
     fe_people *p = calloc(1, sizeof *p);
+    p->day = day;
     p->constructed = constructed;
     bool ok = sc_cast_package_read(package_dir, &p->cast, error, size);
     for (int r = 0; ok && r < SC_CAST_ROLES; r++) {
@@ -597,7 +608,7 @@ static void release_cast(fe_people *p) {
         instance_release(&p->spectators[i]);
     }
     for (int i = 0; i < p->neighbour_count; i++) {
-        instance_release(&p->neighbours[i]);
+        instance_release(&p->neighbours[i].body);
     }
     for (int i = 0; i < SC_FIELD_ATHLETES; i++) {
         instance_release(&p->athletes[i]);
@@ -609,7 +620,8 @@ static void release_cast(fe_people *p) {
     p->seating_meshes = NULL;
     p->seating_capacity = 0;
     free(p->spectators), free(p->neighbours);
-    p->spectators = p->neighbours = NULL;
+    p->spectators = NULL;
+    p->neighbours = NULL;
     p->spectator_count = p->neighbour_count = p->seating_count = 0;
     if (p->cast_made) {
         sc_people_free(&p->people);
@@ -660,7 +672,9 @@ static void add_seating_mesh(fe_people *p, sc_v3f sun) {
         p->seating_capacity = p->seating_capacity ? 2 * p->seating_capacity : 4;
         p->seating_meshes = realloc(p->seating_meshes, sizeof(Mesh) * (size_t)p->seating_capacity);
     }
-    p->seating_meshes[p->seating_count++] = builder_mesh(&p->builder, sun, false);
+    Mesh chairs = builder_mesh(&p->builder, sun, false);
+    fe_shade_mesh(p->day, &chairs);
+    p->seating_meshes[p->seating_count++] = chairs;
     builder_reset(&p->builder);
 }
 
@@ -696,19 +710,49 @@ static void seat_finish(int part, const float q[3], const float normal[3], float
     }
 }
 
-/// The seating for the game's occupied seats, placed piece by piece and lit in the scene (VenueEntities.mirrorSeating).
-static void build_seating(fe_people *p, sc_v3f sun) {
-    int seats = sc_people_occupied_seats(&p->people, NULL, 0);
-    fc_seat *occupied = malloc(sizeof(fc_seat) * (size_t)(seats > 0 ? seats : 1));
-    sc_people_occupied_seats(&p->people, occupied, seats);
+enum { TOWEL_STRIPS = 7 };
+
+/// Team towels over a few empty chair backs. Trace the rolled crest from behind the seat,
+/// then let the striped hem hang just above the opening in the back. The chair faces +Z.
+static void seat_towel(fe_builder *b, const fe_xform *x, bool gold) {
+    static const float profile[TOWEL_STRIPS + 1][2] = {
+        {0.82f, -0.36f}, {1.028f, -0.344f}, {1.028f, -0.276f}, {0.96f, -0.244f},
+        {0.77f, -0.205f}, {0.73f, -0.196f}, {0.70f, -0.19f}, {0.66f, -0.18f},
+    };
+    static const float fabric[][3] = {{0.08f, 0.67f, 0.76f}, {1, 0.72f, 0.18f}, {1, 0.96f, 0.84f}};
+    unsigned short indices[] = {0, 1, 2, 0, 2, 3};
+    for (int i = 0; i < TOWEL_STRIPS; i++) {
+        const float *a = profile[i], *z = profile[i + 1];
+        float vertices[] = {-0.145f, a[0], a[1], 0.145f, a[0], a[1], 0.145f, z[0], z[1], -0.145f, z[0], z[1]};
+        float normals[12];
+        for (int k = 0; k < 4; k++) {
+            normals[k * 3] = 0;
+            normals[k * 3 + 1] = z[1] - a[1];
+            normals[k * 3 + 2] = a[0] - z[0];
+        }
+        fe_prim strip = {.positions = vertices, .normals = normals, .indices = indices, .vertex_count = 4, .index_count = 6, .two_sided = true};
+        memcpy(strip.srgb, fabric[i == 4 ? 2 : i == 6 ? !gold : gold], sizeof strip.srgb);
+        append(b, &strip, x, NULL, 0);
+    }
+}
+
+/// The chairs in sc_seating_place follow fc_seating_chairs in row order. Brackets, steps,
+/// and the other pieces in between share their lighting and buffers.
+static void build_seating(fe_people *p, sc_v3f sun, const fc_seat *occupied, int seats, const fc_chair *chairs, int count) {
     int n = sc_seating_place(p->seating, occupied, seats, NULL, 0);
     sc_placement *placed = malloc(sizeof(sc_placement) * (size_t)(n > 0 ? n : 1));
     sc_seating_place(p->seating, occupied, seats, placed, n);
     fe_builder *b = &p->builder;
     builder_reset(b);
+    int chair = -1;
     for (int i = 0; i < n; i++) {
         const fe_file *part = &p->seat[placed[i].part];
-        int need = 0;
+        bool towel = false;
+        if (placed[i].part == SC_SEAT_CHAIR) {
+            chair++;
+            towel = chair < count && !chairs[chair].occupied && sc_variation_pick(4, p->people.seed, "field.stands", chair, "towel") == 0;
+        }
+        int need = towel ? 4 * TOWEL_STRIPS : 0;
         for (int k = 0; k < part->node_count; k++) {
             for (int q = 0; q < part->nodes[k].count; q++) {
                 need += part->nodes[k].prims[q].vertex_count;
@@ -718,6 +762,9 @@ static void build_seating(fe_people *p, sc_v3f sun) {
             add_seating_mesh(p, sun);
         }
         fe_xform x = xform_trs(&placed[i].trs);
+        if (towel) {
+            seat_towel(b, &x, sc_variation_pick(2, p->people.seed, "field.stands", chair, "gold") != 0);
+        }
         for (int k = 0; k < part->node_count; k++) {
             const fe_geometry *g = &part->nodes[k];
             for (int q = 0; q < g->count; q++) {
@@ -735,7 +782,84 @@ static void build_seating(fe_people *p, sc_v3f sun) {
         add_seating_mesh(p, sun);
     }
     free(placed);
-    free(occupied);
+}
+
+static void add_neighbour(fe_people *p, const sc_companion *c, float contact) {
+    fe_neighbour *n = &p->neighbours[p->neighbour_count++];
+    n->companion = *c;
+    n->body.detail = sc_detail_switch_make(SC_DETAIL_FINE);
+    n->body.frame = sc_companion_frame(&p->people, c);
+    n->body.visible = true;
+    n->contact = contact;
+    if (contact > 0) {
+        // A background fan sits on an existing pan. There is no target to align their head with.
+        n->body.frame.origin = sc_scene(sc_figure_seat(&c->seat));
+        n->body.frame.origin.y += contact;
+    }
+}
+
+static void build_stands(fe_people *p, sc_v3f sun) {
+    const sc_people *people = &p->people;
+    int families = sc_venue_companion_count(&people->venue);
+    int room = (p->cast.companions - families) / 2;
+    int *starts = NULL, pairs = 0;
+    fc_chair *chairs = NULL;
+    if (p->constructed && p->seating) {
+        int seats = sc_people_occupied_seats(people, NULL, 0);
+        fc_seat *occupied = malloc(sizeof(fc_seat) * (size_t)(seats > 0 ? seats : 1));
+        sc_people_occupied_seats(people, occupied, seats);
+        int count = fc_seating_chairs(p->seating, occupied, seats, NULL, 0);
+        chairs = malloc(sizeof *chairs * (size_t)count);
+        if (!chairs || fc_seating_chairs(p->seating, occupied, seats, chairs, count) != count) {
+            count = 0;
+        }
+        // Only adult builds fit the ordinary pans without a booster or footrest.
+        if (room > count / 4) {
+            room = count / 4;
+        }
+        if (room > 0 && p->cast.count[SC_ROLE_ADULT] && p->cast.count[SC_ROLE_OLDER_ADULT]) {
+            starts = malloc(sizeof *starts * (size_t)room);
+            if (starts) {
+                pairs = fe_stand_pairs(chairs, count, people->seed, starts, room);
+                for (int i = 0; i < pairs; i++) {
+                    chairs[starts[i]].occupied = chairs[starts[i] + 1].occupied = 1;
+                }
+            }
+        }
+        build_seating(p, sun, occupied, seats, chairs, count);
+        free(occupied);
+    }
+    p->neighbours = calloc((size_t)(families + 2 * pairs), sizeof *p->neighbours);
+    if (!p->neighbours) {
+        free(starts);
+        free(chairs);
+        return;
+    }
+    for (int g = 0; g < people->venue.group_count; g++) {
+        const sc_seating_group *group = &people->venue.groups[g];
+        for (int c = 0; c < group->companion_count; c++) {
+            add_neighbour(p, &group->companions[c], 0);
+        }
+    }
+    float direction = sc_venue_rightward(&people->stands);
+    for (int i = 0; i < pairs; i++) {
+        int first = starts[i];
+        for (int side = 0; side < 2; side++) {
+            const fc_chair *chair = &chairs[first + side];
+            int role = sc_variation_pick(3, people->seed, "field.stands", first + side, "age") ? SC_ROLE_ADULT : SC_ROLE_OLDER_ADULT;
+            sc_companion c = {.group = people->figure_count + i, .position = side, .role = role};
+            c.variant = sc_cast_variant(&p->cast, role, people->seed, first + side, "stands");
+            const sc_companion *other = side ? &p->neighbours[p->neighbour_count - 1].companion : NULL;
+            if (other && other->role == role && other->variant == c.variant) {
+                c.variant = (c.variant + 1) % p->cast.count[role];
+            }
+            c.seat = sc_venue_seat(&people->stands, chair->row, chair->arc);
+            c.yaw = (side ? 1 : -1) * direction * SC_VENUE_TURN_BASE;
+            add_neighbour(p, &c, chair->contact);
+        }
+    }
+    free(starts);
+    free(chairs);
 }
 
 /// Casts and seats the people for a new game.
@@ -746,27 +870,15 @@ static void recast(fe_people *p, const sc_session *s, sc_v3f sun) {
     sc_field_cast_make(&p->field, &p->cast, s->parameters.seed, &s->parameters);
     p->spectator_count = s->game.figure_count;
     p->spectators = calloc((size_t)(p->spectator_count > 0 ? p->spectator_count : 1), sizeof(fe_instance));
-    p->neighbour_count = sc_venue_companion_count(&p->people.venue);
-    p->neighbours = calloc((size_t)(p->neighbour_count > 0 ? p->neighbour_count : 1), sizeof(fe_instance));
     for (int i = 0; i < p->spectator_count; i++) {
         p->spectators[i].detail = sc_detail_switch_make(SC_DETAIL_FINE);
         p->spectators[i].visible = sc_spectator_frame(&p->people, i, &p->spectators[i].frame);
-    }
-    int k = 0;
-    for (int g = 0; g < p->people.venue.group_count; g++) {
-        for (int c = 0; c < p->people.venue.groups[g].companion_count; c++, k++) {
-            p->neighbours[k].detail = sc_detail_switch_make(SC_DETAIL_FINE);
-            p->neighbours[k].frame = sc_companion_frame(&p->people, &p->people.venue.groups[g].companions[c]);
-            p->neighbours[k].visible = true;
-        }
     }
     for (int i = 0; i < SC_FIELD_ATHLETES; i++) {
         memset(&p->athletes[i], 0, sizeof p->athletes[i]);
         p->athletes[i].marks_detail = sc_detail_switch_make(SC_DETAIL_FINE);
     }
-    if (p->constructed && p->seating) {
-        build_seating(p, sun);
-    }
+    build_stands(p, sun);
 }
 
 static const fe_file *figure_file(const fe_people *p, const sc_person *person) {
@@ -879,7 +991,31 @@ static void update_residue(fe_people *p, const sc_presenter *pr, int figure, fe_
     }
 }
 
-static void update_spectators(fe_people *p, const sc_session *session, const sc_pinhole *camera, float view_pixels, sc_v3f sun) {
+/// Bring both hands up from the lap and together at chest height. Keep the existing seated
+/// skeleton's elbow limits and foot contacts, including on a child's raised seat.
+static void neighbour_pose(const sc_people *people, const fe_neighbour *n, int applause, sc_depiction *d) {
+    sc_companion_depiction(people, &n->companion, d);
+    if (!n->contact && !applause) {
+        return;
+    }
+    fc_hand_targets hands = {0};
+    if (applause) {
+        float h = d->person->build.head;
+        float lift = fminf(applause / 6.0f, 1), close = fmaxf((applause - 6) / 6.0f, 0);
+        for (int i = 0; i < 2; i++) {
+            float goal[3] = {(i ? 1 : -1) * (0.58f - 0.35f * close) * h, d->skeleton.neck[1] - (0.36f - 0.12f * close) * h,
+                             d->skeleton.neck[2] - 0.83f * h};
+            hands.set[i] = 1;
+            for (int j = 0; j < 3; j++) {
+                float lap = d->skeleton.hands[i][j];
+                hands.at[i][j] = lap + lift * (goal[j] - lap);
+            }
+        }
+    }
+    sc_person_seated(d->person, FC_POSE_SEATED, people->head_height, n->contact ? &n->contact : NULL, &hands, &d->skeleton);
+}
+
+static void update_spectators(fe_people *p, const sc_session *session, const sc_pinhole *camera, float view_pixels, sc_v3f sun, bool reduced_motion) {
     const sc_snapshot *s = &session->snapshot;
     for (int i = 0; i < p->spectator_count; i++) {
         fe_instance *in = &p->spectators[i];
@@ -905,25 +1041,25 @@ static void update_spectators(fe_people *p, const sc_session *session, const sc_
         in->key = key;
         in->near = near;
     }
-    int k = 0;
-    for (int g = 0; g < p->people.venue.group_count; g++) {
-        for (int c = 0; c < p->people.venue.groups[g].companion_count; c++, k++) {
-            fe_instance *in = &p->neighbours[k];
-            const sc_companion *companion = &p->people.venue.groups[g].companions[c];
-            bool near = sc_detail_switch_update(&in->detail, pixels_at(p, camera, in->frame.origin, view_pixels)) ||
-                        p->cast.people[companion->role][companion->variant].stacked;
-            if (in->built && in->near == near) {
-                continue;
-            }
-            sc_depiction d;
-            sc_companion_depiction(&p->people, companion, &d);
-            builder_reset(&p->builder);
-            if (append_person(p, &d, near)) {
-                append_support(p, &d, near);
-            }
-            finish_instance(p, in, sun);
-            in->near = near;
+    for (int k = 0; k < p->neighbour_count; k++) {
+        fe_neighbour *n = &p->neighbours[k];
+        fe_instance *in = &n->body;
+        const sc_companion *c = &n->companion;
+        bool near = sc_detail_switch_update(&in->detail, pixels_at(p, camera, in->frame.origin, view_pixels)) ||
+                    p->cast.people[c->role][c->variant].stacked;
+        int applause = p->constructed && near ? fe_applause(s->ride.beat_phase, c->group, c->position, reduced_motion) : 0;
+        if (in->built && in->near == near && n->applause == applause) {
+            continue;
         }
+        sc_depiction d;
+        neighbour_pose(&p->people, n, applause, &d);
+        builder_reset(&p->builder);
+        if (append_person(p, &d, near)) {
+            append_support(p, &d, near);
+        }
+        finish_instance(p, in, sun);
+        in->near = near;
+        n->applause = applause;
     }
 }
 
@@ -995,6 +1131,8 @@ static void update_athletes(fe_people *p, const sc_snapshot *s, const sc_pinhole
         }
         sc_depiction d;
         sc_field_depiction(&p->field, i, &st, &d);
+        const float *head = d.skeleton.head;
+        p->athlete_heads[i] = sc_frame_point(&frame, sc_v3f_make(head[0], head[1], head[2]));
         fc_part parts[SC_DEPICTION_PARTS];
         int n = sc_depiction_parts(&d, parts, SC_DEPICTION_PARTS, NULL);
         in->frame = frame;
@@ -1049,7 +1187,7 @@ void fe_people_update(fe_people *p, const sc_session *s, const sc_pinhole *camer
     }
     const sc_snapshot *snap = &s->snapshot;
     float pixels = view_pixels > 0 ? view_pixels : SC_DETAIL_REFERENCE_PIXELS;
-    update_spectators(p, s, camera, pixels, sun);
+    update_spectators(p, s, camera, pixels, sun, reduced_motion);
     update_athletes(p, snap, camera, pixels, sun);
     p->ball_at = sc_field_ball_position(&p->field, snap);
     p->collectible_shown = sc_people_collectible(&p->people, snap, reduced_motion, &p->collectible);
@@ -1093,6 +1231,27 @@ static void draw_instance(const fe_instance *in, Material material) {
     }
 }
 
+// Project each pose from its feet to its head. Crouching shortens the cast, and under
+// the roof it contracts to the soft contact patch beneath the player.
+void fe_athlete_shadows(const fe_people *p, sc_v3f sun) {
+    for (int i = 0; i < p->field.count; i++) {
+        const fe_instance *in = &p->athletes[i];
+        if (!in->visible || !in->built) {
+            continue;
+        }
+        sc_v3f foot = in->frame.origin, head = p->athlete_heads[i];
+        float shade = fe_shade_at(p->day, (float[]){foot.x, foot.y, foot.z});
+        float h = (head.y - foot.y) / sun.y;
+        float dx = head.x - foot.x - h * sun.x, dz = head.z - foot.z - h * sun.z;
+        float len = hypotf(dx, dz);
+        sc_v3f aft = len > 0.001f ? sc_v3f_make(dx / len, 0, dz / len) : in->frame.z;
+        sc_v3f right = sc_v3f_make(aft.z, 0, -aft.x);
+        float half = 0.5f * len * (1 - 0.85f * shade);
+        sc_v3f at = sc_v3f_make(foot.x + half * aft.x, 0.025f, foot.z + half * aft.z);
+        fe_shadow(at, right, aft, 0.42f, half + 0.38f, 0.58f - 0.19f * shade);
+    }
+}
+
 void fe_people_draw(fe_people *p, sc_v3f sun, Material material) {
     if (!p->cast_made) {
         return;
@@ -1112,7 +1271,7 @@ void fe_people_draw(fe_people *p, sc_v3f sun, Material material) {
         }
     }
     for (int i = 0; i < p->neighbour_count; i++) {
-        draw_instance(&p->neighbours[i], material);
+        draw_instance(&p->neighbours[i].body, material);
     }
     for (int i = 0; i < p->field.count; i++) {
         const fe_instance *in = &p->athletes[i];

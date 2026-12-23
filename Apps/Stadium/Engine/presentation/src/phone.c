@@ -142,7 +142,7 @@ sc_fan_hands sc_fan_hands_make(const sc_phone_frame *f, double offset, float vie
 void sc_phone_overlay_make(const struct sc_session *s, sc_phone_overlay *out) {
     const sc_snapshot *snap = &s->snapshot;
     sc_phone_overlay o;
-    o.frame = sc_phone_frame_make(s->view_w, s->view_h);
+    o.frame = sc_phone_frame_for(s);
     o.shown = snap->ride.interlude.has_on;
     o.number = o.shown ? snap->ride.interlude.on.number : 0;
     double down = 1;
@@ -154,7 +154,7 @@ void sc_phone_overlay_make(const struct sc_session *s, sc_phone_overlay *out) {
     o.offset = down * ((double)s->view_h - o.frame.top + 40);
     o.hands_shown = o.shown && down < 1;
     bool pressed;
-    sc_point tip = sc_phone_hand_tip(&s->phone_hand, snap->tick, sc_hand_rest(o.frame.screen_w, o.frame.screen_h), &pressed);
+    sc_point tip = sc_phone_hand_tip(&s->phone_hand, s->reader.active ? s->reader.tick : snap->tick, sc_hand_rest(o.frame.screen_w, o.frame.screen_h), &pressed);
     o.hands = sc_fan_hands_make(&o.frame, o.offset, s->view_w, s->view_h, tip, pressed);
     double cx = o.frame.centre.x, cy = o.frame.centre.y + o.offset, sw = o.frame.screen_w, sh = o.frame.screen_h;
     o.body = (sc_rectd){cx - (sw + SC_PHONE_BODY_W) / 2, cy - (sh + SC_PHONE_BODY_H) / 2, sw + SC_PHONE_BODY_W, sh + SC_PHONE_BODY_H};
@@ -176,10 +176,13 @@ static int owned_index(const sc_phone_touches *t, long id) {
 }
 
 bool sc_phone_touch_began(sc_phone_touches *t, struct sc_session *s, long id, double x, double y) {
+    if (sc_rule_hit(s, x, y) && sc_rule_open(s)) {
+        return true;
+    }
     sc_phone_overlay o;
     sc_phone_overlay_make(s, &o);
     if (!o.accepts_input || !sc_rectd_contains(o.body, x, y) || owned_index(t, id) >= 0) {
-        return false;
+        return s->reader.active;
     }
     if (t->count < SC_PHONE_TOUCHES) {
         t->owned[t->count++] = id;
@@ -195,11 +198,14 @@ bool sc_phone_touch_began(sc_phone_touches *t, struct sc_session *s, long id, do
 
 bool sc_phone_touch_moved(sc_phone_touches *t, struct sc_session *s, long id, double x, double y) {
     if (owned_index(t, id) < 0) {
-        return false;
+        return s->reader.active;
     }
     if (t->has_tracked && t->tracked == id) {
         sc_phone_overlay o;
         sc_phone_overlay_make(s, &o);
+        if (s->reader.active && !t->on_done) {
+            sc_rule_scroll(s, s->phone_hand.finger.y - (y - o.screen.y));
+        }
         sc_session_phone_touch(s, SC_TOUCH_MOVED, x - o.screen.x, y - o.screen.y);
     }
     return true;
@@ -208,7 +214,7 @@ bool sc_phone_touch_moved(sc_phone_touches *t, struct sc_session *s, long id, do
 bool sc_phone_touch_ended(sc_phone_touches *t, struct sc_session *s, long id, double x, double y) {
     int i = owned_index(t, id);
     if (i < 0) {
-        return false;
+        return s->reader.active;
     }
     t->owned[i] = t->owned[--t->count];
     if (t->has_tracked && t->tracked == id) {

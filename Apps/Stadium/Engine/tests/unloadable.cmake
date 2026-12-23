@@ -1,8 +1,8 @@
-# A package that passes its checks but whose art does not load is a failed candidate (milestone 6a): stadium-play
+# A package that passes its checks but whose art does not load is a failed candidate (milestone 6a): whale-clooney
 # falls back to Field and the ride runs, as it does for a choice that fails its checks; with Field's art unloadable
 # too, it stops at the recovery screen and the ride never starts.
 #
-#   cmake -DPLAY=<stadium-play> -DASSETS=<Apps/Stadium/Assets> -DSCRATCH=<folder> -P unloadable.cmake
+#   cmake -DPLAY=<whale-clooney> -DASSETS=<Apps/Stadium/Assets> -DSCRATCH=<folder> -P unloadable.cmake
 
 set(copy "${SCRATCH}/unloadable-art")
 
@@ -30,7 +30,7 @@ function(play expected what)
     execute_process(COMMAND "${PLAY}" --assets "${copy}" --package shapes --frames 30 --sound off --preferences none
                     RESULT_VARIABLE result OUTPUT_VARIABLE out ERROR_VARIABLE err)
     if(NOT result EQUAL 0 OR NOT out MATCHES "${expected}" OR NOT err MATCHES "shapes r1 did not load")
-        message(FATAL_ERROR "${what}: stadium-play (status ${result}) said:\n${out}${err}")
+        message(FATAL_ERROR "${what}: whale-clooney (status ${result}) said:\n${out}${err}")
     endif()
     message(STATUS "${what}: ${out}")
 endfunction()

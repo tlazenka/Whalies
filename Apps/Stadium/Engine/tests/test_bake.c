@@ -1120,12 +1120,18 @@ static void expect_place_extras(const sc_package *pkg, const sc_bake *b) {
 
 /// The diamond in fc_venue.c uses |x| + |z - 19.4|. Its infield grass, clay and edging sit at
 /// different heights. Coordinates in the file have stadium z negated.
-typedef enum field_surface { GRASS, CLAY_BED, CLAY_EDGE, RAKE, CHALK, LEFT_BOX, RIGHT_BOX, RUBBER } field_surface;
+typedef enum field_surface { GRASS, MOWN, INFIELD, CLAY_BED, CLAY_EDGE, RAKE, CHALK, LEFT_BOX, RIGHT_BOX, RUBBER } field_surface;
 
 static bool on_ground(const float *v, field_surface surface, double radius) {
     double x = fabs(v[0]), z = -v[2], d = x + fabs(z - 19.4);
     if (surface == GRASS) {
         return radius >= 40 && radius <= 61 && d > 21.82 && v[1] > 0.004f && v[1] < 0.012f;
+    }
+    if (surface == MOWN) {
+        return radius < 66 && d > 21.82 && v[1] == 0.002f;
+    }
+    if (surface == INFIELD) {
+        return d <= 12.7279 + 1e-5 && v[1] == 0.016f;
     }
     if (surface == RUBBER) {
         return fabs(x - 0.305) < 1e-5 && fabs(fabs(z - 18.44) - 0.076) < 1e-5 && fabs(v[1] - 0.254) < 1e-5;
@@ -1184,6 +1190,7 @@ static void expect_daylight(const sc_package *pkg, const sc_bake *b, const char 
         return;
     }
     bool trim = strcmp(name, "board-trim") == 0, terrace = strcmp(name, "terrace") == 0, grounds = strcmp(name, "grounds") == 0;
+    bool outfield = !strcmp(name, "outfield"), trees = false, buildings = false;
     const sc_json *nodes = sc_json_get(f.json, "nodes"), *meshes = sc_json_get(f.json, "meshes");
     const sc_json *root = nodes && nodes->count == 1 ? nodes->items[0] : NULL;
     const sc_json *prims = meshes && meshes->count == 1 ? sc_json_get(meshes->items[0], "primitives") : NULL;
@@ -1236,13 +1243,16 @@ static void expect_daylight(const sc_package *pkg, const sc_bake *b, const char 
         decoded d = decode(&f, prims->items[i]);
         clear = d.positions && d.indices && d.corners >= 3 && d.corners % 3 == 0;
         field_surface surface = GRASS;
-        bool ink = false;
-        if (grounds || terrace) {
+        bool ink = false, city = false;
+        if (grounds || terrace || outfield) {
             const sc_json *m = sc_json_get(prims->items[i], "material");
             const sc_json *material = m && materials && m->integer >= 0 && m->integer < materials->count ? materials->items[m->integer] : NULL;
             const sc_json *paint = sc_json_get(material, "name");
             const char *key = paint && paint->string ? paint->string : "";
-            if (terrace) {
+            if (outfield) {
+                city = !strncmp(key, "city.", 5);
+                clear = clear && (city || !strncmp(key, "grove.", 6));
+            } else if (terrace) {
                 for (int j = 0; j < 5; j++) {
                     ink |= !strcmp(key, inks[j]);
                 }
@@ -1254,6 +1264,8 @@ static void expect_daylight(const sc_package *pkg, const sc_bake *b, const char 
                 surface = CLAY_BED;
             } else if (!strncmp(key, "clay.", 5)) {
                 surface = RAKE;
+            } else if (!strncmp(key, "turf.mown.", 10)) {
+                surface = MOWN;
             } else if (strncmp(key, "turf.", 5)) {
                 clear = false;
             }
@@ -1288,7 +1300,9 @@ static void expect_daylight(const sc_package *pkg, const sc_bake *b, const char 
             } else if (grounds) {
                 // All white markings share one material. Classify by the triangle's first vertex.
                 field_surface part = surface;
-                if (surface == CHALK) {
+                if (surface == MOWN && d.positions[3 * d.indices[k - k % 3] + 1] > 0.01f) {
+                    part = INFIELD;
+                } else if (surface == CHALK) {
                     const float *first = d.positions + 3 * d.indices[k - k % 3];
                     if (first[1] > 0.2f) {
                         part = RUBBER;
@@ -1304,6 +1318,10 @@ static void expect_daylight(const sc_package *pkg, const sc_bake *b, const char 
                     clear = clear && area > 0;
                     area_by_surface[part] += area;
                 }
+            } else if (outfield) {
+                clear = radius > (city ? 103 : 82) && radius < 330 && v[1] >= 0 && v[1] <= 72;
+                trees |= !city && v[1] > 17;
+                buildings |= city && v[1] > 40;
             } else {
                 clear = radius > 820 && v[1] > 0 && hypot(radius, v[1]) < 3000;
             }
@@ -1352,6 +1370,10 @@ static void expect_daylight(const sc_package *pkg, const sc_bake *b, const char 
         CHECK(fabs(area_by_surface[RUBBER] - 0.61 * 0.152) < 1e-5, "the full pitching rubber lies on the mound's plateau");
         CHECK(clear && area_by_surface[GRASS] > 0 && area_by_surface[RAKE] > 0,
               "ground detail faces up, with grass and rake marks below wear and clear of the bases and diamond edges");
+        CHECK(area_by_surface[MOWN] > 12600 && area_by_surface[MOWN] < 12800, "mowing covers the outfield up to the clay border");
+        CHECK(fabs(area_by_surface[INFIELD] - 2 * 12.7279 * 12.7279) < 0.001, "the infield cut fits inside the base paths");
+    } else if (outfield) {
+        CHECK(clear && trees && buildings, "trees clear the seating bowl and the skyline stands beyond the trees");
     } else if (trim) {
         CHECK(clear && left && right, "both ribbons flank the badge above the display and under the canopy");
     } else {
@@ -1373,8 +1395,8 @@ static void bake_and_round_trip(void) {
         sc_package_free(p);
         return;
     }
-    CHECK(b.count == 55, "twenty-six static assets, six props drawn with the people, three supports and twenty people, %d", b.count);
-    static const char *const daylight[] = {"clouds", "board-trim", "grounds", "terrace"};
+    CHECK(b.count == 56, "twenty-seven static assets, six props drawn with the people, three supports and twenty people, %d", b.count);
+    static const char *const daylight[] = {"clouds", "board-trim", "grounds", "terrace", "outfield"};
     for (size_t k = 0; k < SC_COUNT(daylight); k++) {
         expect_daylight(p, &b, daylight[k]);
     }

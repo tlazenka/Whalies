@@ -54,6 +54,7 @@ static void start(sc_session *s, const sc_stadium_parameters *p) {
     sc_presenter_init(&s->presenter, s->play_id, p->seed, s->game.figure_count);
     memset(&s->last_flight, 0, sizeof s->last_flight);
     sc_phone_hand_init(&s->phone_hand);
+    s->reader = (sc_rule_reader){0};
     s->cues_voiced = 0;
     consume(s);
 }
@@ -90,6 +91,8 @@ void sc_session_reset(sc_session *s, const sc_stadium_parameters *p) {
 void sc_session_base(float view_w, float view_h, int64_t seed, sc_stadium_parameters *out) {
     sc_stadium_parameters_default(out);
     out->crowd.hot_dog_percent = SC_HOT_DOG_PERCENT;
+    out->ride.alarm.quiet_in_pitcher_view = true;
+    out->ride.alarm.protect_balk = true;
     out->picture.width = sc_fixed_from_double((double)view_w);
     out->picture.height = sc_fixed_from_double((double)view_h);
     out->seed = seed;
@@ -109,6 +112,10 @@ bool sc_session_view_resized(sc_session *s, float view_w, float view_h, int64_t 
     }
     s->view_w = view_w;
     s->view_h = view_h;
+    if (s->reader.active) {
+        sc_rule_scroll(s, 0);
+        return false;
+    }
     sc_picture_parameters picture = {sc_fixed_from_double((double)view_w), sc_fixed_from_double((double)view_h)};
     bool untouched = true;
     for (int i = 0; i < s->input_count && untouched; i++) {
@@ -123,9 +130,50 @@ bool sc_session_view_resized(sc_session *s, float view_w, float view_h, int64_t 
     return false;
 }
 
-sc_picture_map sc_session_map(const sc_session *s) { return sc_picture_map_make(&s->parameters.picture, s->view_w, s->view_h); }
+// The core frames the board for the recorded picture. A narrower window or an unfinished zoom can
+// still crop a panel. Widen only as much as needed and map touches through that same field of view.
+static double split_fit(const sc_session *s, const sc_pinhole *camera) {
+    float w = s->view_w, h = s->view_h;
+    if (w <= 0 || h <= 0 || s->snapshot.ride.interlude.has_on || !sc_ride_balk_call(&s->snapshot, &s->parameters)) {
+        return 1;
+    }
+    sc_v3f corners[4];
+    float x[4], y[4];
+    sc_camera_jumbotron_corners(&s->parameters, corners);
+    if (!sc_screen_corners_on_view(corners, camera, w, h, x, y)) {
+        return 1;
+    }
+    double fit = 1;
+    for (int i = 0; i < 4; i++) {
+        double extent = fmax(fabs(2 * x[i] / w - 1), fabs(2 * y[i] / h - 1));
+        fit = fmax(fit, extent / 0.98);
+    }
+    return fit;
+}
 
-sc_pinhole sc_session_camera(const sc_session *s) { return sc_camera_view(&s->snapshot, &s->parameters, s->game.figures, s->game.figure_count); }
+sc_picture_map sc_session_map(const sc_session *s) {
+    const sc_picture_parameters *picture = &s->parameters.picture;
+    sc_picture_map m = sc_picture_map_make(picture, s->view_w, s->view_h);
+    if (!s->snapshot.ride.interlude.has_on && sc_ride_balk_call(&s->snapshot, &s->parameters)) {
+        sc_pinhole camera = sc_camera_turret_at(&s->snapshot, &s->parameters);
+        double fit = split_fit(s, &camera);
+        if (fit > 1) {
+            m.scale /= fit;
+            m.offset_x = (s->view_w - sc_fixed_to_double(picture->width) * m.scale) / 2;
+            m.offset_y = (s->view_h - sc_fixed_to_double(picture->height) * m.scale) / 2;
+        }
+    }
+    return m;
+}
+
+sc_pinhole sc_session_camera(const sc_session *s) {
+    sc_pinhole camera = sc_camera_view(&s->snapshot, &s->parameters, s->game.figures, s->game.figure_count);
+    double fit = split_fit(s, &camera);
+    if (fit > 1) {
+        camera.fov_degrees = sc_camera_degrees(tan(camera.fov_degrees * M_PI / 360) * fit);
+    }
+    return camera;
+}
 
 // MARK: The finger
 
@@ -376,7 +424,8 @@ static sc_finger_input assist_input(sc_session *s) {
     sc_picture_point head;
     if (!g->has_incident || !sc_incident_is_live(&g->incident) || !sc_turret_point(&camera, sc_figure_head(&g->figures[g->incident.figure]), &head)) {
         s->has_assist = false;
-        return a.down ? touch(SC_TOUCH_ENDED, a.x, a.y) : no_finger();
+        // The first tap can also be interrupted, before the assist starts dragging its bubble.
+        return a.down || (s->snapshot.ride.cannon_quiet && g->finger_down) ? touch(SC_TOUCH_ENDED, a.x, a.y) : no_finger();
     }
     const sc_incident *inc = &g->incident;
     // Gate assistance on the visible program; background baseball must not block a fan response.
@@ -424,13 +473,19 @@ static sc_finger_input assist_input(sc_session *s) {
 }
 
 void sc_session_phone_touch(sc_session *s, int phase, double x, double y) {
-    sc_phone_frame f = sc_phone_frame_make(s->view_w, s->view_h);
-    sc_phone_hand_touch(&s->phone_hand, phase, sc_point_make(x, y), s->snapshot.tick, sc_hand_rest(f.screen_w, f.screen_h));
+    sc_phone_frame f = sc_phone_frame_for(s);
+    sc_phone_hand_touch(&s->phone_hand, phase, sc_point_make(x, y), s->reader.active ? s->reader.tick : s->snapshot.tick,
+                        sc_hand_rest(f.screen_w, f.screen_h));
 }
 
 void sc_session_done(sc_session *s) {
     const sc_interlude_snapshot *i = &s->snapshot.ride.interlude;
     if (!i->has_on || !sc_interlude_is_browsing(&i->on) || s->pending_done) {
+        return;
+    }
+    if (s->reader.active) {
+        s->snapshot.ride.interlude.on.phase = SC_INTERLUDE_CATCH_WATCHED;
+        s->snapshot.ride.interlude.on.left = s->parameters.ride.interlude.hold_ticks;
         return;
     }
     s->pending_done = true;
@@ -454,6 +509,10 @@ static void step(sc_session *s, const sc_input *input) {
     record(s, input);
     s->snapshot = sc_game_step(&s->game, input);
     consume(s);
+    if (s->snapshot.ride.cannon_quiet) {
+        s->last_flight.has = false;
+        s->film_phase = 0;
+    }
     sc_picture_map m = sc_session_map(s);
     for (int e = 0; e < s->snapshot.ride.event_count; e++) {
         const sc_ride_event *ev = &s->snapshot.ride.events[e];
@@ -503,6 +562,10 @@ static void step(sc_session *s, const sc_input *input) {
 }
 
 void sc_session_advance(sc_session *s) {
+    if (s->reader.active) {
+        sc_rule_advance(s);
+        return;
+    }
     sc_input input = sc_input_none();
     if (s->queue_count > 0) {
         input.finger = s->queue[0];
@@ -524,7 +587,13 @@ void sc_session_advance(sc_session *s) {
     step(s, &input);
 }
 
-void sc_session_advance_with(sc_session *s, const sc_input *input) { step(s, input); }
+void sc_session_advance_with(sc_session *s, const sc_input *input) {
+    if (s->reader.active) {
+        sc_rule_advance(s);
+    } else {
+        step(s, input);
+    }
+}
 
 sc_recording sc_session_recording(const sc_session *s) {
     sc_recording r;

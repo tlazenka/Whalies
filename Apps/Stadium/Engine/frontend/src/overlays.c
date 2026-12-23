@@ -5,6 +5,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "internal.h"
@@ -102,7 +103,9 @@ void fe_caption_update(fe_caption *c, const sc_session *s, bool on) {
     }
     char said[96];
     sc_access_refresh(&c->access, &s->snapshot, on, said, sizeof said);
-    if (said[0]) {
+    if (s->snapshot.ride.cannon_quiet) {
+        c->announcement[0] = 0;
+    } else if (said[0]) {
         snprintf(c->announcement, sizeof c->announcement, "%s", said);
         c->announced_tick = s->snapshot.tick;
     }
@@ -233,4 +236,75 @@ bool sc_frontend_recovery_try_again_at(const sc_appearance_staging *staging, con
     float k = o->pixel_scale;
     recovery_layout l = layout_recovery(o);
     return CheckCollisionPointRec((Vector2){x * k, y * k}, l.button);
+}
+
+// The rulebook scrolls behind a fixed toolbar. The normal handset pass adds Done and both hands on top.
+static void rule_text(Image *im, const char *line, int x, int y, int size, Color ink) {
+    if (y + size > 0 && y < im->height) {
+        ImageDrawTextEx(im, GetFontDefault(), line, (Vector2){(float)x, (float)y}, (float)size, 1, ink);
+    }
+}
+
+Image fe_rule_screen(const sc_session *s, const sc_phone_overlay *o) {
+    sc_rule_page page = sc_rule_page_make(s);
+    const Color navy = {12, 35, 56, 255}, gold = {255, 204, 64, 255}, teal = {0, 99, 98, 255};
+    const Color paper = {255, 251, 238, 255}, muted = {210, 218, 210, 255};
+    int w = SC_RULE_WIDTH;
+    double k = w / o->screen.w;
+    int h = (int)round(o->screen.h * k), bar = (int)round(SC_PHONE_BAR * k);
+    if (h <= bar || !page.reference) {
+        return (Image){0};
+    }
+    Image im = GenImageColor(w, h, paper);
+    int y = bar - (int)round(s->reader.scroll * k);
+    rule_text(&im, page.title, 18, y + 15, 24, navy);
+    rule_text(&im, page.reference, 18, y + 48, 18, teal);
+    for (int i = 0; i < SC_RULE_SECTIONS; i++) {
+        int top = y + page.top[i];
+        if (top >= h) {
+            break;
+        }
+        if (top >= 4) {
+            ImageDrawRectangle(&im, 18, top - 4, w - 42, 2, muted);
+        }
+        rule_text(&im, page.heading[i], 18, top + 7, 16, teal);
+        int row = top + 32;
+        for (const char *p = page.text[i]; *p;) {
+            char line[80];
+            size_t n = strcspn(p, "\n");
+            snprintf(line, sizeof line, "%.*s", (int)n, p);
+            rule_text(&im, line, 18, row, 20, navy);
+            row += SC_RULE_LINE;
+            p += n + (p[n] == '\n');
+        }
+    }
+    // Scroll position remains visible while the animated finger is at rest.
+    int track = h - bar - 32;
+    double limit = sc_rule_scroll_limit(s);
+    if (limit > 0 && track > 0) {
+        int thumb = track * (h - bar) / page.height;
+        int at = bar + 12 + (int)round((track - thumb) * s->reader.scroll / limit);
+        ImageDrawRectangle(&im, w - 11, bar + 12, 4, track, muted);
+        ImageDrawRectangle(&im, w - 11, at, 4, thumb, teal);
+    }
+    ImageDrawRectangle(&im, 0, 0, w, bar, navy);
+    ImageDrawRectangle(&im, 0, bar - 3, w, 3, gold);
+    int cy = bar / 2 - 1;
+    for (int j = -8; j <= 8; j++) {
+        int r = 8 - abs(j);
+        ImageDrawRectangle(&im, 25 - r, cy + j, r * 2 + 1, 1, gold);
+    }
+    rule_text(&im, "RULEBOOK", 44, cy - 10, 20, paper);
+    // Keep the screen's rounded corners clear of the bezel.
+    int radius = (int)round(SC_PHONE_SCREEN_CORNER * k);
+    Color *px = im.data;
+    for (int j = 0; j < radius; j++) {
+        for (int i = 0; i < radius; i++) {
+            if ((i - radius) * (i - radius) + (j - radius) * (j - radius) > radius * radius) {
+                px[j * w + i] = px[j * w + w - i - 1] = BLANK;
+                px[(h - 1 - j) * w + i] = px[(h - 1 - j) * w + w - i - 1] = BLANK;
+            }
+        }
+    }
+    return im;
 }
