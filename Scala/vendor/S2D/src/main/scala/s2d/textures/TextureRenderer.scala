@@ -1,4 +1,4 @@
-// WhaleKart modification: drawPro mirrors atlas UVs with an explicit flipX flag.
+// WhaleKart modifications: drawPro mirrors atlas UVs with an explicit flipX flag; textured quadrilaterals.
 package s2d.textures
 
 import s2d.types.{Color, Texture2D, Vector2, Rectangle}
@@ -370,4 +370,60 @@ object TextureRenderer:
 
     GLEWHelper.glBindVertexArray(0.toUInt)
     glBindTexture(GL_TEXTURE_2D.toUInt, 0.toUInt)
+
+  // WhaleKart: a part of a texture on any four corners, for sprites that a matrix places. Corners that change places
+  // mirror it, which a render texture needs: its rows are upside down.
+  def renderTextureQuad(texture: Texture2D, source: Rectangle, topLeft: Vector2, topRight: Vector2,
+                        bottomRight: Vector2, bottomLeft: Vector2, color: Color): Unit =
+    if !isInitialized then
+      if !initialize() then return
+
+    if texture.id == 0 then return
+
+    Drawing.getCurrentShader match
+      case Some(customShader) =>
+        Drawing.useProgram(customShader.id.toUInt)
+        val projLoc  = Drawing.getCustomProjLoc
+        val colorLoc = Drawing.getCustomColorLoc
+        val texLoc   = Drawing.getCustomTexLoc
+        if projLoc >= 0 then
+          GLEWHelper.glUniformMatrix4fv(projLoc, 1.toUInt, GL_FALSE, Drawing.getProjectionPtr)
+        if colorLoc >= 0 then
+          GLEWHelper.glUniform4f(colorLoc, color.rNorm, color.gNorm, color.bNorm, color.aNorm)
+        if texLoc >= 0 then
+          GLEWHelper.glActiveTexture(GL_TEXTURE0.toUInt)
+          glBindTexture(GL_TEXTURE_2D.toUInt, texture.id.toUInt)
+          GLEWHelper.glUniform1i(texLoc, 0)
+
+      case None =>
+        textureShader.foreach { shader =>
+          Drawing.useProgram(shader.id.toUInt)
+          setColor(color)
+
+          GLEWHelper.glActiveTexture(GL_TEXTURE0.toUInt)
+          glBindTexture(GL_TEXTURE_2D.toUInt, texture.id.toUInt)
+          GLEWHelper.glUniform1i(textureLocation, 0)
+        }
+
+    val texLeft   = source.x / texture.width.toFloat
+    val texTop    = source.y / texture.height.toFloat
+    val texRight  = (source.x + source.width)  / texture.width.toFloat
+    val texBottom = (source.y + source.height) / texture.height.toFloat
+
+    scratchBuffer(0)  = topLeft.x;     scratchBuffer(1)  = topLeft.y;     scratchBuffer(2)  = texLeft;  scratchBuffer(3)  = texTop
+    scratchBuffer(4)  = topRight.x;    scratchBuffer(5)  = topRight.y;    scratchBuffer(6)  = texRight; scratchBuffer(7)  = texTop
+    scratchBuffer(8)  = bottomRight.x; scratchBuffer(9)  = bottomRight.y; scratchBuffer(10) = texRight; scratchBuffer(11) = texBottom
+    scratchBuffer(12) = topLeft.x;     scratchBuffer(13) = topLeft.y;     scratchBuffer(14) = texLeft;  scratchBuffer(15) = texTop
+    scratchBuffer(16) = bottomRight.x; scratchBuffer(17) = bottomRight.y; scratchBuffer(18) = texRight; scratchBuffer(19) = texBottom
+    scratchBuffer(20) = bottomLeft.x;  scratchBuffer(21) = bottomLeft.y;  scratchBuffer(22) = texLeft;  scratchBuffer(23) = texBottom
+
+    GLEWHelper.glBindVertexArray(VAO)
+    GLEWHelper.glBindBuffer(GL_ARRAY_BUFFER.toUInt, VBO)
+    GLEWHelper.glBufferData(GL_ARRAY_BUFFER.toUInt, (24 * sizeof[GLfloat].toInt), scratchBuffer.asInstanceOf[Ptr[Byte]], GL_DYNAMIC_DRAW.toUInt)
+
+    glDrawArrays(GL_TRIANGLES.toUInt, 0, 6.toUInt)
+
+    GLEWHelper.glBindVertexArray(0.toUInt)
+    glBindTexture(GL_TEXTURE_2D.toUInt, 0.toUInt)
+  end renderTextureQuad
 end TextureRenderer

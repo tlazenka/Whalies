@@ -5,7 +5,7 @@ import struct
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-CATALOG = ROOT / "Apps/Whaley/AppIcons.xcassets/AppIcon.appiconset"
+CATALOG = ROOT / "Objective-C/Whaley2010/AppIcons.xcassets/AppIcon.appiconset"
 
 
 class WhaleyIconTests(unittest.TestCase):

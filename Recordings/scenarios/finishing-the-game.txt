@@ -1,0 +1,33 @@
+# Level 6, mode 1: played from its last coin to the goal and on into the next scene.
+# (found by tests/tools/autoplay.c; do not edit by hand)
+# The last steps of the game.  A saved game stands at the last coin of
+# level 6, which was begun with the extra bounce since given up.  From the
+# menu into the level, to the goal, and back to a menu that now knows the
+# game is finished: another title, another tune, a bubble at the title's end,
+# and endless bubbles in every level from here on.
+save levelsAchieved=6 hasExtraBounce=0 title=0100000010
+save l1.rot=-2 l3.rot=1 l6.rot=3
+save l6.chk=77 l6.cap=3,9,12,40,56,74,77 l6.tot=7 l6.bub=31 l6.time=97.25 l6.mode=1
+save l6.s1.bt=120.5 l6.s1.bb=60 l6.s1.bc=44 l6.s1.hs=2100
+wait 30
+tap 249 313 3
+wait 45
+tap 190 250 2
+wait 526
+# the menu of a finished game: knock, pop the new first letter's neighbour
+wait 30
+tap 160 540 2
+wait 20
+tap 57 60 2
+wait 30
+# level 4, now with endless bubbles
+tap 71 313 3
+wait 80
+tap 60 400 2
+wait 40
+tap 220 380 2
+wait 40
+tap 200 16 2
+wait 20
+tap 20 16 2
+wait 90

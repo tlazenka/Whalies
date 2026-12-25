@@ -1,4 +1,0 @@
-picture 390 x 844, 3600 ride positions
-closest pass: turns 0.4167, 36.0 m from the board centre; active plane fully in frame: False; housing left in frame: False, housing right in frame: True, housing top in frame: True, housing bottom in frame: True
-active plane fully in frame at 1112 positions (all at least 114 m away); housing left side in frame at 0, top at 3600, bottom at 3600, right at 3600
-The accepted yaw offset puts the board's left edge at the frame edge from afar; the housing's left side follows it.

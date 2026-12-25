@@ -1,0 +1,9 @@
+# Level 6, mode 0: played from its last coin to the goal and on into the next scene.
+# (found by tests/tools/autoplay.c; do not edit by hand)
+# Level 6 taken up at the coin next to its goal.  Winning the last level
+# does not lead to another level but back to the menu -- of a finished game.
+save levelsAchieved=6 hasExtraBounce=0
+save l6.chk=77 l6.cap=3,9,12,40,77 l6.tot=5 l6.bub=31 l6.time=97.25 l6.mode=0
+level 6 0
+tap 160 207 2
+wait 489

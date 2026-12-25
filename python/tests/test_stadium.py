@@ -13,7 +13,7 @@ from whaley_tools.stadium import ballgame, crowd, feed, kart, math
 
 
 ROOT = Path(__file__).resolve().parents[2]
-STADIUM = ROOT / 'Apps' / 'Stadium'
+STADIUM = ROOT / 'Whale-Clooney'
 
 
 class StadiumToolsTests(unittest.TestCase):
@@ -50,7 +50,7 @@ class StadiumToolsTests(unittest.TestCase):
                          (STADIUM / 'Tests/WhaleKartCoreTests/Fixtures/ring-3600.json').read_bytes())
 
     def test_feed_writes_and_checks_only_the_selected_repository(self):
-        data = self.output / 'Apps/Stadium/Data/marlins-2026'
+        data = self.output / 'Whale-Clooney/Data/marlins-2026'
         (data / 'games').mkdir(parents=True)
         original = STADIUM / 'Data/marlins-2026'
         for name in ('games.csv', 'innings.csv', 'errors.csv'):

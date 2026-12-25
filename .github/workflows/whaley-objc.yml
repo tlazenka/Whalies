@@ -1,0 +1,44 @@
+name: Gray Whale in Objective-C
+
+# The original game of 2010, built on Linux and played again without a display: it has to reproduce every recording that the
+# other versions are held to.
+on:
+  push:
+    branches: [develop]
+    paths:
+      - "Makefile"
+      - "Objective-C/Harness/**"
+      - "Objective-C/Whaley2010/Game/**"
+      - "Objective-C/Whaley2010/Bootstrap/**"
+      - "Objective-C/WhaleyCocos2D/**"
+      - "Assets/**"
+      - "Recordings/**"
+      - ".github/workflows/whaley-objc.yml"
+  pull_request:
+    paths:
+      - "Makefile"
+      - "Objective-C/Harness/**"
+      - "Objective-C/Whaley2010/Game/**"
+      - "Objective-C/Whaley2010/Bootstrap/**"
+      - "Objective-C/WhaleyCocos2D/**"
+      - "Assets/**"
+      - "Recordings/**"
+      - ".github/workflows/whaley-objc.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: whaley-objc-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  original:
+    runs-on: ubuntu-24.04
+    name: The original reproduces the traces
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clang and the GCC Objective-C runtime
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang libobjc-13-dev zlib1g-dev
+      - name: Build the Objective-C game and play every scenario on it
+        run: make -j4 test-objc

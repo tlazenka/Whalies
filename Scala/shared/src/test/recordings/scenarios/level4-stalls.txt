@@ -1,0 +1,15 @@
+# The display stalls: two frames take more than two seconds each, which is as long as the flames take turns for. Their turns
+# overlap, and some then burn although they look out. The whale dies in one of those.
+save l4.chk=6 l4.cap=6 l4.mode=1
+level 4 1
+wait 18
+period 2250000
+wait 2
+period 16667
+wait 20
+# dead, until the level has started over at the coin; and once more, for longer
+wait 170
+period 2100000
+wait 5
+period 16667
+wait 300

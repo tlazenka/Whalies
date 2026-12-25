@@ -1,0 +1,31 @@
+# Level 5, mode 1: played for a while, then into a flame; the level starts over.
+# (found by tests/tools/autoplay.c; do not edit by hand)
+level 5 1
+tap 49 426 2
+wait 46
+tap 98 381 2
+wait 36
+tap 141 419 2
+wait 48
+tap 132 377 2
+wait 71
+tap 192 358 2
+wait 71
+tap 128 339 2
+wait 71
+tap 132 320 2
+wait 71
+tap 132 301 2
+wait 71
+tap 162 282 2
+wait 71
+tap 160 263 2
+wait 29
+tap 160 294 2
+wait 71
+tap 160 275 2
+wait 29
+tap 160 306 2
+wait 46
+tap 190 262 2
+wait 380

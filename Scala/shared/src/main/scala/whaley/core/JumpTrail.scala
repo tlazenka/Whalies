@@ -1,225 +1,210 @@
 package whaley.core
 
-final case class JumpTrailMark(center: Vec2, width: Double, height: Double, color: UiColor)
+import scala.collection.mutable.ArrayBuffer
+import whaley.cocos.*
 
-/** Presentation only; mirrored by WhaleyJumpTrail.h for the SpriteKit adapter. */
-final class JumpTrail {
-  private case class Sample(point: Vec2, normal: Vec2, age: Double, rainbow: Boolean,
-                            landedMask: Int = 0)
-  private case class Surface(y: Double, left: Double, right: Double)
-  private case class Puddle(point: Vec2, left: Double, right: Double, width: Double, age: Double)
-  private val rainbowLifetime = 0.30
-  private val waterLifetime = 0.75
-  private val puddleLifetime = 4.0
-  private val capacity = 48
-  private val puddleCapacity = 48
-  private val waterLaneCount = 3
-  private val waterLandedMask = (1 << waterLaneCount) - 1
-  private val spriteWidth = 32.0
-  private val rainbowColors = Vector(UiColor(239, 82, 82), UiColor(255, 165, 66),
-    UiColor(255, 221, 87), UiColor(86, 200, 116), UiColor(0, 114, 206), UiColor(150, 100, 225))
-  private var samples = Vector.empty[Sample]
-  private var puddles = Vector.empty[Puddle]
-  private var surfaceLevel: Option[Level] = None
-  private var cachedSurfaces = Vector.empty[Surface]
-  private var previous: Option[Vec2] = None
-  private var lastObserved: Option[(Int, Long)] = None
-  private var launchCycle = 0
-  private var emitting = false
-  private var rainbow = false
-  private var distanceRemainder = 0.0
-  private var reducedMotion = false
+/** A ledge that holds water. */
+private final case class Ledge(left: Double, right: Double, y: Double)
 
-  def reset(): Unit = {
-    stop()
-    launchCycle = 0
-    rainbow = false
-    lastObserved = None
-    surfaceLevel = None
-    cachedSurfaces = Vector.empty
-  }
+private object Ledge:
+  /** The bottom edge of a ground tile and the top edge of a wall with no wall on it, from the highest to the lowest;
+    * neighbours make one ledge.
+    */
+  def of(map: LevelMap): Vector[Ledge] =
+    val columns = map.tiles.width
+    val rows = map.tiles.height
+    /** Rows count from the bottom here. Beyond the map there is nothing. */
+    def cell(x: Int, y: Int): Int = if y >= 0 && y < rows then map.cells((rows - 1 - y) * columns + x) else 0
+    def isLedge(x: Int, y: Int): Boolean =
+      cell(x, y) != map.wall && (cell(x, y) == map.ground || cell(x, y - 1) == map.wall)
+    val out = ArrayBuffer[Ledge]()
+    for y <- (0 to rows).reverse do
+      var x = 0
+      while x < columns do
+        var end = x
+        while end < columns && isLedge(end, y) do end += 1
+        if end > x then
+          out += Ledge(x.toDouble * map.tiles.tileWidth, end.toDouble * map.tiles.tileWidth, y.toDouble * map.tiles.tileHeight)
+        x = end + 1
+    out.toVector
 
-  private def stop(): Unit = {
-    samples = Vector.empty
-    puddles = Vector.empty
+/** What trails from a jump. */
+private enum Trail:
+  /** The whale has landed since its last bounce, or not bounced yet. */
+  case Over
+  /** It leaves something behind every few points of its way. `since` is how far it has come from the last time. */
+  case Water(since: Double)
+  case Rainbow(since: Double)
+
+/** Three drops of water, or a piece of rainbow, across the whale's way where it was. `normal` is at right angles to the
+  * way.
+  */
+private final class TrailSample(val at: Point, val normal: Point, val isRainbow: Boolean):
+  var age: Double = 0.0
+  /** Which of the drops have landed. */
+  val landed: Array[Boolean] = new Array[Boolean](3)
+
+  def lifetime: Double = if isRainbow then 0.30 else 0.75
+  def isGone: Boolean = age >= lifetime || landed.forall(isDown => isDown)
+
+  /** Where a drop starts from. They are spread over the whale's width. */
+  def dropX(lane: Int): Double = math.floor(at.x + normal.x * offset(lane) + 0.5)
+  def dropY(lane: Int): Double = at.y + normal.y * offset(lane)
+  private def offset(lane: Int): Double =
+    (lane.toDouble / 2.0 - 0.5) * (32.0 - 2.0 * math.abs(normal.x) - 3.0 * math.abs(normal.y))
+
+private final class Puddle(val x: Double, val ledge: Ledge, var age: Double):
+  var width: Double = 8.0
+
+/** What trails from the whale's jumps: water, which falls and leaves puddles, and from every fourth jump a rainbow. It
+  * watches the level's rules from outside. The counterpart of the C look's WhaleyJumpTrail.h.
+  */
+final class JumpTrail(game: GameLayer):
+  private val ledges = Ledge.of(game.map)
+  private val samples: ArrayBuffer[TrailSample] = ArrayBuffer()
+  private val puddles: ArrayBuffer[Puddle] = ArrayBuffer()
+  private var jumps = 0
+  private var trail: Trail = Trail.Over
+  private var previous: Option[Point] = None
+
+  private def stop(): Unit =
+    samples.clear()
+    puddles.clear()
+    trail = Trail.Over
     previous = None
-    emitting = false
-    distanceRemainder = 0
-  }
 
-  def setReducedMotion(enabled: Boolean): Unit = {
-    reducedMotion = enabled
-    if (enabled) stop()
-  }
+  /** The rules have run once more. */
+  def watch(isMotionReduced: Boolean): Unit =
+    val at = game.whale.middle
+    val seconds = game.news.seconds
+    if game.stage.isDead || game.stage.hasWon || isMotionReduced then stop()
+    else if seconds > 0.25 then
+      stop()
+      previous = Some(at)
+    else if seconds > 0.0 then
+      age(seconds)
+      follow(at, seconds)
+      previous = Some(at)
 
-  def observeTick(level: Level, before: Snapshot, after: Snapshot, cues: Vector[SoundCue]): Unit = {
-    if (lastObserved.exists { case (number, tick) => number != level.number || after.tick < tick }) reset()
-    if (lastObserved.contains((level.number, after.tick))) return
-    lastObserved = Some((level.number, after.tick))
-    advance(after.player.center, (after.tick - before.tick).toDouble / 60,
-      after.player.airMode != AirMode.Grounded, after.status == Status.Playing,
-      cues.contains(SoundCue.Jump), level = Some(level))
-  }
+  private def age(seconds: Double): Unit =
+    puddles.foreach(puddle => puddle.age += seconds)
+    puddles.filterInPlace(puddle => puddle.age < 4.0)
+    for sample <- samples do
+      val before = sample.age
+      sample.age += seconds
+      land(sample, before)
+    samples.filterInPlace(sample => !sample.isGone)
 
-  private def pixel(value: Double): Double = math.floor(value + 0.5)
-  private def pixel(point: Vec2): Vec2 = Vec2(pixel(point.x), pixel(point.y))
+  private def follow(at: Point, seconds: Double): Unit =
+    val from = previous.getOrElse(at)
+    val dx = at.x - from.x
+    val dy = at.y - from.y
+    val way = math.sqrt(dx * dx + dy * dy)
+    // Taken up at a coin, the whale leaves no line across the level.
+    val isElsewhere = way > 96.0
+    if isElsewhere then stop()
+    val distance = if isElsewhere then 0.0 else way
+    val normal = if distance > 1e-9 then Point(-dy / distance, dx / distance) else Point(-1.0, 0.0)
+    val isAirborne = !game.whale.air.isGrounded
+    if isAirborne && game.news.contacts.exists(contact => contact.isJump) then
+      jumps = (jumps + 1) % 4
+      trail = if jumps == 0 then Trail.Rainbow(0.0) else Trail.Water(0.0)
+      append(TrailSample(at, normal, jumps == 0), 0.0)
+    else if !isAirborne then trail = Trail.Over
+    else if distance > 1e-9 then
+      trail = trail match
+        case Trail.Over => Trail.Over
+        case Trail.Water(since) => Trail.Water(leave(from, dx, dy, distance, normal, seconds, since, 4.0))
+        case Trail.Rainbow(since) => Trail.Rainbow(leave(from, dx, dy, distance, normal, seconds, since, 2.0))
 
-  /** Ground markers describe the cell ABOVE a platform; walls occupy the cell below it. */
-  private def surfaces(level: Level): Vector[Surface] = {
-    if (!surfaceLevel.exists(_ eq level)) {
-      def valid(x: Int, y: Int): Boolean = x >= 0 && x < level.width && y >= 0 && y < level.height
-      val tile = level.tileSize.toDouble
-      val grounds = level.grounds.iterator.collect {
-        case (x, y) if valid(x, y) && !level.walls((x, y)) =>
-          Surface(y * tile, x * tile, (x + 1) * tile)
-      }
-      val walls = level.walls.iterator.collect {
-        case (x, y) if valid(x, y) && !level.walls((x, y + 1)) =>
-          Surface((y + 1) * tile, x * tile, (x + 1) * tile)
-      }
-      // Merge touching supports so water can spread across a continuous platform,
-      // while retaining the edges that keep it from hanging over a gap.
-      cachedSurfaces = (grounds ++ walls).toVector.sortBy(s => (-s.y, s.left)).foldLeft(Vector.empty[Surface]) {
-        case (out, surface) if out.lastOption.exists(s => s.y == surface.y && surface.left <= s.right) =>
-          out.updated(out.size - 1, out.last.copy(right = math.max(out.last.right, surface.right)))
-        case (out, surface) => out :+ surface
-      }
-      surfaceLevel = Some(level)
-    }
-    cachedSurfaces
-  }
+  /** Something every `spacing` points of this way, `since` of which are behind the whale already. Gives how many are, after it. */
+  private def leave(from: Point, dx: Double, dy: Double, distance: Double, normal: Point, seconds: Double, since: Double,
+                    spacing: Double): Double =
+    var along = spacing - since
+    while along <= distance + 1e-9 do
+      val share = math.min(1.0, along / distance)
+      append(TrailSample(Point(from.x + dx * share, from.y + dy * share), normal, jumps == 0), seconds * (1.0 - share))
+      along += spacing
+    val rest = (since + distance) % spacing
+    if rest < 1e-9 || spacing - rest < 1e-9 then 0.0 else rest
 
-  private def deposit(x: Double, surface: Surface, age: Double): Unit = {
-    if (age >= puddleLifetime) return
-    val matching = puddles.indexWhere(p => math.abs(p.point.x - x) <= 6 &&
-      math.abs(p.point.y - surface.y) <= 1e-9 && p.left == surface.left && p.right == surface.right)
-    if (matching >= 0) {
-      val old = puddles(matching)
-      puddles = puddles.updated(matching,
-        old.copy(width = math.min(12, old.width + 2), age = math.min(old.age, age)))
-    } else {
-      puddles = (puddles :+ Puddle(Vec2(x, surface.y), surface.left, surface.right, 8, age)).takeRight(puddleCapacity)
-    }
-  }
+  private def append(sample: TrailSample, age: Double): Unit =
+    sample.age = age
+    land(sample, 0.0)
+    if !sample.isGone then
+      if samples.length == JumpTrail.Capacity then samples.remove(0)
+      samples += sample
 
-  private def waterOrigin(sample: Sample, lane: Int): Vec2 = {
-    val spread = spriteWidth - 2 * math.abs(sample.normal.x) - 3 * math.abs(sample.normal.y)
-    sample.point + sample.normal * ((lane.toDouble / (waterLaneCount - 1) - 0.5) * spread)
-  }
+  /** The drops that have come down on a ledge since the sample had the given age. */
+  private def land(sample: TrailSample, before: Double): Unit =
+    if !sample.isRainbow then
+      val until = math.min(sample.age, 0.75)
+      for lane <- 0 until 3 if !sample.landed(lane) do
+        val x = sample.dropX(lane)
+        val bottom = sample.dropY(lane) - 1.5
+        val from = bottom - 20.0 * before - 90.0 * before * before
+        val to = bottom - 20.0 * until - 90.0 * until * until
+        for ledge <- ledges.find(ledge => x >= ledge.left && x < ledge.right && from >= ledge.y - 1e-9 && to <= ledge.y + 1e-9) do
+          sample.landed(lane) = true
+          val hit = math.max(before, (-20.0 + math.sqrt(math.max(0.0, 400.0 + 360.0 * (bottom - ledge.y)))) / 180.0)
+          spill(x, ledge, math.max(0.0, sample.age - hit))
 
-  private def waterBottom(origin: Vec2, age: Double): Double = origin.y - 1.5 - 20 * age - 90 * age * age
+  /** Into a puddle that is there already, or a new one. */
+  private def spill(x: Double, ledge: Ledge, age: Double): Unit =
+    if age < 4.0 then
+      puddles.find(puddle => math.abs(puddle.x - x) <= 6.0 && puddle.ledge == ledge) match
+        case Some(puddle) =>
+          puddle.width = math.min(12.0, puddle.width + 2.0)
+          puddle.age = math.min(puddle.age, age)
+        case None =>
+          if puddles.length == JumpTrail.Capacity then puddles.remove(0)
+          puddles += Puddle(x, ledge, age)
 
-  /** Sweep before expiry so a droplet cannot skip its last ground contact on a long tick. */
-  private def ageSample(sample: Sample, seconds: Double, supports: Vector[Surface]): Option[Sample] = {
-    val nextAge = sample.age + seconds
-    val lifetime = if (sample.rainbow) rainbowLifetime else waterLifetime
-    var landed = sample.landedMask
-    if (!sample.rainbow && supports.nonEmpty) {
-      val endAge = math.min(nextAge, waterLifetime)
-      for (lane <- 0 until waterLaneCount if (landed & (1 << lane)) == 0) {
-        val origin = waterOrigin(sample, lane)
-        val x = pixel(origin.x)
-        val fromBottom = waterBottom(origin, sample.age)
-        val toBottom = waterBottom(origin, endAge)
-        supports.find(s => x >= s.left && x < s.right &&
-          fromBottom >= s.y - 1e-9 && toBottom <= s.y + 1e-9).foreach { surface =>
-          val impactAge = math.max(sample.age,
-            (-20 + math.sqrt(math.max(0, 400 + 360 * (origin.y - 1.5 - surface.y)))) / 180)
-          deposit(x, surface, math.max(0, nextAge - impactAge))
-          landed |= 1 << lane
-        }
-      }
-    }
-    if (nextAge < lifetime && (sample.rainbow || landed != waterLandedMask)) Some(sample.copy(age = nextAge, landedMask = landed))
-    else None
-  }
+  // ---- drawing: solid squares in the space of the level's map, whose transform is given ----
 
-  private def append(sample: Sample, supports: Vector[Surface]): Unit = {
-    // Interpolated samples are already partway through this tick when born.
-    ageSample(sample.copy(age = 0), sample.age, supports).foreach { aged =>
-      samples = (samples :+ aged).takeRight(capacity)
-    }
-  }
+  def draw(list: DrawList, transform: Transform): Unit =
+    puddles.foreach(puddle => drawPuddle(list, transform, puddle))
+    for sample <- samples do
+      if sample.isRainbow then drawRainbow(list, transform, sample) else drawDrops(list, transform, sample)
 
-  def advance(point: Vec2, seconds: Double, airborne: Boolean, playing: Boolean,
-              jumped: Boolean, paused: Boolean = false, level: Option[Level] = None): Unit = {
-    if (!point.finite || !playing || reducedMotion) { stop(); return }
-    if (paused) { previous = Some(point); distanceRemainder = 0; return }
-    if (!seconds.isFinite || seconds <= 0) return
-    if (seconds > 0.25) { stop(); previous = Some(point); return }
-    val supports = level.map(surfaces).getOrElse(Vector.empty)
-    puddles = puddles.map(p => p.copy(age = p.age + seconds)).filter(_.age < puddleLifetime)
-    samples = samples.flatMap(s => ageSample(s, seconds, supports))
-    val delta = previous.map(point - _).getOrElse(Vec2(0, 0))
-    var distance = math.hypot(delta.x, delta.y)
-    if (!distance.isFinite || distance > 96) { stop(); distance = 0 }
-    if (jumped && airborne) {
-      launchCycle = (launchCycle + 1) % 4
-      rainbow = launchCycle == 0
-      emitting = true
-      distanceRemainder = 0
-      val normal = if (distance > 1e-9) Vec2(-delta.y / distance, delta.x / distance) else Vec2(-1, 0)
-      append(Sample(point, normal, 0, rainbow), supports)
-    } else {
-      if (!airborne) { emitting = false; distanceRemainder = 0 }
-      if (emitting && distance > 1e-9) {
-        val spacing = if (rainbow) 2.0 else 4.0
-        val normal = Vec2(-delta.y / distance, delta.x / distance)
-        val start = previous.getOrElse(point)
-        var offset = spacing - distanceRemainder
-        while (offset <= distance + 1e-9) {
-          val fraction = math.min(1, offset / distance)
-          append(Sample(start + delta * fraction, normal, seconds * (1 - fraction), rainbow), supports)
-          offset += spacing
-        }
-        distanceRemainder = (distanceRemainder + distance) % spacing
-        if (distanceRemainder < 1e-9 || spacing - distanceRemainder < 1e-9) distanceRemainder = 0
-      }
-    }
-    previous = Some(point)
-  }
+  private def drawPuddle(list: DrawList, transform: Transform, puddle: Puddle): Unit =
+    val fraction = puddle.age / 4.0
+    val spread = 0.75 + 0.25 * math.min(puddle.age / 0.15, 1.0)
+    val wanted = math.max(2.0, math.floor(puddle.width * spread * (1.0 - 0.6 * fraction) + 0.5))
+    val wantedLeft = math.floor(puddle.x - wanted / 2.0 + 0.5)
+    val left = math.max(puddle.ledge.left, wantedLeft)
+    val right = math.min(puddle.ledge.right, wantedLeft + wanted)
+    val width = right - left
+    if width >= 1.0 then
+      val x = (left + right) / 2.0
+      val height = if puddle.age < 2.0 then 2.0 else 1.0
+      square(list, transform, x, puddle.ledge.y + height / 2.0, width, height, JumpTrail.Water, 0.6 * (1.0 - fraction))
+      square(list, transform, x, puddle.ledge.y + height - 0.5, math.max(1.0, math.floor(width * 0.5 + 0.5)), 1.0,
+        JumpTrail.Glint, 0.45 * (1.0 - fraction))
 
-  private def puddleMarks: Vector[JumpTrailMark] = puddles.flatMap { puddle =>
-    val remaining = math.max(0, 1 - puddle.age / puddleLifetime)
-    val spread = 0.75 + 0.25 * math.min(puddle.age / 0.15, 1)
-    val width = math.max(2, pixel(puddle.width * spread * (1 - 0.6 * puddle.age / puddleLifetime)))
-    val wantedLeft = pixel(puddle.point.x - width / 2)
-    val left = math.max(puddle.left, wantedLeft)
-    val right = math.min(puddle.right, wantedLeft + width)
-    val actualWidth = right - left
-    if (actualWidth < 1) Vector.empty
-    else {
-      val x = (left + right) / 2
-      val height = if (puddle.age < 2) 2.0 else 1.0
-      Vector(JumpTrailMark(Vec2(x, puddle.point.y + height / 2), actualWidth, height,
-        UiColor(0, 114, 206, 0.6 * remaining)),
-        JumpTrailMark(Vec2(x, puddle.point.y + height - 0.5), math.max(1, pixel(actualWidth * 0.5)), 1,
-          UiColor(150, 220, 255, 0.45 * remaining)))
-    }
-  }
+  private def drawRainbow(list: DrawList, transform: Transform, sample: TrailSample): Unit =
+    val alpha = 0.8 * math.max(0.0, 1.0 - sample.age / sample.lifetime)
+    val spread = 32.0 - 6.0 * (math.abs(sample.normal.x) + math.abs(sample.normal.y))
+    for (color, band) <- JumpTrail.Rainbow.zipWithIndex do
+      val offset = (band.toDouble / 5.0 - 0.5) * spread
+      square(list, transform, math.floor(sample.at.x + sample.normal.x * offset + 0.5),
+        math.floor(sample.at.y + sample.normal.y * offset + 0.5), 6.0, 6.0, color, alpha)
 
-  /** Read-only, bottom-left world coordinates; camera movement never ages the trail. */
-  def marks: Vector[JumpTrailMark] = puddleMarks ++ samples.flatMap { sample =>
-    val lifetime = if (sample.rainbow) rainbowLifetime else waterLifetime
-    val alpha = 0.8 * math.max(0, 1 - sample.age / lifetime)
-    if (sample.rainbow) rainbowColors.zipWithIndex.map { case (color, band) =>
-      val spread = spriteWidth - 6 * (math.abs(sample.normal.x) + math.abs(sample.normal.y))
-      val offset = (band / 5.0 - 0.5) * spread
-      JumpTrailMark(pixel(sample.point + sample.normal * offset), 6, 6, color.copy(alpha = alpha))
-    } else {
-      val age = sample.age
-      (0 until waterLaneCount).toVector.filter(lane => (sample.landedMask & (1 << lane)) == 0).flatMap { lane =>
-        val origin = waterOrigin(sample, lane)
-        val center = Vec2(pixel(origin.x), pixel(origin.y - 20 * age - 90 * age * age))
-        Vector(JumpTrailMark(center, 2, 3, UiColor(0, 114, 206, alpha)),
-          JumpTrailMark(center + Vec2(-0.5, 0.5), 1, 1, UiColor(alpha = alpha)))
-      }
-    }
-  }
+  private def drawDrops(list: DrawList, transform: Transform, sample: TrailSample): Unit =
+    val alpha = 0.8 * math.max(0.0, 1.0 - sample.age / sample.lifetime)
+    for lane <- 0 until 3 if !sample.landed(lane) do
+      val x = sample.dropX(lane)
+      val y = math.floor(sample.dropY(lane) - 20.0 * sample.age - 90.0 * sample.age * sample.age + 0.5)
+      square(list, transform, x, y, 2.0, 3.0, JumpTrail.Water, alpha)
+      square(list, transform, x - 0.5, y + 0.5, 1.0, 1.0, Color.White, alpha)
 
-  def commands(view: Viewport): Vector[UiDraw] = marks.map { mark =>
-    val x = mark.center.x - view.cameraLeft
-    val y = view.viewHeight - (mark.center.y - view.cameraBottom)
-    UiDraw.Fill(Rect(x - mark.width / 2, y - mark.height / 2, mark.width, mark.height), mark.color)
-  }
-}
+  private def square(list: DrawList, transform: Transform, x: Double, y: Double, width: Double, height: Double,
+                     color: Color, alpha: Double): Unit =
+    list += Draw.Fill(Patch((x - width / 2.0).toFloat, (y - height / 2.0).toFloat, width.toFloat, height.toFloat, transform, color,
+      math.floor(math.max(0.0, math.min(1.0, alpha)) * 255.0 + 0.5).toInt, None, list.group))
+
+private object JumpTrail:
+  private val Capacity = 48
+  private val Water = Color(0, 114, 206)
+  private val Glint = Color(150, 220, 255)
+  private val Rainbow = Vector(Color(239, 82, 82), Color(255, 165, 66), Color(255, 221, 87), Color(86, 200, 116), Water, Color(150, 100, 225))

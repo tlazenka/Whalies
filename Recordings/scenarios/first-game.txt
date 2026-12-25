@@ -1,0 +1,237 @@
+# Level 1, mode 1: played from the menu to the goal and on into the next scene.
+# (found by tests/tools/autoplay.c; do not edit by hand)
+# The game from a fresh install: the menu, the first level (with the extra
+# bounce a fresh install has) played from its start to its goal, the score
+# screen, the second level -- then QUIT, a menu that now shows two levels,
+# and the second level started from there.
+wait 40
+tap 160 540 2
+wait 20
+tap 71 195 3
+wait 52
+tap 128 445 2
+wait 46
+tap 49 368 2
+wait 39
+tap 98 337 2
+wait 32
+tap 68 311 2
+wait 39
+tap 117 336 2
+wait 55
+tap 196 336 2
+wait 55
+tap 196 336 2
+wait 55
+tap 196 336 2
+wait 55
+tap 196 336 2
+wait 55
+tap 196 336 2
+wait 55
+tap 196 336 2
+wait 55
+tap 196 336 2
+wait 55
+tap 196 336 2
+wait 55
+tap 196 336 2
+wait 55
+tap 196 336 2
+wait 68
+tap 196 336 2
+wait 67
+tap 166 336 2
+wait 55
+tap 275 336 2
+wait 55
+tap 196 336 2
+wait 55
+tap 196 336 2
+wait 31
+tap 166 311 2
+wait 39
+tap 275 336 2
+wait 55
+tap 208 336 2
+wait 55
+tap 208 336 2
+wait 30
+tap 238 311 2
+wait 40
+tap 208 336 2
+wait 55
+tap 208 336 2
+wait 35
+tap 238 311 2
+wait 40
+tap 129 364 2
+wait 67
+tap 208 336 2
+wait 55
+tap 208 336 2
+wait 55
+tap 238 336 2
+wait 55
+tap 159 336 2
+wait 23
+tap 159 310 2
+wait 39
+tap 159 336 2
+wait 55
+tap 159 336 2
+wait 35
+tap 189 311 2
+wait 40
+tap 144 336 2
+wait 56
+tap 144 336 2
+wait 55
+tap 144 336 2
+wait 55
+tap 144 336 2
+wait 68
+tap 144 336 2
+wait 65
+tap 144 336 2
+wait 55
+tap 174 336 2
+wait 55
+tap 112 336 2
+wait 55
+tap 112 336 2
+wait 62
+tap 82 380 2
+wait 100
+tap 82 376 2
+wait 39
+tap 112 336 2
+wait 55
+tap 112 336 2
+wait 55
+tap 82 336 2
+wait 62
+tap 191 352 2
+wait 60
+tap 82 352 2
+wait 53
+tap 191 336 2
+wait 98
+tap 82 372 2
+wait 50
+tap 161 336 2
+wait 59
+tap 161 336 2
+wait 55
+tap 161 336 2
+wait 55
+tap 161 336 2
+wait 55
+tap 161 336 2
+wait 15
+tap 161 308 2
+wait 39
+tap 191 336 2
+wait 55
+tap 112 336 2
+wait 55
+tap 112 336 2
+wait 55
+tap 82 336 2
+wait 55
+tap 161 336 2
+wait 55
+tap 161 336 2
+wait 55
+tap 161 336 2
+wait 55
+tap 191 336 2
+wait 55
+tap 82 336 2
+wait 55
+tap 144 336 2
+wait 55
+tap 144 336 2
+wait 55
+tap 114 336 2
+wait 55
+tap 163 336 2
+wait 55
+tap 272 336 2
+wait 55
+tap 208 336 2
+wait 62
+tap 238 352 2
+wait 83
+tap 159 372 2
+wait 87
+tap 159 376 2
+wait 46
+tap 129 352 2
+wait 53
+tap 208 336 2
+wait 55
+tap 208 336 2
+wait 55
+tap 238 336 2
+wait 55
+tap 159 336 2
+wait 55
+tap 159 336 2
+wait 85
+tap 159 372 2
+wait 36
+tap 129 362 2
+wait 67
+tap 159 336 2
+wait 55
+tap 159 336 2
+wait 55
+tap 159 336 2
+wait 55
+tap 159 336 2
+wait 55
+tap 159 336 2
+wait 55
+tap 159 336 2
+wait 55
+tap 159 336 2
+wait 55
+tap 129 336 2
+wait 55
+tap 208 336 2
+wait 55
+tap 208 336 2
+wait 55
+tap 208 336 2
+wait 55
+tap 208 336 2
+wait 55
+tap 208 336 2
+wait 16
+tap 238 308 2
+wait 40
+tap 159 311 2
+wait 55
+tap 159 254 2
+wait 506
+# level 2 has begun; back to the menu
+tap 200 16 2
+wait 20
+tap 20 16 2
+wait 90
+# the second picture has its level now: hold it open, close it, start it
+down 160 195
+wait 70
+up
+wait 10
+tap 10 300 2
+wait 20
+tap 160 195 3
+wait 80
+tap 60 420 2
+wait 60
+tap 200 16 2
+wait 20
+tap 20 16 2
+wait 90

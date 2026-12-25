@@ -1,0 +1,24 @@
+# Once the whale has reached the goal the bar at the top no longer pauses,
+# and so there is no QUIT: the level is won whatever is tapped.  A saved
+# game stands at the coin next to the goal of level 6.
+save levelsAchieved=6 hasExtraBounce=1
+save l6.chk=77 l6.cap=3,9,12,40,77 l6.tot=5 l6.bub=31 l6.time=97.25 l6.mode=0
+wait 20
+# into level 6 from the menu
+tap 249 313 3
+wait 45
+# the bubble that carries the whale to the goal
+tap 160 207 2
+wait 31
+# the half second before the score screen: the bar, then where QUIT would be
+tap 200 16 1
+wait 16
+tap 20 16 1
+wait 40
+# the score screen is up; a tap on it leads on, to the menu of a finished game
+tap 249 313 3
+wait 60
+tap 200 16 1
+wait 16
+tap 20 16 1
+wait 30

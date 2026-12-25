@@ -1,0 +1,175 @@
+# Level 3, mode 1: played from the first frame to the goal and on into the next scene.
+# (found by tests/tools/autoplay.c; do not edit by hand)
+level 3 1
+tap 49 519 2
+wait 39
+tap 128 429 2
+wait 65
+tap 157 393 2
+wait 62
+tap 164 349 2
+wait 47
+tap 203 352 2
+wait 39
+tap 190 336 2
+wait 55
+tap 134 364 2
+wait 55
+tap 160 336 2
+wait 107
+tap 157 336 2
+wait 55
+tap 160 336 2
+wait 55
+tap 160 336 2
+wait 55
+tap 160 336 2
+wait 55
+tap 130 336 2
+wait 55
+tap 193 336 2
+wait 55
+tap 157 336 2
+wait 55
+tap 160 336 2
+wait 85
+tap 160 372 2
+wait 36
+tap 130 362 2
+wait 67
+tap 160 336 2
+wait 62
+tap 190 352 2
+wait 53
+tap 127 336 2
+wait 55
+tap 163 336 2
+wait 55
+tap 160 336 2
+wait 55
+tap 160 364 2
+wait 67
+tap 160 336 2
+wait 55
+tap 190 336 2
+wait 68
+tap 160 336 2
+wait 47
+tap 187 364 2
+wait 106
+tap 133 364 2
+wait 73
+tap 128 352 2
+wait 39
+tap 160 336 2
+wait 55
+tap 130 336 2
+wait 56
+tap 156 336 2
+wait 65
+tap 186 364 2
+wait 106
+tap 163 336 2
+wait 40
+tap 130 336 2
+wait 55
+tap 133 336 2
+wait 55
+tap 133 336 2
+wait 55
+tap 133 336 2
+wait 55
+tap 163 336 2
+wait 55
+tap 160 336 2
+wait 55
+tap 130 336 2
+wait 55
+tap 163 336 2
+wait 55
+tap 190 336 2
+wait 55
+tap 127 336 2
+wait 56
+tap 186 336 2
+wait 94
+tap 133 336 2
+wait 57
+tap 134 336 2
+wait 56
+tap 156 364 2
+wait 72
+tap 132 380 2
+wait 102
+tap 133 336 2
+wait 40
+tap 211 336 2
+wait 55
+tap 157 336 2
+wait 55
+tap 160 336 2
+wait 55
+tap 190 336 2
+wait 55
+tap 157 336 2
+wait 55
+tap 160 336 2
+wait 55
+tap 160 336 2
+wait 55
+tap 130 336 2
+wait 56
+tap 186 336 2
+wait 55
+tap 194 336 2
+wait 55
+tap 199 336 2
+wait 55
+tap 157 336 2
+wait 63
+tap 186 336 2
+wait 55
+tap 164 336 2
+wait 55
+tap 190 336 2
+wait 55
+tap 220 364 2
+wait 74
+tap 189 352 2
+wait 53
+tap 187 336 2
+wait 55
+tap 180 336 2
+wait 29
+tap 209 373 2
+wait 58
+tap 200 352 2
+wait 53
+tap 258 336 2
+wait 62
+tap 302 352 2
+wait 53
+tap 193 364 2
+wait 74
+tap 302 352 2
+wait 53
+tap 223 336 2
+wait 62
+tap 119 352 2
+wait 92
+tap 193 336 2
+wait 55
+tap 157 336 2
+wait 55
+tap 160 336 2
+wait 55
+tap 160 336 2
+wait 55
+tap 160 336 2
+wait 55
+tap 160 336 2
+wait 55
+tap 160 302 2
+wait 55
+tap 160 244 2
+wait 488

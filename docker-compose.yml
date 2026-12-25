@@ -82,15 +82,48 @@ services:
     working_dir: /workspace
     command: ["swift", "build"]
 
-  swift-tests:
+  # Linux machines for the tests, each with a copy of the repository and the tools of a language. "make test-docker" runs the
+  # tests in them. The volumes keep what takes long to build or to download.
+  linux: &linux
     profiles: ["test"]
-    build:
+    build: &tools
       context: .
-      dockerfile: Dockerfile
-    working_dir: /workspace
-    command: ["swift", "test"]
+      dockerfile: Dockerfile.tests
+      target: linux
+
+  linux-objfw:
+    <<: *linux
+    build:
+      <<: *tools
+      target: objfw
+
+  linux-idris:
+    <<: *linux
+    build:
+      <<: *tools
+      target: idris
+
+  linux-scala:
+    <<: *linux
+    build:
+      <<: *tools
+      target: scala
+    volumes:
+      - scala-sbt-cache:/root/.sbt
+      - scala-coursier-cache:/root/.cache/coursier
+
+  linux-swift:
+    <<: *linux
+    build:
+      <<: *tools
+      target: swift
+    volumes:
+      - swift-build:/workspace/.build
+      - swift-clooney-build:/workspace/Whale-Clooney/.build
 
 volumes:
   whaley-db-data:
   scala-sbt-cache:
   scala-coursier-cache:
+  swift-build:
+  swift-clooney-build:

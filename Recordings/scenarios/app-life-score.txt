@@ -1,0 +1,37 @@
+# What iOS does to an app while the game changes scenes, reaches a goal and
+# shows a score.  A saved game stands at the coin next to the goal of level 6.
+save levelsAchieved=6 hasExtraBounce=0
+save l6.chk=77 l6.cap=3,9,12,40,77 l6.tot=5 l6.bub=31 l6.time=97.25 l6.mode=0
+wait 20
+# into level 6 from the menu; a call while the tiles are still turning
+tap 249 313 3
+wait 10
+resign
+wait 35
+activate
+wait 40
+# the bubble that carries the whale to the goal
+tap 160 207 2
+wait 28
+# at the goal, in the half second before the score screen: the home button
+resign
+background
+wait 50
+foreground
+activate
+wait 60
+# the score screen stays for three seconds of game time, however long a call lasts
+resign
+wait 200
+activate
+wait 100
+# the clock is set while the score screen is up
+timechange
+wait 60
+# the menu of the finished game comes up; the home button once more, half way
+resign
+background
+wait 10
+foreground
+activate
+wait 80

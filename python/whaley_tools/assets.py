@@ -1,183 +1,164 @@
-"""Compile the original TMX/plist/BMFont resources into portable Scala data.
+"""Prepare the Scala port's art and data from Assets.
 
-Gameplay collision data and visual Background data have distinct contracts.
-Neither frontend invents visual tiles from collision markers or system fonts.
+The files are read by the C core's own reader (C/tools/bake_assets.py), so the two ports have the same levels, frames
+and letters. Nothing generated is committed.
 """
 from argparse import Namespace
-import base64
-import gzip
 import hashlib
+import importlib.util
 import json
-import os
 from pathlib import Path
-import plistlib
 import re
-import shutil
-import struct
-import xml.etree.ElementTree as ET
-import zlib
 
-from .presentation import make_gallery_source, make_presentation_source, png_size, resource
+# The look of 2026, over the images the core names (C/presentation/whaley_look.c has the same list).
+LOOK_IMAGES = (
+    "whaleland-tileset.png", "whaleland-tileset2.png", "whaleland-tileset3.png",
+    "whaleland-flame01.png", "whaleland-flame02.png", "whaleland-spout.png",
+    "whaley-expressions.png", "whaley-win-expressions.png",
+)
+SOUNDS = (
+    "A.mp3", "B.mp3", "bg01.mp3", "knock.mp3", "bounce01.wav",
+    "coin01.wav", "flame01.wav", "goal01.wav", "jump01.wav", "pause01.wav",
+)
+# On the core's list, but nothing draws them.
+UNUSED_IMAGES = ("meta_tileset.png", "credits.png")
+# How a PNG file asks for its colours to be changed for the display.
+COLOR_CHUNKS = (b"iCCP", b"cHRM", b"gAMA", b"sRGB")
+
+IMAGE_NAMES = {
+    "BUBBLE_INF": "InfiniteBubble", "COIN": "CoinSheet", "PLAYER": "PlayerSheet", "PLAYER_WIN": "PlayerWinSheet",
+    "SPOUT": "SpoutSheet", "GAME_FONT": "GameFontSheet", "TITLE_FONT": "TitleFontSheet",
+    "TITLE_FONT2": "TitleFont2Sheet", "SCANLINES_568H": "TallScanlines",
+}
 
 
-def write_changed(path, content):
+def read_game(root: Path) -> dict:
+    path = root / "C" / "tools" / "bake_assets.py"
+    spec = importlib.util.spec_from_file_location("bake_assets", path)
+    baker = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(baker)
+    return baker.read_game(str(root / "Assets"))
+
+
+def camel(name: str) -> str:
+    return "".join(part[:1].upper() + part[1:].lower() for part in re.split(r"[^A-Za-z0-9]+", name))
+
+
+def image_name(ident: str) -> str:
+    painting = re.fullmatch(r"LEVEL(\d)(_568H)?", ident)
+    if painting:
+        return ("TallPainting" if painting.group(2) else "Painting") + painting.group(1)
+    return IMAGE_NAMES.get(ident, camel(ident))
+
+
+def decimal(value) -> str:
+    return repr(float(value))
+
+
+def digits(cells) -> str:
+    if any(not 0 <= cell <= 9 for cell in cells):
+        raise ValueError("A tile id has more than one digit; Tables.digits reads one a tile")
+    return "".join(map(str, cells))
+
+
+def wrapped(text: str, indent: str) -> str:
+    """A Scala string over several lines, so that the generated file can be read."""
+    width = 110 - len(indent)
+    pieces = [text[i:i + width] for i in range(0, len(text), width)] or [""]
+    return (' +\n' + indent).join('"' + piece + '"' for piece in pieces)
+
+
+def make_game_source(game: dict) -> str:
+    """GameData.scala: every table the game goes by."""
+    images = [image_name(t["ident"]) for t in game["textures"]]
+    by_ident = {t["ident"]: name for t, name in zip(game["textures"], images)}
+    first = {tall: images.index(("TallPainting" if tall else "Painting") + "1") for tall in (False, True)}
+    out = ["""// Generated from Assets by python/whaley_tools/assets.py. Edit the files there.
+package whaley.core
+
+import whaley.cocos.*
+
+/** The game's images, frames, fonts and maps. */
+object GameData:
+"""]
+    w = out.append
+    for index, (texture, name) in enumerate(zip(game["textures"], images)):
+        w(f'  val {name}: Texture = Texture({index}, "{texture["file"]}", {texture["width"]}, {texture["height"]})\n')
+    w("  /** By Texture.index. */\n  val textures: Vector[Texture] = Vector(\n    " + ",\n    ".join(images) + ")\n\n")
+    w(f"""  /** The picture behind a level: 320 by 568 points for the tall screen, by 480 for the other and for the menu. */
+  def painting(level: Int, isTall: Boolean): Texture = textures((if isTall then {first[True]} else {first[False]}) + level - 1)
+  def scanlines(isTall: Boolean): Texture = if isTall then TallScanlines else Scanlines
+
+""")
+    for frame in game["frames"]:
+        numbers = ", ".join(decimal(frame[k]) for k in ("x", "y", "w", "h", "ox", "oy"))
+        w(f'  val {camel(frame["name"][:-4])}: SpriteFrame = '
+          f'SpriteFrame("{frame["name"]}", {by_ident[frame["tex"]]}, {numbers}, {frame["ow"]}, {frame["oh"]})\n')
+    w("\n")
+    for font in game["fonts"]:
+        name = {"GAME": "GameFont", "TITLE": "TitleFont", "TITLE2": "TitleFont2"}[font["ident"]]
+        text = " ".join(str(value) for glyph in font["glyphs"] for value in glyph)
+        w(f'  val {name}: BitmapFont = BitmapFont({by_ident[font["tex"]]}, {font["height"]}, readGlyphs(\n'
+          f'    {wrapped(text, "    ")}))\n')
+    w("""
+  private def readGlyphs(text: String): Vector[Glyph] =
+    Tables.numbers(text).grouped(8).map(n => Glyph(n(0), n(1), n(2), n(3), n(4), n(5), n(6), n(7))).toVector
+
+  private val levels: Vector[LevelMap] = Vector(
+    """ + ", ".join(f"level{index}" for index in range(len(game["levels"]))) + """)
+
+  /** Levels are numbered from 1. The sideways ones, 2 and 5, are two tiles higher on the tall screen. */
+  def level(number: Int, isTall: Boolean): LevelMap = levels((if isTall then 6 else 0) + number - 1)
+""")
+    kinds = {"BUBBLE": 1, "COIN": 2}
+    for index, level in enumerate(game["levels"]):
+        objects = " ".join(f"{x} {y} {kinds[kind]}" for x, y, kind in level["objects"] if kind in kinds)
+        flames = " ".join(f"{x} {y} {phase}" for x, y, phase in level["flames"])
+        w(f"""
+  private def level{index}: LevelMap = LevelMap(
+    TileLayer({index}, {level["width"]}, {level["height"]}, {level["tile_width"]}, {level["tile_height"]}, Tables.digits(
+      {wrapped(digits(level["background"]), "      ")}),
+      {by_ident[level["tex"]]}, {level["first"]}, {level["spacing"]}, {level["margin"]}),
+    Tables.digits(
+      {wrapped(digits(level["meta"]), "      ")}),
+    {level["wall"]}, {level["ground"]},
+    Tables.numbers(
+      {wrapped(objects, "      ")}),
+    Tables.numbers(
+      {wrapped(flames, "      ")}),
+    {level["player"][0]}, {level["player"][1]}, {level["goal"][0]}, {level["goal"][1]})
+""")
+    return "".join(out)
+
+
+def write_changed(path: Path, content: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.exists() or path.read_text(encoding="utf-8") != content:
         path.write_text(content, encoding="utf-8")
 
 
-def number(value):
-    return repr(float(value))
+def staged_names(game: dict) -> list:
+    images = [t["file"] for t in game["textures"] if t["file"] not in UNUSED_IMAGES]
+    return sorted({*images, *LOOK_IMAGES, *SOUNDS})
 
 
-def vec(x, y):
-    return f"Vec2({number(x)}, {number(y)})"
+def without_color_profile(content: bytes) -> bytes:
+    """Browsers paint a PNG by its colour profile. The game of 2010 and the C and native ports take the numbers as they
+    are, and three of the paintings would come out lighter in the browser."""
+    if not content.startswith(b"\x89PNG\r\n\x1a\n"):
+        return content
+    pieces, place = [content[:8]], 8
+    while place < len(content):
+        end = place + int.from_bytes(content[place:place + 4], "big") + 12
+        if content[place + 4:place + 8] not in COLOR_CHUNKS:
+            pieces.append(content[place:end])
+        place = end
+    return b"".join(pieces)
 
 
-def properties(element):
-    return {p.attrib["name"]: p.attrib.get("value", p.text or "") for p in element.findall("properties/property")}
-
-
-def decode_layer(layer, count, preserve_flags=False):
-    data = layer.find("data")
-    if data is None:
-        raise ValueError("Missing TMX layer data")
-    encoding = data.attrib.get("encoding")
-    if encoding == "base64":
-        raw = base64.b64decode("".join((data.text or "").split()), validate=True)
-        compression = data.attrib.get("compression")
-        if compression == "gzip":
-            raw = gzip.decompress(raw)
-        elif compression == "zlib":
-            raw = zlib.decompress(raw)
-        elif compression is not None:
-            raise ValueError(f"Unsupported TMX compression {compression}")
-        if len(raw) != count * 4:
-            raise ValueError("TMX layer dimensions and byte length disagree")
-        values = struct.unpack(f"<{count}I", raw)
-    elif encoding == "csv":
-        values = [int(x) for x in (data.text or "").replace("\n", "").split(",") if x.strip()]
-    else:
-        raise ValueError(f"Unsupported TMX layer encoding {encoding}")
-    if len(values) != count:
-        raise ValueError("TMX layer dimensions and cell count disagree")
-    if any(v < 0 or v > 0xFFFFFFFF for v in values):
-        raise ValueError("TMX GID is outside UInt32")
-    return list(values) if preserve_flags else [v & 0x0FFFFFFF for v in values]
-
-
-def load_level(index, resources: Path):
-    path = resources / f"level{index}-568h.tmx"
-    root = ET.parse(path).getroot()
-    if root.attrib.get("orientation") != "orthogonal":
-        raise ValueError(f"{path.name}: only orthogonal levels are supported")
-    width, height, tile = (int(root.attrib[k]) for k in ("width", "height", "tilewidth"))
-    if tile != int(root.attrib["tileheight"]):
-        raise ValueError(f"{path.name}: non-square tiles")
-    gid_properties = {}
-    for tileset in root.findall("tileset"):
-        if "source" in tileset.attrib:
-            raise ValueError("External TSX must be explicitly supported before use")
-        first = int(tileset.attrib["firstgid"])
-        for definition in tileset.findall("tile"):
-            gid_properties[first + int(definition.attrib["id"])] = properties(definition)
-    meta = root.find("layer[@name='Meta']")
-    if meta is None:
-        raise ValueError(f"{path.name}: missing Meta layer")
-    walls, grounds = [], []
-    for i, gid in enumerate(decode_layer(meta, width * height)):
-        p = gid_properties.get(gid, {})
-        cell = (i % width, height - 1 - i // width)
-        if p.get("IsWall", "").lower() == "true":
-            walls.append(cell)
-        if p.get("IsGround", "").lower() == "true":
-            grounds.append(cell)
-    groups = {group.attrib["name"]: list(group) for group in root.findall("objectgroup")}
-    objects = groups.get("Objects", [])
-
-    def bottom_left(obj):
-        return float(obj.attrib["x"]), height * tile - float(obj.attrib["y"]) - float(obj.attrib.get("height", 0))
-
-    def center(obj, half_size):
-        x, y = bottom_left(obj)
-        return vec(x + half_size, y + half_size)
-
-    def named(name):
-        matches = [o for o in objects if o.attrib.get("name") == name]
-        if len(matches) != 1:
-            raise ValueError(f"{path.name}: expected exactly one {name}")
-        return matches[0]
-
-    bubbles = [center(o, 22) for o in objects if properties(o).get("IsBubble") == "1"]
-    coins = [center(o, 16) for o in objects if properties(o).get("IsCoin") == "1"]
-    hazards = [f"HazardSpawn({center(o, 12)}, {int(properties(o).get('Phase', '0'))})" for o in groups.get("Flames", [])]
-    return dict(number=index, width=width, height=height, tile=tile, walls=walls, grounds=grounds,
-                spawn=vec(*bottom_left(named("PlayerOrigin"))), bubbles=bubbles, coins=coins,
-                hazards=hazards, goal=center(named("Goal"), 16), source=path)
-
-
-def make_level_source(levels):
-    def cells(values):
-        return 'cells("' + " ".join(f"{x},{y}" for x, y in sorted(values)) + '")'
-
-    def vector(values):
-        return "Vector(" + ", ".join(values) + ")"
-
-    parts = ["""// Generated from Sources/WhaleySpriteKit/Resources. Edit the TMX sources.
-package whaley.core
-
-object LevelData {
-  private def cells(value: String): Set[(Int, Int)] =
-    value.split(" ").iterator.filter(_.nonEmpty).map { item =>
-      val pair = item.split(",")
-      (pair(0).toInt, pair(1).toInt)
-    }.toSet
-
-  lazy val all: Vector[Level] = Vector(level1, level2, level3, level4, level5, level6)
-"""]
-    for level in levels:
-        parts.append(f"""
-  private def level{level['number']}: Level = Level(
-    number = {level['number']}, width = {level['width']}, height = {level['height']}, tileSize = {level['tile']},
-    walls = {cells(level['walls'])},
-    grounds = {cells(level['grounds'])},
-    spawn = {level['spawn']},
-    bubbles = {vector(level['bubbles'])},
-    coins = {vector(level['coins'])},
-    hazards = {vector(level['hazards'])},
-    goal = {level['goal']}
-  )
-""")
-    return "".join(parts) + "}\n"
-
-
-def make_sprite_source(resources: Path):
-    parts = ["// Generated from the original plist sprite atlases.\npackage whaley.core\n\nobject SpriteData {\n"]
-    # Retained for compatibility with existing tests. Renderers use the visual
-    # GIDs/crops in PresentationData, never these collision-shaped shortcuts.
-    tileset = ET.parse(resources / "level1-568h.tmx").getroot().find("tileset[@name='tileset']")
-    margin, spacing, tile = (int(tileset.attrib.get(k, "0")) for k in ("margin", "spacing", "tilewidth"))
-    for name, column in (("wallTile", 0), ("groundTile", 1)):
-        parts.append(f"  val {name}: Rect = Rect({margin + column * (tile + spacing)}.0, {margin}.0, {tile}.0, {tile}.0)\n")
-    for name, field in (("player", "player"), ("player-win", "playerWin"), ("coin", "coin"), ("spout", "spout")):
-        data = plistlib.loads((resources / f"{name}.plist").read_bytes())["frames"]
-        frames = []
-        for key in sorted(data, key=lambda s: int(re.search(r"(\d+)\.png$", s).group(1))):
-            f = data[key]
-            frames.append("Rect(" + ", ".join(number(f[k]) for k in ("x", "y", "width", "height")) + ")")
-        parts.append(f"  val {field}Frames: Vector[Rect] = Vector({', '.join(frames)})\n")
-    return "".join(parts) + "}\n"
-
-
-def stage_assets(output, required_images, *, root: Path, resources: Path | None = None,
-                 legacy: Path | None = None, art_style: str = "whaleland"):
-    from .audio import stage_audio
-
-    if art_style not in ("original", "whaleland"):
-        raise ValueError("WHALEY_ART_STYLE must be original or whaleland")
-    resources = resources if resources is not None else root / "Sources" / "WhaleySpriteKit" / "Resources"
-    legacy = legacy if legacy is not None else root / "Apps" / "Whaley2010" / "Resources"
-
+def stage_assets(output: Path, names, *, root: Path) -> None:
+    """Copy the images and sounds, and record where each came from (provenance.json)."""
+    source_directory = root / "Assets"
     output.mkdir(parents=True, exist_ok=True)
     provenance = output / "provenance.json"
     previous = json.loads(provenance.read_text(encoding="utf-8")) if provenance.is_file() else {}
@@ -185,26 +166,17 @@ def stage_assets(output, required_images, *, root: Path, resources: Path | None 
             not name or name in (".", "..") or Path(name).name != name or "\\" in name or ":" in name
             for name in previous):
         raise ValueError(f"Invalid staged asset manifest: {provenance}")
-    # Preserve existing auxiliary assets while validating all actually used art.
-    names = set(required_images) | {"player-win.png", "meta_tileset.png", "infinite_bubble.png"}
     manifest = {}
-    for name in sorted(names):
-        source = resource(name, resources, legacy)
-        if art_style == "whaleland" and name in (
-                "flame01.png", "flame02.png", "spout.png",
-                "tileset.png", "tileset2.png", "tileset3.png"):
-            alternate = resource(f"whaleland-{name}", resources, legacy)
-            if png_size(alternate) != png_size(source):
-                raise ValueError(f"Alternate atlas dimensions differ: {alternate.name}")
-            source = alternate
-        content = source.read_bytes()
+    for name in names:
+        source = source_directory / name
+        content = without_color_profile(source.read_bytes())
+        if not content:
+            raise ValueError(f"Empty asset: {source}")
         target = output / name
         if not target.is_file() or target.read_bytes() != content:
-            shutil.copyfile(source, target)
+            target.write_bytes(content)
         manifest[name] = {"source": source.relative_to(root).as_posix(), "sha256": hashlib.sha256(content).hexdigest()}
-    manifest.update(stage_audio(output, resources, legacy, root))
-    # Remove retired generated assets only after all current inputs succeeded.
-    # Untracked auxiliary files are not ours to delete.
+    # Files that were staged once and are not any more go; other files in there are not ours to delete.
     for name in previous.keys() - manifest.keys():
         retired = output / name
         if retired.is_file():
@@ -215,20 +187,10 @@ def stage_assets(output, required_images, *, root: Path, resources: Path | None 
 def run(args: Namespace, root: Path) -> None:
     if not (args.source_output or args.asset_output):
         raise ValueError("Specify --source-output or --asset-output")
-    resources = root / "Sources" / "WhaleySpriteKit" / "Resources"
-    legacy = root / "Apps" / "Whaley2010" / "Resources"
-    art_style = os.environ.get("WHALEY_ART_STYLE", "whaleland")
-    if art_style not in ("original", "whaleland"):
-        raise ValueError("WHALEY_ART_STYLE must be original or whaleland")
-    presentation, images = make_presentation_source(resources, legacy, decode_layer,
-                                                   whaleland_art=art_style == "whaleland")
-    gallery, gallery_images = make_gallery_source(resources, legacy)
+    game = read_game(root)
     if args.source_output:
-        levels = [load_level(i, resources) for i in range(1, 7)]
-        write_changed(args.source_output / "LevelData.scala", make_level_source(levels))
-        write_changed(args.source_output / "SpriteData.scala", make_sprite_source(resources))
-        write_changed(args.source_output / "PresentationData.scala", presentation)
-        write_changed(args.source_output / "GalleryData.scala", gallery)
+        write_changed(args.source_output / "GameData.scala", make_game_source(game))
+        for retired in ("LevelData", "SpriteData", "PresentationData", "GalleryData"):
+            (args.source_output / f"{retired}.scala").unlink(missing_ok=True)
     if args.asset_output:
-        stage_assets(args.asset_output, images | gallery_images, root=root,
-                     resources=resources, legacy=legacy, art_style=art_style)
+        stage_assets(args.asset_output, staged_names(game), root=root)

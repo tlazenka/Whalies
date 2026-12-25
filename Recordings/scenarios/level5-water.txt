@@ -1,0 +1,105 @@
+# Level 5, mode 0: the first 3600 refreshes of a run towards the goal.
+# (found by tests/tools/autoplay.c; do not edit by hand)
+level 5 0
+tap 49 426 2
+wait 46
+tap 98 381 2
+wait 36
+tap 170 419 2
+wait 48
+tap 132 377 2
+wait 71
+tap 162 358 2
+wait 71
+tap 158 339 2
+wait 71
+tap 132 320 2
+wait 71
+tap 132 301 2
+wait 71
+tap 132 282 2
+wait 71
+tap 132 263 2
+wait 71
+tap 132 244 2
+wait 71
+tap 132 225 2
+wait 78
+tap 131 213 2
+wait 71
+tap 132 194 2
+wait 78
+tap 131 182 2
+wait 78
+tap 131 170 2
+wait 78
+tap 131 158 2
+wait 78
+tap 131 146 2
+wait 78
+tap 161 147 2
+wait 36
+tap 160 172 2
+wait 53
+tap 131 135 2
+wait 36
+tap 160 173 2
+wait 53
+tap 161 149 2
+wait 36
+tap 160 174 2
+wait 53
+tap 131 137 2
+wait 36
+tap 160 175 2
+wait 53
+tap 161 151 2
+wait 36
+tap 160 176 2
+wait 6
+tap 166 178 2
+wait 92
+tap 160 214 2
+wait 71
+tap 132 195 2
+wait 78
+tap 131 183 2
+wait 78
+tap 131 171 2
+wait 78
+tap 131 159 2
+wait 78
+tap 131 147 2
+wait 78
+tap 161 148 2
+wait 36
+tap 160 173 2
+wait 53
+tap 131 136 2
+wait 89
+tap 160 227 2
+wait 70
+tap 130 202 2
+wait 53
+tap 131 200 2
+wait 51
+tap 138 217 2
+wait 131
+tap 160 258 2
+wait 71
+tap 132 239 2
+wait 78
+tap 161 240 2
+wait 29
+tap 130 258 2
+wait 76
+tap 160 257 2
+wait 72
+tap 162 248 2
+wait 71
+tap 132 229 2
+wait 138
+tap 160 277 2
+wait 71
+tap 132 258 2
+wait 221

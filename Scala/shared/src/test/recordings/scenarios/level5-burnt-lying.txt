@@ -1,0 +1,6 @@
+# A flame gets bright where the whale lies. Dead, it does not fall, as there is ground below it.
+save l5.chk=19 l5.cap=19 l5.mode=0
+level 5 0
+wait 40
+tap 96 244 0
+wait 195

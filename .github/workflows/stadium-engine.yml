@@ -2,16 +2,15 @@ name: Stadium engine (C)
 
 # The portable C core and its commands: built with GCC and Clang, warnings as errors, every Swift fixture and control
 # pin replayed, then again under the address and undefined-behaviour sanitizers. The .glb pipeline: the Field package's
-# art rebaked and compared byte for byte with Apps/Stadium/Assets/field, checked against FieldConstruction, validated
+# art rebaked and compared byte for byte with Whale-Clooney/Assets/field, checked against FieldConstruction, validated
 # with raylib 6.2's cgltf, and loaded and drawn by raylib headless. The places (seating, wheelchair, wear) checked
 # against the library and against the Swift they port, and the Shapes package's art and people, ported from StadiumKit's
-# Swift and baked into Apps/Stadium/Assets/shapes under the same checks. The ride's presentation, ported from
-# StadiumKit, and the cart's occupants baked into Apps/Stadium/Assets/mascots. The people's presentation, ported from
+# Swift and baked into Whale-Clooney/Assets/shapes under the same checks. The ride's presentation, ported from
+# StadiumKit, and the cart's occupants baked into Whale-Clooney/Assets/mascots. The people's presentation, ported from
 # StadiumKit and held to its seat record (Records/R3/seats.csv). The fans' thoughts, deliveries and marks, ported from
 # StadiumKit. The board's coverage of the fans, the skin model (manifests, catalogs, recipes, the validator, the pins
 # and staging), the turf's wear in play, VoiceOver's strokes and element, the menu and the view profiles, and the
-# board's field coverage and overlays, the fan's phone over the ride with its placeholder (the WhaleyWebKit icon, which
-# it is checked against), the sound (the cue table, the palettes, every synthesized sound written again from the
+# board's field coverage and overlays, the fan's phone over the ride with its placeholder, the sound (the cue table, the palettes, every synthesized sound written again from the
 # Swift's lines, and the mixer), and skin switching (the baked packages staged against their pins and records, the choice
 # for the next game, the recovery screen and the remembered choice), ported from StadiumKit. The raylib front end: its
 # golden frames rendered headless, a switch of package and the recovery screen among them, and whale-clooney built for a
@@ -22,133 +21,125 @@ on:
     branches: [develop]
     paths:
       - "Makefile"
-      - "Apps/Stadium/Engine/**"
-      - "Apps/Stadium/Assets/**"
-      - "Apps/Stadium/Sources/FieldConstruction/**"
-      - "Apps/Stadium/Sources/StadiumKit/Resources/Skins/**"
-      - "Apps/Stadium/Sources/StadiumKit/Figures/SupportArt.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Figures/PersonDepiction.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Figures/FigureModel.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/FieldGeometry.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/Portraits.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Presentation/Wear.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Presentation/FieldCast.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Presentation/Variation.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Presentation/CrowdCast.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Presentation/VenueLayout.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Skin/SkinValidator.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Skin/SkinRole.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Skin/SkinPackage.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Skin/SkinLibrary.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Figures/FigureAnchors.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Views/VenueScene.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Views/StadiumScene.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Views/PeopleScene.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/Trees.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/Cameras.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/CrewShot.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/BallShot.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Figures/DeliveryArt.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Figures/MeshBuilder.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Figures/FigureRig.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Figures/FigureBuild.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Skin/SkinRecipe.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Skin/SkinPins.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/RideRig.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/CartPose.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/Homography.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/FlameMascot.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/WhaleyMascot.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/WhaleyMotion.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/StadiumSession.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/ViewProfile.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/FingerTouchModel.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Presentation/Presenter.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Presentation/Deliveries.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Presentation/Residue.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Figures/FieldFigures.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Figures/PortraitDrawing.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Figures/ThoughtCloud.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/ThoughtArtwork.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/CannonArtwork.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Skin/SkinRole.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Views/Overlays.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Views/StadiumViews.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/FanHands.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Views/FanPhone.swift"
-      - "Apps/WhaleyWebKit/AppIcons.xcassets/AppIcon.appiconset/AppIcon-1024.png"
-      - "Apps/Stadium/Sources/StadiumKit/Model/StadiumAudio.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/AudioPalette.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Views/StadiumSplash.swift"
-      - "Apps/Stadium/Tests/**/Fixtures/**"
-      - "Apps/Stadium/Data/**"
-      - "Apps/Stadium/Records/R3/seats.csv"
+      - "Whale-Clooney/Engine/**"
+      - "Whale-Clooney/Assets/**"
+      - "Whale-Clooney/Sources/FieldConstruction/**"
+      - "Whale-Clooney/Sources/StadiumKit/Resources/Skins/**"
+      - "Whale-Clooney/Sources/StadiumKit/Figures/SupportArt.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Figures/PersonDepiction.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Figures/FigureModel.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/FieldGeometry.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/Portraits.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Presentation/Wear.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Presentation/FieldCast.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Presentation/Variation.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Presentation/CrowdCast.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Presentation/VenueLayout.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Skin/SkinValidator.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Skin/SkinRole.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Skin/SkinPackage.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Skin/SkinLibrary.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Figures/FigureAnchors.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/Trees.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/Cameras.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/CrewShot.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/BallShot.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Figures/DeliveryArt.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Figures/MeshBuilder.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Figures/FigureRig.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Figures/FigureBuild.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Skin/SkinRecipe.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Skin/SkinPins.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/RideRig.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/CartPose.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/Homography.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/FlameMascot.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/WhaleyMascot.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/WhaleyMotion.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/StadiumSession.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/ViewProfile.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/FingerTouchModel.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Presentation/Presenter.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Presentation/Deliveries.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Presentation/Residue.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Figures/FieldFigures.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Figures/PortraitDrawing.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Figures/ThoughtCloud.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/ThoughtArtwork.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/CannonArtwork.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Skin/SkinRole.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Views/Overlays.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Views/StadiumViews.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/FanHands.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Views/FanPhone.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/StadiumAudio.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/AudioPalette.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Views/StadiumSplash.swift"
+      - "Whale-Clooney/Tests/**/Fixtures/**"
+      - "Whale-Clooney/Data/**"
+      - "Whale-Clooney/Records/R3/seats.csv"
       - "python/whaley_tools/stadium/ballgame.py"
       - ".github/workflows/stadium-engine.yml"
   pull_request:
     paths:
       - "Makefile"
-      - "Apps/Stadium/Engine/**"
-      - "Apps/Stadium/Assets/**"
-      - "Apps/Stadium/Sources/FieldConstruction/**"
-      - "Apps/Stadium/Sources/StadiumKit/Resources/Skins/**"
-      - "Apps/Stadium/Sources/StadiumKit/Figures/SupportArt.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Figures/PersonDepiction.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Figures/FigureModel.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/FieldGeometry.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/Portraits.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Presentation/Wear.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Presentation/FieldCast.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Presentation/Variation.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Presentation/CrowdCast.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Presentation/VenueLayout.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Skin/SkinValidator.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Skin/SkinRole.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Skin/SkinPackage.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Skin/SkinLibrary.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Figures/FigureAnchors.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Views/VenueScene.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Views/StadiumScene.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Views/PeopleScene.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/Trees.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/Cameras.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/CrewShot.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/BallShot.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Figures/DeliveryArt.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Figures/MeshBuilder.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Figures/FigureRig.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Figures/FigureBuild.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Skin/SkinRecipe.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Skin/SkinPins.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/RideRig.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/CartPose.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/Homography.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/FlameMascot.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/WhaleyMascot.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/WhaleyMotion.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/StadiumSession.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/ViewProfile.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/FingerTouchModel.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Presentation/Presenter.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Presentation/Deliveries.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Presentation/Residue.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Figures/FieldFigures.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Figures/PortraitDrawing.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Figures/ThoughtCloud.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/ThoughtArtwork.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/CannonArtwork.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Skin/SkinRole.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Views/Overlays.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Views/StadiumViews.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/FanHands.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Views/FanPhone.swift"
-      - "Apps/WhaleyWebKit/AppIcons.xcassets/AppIcon.appiconset/AppIcon-1024.png"
-      - "Apps/Stadium/Sources/StadiumKit/Model/StadiumAudio.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Model/AudioPalette.swift"
-      - "Apps/Stadium/Sources/StadiumKit/Views/StadiumSplash.swift"
-      - "Apps/Stadium/Tests/**/Fixtures/**"
-      - "Apps/Stadium/Data/**"
-      - "Apps/Stadium/Records/R3/seats.csv"
+      - "Whale-Clooney/Engine/**"
+      - "Whale-Clooney/Assets/**"
+      - "Whale-Clooney/Sources/FieldConstruction/**"
+      - "Whale-Clooney/Sources/StadiumKit/Resources/Skins/**"
+      - "Whale-Clooney/Sources/StadiumKit/Figures/SupportArt.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Figures/PersonDepiction.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Figures/FigureModel.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/FieldGeometry.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/Portraits.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Presentation/Wear.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Presentation/FieldCast.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Presentation/Variation.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Presentation/CrowdCast.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Presentation/VenueLayout.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Skin/SkinValidator.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Skin/SkinRole.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Skin/SkinPackage.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Skin/SkinLibrary.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Figures/FigureAnchors.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/Trees.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/Cameras.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/CrewShot.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/BallShot.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Figures/DeliveryArt.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Figures/MeshBuilder.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Figures/FigureRig.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Figures/FigureBuild.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Skin/SkinRecipe.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Skin/SkinPins.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/RideRig.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/CartPose.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/Homography.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/FlameMascot.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/WhaleyMascot.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/WhaleyMotion.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/StadiumSession.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/ViewProfile.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/FingerTouchModel.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Presentation/Presenter.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Presentation/Deliveries.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Presentation/Residue.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Figures/FieldFigures.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Figures/PortraitDrawing.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Figures/ThoughtCloud.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/ThoughtArtwork.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/CannonArtwork.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Skin/SkinRole.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Views/Overlays.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Views/StadiumViews.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/FanHands.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Views/FanPhone.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/StadiumAudio.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Model/AudioPalette.swift"
+      - "Whale-Clooney/Sources/StadiumKit/Views/StadiumSplash.swift"
+      - "Whale-Clooney/Tests/**/Fixtures/**"
+      - "Whale-Clooney/Data/**"
+      - "Whale-Clooney/Records/R3/seats.csv"
       - "python/whaley_tools/stadium/ballgame.py"
       - ".github/workflows/stadium-engine.yml"
 
@@ -182,7 +173,7 @@ jobs:
         env:
           CC: ${{ matrix.compiler }}
         run: >
-          cmake -S Apps/Stadium/Engine -B build
+          cmake -S Whale-Clooney/Engine -B build
           -DCMAKE_BUILD_TYPE=${{ matrix.build }}
           -DSTADIUM_WARNINGS_AS_ERRORS=ON
           -DSTADIUM_SANITIZE=${{ matrix.sanitize }}
@@ -198,7 +189,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Configure
         run: >
-          cmake -S Apps/Stadium/Engine -B build
+          cmake -S Whale-Clooney/Engine -B build
           -DCMAKE_BUILD_TYPE=RelWithDebInfo
           -DSTADIUM_WARNINGS_AS_ERRORS=ON
           -DSTADIUM_PREVIEW=ON
@@ -223,7 +214,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Configure
         run: >
-          cmake -S Apps/Stadium/Engine -B build/headless
+          cmake -S Whale-Clooney/Engine -B build/headless
           -DCMAKE_BUILD_TYPE=RelWithDebInfo
           -DSTADIUM_WARNINGS_AS_ERRORS=ON
           -DSTADIUM_FRONTEND=ON
@@ -248,7 +239,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev
       - name: Configure
         run: >
-          cmake -S Apps/Stadium/Engine -B build/desktop
+          cmake -S Whale-Clooney/Engine -B build/desktop
           -DCMAKE_BUILD_TYPE=Release
           -DSTADIUM_WARNINGS_AS_ERRORS=ON
           -DSTADIUM_FRONTEND=ON
@@ -283,4 +274,4 @@ jobs:
       - name: The C season table is the one the Python generator writes
         run: |
           python3 python/whaley.py stadium ballgame --c-table "$RUNNER_TEMP/season2026.c"
-          diff -u Apps/Stadium/Engine/core/src/season2026.c "$RUNNER_TEMP/season2026.c"
+          diff -u Whale-Clooney/Engine/core/src/season2026.c "$RUNNER_TEMP/season2026.c"

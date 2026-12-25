@@ -1,0 +1,5 @@
+# Nothing is touched for a minute: the whale bounces off the bubbles the
+# level starts with, takes a coin and comes to rest; flames keep changing
+# phase and the background sound comes round every ten seconds.
+level 1 1
+wait 3700

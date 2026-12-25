@@ -5,423 +5,219 @@ import s2d.backend.gl.GL.glGetError
 import s2d.backend.sdl2.SDL.{SDL_CaptureMouse, SDL_Quit}
 import s2d.backend.sdl2.Extras.{SDL_FALSE, SDL_TRUE}
 import s2d.core.{Drawing, Input, Timing, Window}
-import s2d.shapes.BasicRenderer
+import s2d.shapes.{BasicRenderer, Basics}
 import s2d.textures.TextureRenderer
-import s2d.types.{Key, MouseButton}
+import s2d.types.{Color as Paint, Key, MouseButton, Rectangle, Vector2}
+import whaley.cocos.*
 import whaley.core.*
+import whaley.machine.Journal
 
-/** SDL/OpenGL host: original scene rules, rendering commands and saves are shared. */
-object Main {
-  def main(args: Array[String]): Unit = {
-    if (args.contains("--help") || args.contains("-h")) {
-      println(Options.usage)
-      return
-    }
+/** The game in a window: GameHost, with what SDL and OpenGL have for a clock, a finger, a picture and sound. */
+object Main:
+  def main(args: Array[String]): Unit =
     val options = Options.parse(args)
-    val initial = LevelData.all.find(_.number == options.level).getOrElse(
-      throw new IllegalArgumentException(s"Unknown level ${options.level}; choose ${LevelData.all.map(_.number).mkString(", ")}."))
-    options.headlessTicks match {
-      case Some(ticks) => runHeadless(initial, ticks); return
-      case None => ()
-    }
-    val assetRoot = Assets.find(options.assets)
-    val storage = new ProgressStorage(enabled = options.smokeFrames.isEmpty)
-    var progress = storage.load()
-    val gallery = new GalleryScene()
-    gallery.restoreProgress(progress.levelsAchieved, progress.rewardVisible)
-    var game = new Game(initial, progress.checkpoints.get(initial.number).map(_.mode).getOrElse(BubbleMode.Normal))
-    if (options.levelSpecified) progress.checkpoints.get(initial.number).foreach(game.restoreCheckpoint)
-    game.setInvincible(progress.invincible)
-    var showingGallery = !options.levelSpecified && options.smokeFrames.isEmpty
-    var recordedWin = false
-    var sceneGeneration = 0L
-    var exitRequested = false
-    val clock = new FixedStepClock()
-    var renderer: Option[Renderer] = None
-    var audio: AudioPlayer = AudioPlayer.unavailable
-    var pointer: Option[Vec2] = None
-    var pointerIsResults = false
-    var lastWorld = Vec2(0, 0)
-    var paused = false
-    var discardDelta = true
-    var lastTitle = ""
-    var frames = 0
-    val demonstration = new DemonstrationInput()
+    options.errand match
+      case Errand.Help => println(Options.usage)
+      case Errand.Headless(refreshes) => playTwice(options, refreshes)
+      case Errand.Play | Errand.Smoke(_) => DesktopGame.run(options)
 
-    def releaseCapture(): Unit = {
-      pointer = None
-      pointerIsResults = false
-      SDL_CaptureMouse(SDL_FALSE)
-    }
-    def cancelPointer(): Unit = {
-      game.cancelPointer()
-      gallery.cancelPointer()
-      renderer.foreach(_.cancelPointer())
-      releaseCapture()
-    }
-    def resetClock(): Unit = { clock.reset(); discardDelta = true }
-    def save(next: PlayerProgress): Unit = if (next != progress) {
-      progress = next
-      storage.save(progress)
-    }
-    def saveGalleryProgress(): Unit = save(progress.copy(
-      levelsAchieved = gallery.levelsAchieved, rewardVisible = gallery.rewardVisible))
-    def saveCheckpoint(): Unit = game.checkpoint.foreach { checkpoint =>
-      val achieved = math.max(gallery.levelsAchieved, checkpoint.levelNumber)
-      if (achieved != gallery.levelsAchieved) gallery.restoreProgress(achieved, gallery.rewardVisible)
-      save(progress.copy(levelsAchieved = achieved, rewardVisible = gallery.rewardVisible,
-        checkpoints = progress.checkpoints.updated(checkpoint.levelNumber, checkpoint)))
-    }
-    def clearCheckpoint(): Unit = save(progress.copy(checkpoints = progress.checkpoints.removed(game.level.number)))
-    def syncMusic(): Unit =
-      audio.setMusic(if (showingGallery) Some(if (gallery.completedGame) MenuMusic.Glad else MenuMusic.Gray) else None)
-    def setPaused(value: Boolean, sound: Boolean = true): Unit = {
-      val next = value && !showingGallery && game.snapshot.status == Status.Playing
-      if (next && !paused) {
-        audio.stopEffects()
-        if (sound && game.snapshot.status == Status.Playing) audio.play(SoundCue.Pause)
-      }
-      paused = next
-      cancelPointer()
-      resetClock()
-      sceneGeneration += 1
-    }
-    def toggleInvincibility(): Unit = {
-      cancelPointer()
-      save(progress.copy(invincible = !progress.invincible))
-      game.setInvincible(progress.invincible)
-    }
-    def restart(): Unit = {
-      cancelPointer()
-      audio.stopEffects()
-      game.restart()
-      clearCheckpoint()
-      renderer.foreach(_.resetPresentation(gallery.levelsAchieved))
-      recordedWin = false
-      sceneGeneration += 1
-      paused = false
-      resetClock()
-    }
-    def replay(): Unit = {
-      cancelPointer()
-      audio.stopEffects()
-      game.resume()
-      renderer.foreach(_.resetPresentation(gallery.levelsAchieved))
-      recordedWin = false
-      sceneGeneration += 1
-      paused = false
-      resetClock()
-    }
-    def selectLevel(number: Int, mode: BubbleMode = BubbleMode.Normal): Unit = LevelData.all.find(_.number == number).foreach { level =>
-      cancelPointer()
-      audio.stopEffects()
-      val saved = progress.checkpoints.get(number)
-      game = new Game(level, saved.map(_.mode).getOrElse(mode))
-      saved.foreach(game.restoreCheckpoint)
-      game.setInvincible(progress.invincible)
-      showingGallery = false
-      recordedWin = false
-      sceneGeneration += 1
-      renderer.foreach(_.resetPresentation(gallery.levelsAchieved))
-      paused = false
-      resetClock()
-      syncMusic()
-    }
-    def showGallery(): Unit = {
-      cancelPointer()
-      audio.stopEffects()
-      gallery.enter()
-      showingGallery = true
-      sceneGeneration += 1
-      paused = false
-      resetClock()
-      syncMusic()
-    }
-    def perform(action: SceneAction): Unit = action match {
-      case SceneAction.Pause => setPaused(true)
-      case SceneAction.Resume => setPaused(false)
-      case SceneAction.Quit => clearCheckpoint(); showGallery()
-      case SceneAction.Replay => replay()
-      case SceneAction.Next =>
-        if (game.level.number < 6) selectLevel(game.level.number + 1, game.mode) else showGallery()
-    }
+  /** The same touches at the same refreshes make the same game. */
+  private def playTwice(options: Options, refreshes: Int): Unit =
+    val first = play(options, refreshes)
+    if play(options, refreshes) != first then throw IllegalStateException("The same input made another game")
+    println(s"HEADLESS OK steps=$refreshes $first")
 
-    try {
-      Window.create(options.width, options.height, GameInfo.name)
-      Input.setExitKey(Key.Unknown)
-      Timing.setTargetFPS(if (options.smokeFrames.nonEmpty) 0 else 60)
-      while (glGetError().toInt != 0) ()
-      require(BasicRenderer.initialize(), "S2D could not initialize its shape renderer")
-      require(TextureRenderer.initialize(), "S2D could not initialize its texture renderer")
-      renderer = Some(Renderer.load(assetRoot))
-      renderer.foreach(_.resetPresentation(gallery.levelsAchieved))
-      audio = Audio.open(assetRoot)
-      syncMusic()
-      checkGraphics("loading the game textures")
-      println(s"Whaley: Scala Native / S2D. Assets: ${assetRoot.getAbsolutePath}")
-      println("Gallery: click a painting to play; hold for a preview, then click to dismiss.")
-      println("Top bar / Space: pause. QUIT clears this level's checkpoint; CONTINUE resumes.")
-      println("Star / F1 / I: toggle invincibility. Settings and coin checkpoints are saved.")
-      println("R: restart. 1-6: select level. M/Esc: quit level. Esc in gallery: close window.")
+  private def play(options: Options, refreshes: Int): String =
+    val host = GameHost(Silence, MemoryStorage(), options.level.orElse(Some(1)))
+    for i <- 0 until refreshes do
+      Demonstration.beforeFrame(host, i)
+      host.advance(1.0 / 60.0)
+    Demonstration.report(host)
 
-      while (!exitRequested && Window.isOpen() && options.smokeFrames.forall(frames < _)) {
-        Drawing.beginFrame()
-        val screen = Vec2(Input.getMouseX().toDouble, Input.getMouseY().toDouble)
-        var view = Renderer.viewport(game.level, game.snapshot)
-        def worldPoint: Option[Vec2] = view.toWorld(screen)
-        def surfacePoint: Option[Vec2] = Renderer.galleryViewport.toWorld(screen).map(p => Vec2(p.x, 568 - p.y))
-        val suspended = options.smokeFrames.isEmpty && (!Window.isFocused || Window.isMinimized)
-        audio.setSuspended(suspended)
+/** A bubble under the whale now and then, and a pause: for runs without a player. */
+private object Demonstration:
+  def beforeFrame(host: GameHost, frame: Int): Unit =
+    for game <- host.game.levelsOnScreen.headOption do
+      val whale = game.convertToWorldSpace(game.whale.middle)
+      if frame % 45 == 20 then host.pointerDown(Point(whale.x, host.game.director.winSize.height - whale.y + 40.0))
+      else if frame % 45 == 21 then host.pointerUp()
+      else if frame == 70 || frame == 85 then host.togglePause()
 
-        if (options.smokeFrames.isEmpty) {
-          if (suspended || Window.didLoseFocus) {
-            cancelPointer()
-            resetClock()
-            if (!showingGallery && game.snapshot.status == Status.Playing) paused = true
-          }
-          if (Window.isResized) { cancelPointer(); resetClock() }
-          if (!suspended) {
-            val inputGeneration = sceneGeneration
-            val toggleKey = !Input.isKeyDown(Key.LeftControl) && !Input.isKeyDown(Key.RightControl) &&
-              !Input.isKeyDown(Key.LeftAlt) && !Input.isKeyDown(Key.RightAlt) &&
-              (Input.isKeyPressed(Key.F1) || Input.isKeyPressed(Key.I))
-            val togglePressed = toggleKey ||
-              (Input.isMouseButtonPressed(MouseButton.Left) &&
-                InvincibilityToggle.contains(screen, Window.width.toDouble, Window.height.toDouble))
-            if (togglePressed) toggleInvincibility()
-            else if (Input.isKeyPressed(Key.Escape)) {
-              if (showingGallery) exitRequested = true else perform(SceneAction.Quit)
-            } else if (Input.isKeyPressed(Key.M) && !showingGallery) perform(SceneAction.Quit)
-            else {
-              if (!showingGallery && Input.isKeyPressed(Key.R)) restart()
-              if (!showingGallery && Input.isKeyPressed(Key.N)) {
-                val next = (LevelData.all.indexWhere(_.number == game.level.number) + 1) % LevelData.all.length
-                selectLevel(LevelData.all(next).number)
-              }
-              Vector(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six).zipWithIndex.foreach {
-                case (key, index) => if (Input.isKeyPressed(key)) selectLevel(index + 1)
-              }
-              if (showingGallery && Input.isKeyPressed(Key.Enter))
-                selectLevel(math.min(6, gallery.levelsAchieved), gallery.gameMode)
-              if (!showingGallery && game.snapshot.status == Status.Playing && Input.isKeyPressed(Key.Space)) setPaused(!paused)
-            }
-            view = Renderer.viewport(game.level, game.snapshot)
+  def report(host: GameHost): String =
+    val frames = s"frames=${host.game.director.frameCount}"
+    host.game.levelsOnScreen.headOption match
+      case None => s"$frames menu"
+      case Some(game) =>
+        val at = game.whale.at
+        s"$frames level=${game.level.number} x=${at.x} y=${at.y} coins=${game.level.captured.length} bubbles=${game.level.bubblesUsed}"
 
-            // A star press consumes this gesture, including its later release:
-            // no game/gallery pointer is captured, and toggling cancels any
-            // previous drag without pausing the simulation or its audio.
-            if (!togglePressed && !exitRequested && inputGeneration == sceneGeneration) {
-              if (showingGallery) {
-                if (Input.isMouseButtonPressed(MouseButton.Left) && pointer.isEmpty) {
-                  surfacePoint.foreach { point =>
-                    pointer = Some(screen)
-                    gallery.pointerDown(point)
-                    gallery.drainSounds().foreach(audio.play)
-                    saveGalleryProgress()
-                    SDL_CaptureMouse(SDL_TRUE)
-                  }
-                }
-                if (pointer.exists(_ != screen) && Input.isMouseButtonDown(MouseButton.Left)) {
-                  gallery.pointerMove(surfacePoint.getOrElse(Vec2(-1, -1)))
-                  pointer = Some(screen)
-                }
-                if (pointer.nonEmpty && Input.isMouseButtonReleased(MouseButton.Left)) {
-                  val start = surfacePoint.flatMap(gallery.pointerUp)
-                  releaseCapture()
-                  gallery.cancelPointer()
-                  start.foreach(request => selectLevel(request.level, request.mode))
-                }
-              } else {
-                if (Input.isMouseButtonPressed(MouseButton.Left) && pointer.isEmpty) {
-                  surfacePoint.foreach { point =>
-                    renderer.get.pointerDown(game.snapshot, paused, point, 320, 568) match {
-                      case Some(action) => perform(action)
-                      case None if renderer.get.showingResults(game.snapshot) =>
-                        pointer = Some(screen)
-                        pointerIsResults = true
-                        SDL_CaptureMouse(SDL_TRUE)
-                      case None if !paused && game.snapshot.status == Status.Playing =>
-                        worldPoint.foreach { world =>
-                          pointer = Some(screen)
-                          lastWorld = world
-                          game.pointerDown(world)
-                          SDL_CaptureMouse(SDL_TRUE)
-                        }
-                      case _ => ()
-                    }
-                  }
-                }
-                if (pointer.nonEmpty && Input.isMouseButtonReleased(MouseButton.Left)) {
-                  if (pointerIsResults) {
-                    val action = surfacePoint.flatMap(point => renderer.get.pointerUp(game.snapshot, point, 320, 568))
-                    releaseCapture()
-                    if (action.isEmpty) renderer.get.cancelPointer()
-                    action.foreach(perform)
-                  } else {
-                    game.pointerUp(worldPoint.getOrElse(lastWorld))
-                    releaseCapture()
-                  }
-                } else if (!pointerIsResults && pointer.exists(_ != screen) && Input.isMouseButtonDown(MouseButton.Left)) {
-                  worldPoint match {
-                    case Some(point) =>
-                      lastWorld = point
-                      game.pointerMove(point)
-                      pointer = Some(screen)
-                    case None => cancelPointer()
-                  }
-                }
-              }
-            }
-          }
-        } else demonstration.beforeTick(game, frames)
+private object DesktopGame:
+  private val Keys: Vector[(Key, Command)] = Vector(
+    Key.F1 -> Command.ToggleInvincibility, Key.I -> Command.ToggleInvincibility, Key.Space -> Command.TogglePause, Key.M -> Command.Quit,
+    Key.Escape -> Command.Quit, Key.R -> Command.StartOver, Key.N -> Command.OpenNext, Key.Enter -> Command.OpenLatest,
+    Key.One -> Command.Open(1), Key.Two -> Command.Open(2), Key.Three -> Command.Open(3), Key.Four -> Command.Open(4),
+    Key.Five -> Command.Open(5), Key.Six -> Command.Open(6))
 
-        val elapsed = if (options.smokeFrames.nonEmpty) clock.step
-          else if (discardDelta || suspended) 0.0 else Timing.delta
-        if (showingGallery || paused) clock.reset()
-        else clock.advance(elapsed) { () =>
-          val before = game.snapshot
-          game.tick()
-          val after = game.snapshot
-          val cues = game.drainSounds()
-          renderer.get.observeTick(game.level, before, after, cues)
-          cues.foreach(audio.play)
-        }
-        discardDelta = suspended
-        val state = game.snapshot
-        if (showingGallery) {
-          gallery.advance(elapsed)
-          gallery.drainSounds().foreach(audio.play)
-          renderer.get.drawGallery(gallery)
-        } else {
-          if (state.status != Status.Playing && pointer.nonEmpty && !pointerIsResults) cancelPointer()
-          if (state.status != Status.Won) saveCheckpoint()
-          if (state.status == Status.Won && !recordedWin) {
-            renderer.get.recordWinProgress(gallery.levelsAchieved)
-            gallery.completeLevel(game.level.number)
-            clearCheckpoint()
-            saveGalleryProgress()
-            recordedWin = true
-          }
-          renderer.get.draw(game.level, state, paused, elapsed, game.mode)
-          if (state.status == Status.Won && game.level.number == 6 && renderer.get.showingResults(state))
-            audio.setMusic(Some(MenuMusic.Glad))
-          if (!paused && !suspended) renderer.get.automaticAction(state).foreach(perform)
-        }
-        renderer.get.drawInvincibilityToggle(progress.invincible)
-        val title = if (gallery.completedGame) GameInfo.completedName else GameInfo.name
-        if (title != lastTitle) { Window.setTitle(title); lastTitle = title }
-        Drawing.endFrame()
-        if (options.smokeFrames.nonEmpty) checkGraphics(s"rendering frame $frames")
-        require(state.player.position.finite, "The simulation produced an invalid player position")
-        frames += 1
-      }
-      options.smokeFrames.foreach { expected =>
-        require(frames == expected, s"Smoke run closed early: $frames / $expected frames")
-        val state = game.snapshot
-        println(s"SMOKE OK frames=$frames level=${game.level.number} ticks=${state.tick} coins=${state.collected} bubbles=${state.bubblesUsed}")
-      }
-    } finally {
-      audio.close()
-      if (Window.isReady) {
-        cancelPointer()
-        renderer.foreach(_.close())
+  private val Help = """Menu: click a painting to play; hold it to see it, then click to close. Enter: the latest level.
+    |Level: click to shoot bubbles; drag them. Top bar / Space: pause. M/Esc: quit. R: restart. N: next level.
+    |1-6: a level. Star / F1 / I: invincibility. Esc in the menu: end. The game is saved.""".stripMargin
+
+  def run(options: Options): Unit =
+    val directory = Assets.find(options.assets)
+    try
+      openWindow(options)
+      runInWindow(options, directory)
+    finally
+      if Window.isReady then
+        SDL_CaptureMouse(SDL_FALSE)
         TextureRenderer.cleanup()
         BasicRenderer.cleanup()
         Window.close()
-      }
       SDL_Quit()
-    }
-  }
 
-  private def checkGraphics(stage: String): Unit = {
+  private def openWindow(options: Options): Unit =
+    Window.create(options.width, options.height, GameInfo.name)
+    Input.setExitKey(Key.Unknown)
+    Timing.setTargetFPS(if options.errand == Errand.Play then 60 else 0)
+    while glGetError().toInt != 0 do ()
+    if !BasicRenderer.initialize() then throw IllegalStateException("S2D could not initialize its shape renderer")
+    if !TextureRenderer.initialize() then throw IllegalStateException("S2D could not initialize its texture renderer")
+
+  private def runInWindow(options: Options, directory: File): Unit =
+    // Nothing without a sound device.
+    val audio = NativeAudio.open(directory)
+    val view = if options.showsStates then Some(StateView()) else None
+    try
+      val host = options.errand match
+        case Errand.Smoke(_) => hostOf(audio, MemoryStorage(), options.level.orElse(Some(1)), view)
+        case _ => hostOf(audio, FileStorage(), options.level, view)
+      host.hasOriginalLook = options.isOriginalLook
+      host.setMotionReduced(options.isMotionReduced)
+      val size = host.game.director.winSize
+      val surface = S2DSurface(size.width.toInt, size.height.toInt, directory)
+      try
+        checkGraphics("loading the game's images")
+        val game = DesktopGame(host, surface, Painter(size.width.toInt, size.height.toInt), view)
+        options.errand match
+          case Errand.Smoke(frames) => game.demonstrate(frames)
+          case _ =>
+            println(s"Whaley: Scala Native / S2D. Assets: ${directory.getAbsolutePath}")
+            println(Help)
+            game.play()
+      finally surface.close()
+    finally audio.foreach(sound => sound.close())
+
+  private def hostOf(audio: Option[SoundPlayer], storage: GameStorage, level: Option[Int], view: Option[StateView]): GameHost =
+    GameHost(audio.getOrElse(Silence), storage, level, view.getOrElse(Journal.Blank))
+
+  def checkGraphics(stage: String): Unit =
     val error = glGetError().toInt
-    if (error != 0) throw new IllegalStateException(f"OpenGL error 0x$error%04x while $stage")
-  }
-  private def runHeadless(level: Level, ticks: Int): Unit = {
-    def run(): Snapshot = {
-      val game = new Game(level)
-      val input = new DemonstrationInput()
-      var index = 0
-      while (index < ticks) {
-        input.beforeTick(game, index)
-        game.tick()
-        require(game.snapshot.player.position.finite, s"Invalid position at step $index")
-        index += 1
-      }
-      game.cancelPointer()
-      game.snapshot
-    }
-    val result = run()
-    require(result == run(), "Identical fixed-step input produced different native snapshots")
-    println(f"HEADLESS OK steps=$ticks level=${level.number} tick=${result.tick} x=${result.player.position.x}%.3f y=${result.player.position.y}%.3f coins=${result.collected} bubbles=${result.bubblesUsed} status=${result.status}")
-  }
-}
+    if error != 0 then throw IllegalStateException(s"OpenGL error $error while $stage")
 
-private final class DemonstrationInput {
-  private var point = Vec2(0, 0)
-  def beforeTick(game: Game, frame: Int): Unit = frame match {
-    case 0 =>
-      point = game.snapshot.player.center + Vec2(48, -72)
-      game.pointerDown(point)
-    case 1 => game.pointerUp(point)
-    case 12 => game.snapshot.bubbles.headOption.foreach { bubble =>
-      point = bubble.position
-      game.pointerDown(point)
-    }
-    case 20 => point = point + Vec2(8, 0); game.pointerMove(point)
-    case 30 => game.pointerUp(point)
-    case _ => ()
-  }
-}
+/** The left button of the mouse, as the finger. */
+private enum Mouse:
+  case Up
+  /** It is on the game, and was last seen there. */
+  case Down(at: Point)
 
-private final case class Options(assets: Option[File] = None, level: Int = 1, levelSpecified: Boolean = false,
-                                 width: Int = 640, height: Int = 900,
-                                 smokeFrames: Option[Int] = None,
-                                 headlessTicks: Option[Int] = None)
-private object Options {
-  val usage: String = """Whaley — Scala Native / S2D
-    |Usage: whaley [--assets DIRECTORY] [--level 1..6] [--width N] [--height N]
-    |              [--smoke [FRAMES] | --headless [TICKS]] [--help]
-    |
-    |Assets default to ./target/assets, ./Scala/target/assets, or an assets
-    |directory beside the executable. WHALEY_ASSET_ROOT also sets the directory.
-    |Interactive launch opens the gallery. --level starts that practice level.
-    |Click a painting to play; hold for one second to preview; click to dismiss.
-    |M/Escape returns to the gallery. Escape from the gallery exits.
-    |--smoke runs 120 rendered fixed-step frames by default and exits; use Xvfb
-    |on a Linux CI host. OpenGL/shader/asset errors fail the process.
-    |--headless runs 600 deterministic core ticks by default, checks reproducibility,
-    |and exits without loading assets or opening an SDL/OpenGL window.
-    |""".stripMargin
+private final class DesktopGame(host: GameHost, surface: S2DSurface, painter: Painter, view: Option[StateView]):
+  private var mouse: Mouse = Mouse.Up
+  private var title = GameInfo.name
 
-  def parse(args: Array[String]): Options = {
-    var result = Options()
-    var index = 0
-    def value(): String = {
-      index += 1
-      if (index >= args.length) throw new IllegalArgumentException(s"Missing value after ${args(index - 1)}")
-      args(index)
-    }
-    def positive(raw: String, name: String): Int = raw.toIntOption.filter(_ > 0).getOrElse(
-      throw new IllegalArgumentException(s"$name requires a positive integer, got '$raw'"))
-    while (index < args.length) {
-      args(index) match {
-        case "--assets" => result = result.copy(assets = Some(new File(value())))
-        case "--level" => result = result.copy(level = positive(value(), "--level"), levelSpecified = true)
-        case "--width" => result = result.copy(width = positive(value(), "--width"))
-        case "--height" => result = result.copy(height = positive(value(), "--height"))
-        case "--smoke" =>
-          val frames = if (index + 1 < args.length && !args(index + 1).startsWith("--")) positive(value(), "--smoke") else 120
-          result = result.copy(smokeFrames = Some(frames))
-        case "--headless" =>
-          val ticks = if (index + 1 < args.length && !args(index + 1).startsWith("--")) positive(value(), "--headless") else 600
-          result = result.copy(headlessTicks = Some(ticks))
-        case other => throw new IllegalArgumentException(s"Unknown argument '$other'.\n$usage")
-      }
-      index += 1
-    }
-    require(result.width >= 320 && result.height >= 480, "The initial window must be at least 320 x 480")
-    require(result.smokeFrames.isEmpty || result.headlessTicks.isEmpty, "Choose --smoke or --headless, not both")
-    result
-  }
-}
+  def play(): Unit =
+    var isOver = false
+    while !isOver && Window.isOpen() do
+      Drawing.beginFrame()
+      watchWindow()
+      isOver = readKeys()
+      readMouse()
+      host.advance(Timing.delta)
+      draw()
+      drawStar()
+      Drawing.endFrame()
+      tellStates()
+    // The game is saved.
+    host.setHidden(true)
+
+  def demonstrate(frames: Int): Unit =
+    for frame <- 0 until frames do
+      if !Window.isOpen() then throw IllegalStateException(s"The window closed after $frame frames")
+      Drawing.beginFrame()
+      Demonstration.beforeFrame(host, frame)
+      host.advance(1.0 / 60.0)
+      draw()
+      Drawing.endFrame()
+      tellStates()
+      DesktopGame.checkGraphics(s"drawing frame $frame")
+    println(s"SMOKE OK ${Demonstration.report(host)}")
+
+  /** --states */
+  private def tellStates(): Unit = view.foreach(view => view.news().foreach(step => println(step)))
+
+  // ---- drawing ----
+
+  private def window: Size = Size(Window.width.toDouble, Window.height.toDouble)
+  private def viewport: Viewport = Viewport(window, host.game.director.winSize)
+
+  private def draw(): Unit =
+    if host.isDue then surface.paint(host.draws(), painter)
+    Drawing.clear(Paint(0, 0, 0))
+    surface.show(viewport)
+    if title != host.title then
+      title = host.title
+      Window.setTitle(title)
+
+  private def drawStar(): Unit =
+    val bounds = InvincibilityToggle.bounds(window)
+    val button = Rectangle(bounds.x.toFloat, bounds.y.toFloat, bounds.width.toFloat, bounds.height.toFloat)
+    val isOn = host.isInvincible
+    val color = if isOn then Paint(255, 210, 74) else Paint(255, 255, 255)
+    Basics.rectangleRounded(button, 0.36f, 6, if isOn then Paint(43, 36, 10, 230) else Paint(0, 0, 0, 204))
+    Basics.rectangleRoundedOutline(button, 0.36f, 6, if isOn then color else Paint(102, 102, 102))
+    val center = Vector2((bounds.x + bounds.width / 2.0).toFloat, (bounds.y + bounds.height / 2.0).toFloat)
+    val inset = (InvincibilityToggle.Side - InvincibilityToggle.IconSide) / 2.0
+    val corners = InvincibilityToggle.Star.map(point => Vector2((bounds.x + inset + point.x).toFloat, (bounds.y + inset + point.y).toFloat))
+    for (start, end) <- corners.zip(corners.drop(1) :+ corners.head) do
+      if isOn then Basics.triangle(center, start, end, color)
+      Basics.lineThick(start, end, 1.8f, color)
+    BasicRenderer.flush()
+
+  // ---- the window, the keys and the mouse ----
+
+  private def watchWindow(): Unit =
+    val isAway = Window.isMinimized || Window.isHidden
+    host.setHidden(isAway)
+    if !isAway then
+      // It may have gone and come back between two frames.
+      if Window.didLoseFocus then host.setActive(false)
+      host.setActive(Window.isFocused)
+    if Window.didLoseFocus || !Window.isFocused then letGo()
+
+  /** Whether the program is to end. */
+  private def readKeys(): Boolean =
+    val hasModifier = Vector(Key.LeftControl, Key.RightControl, Key.LeftAlt, Key.RightAlt).exists(key => Input.isKeyDown(key))
+    val isEnd = !hasModifier && !host.isInLevel && Input.isKeyPressed(Key.Escape)
+    if !hasModifier then for (key, command) <- DesktopGame.Keys if Input.isKeyPressed(key) do host.obey(command)
+    isEnd
+
+  private def letGo(): Unit =
+    mouse = Mouse.Up
+    SDL_CaptureMouse(SDL_FALSE)
+
+  private def readMouse(): Unit =
+    val at = Point(Input.getMouseX().toDouble, Input.getMouseY().toDouble)
+    val inGame = viewport.toGame(at)
+    mouse match
+      case Mouse.Up if Input.isMouseButtonPressed(MouseButton.Left) =>
+        if InvincibilityToggle.isAt(at, window) then host.toggleInvincibility()
+        else if viewport.isInside(inGame) then
+          mouse = Mouse.Down(at)
+          SDL_CaptureMouse(SDL_TRUE)
+          host.pointerDown(inGame)
+      case Mouse.Down(before) if before != at =>
+        mouse = Mouse.Down(at)
+        host.pointerMoved(inGame)
+      case _ => ()
+    if mouse != Mouse.Up && !Input.isMouseButtonDown(MouseButton.Left) then
+      letGo()
+      host.pointerUp()

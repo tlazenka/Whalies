@@ -1,0 +1,4 @@
+# raylib, vendored unchanged (IMPLEMENTATION.MD): stored and checked out byte for byte, as its record and the
+# pinned digest expect (two of its files end their lines with CRLF), with no whitespace checks, and left out of the
+# repository's language statistics.
+vendor/raylib/** -text -whitespace linguist-vendored

@@ -1,0 +1,492 @@
+//
+//  Created by Francis Lazenka on 8/18/10.
+//
+
+#import "MainMenu.h"
+
+@implementation MainMenu
+
+@synthesize label1 = _label1;
+@synthesize levelImages = _levelImages;
+@synthesize levelImageKeys = _levelImageKeys;
+@synthesize bubble = _bubble;
+@synthesize extraBounceBubble = _extraBounceBubble;
+@synthesize zoomedLevelImage = _zoomedLevelImage;
+@synthesize zoomTouch = _zoomTouch;
+
+@synthesize wonGame = _wonGame;
+@synthesize zoomLevelImage = _zoomLevelImage;
+@synthesize credits = _credits;
+
+@synthesize currentTouchedLevelIndex = _currentTouchedLevelIndex;
+
+@synthesize zoomIsScheduled = _zoomIsScheduled;
+@synthesize knockSound = _knockSound;
+
+const long CharacterTransparency = 100;
+
+//http://pocketworx.com/?p=147
+- (void)createExplosionX:(double)x y:(double)y {
+	CCParticleSystem *emitter = [ParticleDust node];
+	emitter.position = ccp(x, y);
+	[self addChild:emitter z:10];
+	emitter.autoRemoveOnFinish = YES;
+}
+
+- (void)scheduleZoom {
+	if (!(self.zoomIsScheduled)) {
+		[self schedule:@selector(zoomLevelImage:) interval:1.0f];
+		self.zoomIsScheduled = YES;
+	}
+}
+
+- (void)unscheduleZoom {
+	//if (self.zoomIsScheduled) {
+		[self unschedule:@selector(zoomLevelImage:)];
+		self.zoomIsScheduled = NO;
+	//}
+}
+
+- (void)clearHighlightOverlays {
+	for (OFString *theKey in self.levelImageKeys) {
+		CCNode *layer = [[self.levelImages objectForKey:theKey] getChildByTag:HighlightOverlayTag];
+		if ([layer isKindOfClass:[CCLayerColor class]]) {
+			layer.visible = NO;
+		}
+	}
+}
+
+-(long)validLevelImageForTouch:(CCPoint)touchLocation {
+	for (OFString *theKey in self.levelImageKeys) {
+		long levelNum = [theKey intValue];
+		if ((levelNum <= [GameState gameState].levelsAchieved)
+			&& (CCRectContainsPoint([Helpers spriteRectangle:(CCNode *)[self.levelImages objectForKey:theKey]], touchLocation))) {
+			return levelNum;
+		}
+	}
+	return -1;
+}
+
+- (void)zoomLevelImage:(ccTime)dt {
+	[self unscheduleZoom];
+	self.zoomLevelImage = NO;
+
+	if (self.zoomTouch) {
+		CCSize size = [[CCDirector sharedDirector] winSize];
+		CCPoint touchLocation = self.zoomTouch.locationInView;
+		touchLocation = [[CCDirector sharedDirector] convertToGL:touchLocation];
+		touchLocation = [self convertToNodeSpace:touchLocation];
+
+		long levelIndex = [self validLevelImageForTouch:touchLocation];
+
+		if ((levelIndex != -1) && (levelIndex == self.currentTouchedLevelIndex)) {
+
+			OFConstantString *foregroundFileName = nil;
+			if ([Helpers isiPhone5]) {
+				foregroundFileName = @"level%ld-568h.png";
+			}
+			else {
+				foregroundFileName = @"level%ld.png";
+			}
+
+			self.zoomedLevelImage = [CCSprite spriteWithFile:[OFString stringWithFormat:foregroundFileName, levelIndex]];
+			self.zoomLevelImage = YES;
+			/*
+			self.zoomedLevelImage.scaleX = (320 / self.zoomedLevelImage.contentSize.width);
+			self.zoomedLevelImage.scaleY = (480 / self.zoomedLevelImage.contentSize.height);
+			 */
+			self.zoomedLevelImage.position = ccp(size.width / 2, size.height / 2);
+			[self.zoomedLevelImage runAction:[CCFadeIn actionWithDuration:0.1f]];
+			self.zoomedLevelImage.opacity = 0;
+			[self addChild:self.zoomedLevelImage];
+			self.currentTouchedLevelIndex = -1;
+		}
+	}
+}
+
+- (void)registerWithTouchDispatcher {
+	[[[CCDirector sharedDirector] touchDispatcher] addTargetedDelegate:self priority:0 swallowsTouches:YES];
+}
+
+- (void)setCurrentOverlay {
+	CCNode *layer = [[self.levelImages
+                      objectForKey:
+                      [OFString stringWithFormat:@"%ld", self.currentTouchedLevelIndex]] getChildByTag:HighlightOverlayTag];
+	if ([layer isKindOfClass:[CCLayerColor class]]) {
+		layer.visible = YES;
+	}
+}
+
+- (BOOL)ccTouchBegan:(CCTouch *)touch {
+	[self unscheduleZoom];
+	if (!(_zoomLevelImage)) {
+		CCPoint touchLocation = touch.locationInView;
+		touchLocation = [[CCDirector sharedDirector] convertToGL:touchLocation];
+		touchLocation = [self convertToNodeSpace:touchLocation];
+
+		CCRect touchRect = CCRectMake(touchLocation.x,
+									  touchLocation.y,
+									  1,
+									  1);
+
+		self.zoomTouch = nil;
+
+		self.currentTouchedLevelIndex = [self validLevelImageForTouch:touchLocation];
+		if (self.currentTouchedLevelIndex != -1) {
+			[self setCurrentOverlay];
+			[self scheduleZoom];
+			self.zoomTouch = touch;
+		}
+
+		if (self.currentTouchedLevelIndex == -1) {
+
+			BOOL poppedBubble = NO;
+
+			if ((self.extraBounceBubble.visible)
+				&& ([Helpers rectIntersectsCircle:touchRect
+									forCircle:[Helpers spriteRectangle:self.extraBounceBubble]
+							 withRadiusOffset:20
+						  withRectWidthOffset:0
+						 withRectHeightOffset:0])) {
+				//[self removeChild:self.extraBounceBubble cleanup:NO];
+				self.extraBounceBubble.visible = NO;
+				[GameState gameState].hasExtraBounce = NO;
+				[GameState saveGameStateToFile];
+				poppedBubble = YES;
+			}
+
+			if (!(poppedBubble)) {
+
+				//if (!(self.knockSound.isPlaying)) {
+					[self.knockSound play];
+				//}
+
+				/*if (touchLocation.y < self.label1.position.y)*/ {
+					for (OFString *theKey in self.levelImageKeys) {
+						CCNode *levelImage = (CCNode *)[self.levelImages objectForKey:theKey];
+						double angle = 0;
+						if (levelImage.rotation != 0) {
+							angle = -(levelImage.rotation);
+						}
+						else {
+							angle = [Helpers getRandomLevelImageAngle];
+						}
+
+						((Level *)[[GameState gameState].levels objectAtIndex:levelImage.tag]).levelImageRotation =
+						(levelImage.rotation + angle);
+
+						[levelImage runAction:[CCRotateBy actionWithDuration:0.1f angle:angle]];
+					}
+				}
+
+				for(long i = 0; i < (long)[self.label1.children count]; i++) {
+					CCSprite *child = (CCSprite *)[self.label1 getChildByTag:i];
+
+					CCPoint childPosition = ccp(child.position.x - (child.contentSize.width / 2),
+												child.position.y - (child.contentSize.height / 2));
+
+					CCPoint labelPosition = ccp(self.label1.position.x,
+												self.label1.position.y);
+
+					childPosition = ccp(childPosition.x + labelPosition.x,
+										childPosition.y + labelPosition.y);
+
+					CCRect childRect = CCRectMake(childPosition.x,
+												  childPosition.y,
+												  child.contentSize.width,
+												  child.contentSize.height);
+
+					if ((CCRectIntersectsRect(touchRect, childRect))
+						&& (child.opacity == 255)) {
+						[[GameState gameState].transparentGameTitleCharacters replaceObjectAtIndex:child.tag withObject:[OFNumber numberWithInt:1]];
+						//child.opacity = 0;
+						[child runAction:[CCFadeTo actionWithDuration:0.1f opacity:CharacterTransparency]];
+						[self createExplosionX:touchLocation.x
+											 y:touchLocation.y];
+					}
+				}
+
+				BOOL allAtZero = YES;
+				for (OFString *theKey in self.levelImageKeys) {
+					CCNode *levelImage = (CCNode *)[self.levelImages objectForKey:theKey];
+					if (ABS(((Level *)[[GameState gameState].levels objectAtIndex:levelImage.tag]).levelImageRotation) > 0.5f) {
+						allAtZero = NO;
+						break;
+					}
+				}
+
+				if ((allAtZero)
+					&& (!(_wonGame))) {
+					[GameState gameState].hasExtraBounce = YES;
+					self.extraBounceBubble.visible = YES;
+				}
+				/*
+				if ((CCRectIntersectsRect(touchRect, self.credits.boundingBox))
+					&& (self.credits.opacity == 255)) {
+					[GameState gameState].transparentCredits = YES;
+					[self.credits runAction:[CCFadeTo actionWithDuration:0.1f opacity:CharacterTransparency]];
+					[self createExplosionX:touchLocation.x
+                                         y:touchLocation.y];
+				}
+                 */
+			}
+		}
+		[GameState saveGameStateToFile];
+	}
+	else {
+		_zoomLevelImage = NO;
+		[self.zoomedLevelImage runAction:[CCFadeOut actionWithDuration:0.1f]];
+		[self clearHighlightOverlays];
+		return NO;
+	}
+
+	return YES;
+}
+
+- (void)ccTouchEnded:(CCTouch *)touch {
+	[self unscheduleZoom];
+	if (!(_zoomLevelImage)) {
+
+		CCPoint touchLocation = touch.locationInView;
+		touchLocation = [[CCDirector sharedDirector] convertToGL:touchLocation];
+		touchLocation = [self convertToNodeSpace:touchLocation];
+
+		BOOL startingLevel = NO;
+
+		long levelNum = [self validLevelImageForTouch:touchLocation];
+		if ((levelNum != -1) && (self.currentTouchedLevelIndex == levelNum)) {
+			Level *level = [[GameState gameState].levels objectAtIndex:(levelNum - 1)];
+
+			long gameMode = NormalBubble;
+
+			startingLevel = YES;
+
+			if ([GameState gameState].hasExtraBounce) {
+				gameMode = ExtraBounce;
+			}
+			else if (_wonGame) {
+				gameMode = InfiniteBubble;
+			}
+
+			[[CCDirector sharedDirector] replaceScene:[CCTransitionTurnOffTiles
+                                                       transitionWithDuration:0.5f
+                                                       scene:[Whaley scene:level withGameMode:gameMode]]];
+		}
+
+		self.currentTouchedLevelIndex = -1;
+
+		if (!(startingLevel)) {
+			[self clearHighlightOverlays];
+		}
+	}
+}
+
+- (void)ccTouchMoved:(CCTouch *)touch {
+	if ((!(self.zoomLevelImage)) && (self.currentTouchedLevelIndex != -1)) {
+		CCPoint touchLocation = touch.locationInView;
+		touchLocation = [[CCDirector sharedDirector] convertToGL:touchLocation];
+		touchLocation = [self convertToNodeSpace:touchLocation];
+
+		if (self.currentTouchedLevelIndex != [self validLevelImageForTouch:touchLocation]) {
+			[self unscheduleZoom];
+			self.zoomTouch = nil;
+			[self clearHighlightOverlays];
+		}
+		else {
+			[self setCurrentOverlay];
+			self.zoomTouch = touch;
+			[self scheduleZoom];
+		}
+	}
+}
+
+//http://www.cocos2d-iphone.org/forum/topic/5088
+- (void)setOpacity:(GLubyte)opacity {
+	for (CCNode *node in [self children]) {
+		if([node conformsToProtocol:@protocol(CCRGBAProtocol)]) {
+			[(id<CCRGBAProtocol>)node setOpacity:opacity];
+		}
+	}
+}
+
+- (void)runFadeIn:(ccTime)duration {
+	for (CCNode *node in [self children]) {
+		[node runAction:[CCFadeIn actionWithDuration:duration]];
+	}
+}
+
++ (id)initWithLevelsAchieved {
+	return [MainMenu initWithLevelsAchieved:NO];
+}
+
++ (id)initWithLevelsAchieved:(BOOL)firstLaunch {
+	MainMenu *result = [MainMenu node];
+
+	result.knockSound = [[SimpleAudioEngine sharedEngine] soundSourceForFile:@"knock.mp3"];
+	result.knockSound.gain = 0.5f;
+
+	result.zoomIsScheduled = NO;
+
+	result.currentTouchedLevelIndex = -1;
+
+	result.zoomLevelImage = NO;
+
+	result.wonGame = [GameState gameState].levelsAchieved > NumLevels;
+
+	[[SimpleAudioEngine sharedEngine] resumeBackgroundMusic];
+
+	result.touchEnabled = YES;
+
+	OFConstantString *backgroundFileName = nil;
+	if ([Helpers isiPhone5]) {
+		backgroundFileName = @"Default-568h@2x.png";
+	}
+	else {
+		backgroundFileName = @"Default.png";
+	}
+
+	CCSprite *back = [CCSprite spriteWithFile:backgroundFileName];
+	back.anchorPoint = ccp(0, 0);
+	back.position = ccp(0, 0);
+	[result addChild:back];
+
+	double yPadding = 20;
+	CCSize size = [[CCDirector sharedDirector] winSize];
+
+	if (result.wonGame) {
+		result.label1 = [CCLabelBMFont labelWithString:GameName2 fntFile:@"title_font2.fnt"];
+	}
+	else {
+		result.label1 = [CCLabelBMFont labelWithString:GameName1 fntFile:@"title_font.fnt"];
+	}
+
+	//hard coded because of ligatures
+	result.label1.anchorPoint = ccp(0, 0);
+	result.label1.position = ccp(24, (size.height - result.label1.contentSize.height) - yPadding);
+
+	result.label1.opacity = 0;
+	[result addChild:result.label1];
+
+	OFMutableArray *transparentCharacters = [GameState gameState].transparentGameTitleCharacters;
+
+	for (long i = 0; i < (long)[[result.label1 children] count]; i++) {
+		CCSprite *child = (CCSprite *)[result.label1 getChildByTag:i];
+		if ([[transparentCharacters objectAtIndex:child.tag]isKindOfClass:[OFNull class]]) {
+			[child runAction:[CCFadeIn actionWithDuration:0.1f]];
+		}
+		else {
+			[child runAction:[CCFadeTo actionWithDuration:0.1f opacity:CharacterTransparency]];
+		}
+	}
+	/*
+	result.credits = [CCSprite spriteWithFile:@"credits.png"];
+	result.credits.anchorPoint = ccp(0, 0);
+	result.credits.position = ccp(0, 35);
+	result.credits.opacity = 0;
+	[result addChild:result.credits];
+	long transparency = ([GameState gameState].transparentCredits) ? (CharacterTransparency) : (255);
+	double duration = (firstLaunch) ? (0.5f) : (0);
+	[result.credits runAction:[CCSequence actions:
+                               [CCDelayTime actionWithDuration:duration],
+                               [CCFadeTo actionWithDuration:0.1f
+													opacity:transparency],
+                               nil]];
+	*/
+	result.levelImages = [OFMutableDictionary dictionary];
+	result.levelImageKeys = [OFMutableArray array];
+
+	double iconScale = 0.2f;
+	double yOffset = result.label1.position.y;
+	double xOffset = 0;
+
+	yPadding = 15;
+	double xPadding = 20;
+	double contentXdiv = 320 / 1.6;
+	double contentYdiv = 480 / 1.6;
+
+	for(long i = 1; i <= NumLevels; ++i) {
+		CCNode *levelImage = [CCNode node];
+
+		CCSprite *frame = [CCSprite spriteWithFile:[OFString stringWithFormat:@"frame.png"]];
+		frame.anchorPoint = ccp(0, 0);
+		frame.position = ccp(0, 0);
+		levelImage.contentSize = frame.contentSize;
+		levelImage.rotation = ((Level *)[[GameState gameState].levels objectAtIndex:(i - 1)]).levelImageRotation;
+		levelImage.tag = i - 1;
+
+		if (i <= [GameState gameState].levelsAchieved) {
+			CCSprite *levelIcon = [CCSprite spriteWithFile:[OFString stringWithFormat:@"level%ld.png", i]];
+			levelIcon.scaleX = (contentXdiv / levelIcon.contentSize.width);
+			levelIcon.scaleY = (contentYdiv / levelIcon.contentSize.height);
+			levelIcon.position = ccp((frame.contentSize.width / 2) * frame.scaleX,
+									 (frame.contentSize.height / 2)  * frame.scaleY);
+
+			[levelImage addChild:levelIcon];
+		}
+		[levelImage addChild:frame];
+		levelImage.scaleX = levelImage.scaleY = iconScale;
+
+		if ((i == 1) || (i == 4)) {
+			yOffset -= ((levelImage.contentSize.height * levelImage.scaleY) + yPadding);
+			xOffset = ((size.width - (((levelImage.contentSize.width * levelImage.scaleX) + xPadding) * 3)) / 2) + (xPadding / 2);
+		}
+
+		levelImage.position = ccp(xOffset, yOffset);
+
+		xOffset += ((levelImage.contentSize.width * levelImage.scaleX) + xPadding);
+
+		OFString *key = [OFString stringWithFormat:@"%ld", i];
+		[result.levelImages setObject:levelImage forKey:key];
+		[result.levelImageKeys addObject:key];
+		[result addChild:levelImage];
+
+		CCLayerColor *layer = [CCLayerColor layerWithColor:ccc4(0, 0, 0, 100) width:levelImage.contentSize.width height:levelImage.contentSize.height];
+		layer.tag = HighlightOverlayTag;
+		layer.visible = NO;
+		[levelImage addChild:layer];
+	}
+
+	if (result.wonGame) {
+		result.bubble = [CCSprite spriteWithFile:@"bubble01.png"];
+		result.bubble.anchorPoint = ccp(0.5, 0.5);
+		result.bubble.scaleX = 0.0625;
+		result.bubble.scaleY = 0.0625;
+		//result.bubble.opacity = 200;
+		result.bubble.position = ccp(result.label1.position.x + result.label1.contentSize.width + 14,
+									 result.label1.position.y + 52);
+		[result addChild:result.bubble];
+	}
+	result.extraBounceBubble = [CCSprite spriteWithFile:@"bubble01.png"];
+	result.extraBounceBubble.color = Magenta;
+	result.extraBounceBubble.anchorPoint = ccp(0.5, 0.5);
+	result.extraBounceBubble.scaleX = 0.125;
+	result.extraBounceBubble.scaleY = 0.125;
+	result.extraBounceBubble.opacity = 150;
+	result.extraBounceBubble.visible = NO;
+	result.extraBounceBubble.position = ccp(result.contentSize.width / 2 - 19,
+											result.label1.position.y + 65);
+	[result addChild:result.extraBounceBubble];
+
+	if ([GameState gameState].hasExtraBounce) {
+		result.extraBounceBubble.visible = YES;
+	}
+
+	return result;
+}
+
+- (void)dealloc {
+	self.label1 = nil;
+	self.credits = nil;
+	[self.knockSound stop];
+	self.knockSound = nil;
+	[self.levelImages removeAllObjects];
+	self.levelImages = nil;
+	self.levelImageKeys = nil;
+	self.bubble = nil;
+	self.extraBounceBubble = nil;
+	self.zoomedLevelImage = nil;
+	self.zoomTouch = nil;
+	[super dealloc];
+}
+
+@end

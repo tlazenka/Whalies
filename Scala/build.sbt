@@ -10,8 +10,13 @@ ThisBuild / publish / skip := true
 lazy val portBase = file(".").getCanonicalFile
 lazy val python = sys.env.getOrElse("PYTHON", if (sys.props("os.name").startsWith("Windows")) "python" else "python3")
 lazy val pythonCLI = (portBase.getParentFile / "python" / "whaley.py").getAbsolutePath
-lazy val generateGameData = taskKey[Seq[File]]("Generate shared level/atlas data from the existing Whaley resources")
-lazy val stageAssets = taskKey[File]("Stage the existing Whaley art without committing duplicate assets")
+// Recorded games of the original: those that all versions are held to, and a few more. Both directories have traces and pictures.txt.
+lazy val recordings = Seq(portBase.getParentFile / "Recordings", portBase / "shared" / "src" / "test" / "recordings")
+// The desktop game: the language, and what shows it
+lazy val nativeName = "gray-whale-scala-s2d" + (if (sys.props("os.name").startsWith("Windows")) ".exe" else "")
+lazy val generateGameData = taskKey[Seq[File]]("Generate the shared levels, frames and letters from Assets")
+lazy val stageAssets = taskKey[File]("Stage the images and sounds of Assets without committing them twice")
+lazy val unpackRecordings = taskKey[File]("Unpack the recorded games for the tests")
 lazy val stage = taskKey[File]("Build a self-contained web directory")
 lazy val stageNative = taskKey[File]("Link the native app and stage assets/licenses beside it")
 lazy val runNative = inputKey[Unit]("Build, stage, and launch the native game")
@@ -38,7 +43,7 @@ lazy val root: Project = project.in(file("."))
     generateGameData := {
       val output = portBase / "target" / "generated"
       val exit = Process(Seq(python, pythonCLI, "assets", "--source-output", output.getAbsolutePath), portBase).!
-      if (exit != 0) sys.error("Whaley TMX/atlas generation failed")
+      if (exit != 0) sys.error("Reading Assets failed")
       (output ** "*.scala").get
     },
     stageAssets := {
@@ -47,28 +52,52 @@ lazy val root: Project = project.in(file("."))
       if (exit != 0) sys.error("Whaley asset staging failed")
       output
     },
+    unpackRecordings := {
+      val output = portBase / "target" / "traces"
+      IO.createDirectory(output)
+      recordings.flatMap(directory => (directory / "traces" * "*.trace.gz").get).foreach { packed =>
+        val unpacked = output / packed.getName.stripSuffix(".gz")
+        if (!unpacked.isFile || unpacked.lastModified < packed.lastModified) IO.gunzip(packed, unpacked)
+      }
+      output
+    },
     Compile / sources := Nil
   )
 
-lazy val coreSettings = Seq(
+// The JVM plays all 50 recorded games, which takes half a minute. Scala.js and Scala Native play twelve of them, or all
+// if WHALEY_ALL_TRACES is set.
+def coreSettings(platformTests: String, playsAll: Boolean) = Seq(
   Compile / unmanagedSourceDirectories := Seq(portBase / "shared" / "src" / "main" / "scala"),
-  Test / unmanagedSourceDirectories := Seq(portBase / "shared" / "src" / "test" / "scala"),
+  Test / unmanagedSourceDirectories := Seq("scala", platformTests).map(portBase / "shared" / "src" / "test" / _),
   Compile / sourceGenerators += Def.task { (LocalRootProject / generateGameData).value }.taskValue,
+  Test / sourceGenerators += Def.task {
+    val file = (Test / sourceManaged).value / "TestSettings.scala"
+    def quoted(path: File): String = "\"" + path.getAbsolutePath.replace('\\', '/') + "\""
+    IO.write(file, Seq("// Made by build.sbt.", "package whaley.core", "", "object TestSettings:",
+      "  val traces: String = " + quoted((LocalRootProject / unpackRecordings).value),
+      "  val pictures: Vector[String] = Vector(" + recordings.map(directory => quoted(directory / "pictures.txt")).mkString(", ") + ")",
+      "  val playsAll: Boolean = " + (playsAll || sys.env.contains("WHALEY_ALL_TRACES")), "").mkString("\n"))
+    Seq(file)
+  }.taskValue,
   libraryDependencies += "org.scalameta" %%% "munit" % "1.2.1" % Test
 )
 
 lazy val coreJVM = project.in(file("core/jvm"))
-  .settings(coreSettings)
+  .settings(coreSettings("scala-jvm-native", playsAll = true))
   .settings(name := "whaley-core-jvm")
 
 lazy val coreJS = project.in(file("core/js"))
   .enablePlugins(ScalaJSPlugin)
-  .settings(coreSettings)
-  .settings(name := "whaley-core-js")
+  .settings(coreSettings("scala-js", playsAll = false))
+  .settings(
+    name := "whaley-core-js",
+    // The tests read the recordings with Node's own module.
+    Test / scalaJSLinkerConfig ~= (_.withModuleKind(ModuleKind.CommonJSModule))
+  )
 
 lazy val coreNative = project.in(file("core/native"))
   .enablePlugins(ScalaNativePlugin)
-  .settings(coreSettings)
+  .settings(coreSettings("scala-jvm-native", playsAll = false))
   .settings(name := "whaley-core-native")
 
 // All S2D sources are retained. Upstream miniaudio bindings assume opaque struct
@@ -93,10 +122,11 @@ lazy val nativeApp = project.in(file("native"))
     nativeConfig ~= { config =>
       val windows = sys.props("os.name").startsWith("Windows")
       val macos = sys.props("os.name").startsWith("Mac")
-      // nativeConfig is a task: prepare headers before native compilation, not at build load.
-      // One directory per line preserves paths containing spaces.
-      val includes = Process(Seq(python, pythonCLI, "native-deps", "--print-includes"), portBase).!!
-        .linesIterator.filter(_.nonEmpty).map("-I" + _).toVector
+      // Where the headers of SDL2, SDL2_mixer and GLEW are, if the compiler doesn't look there by itself. S2D and the
+      // stb headers that it needs are in vendor/S2D.
+      val includes = sys.env.getOrElse("WHALEY_NATIVE_INCLUDE", "").split(java.io.File.pathSeparator).toSeq
+        .filter(_.nonEmpty).map(entry => file(entry))
+        .map(directory => "-I" + (if (directory.isAbsolute) directory else portBase / directory.getPath).getPath)
       val libraryPath = sys.env.get("WHALEY_NATIVE_LIB").toSeq.map("-L" + _)
       // Use the installed SDL2 and mixer metadata on macOS. Homebrew keg
       // prefixes also cover libraries that are not symlinked into its root.
@@ -122,14 +152,14 @@ lazy val nativeApp = project.in(file("native"))
       val output = portBase / "target" / "native"
       IO.delete(output)
       IO.createDirectory(output)
-      val executable = output / (if (sys.props("os.name").startsWith("Windows")) "whaley.exe" else "whaley")
+      val executable = output / nativeName
       IO.copyFile(binary, executable)
       executable.setExecutable(true)
       IO.copyDirectory(assets, output / "assets")
       IO.copyFile(portBase.getParentFile / "LICENSE", output / "licenses" / "WhaleKart.txt")
       IO.copyFile(portBase / "vendor" / "S2D" / "LICENSE", output / "licenses" / "S2D.txt")
-      val stbLicense = portBase / "target" / "stb" / "LICENSE"
-      if (stbLicense.isFile) IO.copyFile(stbLicense, output / "licenses" / "stb.txt")
+      IO.copyFile(portBase / "vendor" / "S2D" / "src" / "main" / "resources" / "scala-native" / "stb" / "LICENSE",
+        output / "licenses" / "stb.txt")
       sys.env.get("WHALEY_NATIVE_BIN").foreach { dir =>
         (file(dir) * "*.dll").get.foreach(dll => IO.copyFile(dll, output / dll.getName))
       }
@@ -145,9 +175,8 @@ lazy val nativeApp = project.in(file("native"))
     runNative := {
       val arguments = spaceDelimited("<argument>").parsed
       val directory = stageNative.value
-      val executable = directory / (if (sys.props("os.name").startsWith("Windows")) "whaley.exe" else "whaley")
-      val exit = Process(Seq(executable.getAbsolutePath) ++ arguments, portBase).!
-      if (exit != 0) sys.error("Whaley exited with status " + exit)
+      val exit = Process(Seq((directory / nativeName).getAbsolutePath) ++ arguments, portBase).!
+      if (exit != 0) sys.error(nativeName + " exited with status " + exit)
     }
   )
 

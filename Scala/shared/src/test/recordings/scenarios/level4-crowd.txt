@@ -1,0 +1,1021 @@
+# More bubbles than the game allows (500), and most of them between two refreshes of the display, so that they are still coming up
+# when they have to make room. The oldest of all is in a hand: a finger has got hold of it, and then the system took the finger
+# away (cancel), of which a level is not told.
+level 4 1
+wait 300
+down 35 480
+wait 10
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+down 100 500
+cancel
+wait 40
+tap 100 500 3
+wait 30

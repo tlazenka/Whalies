@@ -1,0 +1,9 @@
+# A bubble that a finger carries into the middle of the whale: it is gone, with the finger still on it.
+level 5 0
+wait 39
+down 81 325
+wait 6
+move 99 320
+wait 5
+up
+wait 30

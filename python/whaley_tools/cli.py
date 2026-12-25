@@ -27,18 +27,16 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--root", type=Path, help="Use another WhaleKart checkout")
     commands = parser.add_subparsers(dest="command", required=True)
 
-    assets = commands.add_parser("assets", help="Generate Scala data and stage original assets")
+    assets = commands.add_parser("assets", help="Generate the Scala game data and stage its images and sounds")
     assets.add_argument("--source-output", type=Path, help="Generated Scala source directory")
     assets.add_argument("--asset-output", type=Path, help="Staged image/audio directory")
     assets.set_defaults(module="whaley_tools.assets", command_parser=assets)
 
     web = commands.add_parser("web", help="Package or publish the Canvas game")
     web_commands = web.add_subparsers(dest="web_command", required=True)
-    package = web_commands.add_parser("package", help="Build and package Pages or offline WebKit")
-    package.add_argument("--target", choices=("pages", "webkit"), default="pages",
-                         help="Select default destination and Pages metadata (default: pages)")
+    package = web_commands.add_parser("package", help="Build and package the page for GitHub Pages")
     package.add_argument("--output", type=Path,
-                         help="Override the destination; relative paths use the current directory")
+                         help="Folder for the page (default: Scala/target/pages); relative paths use the current directory")
     package.add_argument("--skip-build", action="store_true", help="Use an already staged Scala/target/web")
     package.set_defaults(module="whaley_tools.web")
     publish = web_commands.add_parser("publish", help="Publish a checked static bundle to gh-pages")
@@ -50,11 +48,6 @@ def build_parser() -> argparse.ArgumentParser:
                               epilog="Use -- before sbt options, for example: sbt -- -batch check")
     sbt.add_argument("arguments", nargs=argparse.REMAINDER, help="Arguments forwarded unchanged to sbt")
     sbt.set_defaults(module="whaley_tools.sbt")
-
-    native_deps = commands.add_parser("native-deps", help="Find or fetch pinned stb headers for Scala Native")
-    native_deps.add_argument("--offline", action="store_true", help="Never download missing headers")
-    native_deps.add_argument("--print-includes", action="store_true", help="Print one include directory per line")
-    native_deps.set_defaults(module="whaley_tools.native")
 
     stadium = commands.add_parser("stadium", help="Run deterministic references and generate fixtures")
     models = stadium.add_subparsers(dest="model_command", required=True)
@@ -87,14 +80,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     tests = commands.add_parser("test", help="Run Python regression tests")
     tests.add_argument("suite", nargs="?", default="all",
-                       choices=("all", "assets", "web", "publish", "stadium", "cli", "native"))
+                       choices=("all", "assets", "web", "publish", "stadium", "cli", "vendored"))
     tests.add_argument("-v", "--verbose", action="store_true")
     tests.set_defaults(module=None)
-
-    xcode = commands.add_parser("xcode", help="Helpers for native build scripts")
-    native = xcode.add_subparsers(dest="xcode_command", required=True)
-    simulator = native.add_parser("simulator", help="Read simctl JSON from stdin and print an available iPhone UDID")
-    simulator.set_defaults(module="whaley_tools.xcode")
     return parser
 
 
@@ -102,11 +90,11 @@ def run_tests(args, root: Path) -> int:
     patterns = {
         "all": ("test_*.py",),
         "assets": ("test_assets.py",),
-        "web": ("test_web.py", "test_webkit.py"),
+        "web": ("test_web.py",),
         "publish": ("test_publish.py",),
         "stadium": ("test_stadium.py",),
         "cli": ("test_cli.py",),
-        "native": ("test_native.py",),
+        "vendored": ("test_vendored.py",),
     }
     loader = unittest.TestLoader()
     suite = unittest.TestSuite()

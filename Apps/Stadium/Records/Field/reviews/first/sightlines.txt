@@ -1,4 +1,0 @@
-board: 300 rays, 0 blocked
-head: 1281 rays, 0 blocked
-lob: 2564 rays, 0 blocked
-torso: 1282 rays, 0 blocked

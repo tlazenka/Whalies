@@ -1,0 +1,5 @@
+# A jump that ends in a flame, on the way down.
+level 3 0
+wait 271
+tap 165 335 0
+wait 328

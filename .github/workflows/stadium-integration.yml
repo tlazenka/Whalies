@@ -21,7 +21,7 @@ jobs:
       - name: Install SQLite headers
         run: apt-get update && apt-get install -y libsqlite3-dev
       - name: Test Stadium rules, recorded Whaley outcomes, and shared Explorer
-        run: swift test --package-path Apps/Stadium
+        run: swift test --package-path Whale-Clooney
 
   apple:
     runs-on: xcode-27
@@ -30,12 +30,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install XcodeGen and CMake
         run: brew install xcodegen cmake
-      - name: Test shared code, archive Whaley and build whale-clooney for macOS
-        run: bash scripts/check-stadium-integration.sh
-      - name: Preserve compiler and test output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: stadium-integration-logs
-          path: .build/integration-logs
-          if-no-files-found: ignore
+      - name: Test the Stadium package, and archive Whaley2010 for iOS
+        run: make test-swift-stadium test-ios
+      - name: Test Ms Gray Whale-Clooney in C, and build her game for macOS
+        run: make test-clooney build/bin/whale-clooney

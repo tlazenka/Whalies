@@ -1,4 +1,4 @@
-name: Whaley Scala ports
+name: Gray Whale in Scala
 
 on:
   push:
@@ -6,8 +6,9 @@ on:
     paths:
       - 'Scala/**'
       - 'python/**'
-      - 'Sources/WhaleySpriteKit/Resources/**'
-      - 'Apps/Whaley2010/Resources/**'
+      - 'Assets/**'
+      - 'Recordings/**'
+      - 'C/tools/bake_assets.py'
       - 'Dockerfile.server'
       - 'docker-compose.yml'
       - 'scripts/verify-whaley-ssr.sh'
@@ -16,8 +17,9 @@ on:
     paths:
       - 'Scala/**'
       - 'python/**'
-      - 'Sources/WhaleySpriteKit/Resources/**'
-      - 'Apps/Whaley2010/Resources/**'
+      - 'Assets/**'
+      - 'Recordings/**'
+      - 'C/tools/bake_assets.py'
       - 'Dockerfile.server'
       - 'docker-compose.yml'
       - 'scripts/verify-whaley-ssr.sh'
@@ -51,7 +53,7 @@ jobs:
         with:
           node-version: '22'
       - name: Install native graphics and audio dependencies
-        run: sudo apt-get update && sudo apt-get install -y clang lld libsdl2-dev libsdl2-mixer-dev libglew-dev libstb-dev libgl1-mesa-dri xvfb xauth
+        run: sudo apt-get update && sudo apt-get install -y clang lld libsdl2-dev libsdl2-mixer-dev libglew-dev libgl1-mesa-dri xvfb xauth
       - name: Compile and test the shared core on all three runtimes
         run: ./sbtw coreJVM/test coreJS/test coreNative/test web/stage nativeApp/stageNative server/compile
       - name: Exercise original audio decoding and lifecycle
@@ -59,16 +61,16 @@ jobs:
           cc -std=c11 -Wall -Wextra -Werror tools/test_audio.c $(pkg-config --cflags --libs sdl2 SDL2_mixer) -o target/test-audio
           ./target/test-audio target/assets
       - name: Exercise the linked native simulation
-        run: ./target/native/whaley --headless 600
+        run: ./target/native/gray-whale-scala-s2d --headless 600
       - name: Render and exercise the native app
-        run: xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 SDL_AUDIODRIVER=dummy ./target/native/whaley --smoke 120
+        run: xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 SDL_AUDIODRIVER=dummy ./target/native/gray-whale-scala-s2d --smoke 120
       - uses: actions/upload-artifact@v4
         with:
-          name: whaley-web
+          name: gray-whale-scala-web
           path: Scala/target/web
       - uses: actions/upload-artifact@v4
         with:
-          name: whaley-linux-x64
+          name: gray-whale-scala-s2d-linux-x64
           path: Scala/target/native
 
   windows:
@@ -93,7 +95,7 @@ jobs:
       - uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
-      - name: Install SDL2, SDL_mixer, GLEW and stb with the pinned vcpkg baseline
+      - name: Install SDL2, SDL_mixer and GLEW with the pinned vcpkg baseline
         run: |
           & "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install --triplet x64-windows --x-manifest-root="$pwd" --x-install-root="$pwd/target/vcpkg"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -106,10 +108,10 @@ jobs:
       - name: Compile and test the shared core on all three runtimes
         run: .\sbtw.cmd coreJVM/test coreJS/test coreNative/test web/stage nativeApp/stageNative server/compile
       - name: Exercise the linked Windows executable without requiring a GPU
-        run: .\target\native\whaley.exe --headless 600
+        run: .\target\native\gray-whale-scala-s2d.exe --headless 600
       - uses: actions/upload-artifact@v4
         with:
-          name: whaley-windows-x64
+          name: gray-whale-scala-s2d-windows-x64
           path: Scala/target/native
 
   server-smoke:

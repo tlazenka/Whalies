@@ -1,0 +1,55 @@
+# A later launch of a game in progress: three levels reached, the extra
+# bounce given up, some letters of the title popped, pictures left crooked.
+save levelsAchieved=3 hasExtraBounce=0 title=1010010001
+save l1.rot=2 l2.rot=-1 l3.rot=3 l5.rot=-2
+save l1.s1.hs=870 l1.s1.bt=83.5 l1.s1.bb=95 l1.s1.bc=31 l2.s1.hs=455 l2.s1.bt=212.25 l2.s1.bb=160 l2.s1.bc=20
+wait 30
+# the third picture opens
+down 249 195
+wait 66
+up
+wait 10
+tap 5 300 2
+wait 10
+# a knock: crooked pictures straighten, straight ones tilt
+tap 160 540 2
+wait 12
+# r, a and y overlap here; a is faint already, the other two go
+tap 92 72 2
+wait 30
+# the fourth level has not been reached: its picture is wall
+tap 71 313 2
+wait 10
+# press the first picture, slide to the second, let go: no level starts
+down 71 195
+wait 5
+move 160 195
+wait 5
+up
+wait 10
+# press the second, slide off and back, let go: level 2, with plain bubbles
+down 160 195
+wait 5
+move 71 195
+wait 5
+move 160 200
+wait 3
+up
+wait 80
+tap 60 400 2
+wait 40
+tap 200 420 2
+wait 60
+tap 200 16 2
+wait 20
+tap 20 16 2
+wait 90
+# back at the menu: the picture of level 1, pressed and let go, starts it
+tap 160 540 2
+wait 12
+tap 71 195 3
+wait 80
+tap 200 16 2
+wait 20
+tap 20 16 2
+wait 90

@@ -1,0 +1,209 @@
+# Level 1, mode 1: played from the first frame to the goal and on into the next scene.
+# (found by tests/tools/autoplay.c; do not edit by hand)
+level 1 1
+tap 49 519 2
+wait 39
+tap 68 429 2
+wait 55
+tap 112 370 2
+wait 55
+tap 82 338 2
+wait 68
+tap 131 336 2
+wait 55
+tap 210 336 2
+wait 55
+tap 210 336 2
+wait 55
+tap 240 336 2
+wait 55
+tap 131 336 2
+wait 55
+tap 208 336 2
+wait 55
+tap 208 336 2
+wait 55
+tap 208 336 2
+wait 55
+tap 208 336 2
+wait 55
+tap 208 336 2
+wait 55
+tap 208 336 2
+wait 55
+tap 208 336 2
+wait 68
+tap 178 336 2
+wait 58
+tap 257 336 2
+wait 55
+tap 257 336 2
+wait 55
+tap 287 336 2
+wait 55
+tap 208 336 2
+wait 55
+tap 208 336 2
+wait 55
+tap 208 336 2
+wait 55
+tap 208 336 2
+wait 33
+tap 238 311 2
+wait 40
+tap 208 336 2
+wait 55
+tap 208 336 2
+wait 35
+tap 238 311 2
+wait 40
+tap 129 364 2
+wait 67
+tap 208 336 2
+wait 55
+tap 208 336 2
+wait 55
+tap 238 336 2
+wait 55
+tap 159 336 2
+wait 23
+tap 159 310 2
+wait 39
+tap 159 336 2
+wait 55
+tap 159 336 2
+wait 35
+tap 189 311 2
+wait 40
+tap 144 336 2
+wait 56
+tap 144 336 2
+wait 55
+tap 144 336 2
+wait 55
+tap 144 336 2
+wait 68
+tap 144 336 2
+wait 65
+tap 144 336 2
+wait 55
+tap 174 336 2
+wait 55
+tap 112 336 2
+wait 55
+tap 112 336 2
+wait 62
+tap 82 380 2
+wait 63
+tap 112 364 2
+wait 67
+tap 112 336 2
+wait 55
+tap 112 336 2
+wait 55
+tap 112 336 2
+wait 62
+tap 82 380 2
+wait 63
+tap 161 336 2
+wait 55
+tap 161 336 2
+wait 63
+tap 161 310 2
+wait 39
+tap 131 364 2
+wait 67
+tap 176 336 2
+wait 55
+tap 176 336 2
+wait 55
+tap 176 336 2
+wait 55
+tap 176 336 2
+wait 23
+tap 176 310 2
+wait 39
+tap 176 336 2
+wait 55
+tap 176 336 2
+wait 55
+tap 176 336 2
+wait 55
+tap 176 336 2
+wait 55
+tap 176 336 2
+wait 55
+tap 176 336 2
+wait 55
+tap 176 336 2
+wait 55
+tap 206 336 2
+wait 55
+tap 97 336 2
+wait 55
+tap 144 336 2
+wait 55
+tap 144 336 2
+wait 55
+tap 114 336 2
+wait 55
+tap 163 336 2
+wait 55
+tap 272 336 2
+wait 55
+tap 208 336 2
+wait 62
+tap 238 352 2
+wait 83
+tap 159 372 2
+wait 87
+tap 159 376 2
+wait 46
+tap 129 352 2
+wait 53
+tap 208 336 2
+wait 55
+tap 208 336 2
+wait 55
+tap 238 336 2
+wait 55
+tap 159 336 2
+wait 55
+tap 159 336 2
+wait 85
+tap 159 372 2
+wait 36
+tap 129 362 2
+wait 67
+tap 159 336 2
+wait 55
+tap 159 336 2
+wait 55
+tap 159 336 2
+wait 55
+tap 159 336 2
+wait 55
+tap 159 336 2
+wait 55
+tap 159 336 2
+wait 55
+tap 159 336 2
+wait 55
+tap 129 336 2
+wait 55
+tap 208 336 2
+wait 55
+tap 208 336 2
+wait 55
+tap 208 336 2
+wait 55
+tap 208 336 2
+wait 55
+tap 208 336 2
+wait 16
+tap 238 308 2
+wait 40
+tap 159 311 2
+wait 55
+tap 159 254 2
+wait 506

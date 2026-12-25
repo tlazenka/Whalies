@@ -1,0 +1,35 @@
+# The title: a letter that is touched turns to dust and stays faint.
+# While the title is still fading in, its letters cannot be popped.
+wait 2
+tap 57 60 1
+wait 17
+# G
+tap 57 60 2
+wait 5
+# r, a and y overlap here: three puffs at once
+tap 92 72 2
+wait 3
+# W, h and the second a, while the dust is still in the air
+tap 243 72 1
+wait 12
+# l and e (h is there too, already gone); again while they fade: nothing more
+tap 285 72 0
+wait 1
+tap 285 72 0
+wait 30
+# every letter again: nothing left to pop
+tap 57 60 2
+tap 92 72 2
+tap 243 72 2
+wait 20
+# The bubble over the title is in the way of the one thing left: pop it.
+tap 141 64 2
+wait 20
+# The space between the words is a letter too, of no size.  A finger on a
+# whole point never touches it; one between two points does.
+tap 124 80 2
+wait 10
+tap 123.5 80.5 2
+wait 40
+tap 123.5 80.5 2
+wait 30

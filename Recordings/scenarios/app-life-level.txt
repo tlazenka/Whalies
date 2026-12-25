@@ -1,0 +1,58 @@
+# What iOS does to an app, in the middle of a level.  From a fresh install:
+# the menu, level 1, the first coin.
+wait 40
+tap 160 540 2
+wait 20
+tap 71 195 3
+wait 52
+tap 128 445 2
+wait 46
+tap 49 368 2
+wait 25
+# a call comes in: the game stands still in mid-air, redrawn four times a second
+resign
+wait 50
+activate
+wait 12
+tap 98 337 2
+wait 20
+# the home button, with a finger on the glass (iOS takes the touch away first).
+# The app saves what it has: one coin, the place to start from, the time
+# and the bubbles so far.  In the background nothing is drawn.
+down 68 311
+wait 3
+cancel
+resign
+background
+wait 100
+foreground
+wait 2
+activate
+wait 40
+# the clock is set: one frame of no time
+timechange
+wait 30
+# memory runs short: nothing of the game is lost
+memwarn
+wait 10
+# paused by hand, then a call.  Afterwards the app runs again but the level is
+# still paused, until CONTINUE
+tap 200 16 2
+wait 20
+resign
+wait 20
+activate
+wait 40
+tap 200 300 2
+wait 60
+# paused by hand, the home button, back again, QUIT
+tap 200 16 2
+wait 10
+resign
+background
+wait 30
+foreground
+activate
+wait 20
+tap 20 16 2
+wait 90

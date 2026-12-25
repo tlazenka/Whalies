@@ -1,4 +1,4 @@
-// WhaleKart modifications: horizontal atlas flips and tightly packed image uploads.
+// WhaleKart modifications: horizontal atlas flips, textured quadrilaterals and tightly packed image uploads.
 package s2d.textures
 
 import s2d.core.Hot
@@ -379,6 +379,11 @@ object Textures:
   def drawPro(texture: Texture2D, source: Rectangle, dest: Rectangle, origin: Vector2, rotation: Float, tint: Color, flipX: Boolean = false): Unit =
     TextureRenderer.updateProjectionFromDrawing()
     TextureRenderer.renderTexturePro(texture, source, dest, origin, rotation, tint, flipX)
+
+  // WhaleKart: see TextureRenderer.renderTextureQuad.
+  def drawQuad(texture: Texture2D, source: Rectangle, topLeft: Vector2, topRight: Vector2, bottomRight: Vector2, bottomLeft: Vector2, tint: Color): Unit =
+    TextureRenderer.updateProjectionFromDrawing()
+    TextureRenderer.renderTextureQuad(texture, source, topLeft, topRight, bottomRight, bottomLeft, tint)
   
   def setFilter(texture: Texture2D, filter: TextureFilter): Unit = 
     if !isValid(texture) then return

@@ -1,0 +1,49 @@
+# A later launch of a finished game: the other tune, the other title, a
+# small bubble at its end.  The extra bounce is still there.
+save levelsAchieved=7 hasExtraBounce=1
+save l1.rot=2 l2.rot=-1 l4.rot=3 l6.rot=-3
+save l1.s1.hs=870 l1.s1.bt=83.5 l1.s1.bb=95 l1.s1.bc=31 l1.s2.hs=1240 l1.s2.bt=70.25 l1.s2.bb=400 l1.s2.bc=38
+wait 30
+# the letters of the new title go like the old ones: G, then d and W at once
+tap 57 60 2
+wait 6
+tap 190 48 2
+wait 30
+# with the extra bounce, a level starts with it
+tap 71 195 3
+wait 80
+tap 49 519 2
+wait 60
+tap 200 16 2
+wait 20
+tap 20 16 2
+wait 90
+# pop the bubble over the title: in a finished game no knocking brings it back
+tap 141 64 2
+wait 10
+tap 160 540 2
+wait 12
+tap 160 540 2
+wait 12
+tap 160 540 2
+wait 12
+# the sixth picture opens
+down 249 313
+wait 70
+up
+wait 10
+tap 10 300 2
+wait 20
+# without the extra bounce a finished game gives endless bubbles: level 5
+tap 160 313 3
+wait 80
+tap 60 420 2
+wait 30
+tap 100 380 2
+wait 30
+tap 140 420 2
+wait 60
+tap 200 16 2
+wait 20
+tap 20 16 2
+wait 90

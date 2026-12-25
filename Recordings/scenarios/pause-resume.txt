@@ -1,0 +1,44 @@
+# The bar at the top: a tap pauses (the game then redraws on every 15th
+# refresh only), a tap on the bar away from QUIT continues.
+level 1 1
+wait 100
+tap 200 16 2
+wait 40
+tap 200 16 2
+wait 30
+# pause and resume with long and short presses
+down 310 30
+wait 20
+up
+wait 33
+down 120 5
+wait 1
+move 130 200
+wait 1
+up
+wait 60
+# press the paused bar, slide off it, release: the game stays running
+tap 160 20 0
+wait 16
+down 250 12
+wait 3
+move 250 300
+wait 3
+up
+wait 50
+# taps on the game while it is paused do nothing
+tap 160 16 2
+wait 20
+tap 160 300 2
+wait 20
+tap 100 500 2
+wait 31
+tap 319 0 2
+wait 120
+# bubbles in flight when the pause comes
+tap 60 330 2
+wait 3
+tap 200 16 2
+wait 45
+tap 200 16 2
+wait 200

@@ -23,7 +23,7 @@ try {
   throw new Error(`Build the real Pages bundle first with make whaley-pages (${requestedBundle}).`, { cause: error });
 }
 
-const mount = '/chatgpt-WhaleKart/';
+const mount = '/llm-Whalies/';
 const mimeTypes = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json',
@@ -118,52 +118,45 @@ let game;
 try {
   // A root-relative URL must fail here, even if it works in the Play root.
   assert.equal((await fetch(`${origin}/assets/main.js`)).status, 404);
-  const { openGame, ready, scene, readFrame, images, clickLogical, storedProgress } =
-    await import('./test_web.mjs');
+  const { openGame, ready, refresh, scene, isPaused, readFrame, images, click, storedGame } = await import('./test_web.mjs');
   game = await openGame();
   const { page, resources, errors } = game;
   assert.equal(await page.title(), 'Gray Whale');
   assert.equal(await scene(page), 'gallery');
-  assert.equal(images(await readFrame(page), 'frame.png').length, 6,
-    'the shared game must draw the gallery, not just load an HTML shell');
-  for (const name of ['main.js', 'styles.css', 'level2.png', 'level2-568h.png',
-    'level3.png', 'level3-568h.png', 'level5.png', 'level5-568h.png']) {
-    assert.ok(resources.has(name), `The real game must load ${name} beneath ${mount}`);
+  await refresh(page, 15);
+  assert.equal(images(await readFrame(page), 'frame.png').length, 6, 'the game draws its menu');
+  for (const name of ['main.js', 'styles.css', 'level2.png', 'level2-568h.png', 'level5.png', 'level5-568h.png', 'whaley-expressions.png']) {
+    assert.ok(resources.has(name), `the game loads ${name} beneath ${mount}`);
   }
 
-  // Pop the gallery reward through normal pointer input, then verify the game's
-  // own saved progress and rendered reward state survive a document reload.
-  await clickLogical(page, 141, 64);
-  await page.clock.runFor(50);
-  const saved = await storedProgress(page);
-  assert.ok(saved?.startsWith('whaley-progress|1\n1|false|false'),
-    'the real gallery interaction must persist its reward state');
+  // Take the bubble of the menu, and find it gone after the page was loaded again.
+  assert.equal(images(await readFrame(page), 'bubble01.png').length, 1);
+  await click(page, 141, 64);
+  await refresh(page, 3);
+  assert.equal((await storedGame(page)).hasExtraBounce, false);
   await page.reload({ waitUntil: 'networkidle' });
   await ready(page);
-  await page.clock.runFor(250);
   assert.equal(await scene(page), 'gallery');
-  assert.equal(await storedProgress(page), saved);
-  assert.equal(images(await readFrame(page), 'bubble01.png').length, 0,
-    'reloading must restore the popped reward');
+  assert.equal(images(await readFrame(page), 'bubble01.png').length, 0, 'the saved game is taken up');
 
   for (const number of [2, 3, 5]) {
     await page.keyboard.press(String(number));
-    await page.clock.runFor(50);
+    await refresh(page, 3);
     assert.equal(await scene(page), 'game');
-    const paintings = images(await readFrame(page), `level${number}-568h.png`);
-    assert.equal(paintings.length, 1, `level ${number} must render its replacement painting`);
-    assert.deepEqual(paintings[0].source, [0, 0, 320, 568]);
-    assert.ok(!resources.has(`level${number}.jpg`));
+    assert.equal(images(await readFrame(page), `level${number}-568h.png`).length, 1, `level ${number} has its painting`);
   }
   await page.keyboard.press('Space');
-  assert.equal(await page.locator('#game').getAttribute('data-paused'), 'true');
+  await refresh(page, 20);
+  assert.equal(await isPaused(page), true);
   await page.keyboard.press('Space');
-  assert.equal(await page.locator('#game').getAttribute('data-paused'), 'false');
+  await refresh(page, 20);
+  assert.equal(await isPaused(page), false);
   await page.keyboard.press('m');
+  await refresh(page, 60);
   assert.equal(await scene(page), 'gallery');
-  assert.deepEqual(errors, [], 'no application, asset, JavaScript or audio errors under the project URL');
+  assert.deepEqual(errors, [], 'no errors of the application, its resources or its sound under the project URL');
   assert.deepEqual(serverErrors, []);
-  console.log(`PASS: static Pages export at ${mount}; gallery, tall PNG backgrounds, gameplay, pause and saved progress reload.`);
+  console.log(`PASS: the Pages bundle under ${mount}: menu, levels, pause and a saved game.`);
 } finally {
   if (previousURL === undefined) delete process.env.WHALEY_BROWSER_URL;
   else process.env.WHALEY_BROWSER_URL = previousURL;

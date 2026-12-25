@@ -5,7 +5,6 @@
   "dependencies": [
     "sdl2",
     { "name": "sdl2-mixer", "default-features": false, "features": ["mpg123"] },
-    "glew",
-    "stb"
+    "glew"
   ]
 }

@@ -127,6 +127,12 @@ workspace.xml
 .gradle/
 build/
 !**/src/**/build
+
+# Gray Whale keeps its saved game where it is started, and its runs in a file that somebody names
+whaley.sav
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
 !**/test/**/build
 !**/tests-gen/**/build
 !/third-party/java8-annotations/org/chromium/build
@@ -186,11 +192,5 @@ __pycache__
 .venv/
 
 # XcodeGen writes these from Apps/project.yml.
-Apps/Whaley/Info.plist
 Apps/Whaley.xcodeproj
-Apps/Whaley2010/Info.plist
-Apps/WhaleyWebKit/Info.plist
-
-# Scala.js app payload built from Scala/target/web during Xcode build.
-Apps/WhaleyWebBundle/**
-!Apps/WhaleyWebBundle/.keep
+Objective-C/Whaley2010/Info.plist

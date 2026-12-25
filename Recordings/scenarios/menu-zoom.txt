@@ -1,0 +1,50 @@
+# Holding a picture for a second opens it; the next touch closes it.
+wait 20
+# hold the first picture: after a second it opens, finger still down
+down 70 195
+wait 75
+# moving and lifting the finger now means nothing
+move 80 200
+wait 5
+up
+wait 20
+# any touch closes it, and that touch does nothing else
+down 71 196
+wait 10
+move 72 197
+wait 10
+up
+wait 30
+# press, slide off the picture, wait: nothing opens
+down 70 195
+wait 30
+move 20 195
+wait 80
+# slide back on: the second starts over
+move 70 196
+wait 30
+move 74 199
+wait 20
+move 70 196
+wait 15
+up
+wait 5
+# opened; close it before it has faded in
+tap 300 500 1
+wait 3
+# a press the system takes away: no touch ends, so the picture still opens,
+# for a finger that is no longer there
+down 100 240
+wait 10
+cancel
+wait 80
+tap 10 10 2
+wait 20
+# a locked picture is only wall
+down 160 195
+wait 70
+up
+wait 20
+# a short press and release on the picture starts its level
+tap 70 195 4
+wait 100

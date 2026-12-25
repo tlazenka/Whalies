@@ -1,4 +1,5 @@
-// WhaleKart modification: poll before sampling input, track resizes, cancel focus loss.
+// WhaleKart modifications: poll before sampling input, track resizes, cancel focus loss; render textures have a
+// projection, viewport and scissor of their own.
 package s2d.core
 
 import s2d.backend.gl.GL.*
@@ -23,6 +24,7 @@ object Drawing:
   private var cachedColorLoc: Int = -1
   private var cachedTexLoc: Int = -1
   private var currentProgramId: UInt = 0.toUInt
+  private var currentTarget: Option[RenderTexture2D] = None
 
   def clear(color: Color): Unit =
     glClearColor(color.rNorm, color.gNorm, color.bNorm, color.aNorm)
@@ -87,18 +89,25 @@ object Drawing:
     BasicRenderer.flush()
     updateProjection()
 
+  // WhaleKart: until endTexture, coordinates are the target's pixels, from its top left.
   def beginTexture(target: RenderTexture2D): Unit =
     if !Window.isWindowInitialized then return
 
+    BasicRenderer.flush()
+    currentTarget = Some(target)
     glBindFramebuffer(GL_FRAMEBUFFER, target.id.toUInt)
     glViewport(0, 0, target.texture.width.toUInt, target.texture.height.toUInt)
+    updateProjection()
   end beginTexture
 
   def endTexture(): Unit =
     if !Window.isWindowInitialized then return
 
+    BasicRenderer.flush()
+    currentTarget = None
     glBindFramebuffer(GL_FRAMEBUFFER, 0.toUInt)
-    glViewport(0, 0, Window.width.toUInt, Window.height.toUInt)
+    glViewport(0, 0, Window.renderWidth.toUInt, Window.renderHeight.toUInt)
+    updateProjection()
   end endTexture
 
   def beginShader(shader: Shader): Unit =
@@ -167,15 +176,19 @@ object Drawing:
     BasicRenderer.flush()
     glEnable(GL_SCISSOR_TEST)
 
-    // WhaleKart: SDL coordinates are logical pixels, including on HiDPI displays.
-    val sx = Window.renderWidth.toDouble / Window.width
-    val sy = Window.renderHeight.toDouble / Window.height
-    val left = math.floor(x * sx).toInt
-    val right = math.ceil((x + width) * sx).toInt
-    val top = math.floor(y * sy).toInt
-    val bottom = math.ceil((y + height) * sy).toInt
-    glScissor(left, Window.renderHeight - bottom,
-      math.max(0, right - left).toUInt, math.max(0, bottom - top).toUInt)
+    currentTarget match
+      case Some(target) =>
+        glScissor(x, target.texture.height - (y + height), math.max(0, width).toUInt, math.max(0, height).toUInt)
+      case None =>
+        // WhaleKart: SDL coordinates are logical pixels, including on HiDPI displays.
+        val sx = Window.renderWidth.toDouble / Window.width
+        val sy = Window.renderHeight.toDouble / Window.height
+        val left = math.floor(x * sx).toInt
+        val right = math.ceil((x + width) * sx).toInt
+        val top = math.floor(y * sy).toInt
+        val bottom = math.ceil((y + height) * sy).toInt
+        glScissor(left, Window.renderHeight - bottom,
+          math.max(0, right - left).toUInt, math.max(0, bottom - top).toUInt)
   end beginScissor
 
   def endScissor(): Unit =
@@ -185,7 +198,9 @@ object Drawing:
     glDisable(GL_SCISSOR_TEST)
 
   def updateProjection(): Unit =
-    cachedProjection = Matrix4.ortho(0.0f, Window.width.toFloat, Window.height.toFloat, 0.0f, -1.0f, 1.0f)
+    val width = currentTarget.fold(Window.width)(_.texture.width)
+    val height = currentTarget.fold(Window.height)(_.texture.height)
+    cachedProjection = Matrix4.ortho(0.0f, width.toFloat, height.toFloat, 0.0f, -1.0f, 1.0f)
     var i = 0; while i < 16 do { projectionPtr(i) = cachedProjection(i); i += 1 }
 
   def getProjection(): Array[Float] = cachedProjection

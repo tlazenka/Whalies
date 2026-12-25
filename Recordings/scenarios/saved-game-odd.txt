@@ -1,0 +1,21 @@
+# Saved games the game would never write itself still load as written.
+# No level reached at all: every picture is wall.  Rotations that are not
+# whole numbers, a time, a best time, a flag the game stores but never uses.
+# All six pictures hang crooked, so the first knock straightens them all.
+save levelsAchieved=0 hasExtraBounce=0 transparentCredits=1 title=1111111111
+save l1.rot=2.5 l2.rot=-0.25 l3.rot=0.5 l4.rot=-0.5 l5.rot=0.75 l6.rot=179.5
+save l1.time=12.125 l1.bub=3 l1.tot=2 l1.mode=2 l1.s0.bt=inf l1.s2.bt=0.5 l1.s2.bb=0 l1.s2.bc=2147483647 l1.s2.hs=-5
+save l7.rot=-3 l101.rot=3 l50.chk=4 l50.cap=1,2,3,4
+wait 20
+tap 71 195 2
+wait 12
+tap 160 195 2
+wait 12
+tap 249 313 2
+wait 12
+tap 160 540 2
+wait 12
+tap 160 540 2
+wait 12
+tap 160 540 2
+wait 30

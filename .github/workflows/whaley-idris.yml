@@ -1,0 +1,71 @@
+name: Gray Whale in Idris
+
+# What is proven about the 2010 game: building the program checks the proofs. Then the model in them has to go the way of the
+# recordings, and of games that are made up, the original game plays the lessons again that the program has found, Idris plays
+# the original from start to goal, and it moves the whale in the C version. Linux only.
+on:
+  push:
+    branches: [develop]
+    paths:
+      - "Makefile"
+      - "Idris/**"
+      - "Assets/**"
+      - "Recordings/**"
+      - "C/core/**"
+      - "C/tests/**"
+      - "C/tools/**"
+      - "Objective-C/Harness/**"
+      - "Objective-C/Whaley2010/Game/**"
+      - ".github/workflows/whaley-idris.yml"
+  pull_request:
+    paths:
+      - "Makefile"
+      - "Idris/**"
+      - "Assets/**"
+      - "Recordings/**"
+      - "C/core/**"
+      - "C/tests/**"
+      - "C/tools/**"
+      - "Objective-C/Harness/**"
+      - "Objective-C/Whaley2010/Game/**"
+      - ".github/workflows/whaley-idris.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: whaley-idris-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  proofs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chez Scheme and GMP for Idris 2, and Clang and the GCC Objective-C runtime for the original game
+        run: >
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends
+          chezscheme libgmp-dev clang libobjc-13-dev zlib1g-dev
+      - name: Find Idris 2 in the cache
+        id: idris
+        uses: actions/cache@v4
+        with:
+          path: ~/.idris2
+          key: idris2-0.8.0-${{ runner.os }}-24.04
+      - name: Build Idris 2
+        if: steps.idris.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch v0.8.0 https://github.com/idris-lang/Idris2.git "$RUNNER_TEMP/idris2"
+          make -C "$RUNNER_TEMP/idris2" bootstrap SCHEME=scheme
+          make -C "$RUNNER_TEMP/idris2" install
+      - run: echo "$HOME/.idris2/bin" >> "$GITHUB_PATH"
+      - name: Check the proofs, the levels and the recordings
+        run: make test-idris
+      - name: Have the original game play the lessons again
+        run: make -C Idris lessons && git diff --exit-code Idris
+      - name: Make up games, have the original play them, and the model after it
+        run: make -C Idris fingers
+      - name: Have Idris play the original game, all six levels of it
+        run: make -C Idris pilot
+      - name: Have Idris move the whale in the C version, and hold that to the recordings
+        run: make -C Idris inside

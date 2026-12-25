@@ -1,0 +1,42 @@
+# The main menu from a fresh install.
+wait 30
+# a knock on the wall: the pictures swing
+tap 160 540 2
+wait 20
+tap 300 400 2
+wait 4
+tap 300 400 1
+wait 30
+# the first letter of the title turns to dust
+tap 57 73 2
+wait 40
+# once more: nothing left to pop
+tap 57 73 2
+wait 20
+# the bubble over the title
+tap 149 56 2
+wait 20
+# press the first picture and hold: it opens
+down 70 195
+wait 70
+up
+wait 30
+# any touch closes it
+tap 200 500 2
+wait 30
+# press, slide off, slide back on, let go: the level starts
+down 70 195
+wait 10
+move 20 195
+wait 10
+move 72 200
+wait 10
+up
+wait 60
+# pause, QUIT
+tap 200 16 2
+wait 20
+tap 20 16 2
+wait 80
+tap 160 540 2
+wait 30

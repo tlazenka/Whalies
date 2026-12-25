@@ -1,0 +1,539 @@
+# Level 2, mode 0: played from the first frame to the goal and on into the next scene.
+# (found by tests/tools/autoplay.c; do not edit by hand)
+level 2 0
+tap 49 431 2
+wait 39
+tap 98 341 2
+wait 40
+tap 147 253 2
+wait 36
+tap 117 234 2
+wait 39
+tap 163 213 2
+wait 61
+tap 135 216 2
+wait 38
+tap 174 213 2
+wait 26
+tap 163 241 2
+wait 26
+tap 190 213 2
+wait 26
+tap 147 213 2
+wait 30
+tap 142 213 2
+wait 26
+tap 163 241 2
+wait 26
+tap 160 213 2
+wait 53
+tap 133 154 2
+wait 145
+tap 160 236 2
+wait 21
+tap 130 202 2
+wait 69
+tap 160 214 2
+wait 43
+tap 160 202 2
+wait 76
+tap 160 235 2
+wait 70
+tap 132 214 2
+wait 100
+tap 160 237 2
+wait 70
+tap 132 216 2
+wait 100
+tap 160 239 2
+wait 70
+tap 132 218 2
+wait 100
+tap 160 241 2
+wait 70
+tap 132 220 2
+wait 100
+tap 160 243 2
+wait 70
+tap 132 222 2
+wait 70
+tap 132 201 2
+wait 70
+tap 132 152 2
+wait 90
+tap 160 175 2
+wait 184
+tap 160 331 2
+wait 22
+tap 130 298 2
+wait 46
+tap 162 259 2
+wait 60
+tap 158 210 2
+wait 68
+tap 131 241 2
+wait 74
+tap 132 220 2
+wait 60
+tap 135 221 2
+wait 91
+tap 160 223 2
+wait 20
+tap 130 202 2
+wait 15
+tap 130 202 2
+wait 39
+tap 163 181 2
+wait 223
+tap 160 170 2
+wait 69
+tap 160 182 2
+wait 248
+tap 130 170 2
+wait 69
+tap 160 182 2
+wait 23
+tap 190 170 2
+wait 69
+tap 160 182 2
+wait 23
+tap 190 170 2
+wait 46
+tap 130 131 2
+wait 54
+tap 132 124 2
+wait 66
+tap 160 204 2
+wait 29
+tap 160 235 2
+wait 68
+tap 160 234 2
+wait 256
+tap 160 202 2
+wait 47
+tap 158 191 2
+wait 36
+tap 190 249 2
+wait 47
+tap 130 199 2
+wait 93
+tap 130 201 2
+wait 75
+tap 190 195 2
+wait 60
+tap 132 178 2
+wait 123
+tap 160 230 2
+wait 29
+tap 160 261 2
+wait 24
+tap 145 248 2
+wait 29
+tap 161 277 2
+wait 40
+tap 163 217 2
+wait 86
+tap 160 265 2
+wait 222
+tap 160 234 2
+wait 47
+tap 188 223 2
+wait 79
+tap 191 239 2
+wait 55
+tap 160 241 2
+wait 92
+tap 130 282 2
+wait 36
+tap 160 298 2
+wait 47
+tap 132 248 2
+wait 97
+tap 160 323 2
+wait 30
+tap 130 298 2
+wait 39
+tap 133 249 2
+wait 73
+tap 131 271 2
+wait 91
+tap 160 301 2
+wait 208
+tap 130 266 2
+wait 39
+tap 163 245 2
+wait 114
+tap 160 306 2
+wait 240
+tap 130 266 2
+wait 46
+tap 132 255 2
+wait 69
+tap 162 297 2
+wait 24
+tap 130 266 2
+wait 11
+tap 173 279 2
+wait 72
+tap 130 266 2
+wait 60
+tap 130 266 2
+wait 62
+tap 130 266 2
+wait 17
+tap 130 266 2
+wait 17
+tap 160 266 2
+wait 12
+tap 147 279 2
+wait 27
+tap 127 266 2
+wait 15
+tap 129 266 2
+wait 11
+tap 143 279 2
+wait 13
+tap 159 279 2
+wait 87
+tap 130 266 2
+wait 150
+tap 190 266 2
+wait 47
+tap 188 255 2
+wait 29
+tap 160 302 2
+wait 240
+tap 130 266 2
+wait 25
+tap 198 245 2
+wait 29
+tap 160 307 2
+wait 60
+tap 130 266 2
+wait 150
+tap 160 266 2
+wait 70
+tap 160 278 2
+wait 23
+tap 130 266 2
+wait 32
+tap 167 252 2
+wait 38
+tap 190 266 2
+wait 47
+tap 128 255 2
+wait 29
+tap 160 302 2
+wait 60
+tap 190 266 2
+wait 46
+tap 130 255 2
+wait 46
+tap 146 254 2
+wait 15
+tap 140 279 2
+wait 13
+tap 162 278 2
+wait 47
+tap 160 307 2
+wait 15
+tap 130 266 2
+wait 195
+tap 160 266 2
+wait 56
+tap 159 304 2
+wait 15
+tap 130 266 2
+wait 187
+tap 187 308 2
+wait 53
+tap 134 233 2
+wait 92
+tap 160 256 2
+wait 70
+tap 132 235 2
+wait 93
+tap 160 237 2
+wait 93
+tap 160 239 2
+wait 95
+tap 160 241 2
+wait 102
+tap 160 264 2
+wait 63
+tap 163 233 2
+wait 104
+tap 160 257 2
+wait 93
+tap 160 251 2
+wait 38
+tap 130 234 2
+wait 105
+tap 130 234 2
+wait 69
+tap 160 246 2
+wait 133
+tap 160 234 2
+wait 69
+tap 160 246 2
+wait 43
+tap 160 234 2
+wait 76
+tap 160 267 2
+wait 63
+tap 163 236 2
+wait 104
+tap 160 260 2
+wait 63
+tap 163 229 2
+wait 74
+tap 132 181 2
+wait 83
+tap 160 183 2
+wait 350
+tap 160 476 2
+wait 37
+tap 130 458 2
+wait 39
+tap 163 409 2
+wait 55
+tap 163 350 2
+wait 55
+tap 163 291 2
+wait 62
+tap 132 242 2
+wait 45
+tap 138 248 2
+wait 46
+tap 146 254 2
+wait 38
+tap 147 255 2
+wait 62
+tap 132 206 2
+wait 95
+tap 160 192 2
+wait 33
+tap 160 170 2
+wait 39
+tap 163 121 2
+wait 40
+tap 130 106 2
+wait 195
+tap 130 106 2
+wait 32
+tap 167 120 2
+wait 38
+tap 130 106 2
+wait 195
+tap 130 106 2
+wait 32
+tap 167 120 2
+wait 38
+tap 130 106 2
+wait 195
+tap 130 106 2
+wait 32
+tap 167 120 2
+wait 83
+tap 130 106 2
+wait 150
+tap 130 106 2
+wait 32
+tap 167 120 2
+wait 83
+tap 130 106 2
+wait 150
+tap 130 106 2
+wait 32
+tap 137 92 2
+wait 37
+tap 136 93 2
+wait 149
+tap 160 264 2
+wait 25
+tap 130 234 2
+wait 11
+tap 173 247 2
+wait 42
+tap 160 234 2
+wait 11
+tap 173 247 2
+wait 252
+tap 190 234 2
+wait 12
+tap 117 247 2
+wait 27
+tap 130 234 2
+wait 11
+tap 173 247 2
+wait 10
+tap 169 246 2
+wait 43
+tap 160 234 2
+wait 11
+tap 173 247 2
+wait 162
+tap 190 234 2
+wait 12
+tap 147 247 2
+wait 117
+tap 130 234 2
+wait 15
+tap 130 234 2
+wait 11
+tap 143 247 2
+wait 13
+tap 160 247 2
+wait 42
+tap 160 234 2
+wait 105
+tap 130 234 2
+wait 11
+tap 173 247 2
+wait 207
+tap 190 234 2
+wait 12
+tap 117 247 2
+wait 27
+tap 130 234 2
+wait 11
+tap 173 247 2
+wait 10
+tap 169 246 2
+wait 43
+tap 160 234 2
+wait 11
+tap 173 247 2
+wait 207
+tap 190 234 2
+wait 12
+tap 147 247 2
+wait 72
+tap 130 234 2
+wait 15
+tap 130 234 2
+wait 11
+tap 143 247 2
+wait 13
+tap 160 247 2
+wait 42
+tap 130 234 2
+wait 18
+tap 145 257 2
+wait 10
+tap 178 247 2
+wait 42
+tap 130 234 2
+wait 18
+tap 145 257 2
+wait 10
+tap 178 247 2
+wait 42
+tap 160 234 2
+wait 195
+tap 130 234 2
+wait 11
+tap 173 247 2
+wait 207
+tap 190 234 2
+wait 12
+tap 117 247 2
+wait 252
+tap 130 234 2
+wait 11
+tap 173 247 2
+wait 10
+tap 169 246 2
+wait 88
+tap 130 234 2
+wait 150
+tap 160 234 2
+wait 11
+tap 173 247 2
+wait 207
+tap 190 234 2
+wait 12
+tap 147 247 2
+wait 27
+tap 127 234 2
+wait 11
+tap 142 247 2
+wait 13
+tap 159 247 2
+wait 222
+tap 190 234 2
+wait 12
+tap 147 247 2
+wait 27
+tap 127 234 2
+wait 11
+tap 202 247 2
+wait 27
+tap 163 234 2
+wait 18
+tap 146 257 2
+wait 91
+tap 190 263 2
+wait 209
+tap 160 494 2
+wait 19
+tap 130 458 2
+wait 46
+tap 132 419 2
+wait 83
+tap 143 421 2
+wait 29
+tap 158 472 2
+wait 56
+tap 163 428 2
+wait 104
+tap 160 452 2
+wait 63
+tap 163 421 2
+wait 97
+tap 160 424 2
+wait 87
+tap 160 448 2
+wait 46
+tap 176 447 2
+wait 33
+tap 147 447 2
+wait 50
+tap 134 417 2
+wait 67
+tap 160 359 2
+wait 57
+tap 133 322 2
+wait 53
+tap 193 265 2
+wait 31
+tap 155 284 2
+wait 44
+tap 127 288 2
+wait 31
+tap 144 279 2
+wait 63
+tap 132 236 2
+wait 60
+tap 132 215 2
+wait 70
+tap 161 194 2
+wait 93
+tap 190 196 2
+wait 84
+tap 190 217 2
+wait 76
+tap 130 214 2
+wait 93
+tap 190 216 2
+wait 54
+tap 130 193 2
+wait 70
+tap 130 144 2
+wait 83
+tap 161 174 2
+wait 207
+tap 131 138 2
+wait 46
+tap 180 127 2
+wait 485

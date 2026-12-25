@@ -3,8 +3,7 @@ from pathlib import Path
 
 
 def is_repository(path: Path) -> bool:
-    return ((path / "Scala" / "build.sbt").is_file()
-            and (path / "Sources" / "WhaleySpriteKit" / "Resources").is_dir())
+    return (path / "Scala" / "build.sbt").is_file() and (path / "Assets").is_dir()
 
 
 def repository_root(explicit: Path | None = None) -> Path:

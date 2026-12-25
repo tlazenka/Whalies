@@ -1,0 +1,36 @@
+# The menu on the 3.5-inch screen.  Everything hangs 88 points lower in the
+# game's own coordinates and at the same place under the finger.  The image
+# the app would put behind it all, Default.png, is not in the repository:
+# the menu has no background there.
+screen 320 480
+wait 30
+# a knock at the bottom of the screen
+tap 160 460 2
+wait 20
+# the first letter of the title
+tap 57 73 2
+wait 40
+# the bubble over the title
+tap 149 56 2
+wait 20
+# the first picture, held: it opens (level1.png, the 3.5-inch picture)
+down 70 195
+wait 70
+up
+wait 30
+tap 200 430 2
+wait 30
+# the very corner of the screen
+tap 319 479 2
+wait 12
+# level 1 from the menu: a bubble, pause, QUIT
+tap 70 195 3
+wait 80
+tap 60 400 2
+wait 60
+tap 200 16 2
+wait 20
+tap 20 16 2
+wait 90
+tap 160 460 2
+wait 30

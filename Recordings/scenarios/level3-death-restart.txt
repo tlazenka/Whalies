@@ -1,0 +1,39 @@
+# Level 3, mode 0: played for a while, then into a flame; the level starts over from the last coin.
+# (found by tests/tools/autoplay.c; do not edit by hand)
+level 3 0
+tap 49 519 2
+wait 39
+tap 128 429 2
+wait 65
+tap 128 393 2
+wait 62
+tap 164 349 2
+wait 47
+tap 202 352 2
+wait 39
+tap 190 336 2
+wait 55
+tap 194 336 2
+wait 62
+tap 118 352 2
+wait 53
+tap 126 336 2
+wait 56
+tap 156 336 2
+wait 55
+tap 163 336 2
+wait 55
+tap 163 336 2
+wait 55
+tap 163 336 2
+wait 55
+tap 193 336 2
+wait 55
+tap 127 336 2
+wait 55
+tap 163 336 2
+wait 55
+tap 163 336 2
+wait 55
+tap 163 336 2
+wait 358

@@ -1,4 +1,4 @@
-"""Static-host packaging contracts shared by Pages and the WebKit app."""
+"""What the packager of the Canvas game promises for a static host."""
 import hashlib
 from html.parser import HTMLParser
 import json
@@ -56,8 +56,18 @@ class StaticPackageTests(unittest.TestCase):
     def write_manifest(self, value):
         (self.assets / "provenance.json").write_text(json.dumps(value))
 
-    def package(self, *, pages=True):
-        package_web.package(self.staged, self.output, self.template, root=self.base, pages=pages)
+    def package(self):
+        package_web.package(self.staged, self.output, self.template, root=self.base)
+
+    def test_twirl_page_remains_one_source_of_truth(self):
+        self.template.write_text(
+            '@(gameName: String)\n<title>@gameName</title>\n'
+            '<canvas id="game"></canvas>\n'
+            '<script type="module">import("./assets/main.js")</script>\n')
+        result = package_web.render_template(self.template)
+        self.assertIn("Gray Whale", result)
+        self.assertIn('import("./assets/main.js")', result)
+        self.assertNotIn("@gameName", result)
 
     def test_real_template_resolves_entry_assets_under_repository_path(self):
         html = package_web.render_template(Path(__file__).resolve().parents[2] / "Scala/server/app/views/index.scala.html")
@@ -70,11 +80,8 @@ class StaticPackageTests(unittest.TestCase):
         ])
         self.assertNotIn("@gameName", html)
 
-    def test_pages_and_webkit_keep_identical_asset_and_nested_module_bytes(self):
+    def test_page_keeps_asset_and_nested_module_bytes(self):
         self.package()
-        webkit = self.base / "webkit"
-        package_web.package(self.staged, webkit, self.template, root=self.base)
-        self.assertEqual(files(self.output / "assets"), files(webkit / "assets"))
         for relative in ("main.js", "styles.css", "chunks/game.js", "chunks/game.js.map"):
             self.assertEqual((self.output / "assets" / relative).read_bytes(),
                              (self.staged / relative).read_bytes())
@@ -82,76 +89,31 @@ class StaticPackageTests(unittest.TestCase):
             self.assertEqual((self.output / "assets" / relative).read_bytes(),
                              (self.assets / relative).read_bytes())
         self.assertEqual((self.output / ".nojekyll").read_bytes(), b"")
-        self.assertFalse((webkit / ".nojekyll").exists())
 
-    def test_restage_removes_stale_modules_and_accepts_previous_webkit_layout(self):
+    def test_restage_removes_stale_modules(self):
         self.package()
-        (self.output / package_web.MARKER).unlink()  # The previous WebKit layout.
         (self.staged / "chunks/game.js.map").unlink()
-        self.package(pages=False)
+        self.package()
         self.assertFalse((self.output / "assets/chunks/game.js.map").exists())
-        self.assertFalse((self.output / ".nojekyll").exists())
         self.assertEqual((self.output / "assets/level5.png").read_bytes(), b"painting-fixture")
 
-    def test_checkout_placeholder_survives_first_build_and_rebuild(self):
-        for finder_metadata in (False, True):
-            with self.subTest(finder_metadata=finder_metadata):
-                destination = self.base / f"webkit-{finder_metadata}"
-                destination.mkdir()
-                (destination / ".keep").write_bytes(b"")
-                if finder_metadata:
-                    (destination / ".DS_Store").write_bytes(b"Finder metadata")
-                package_web.package(self.staged, destination, self.template, root=self.base)
-                self.assertEqual((destination / ".keep").read_bytes(), b"")
-                (self.staged / "main.js").write_text("console.log('rebuilt');\n")
-                package_web.package(self.staged, destination, self.template, root=self.base)
-                self.assertEqual((destination / ".keep").read_bytes(), b"")
-                self.assertEqual((destination / "assets/main.js").read_bytes(),
-                                 (self.staged / "main.js").read_bytes())
-
-    def test_legacy_bundle_accepts_checkout_placeholder_and_finder_metadata(self):
-        self.package()
-        (self.output / package_web.MARKER).unlink()
-        (self.output / ".keep").write_bytes(b"")
-        (self.output / ".DS_Store").write_bytes(b"Finder metadata")
-        self.package(pages=False)
-        self.assertEqual((self.output / ".keep").read_bytes(), b"")
-        self.assertEqual((self.output / package_web.MARKER).read_text(), package_web.MARKER_CONTENT)
-
-    def test_placeholder_does_not_authorize_unrelated_files(self):
+    def test_finder_metadata_prevents_neither_the_first_build_nor_a_rebuild(self):
         self.output.mkdir()
-        (self.output / ".keep").write_bytes(b"")
+        for source in ("console.log('built');\n", "console.log('rebuilt');\n"):
+            with self.subTest(source=source):
+                (self.output / ".DS_Store").write_bytes(b"Finder metadata")
+                (self.staged / "main.js").write_text(source)
+                self.package()
+                self.assertEqual((self.output / "assets/main.js").read_text(), source)
+
+    def test_finder_metadata_does_not_authorize_unrelated_files(self):
+        self.output.mkdir()
         (self.output / ".DS_Store").write_bytes(b"Finder metadata")
         (self.output / "notes.txt").write_text("keep these notes")
         before = files(self.output)
         with self.assertRaisesRegex(RuntimeError, "Refusing to replace"):
             self.package()
         self.assertEqual(files(self.output), before)
-
-    def test_placeholder_must_be_an_empty_regular_file(self):
-        outside = self.base / "outside.txt"
-        outside.write_bytes(b"")
-        for kind in ("nonempty", "directory", "symlink"):
-            with self.subTest(kind=kind):
-                destination = self.base / kind
-                destination.mkdir()
-                placeholder = destination / ".keep"
-                if kind == "nonempty":
-                    placeholder.write_text("keep this content")
-                elif kind == "directory":
-                    placeholder.mkdir()
-                else:
-                    placeholder.symlink_to(outside)
-                with self.assertRaisesRegex(RuntimeError, "Refusing to replace"):
-                    package_web.package(self.staged, destination, self.template, root=self.base)
-                self.assertEqual({path.name for path in destination.iterdir()}, {".keep"})
-                if kind == "nonempty":
-                    self.assertEqual(placeholder.read_text(), "keep this content")
-                elif kind == "directory":
-                    self.assertTrue(placeholder.is_dir())
-                else:
-                    self.assertTrue(placeholder.is_symlink())
-        self.assertEqual(outside.read_bytes(), b"")
 
     def test_invalid_inputs_preserve_the_complete_previous_package(self):
         self.package()
@@ -167,6 +129,9 @@ class StaticPackageTests(unittest.TestCase):
         self.write_manifest(self.manifest)
         (self.staged / "main.js").write_bytes(b"")
         with self.assertRaisesRegex(RuntimeError, "main.js is empty"):
+            self.package()
+        (self.staged / "main.js").unlink()
+        with self.assertRaisesRegex(RuntimeError, "Missing staged"):
             self.package()
         self.assertEqual(files(self.output), before)
 

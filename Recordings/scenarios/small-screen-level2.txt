@@ -1,0 +1,88 @@
+# Level 2, mode 0: the first 2801 refreshes of a run towards the goal.
+# (found by tests/tools/autoplay.c; do not edit by hand)
+screen 320 480
+level 2 0
+tap 49 431 2
+wait 39
+tap 98 341 2
+wait 40
+tap 147 253 2
+wait 36
+tap 117 234 2
+wait 39
+tap 163 213 2
+wait 61
+tap 135 216 2
+wait 38
+tap 174 213 2
+wait 26
+tap 163 241 2
+wait 26
+tap 190 213 2
+wait 26
+tap 147 213 2
+wait 30
+tap 142 213 2
+wait 26
+tap 163 241 2
+wait 26
+tap 160 213 2
+wait 53
+tap 133 154 2
+wait 145
+tap 160 236 2
+wait 21
+tap 130 202 2
+wait 69
+tap 160 214 2
+wait 43
+tap 160 202 2
+wait 76
+tap 160 235 2
+wait 70
+tap 132 214 2
+wait 100
+tap 160 237 2
+wait 70
+tap 132 216 2
+wait 100
+tap 160 239 2
+wait 70
+tap 132 218 2
+wait 100
+tap 160 241 2
+wait 70
+tap 132 220 2
+wait 100
+tap 160 243 2
+wait 70
+tap 132 222 2
+wait 70
+tap 132 201 2
+wait 70
+tap 132 152 2
+wait 90
+tap 160 175 2
+wait 184
+tap 160 331 2
+wait 22
+tap 130 298 2
+wait 46
+tap 162 259 2
+wait 60
+tap 158 210 2
+wait 68
+tap 131 241 2
+wait 74
+tap 132 220 2
+wait 60
+tap 135 221 2
+wait 91
+tap 160 223 2
+wait 20
+tap 130 202 2
+wait 15
+tap 130 202 2
+wait 39
+tap 163 181 2
+wait 238

@@ -1,0 +1,20 @@
+# Level 1, mode 0: played from its last coin to the goal and on into the next scene.
+# (found by tests/tools/autoplay.c; do not edit by hand)
+# A game put away in the middle of level 1 (the app saves when it goes to
+# the background) and taken up again: the whale waits at the last coin it
+# took, the coins it has are gone, and the count, the bubbles used and the
+# time carry on.  The scores are the ones to beat.
+save levelsAchieved=2 hasExtraBounce=0
+save l1.chk=23 l1.cap=0,1,2,3,7,8,9,21,22,23 l1.tot=10 l1.bub=44 l1.time=71.5 l1.mode=0
+save l1.s0.bt=64.25 l1.s0.bb=41 l1.s0.bc=12 l1.s0.hs=3 l1.s1.bt=40.5 l1.s1.bb=30 l1.s1.bc=20 l1.s1.hs=9
+level 1 0
+tap 79 352 2
+wait 42
+tap 49 312 2
+wait 39
+tap 98 311 2
+wait 55
+tap 177 254 2
+wait 55
+tap 98 195 2
+wait 482

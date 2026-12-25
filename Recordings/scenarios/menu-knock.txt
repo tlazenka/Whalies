@@ -1,0 +1,62 @@
+# Knocking on the wall: every straight picture swings to a random angle and
+# every crooked one swings back.  When all six hang straight the bubble
+# over the title comes back.
+wait 20
+# The bubble is touched anywhere within 28 points of its middle.  Half a
+# point too far is a knock on the wall; a point nearer pops it.
+tap 141 35.5 2
+wait 12
+tap 141 36.5 2
+wait 10
+# where the bubble was is wall now
+tap 141 64 2
+wait 12
+tap 300 400 2
+wait 12
+# knocks while the pictures are still swinging
+tap 20 450 0
+wait 2
+tap 20 450 0
+wait 1
+tap 20 450 0
+tap 20 450 0
+wait 3
+tap 160 30 1
+wait 30
+# (one of those knocks left all six straight, and the bubble is back)
+# anywhere that is not a picture or a letter knocks: the edges of the screen
+tap 0 0 2
+wait 8
+tap 319 567 2
+wait 8
+tap 0 567 0
+wait 8
+tap 319 0 0
+wait 8
+# between two pictures, and just outside one
+tap 115 195 2
+wait 8
+tap 36 195 2
+wait 8
+tap 106 247 2
+wait 8
+# just inside its corners the first picture is pressed (slide away before letting go)
+down 37 246
+wait 4
+move 20 300
+up
+wait 8
+down 105 145
+wait 4
+move 20 300
+up
+wait 8
+# the locked pictures are wall too
+tap 160 195 2
+wait 8
+tap 249 313 2
+wait 12
+tap 160 540 2
+wait 12
+tap 160 540 2
+wait 40

@@ -1,0 +1,37 @@
+# Leaving the menu with dust in the air, touching the screen while the
+# scenes change, and coming back in a hurry.
+wait 30
+# pop three letters and start level 1 two refreshes later
+tap 243 72 1
+wait 1
+tap 71 195 1
+# the screen is dead while the scenes change
+wait 5
+tap 57 60 2
+wait 5
+tap 200 16 2
+wait 5
+tap 160 300 2
+wait 30
+# the level is there: pause and QUIT at once
+tap 200 16 1
+wait 2
+tap 20 16 1
+# and the same while the menu comes back
+wait 5
+tap 57 60 2
+wait 5
+tap 71 195 2
+wait 40
+# the menu is back and nothing of that happened; the letters popped before are faint
+tap 243 72 2
+wait 5
+tap 57 60 2
+wait 3
+# straight into the level again, the G's dust still flying, and out again
+tap 71 195 0
+wait 45
+tap 200 16 0
+wait 16
+tap 20 16 0
+wait 80

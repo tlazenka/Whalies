@@ -1,0 +1,39 @@
+# Fingers on the pictures of the menu that the system takes away (cancel). The menu is not told, so for it they are still there
+# when the next one comes.
+save levelsAchieved=3
+wait 15
+down 71 195
+wait 5
+cancel
+wait 5
+down 160 195
+wait 5
+cancel
+wait 5
+# and on the wall
+tap 160 540 3
+wait 15
+# off the picture, further off, and away
+down 71 195
+wait 5
+move 71 540
+wait 3
+move 100 540
+wait 3
+cancel
+wait 5
+down 249 195
+wait 5
+move 249 540
+wait 3
+cancel
+wait 5
+tap 160 540 3
+wait 15
+# a picture opens for a finger that is no longer there
+down 71 195
+wait 3
+cancel
+wait 70
+tap 160 300 3
+wait 20
