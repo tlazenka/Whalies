@@ -3,35 +3,33 @@ package whaley.nativeapp
 import java.io.File
 import scala.scalanative.unsafe.*
 import s2d.backend.sdl2.SDL.SDL_free
-import whaley.core.{MenuMusic, PresentationData, SoundCue}
+import whaley.core.{Look, Sound}
 
 @extern
 @link("SDL2")
-private object ExecutableDirectory {
+private object ExecutableDirectory:
   def SDL_GetBasePath(): CString = extern
-}
 
-private object Assets {
-  val required: Vector[String] = PresentationData.requiredImages
-  private val requiredFiles: Vector[String] = required ++ SoundCue.values.toVector.map(_.file) ++ MenuMusic.values.toVector.map(_.file)
+private object Assets:
+  private val Needed: Vector[String] =
+    Look.images.indices.toVector.filter(index => Look.isShown(index)).map(index => Look.images(index)) ++
+      Sound.values.toVector.map(sound => sound.file)
 
-  def find(explicit: Option[File]): File = {
-    val configured = explicit.orElse(sys.env.get("WHALEY_ASSET_ROOT").filter(_.nonEmpty).map(new File(_)))
-    val candidates = configured.toVector match {
-      case files if files.nonEmpty => files
-      case _ => Vector(new File("target/assets"), new File("Scala/target/assets")) ++ executableAssets.toVector
-    }
-    candidates.find(root => requiredFiles.forall(name => new File(root, name).isFile)).getOrElse {
-      throw new IllegalArgumentException(
+  /** The directory that was named, or the first of the usual ones that has everything. */
+  def find(named: Option[File]): File =
+    val chosen = named.orElse(sys.env.get("WHALEY_ASSET_ROOT").filter(path => path.nonEmpty).map(path => File(path)))
+    val candidates = chosen match
+      case Some(directory) => Vector(directory)
+      case None => Vector(File("target/assets"), File("Scala/target/assets")) ++ besideExecutable.toVector
+    candidates.find(directory => Needed.forall(name => File(directory, name).isFile)) match
+      case Some(directory) => directory.getCanonicalFile
+      case None => throw IllegalArgumentException(
         "Whaley assets are missing. Generate them with the Scala build, or use --assets DIRECTORY / WHALEY_ASSET_ROOT. " +
-          s"Expected ${requiredFiles.mkString(", ")}. Checked: ${candidates.map(_.getAbsolutePath).mkString(", ")}")
-    }.getCanonicalFile
-  }
+          s"Expected ${Needed.mkString(", ")}. Checked: ${candidates.map(directory => directory.getAbsolutePath).mkString(", ")}")
 
-  private def executableAssets: Option[File] = {
+  private def besideExecutable: Option[File] =
     val path = ExecutableDirectory.SDL_GetBasePath()
-    if (path == null) None
-    else try Some(new File(fromCString(path), "assets"))
-    finally SDL_free(path.asInstanceOf[Ptr[Byte]])
-  }
-}
+    if path == null then None
+    else
+      try Some(File(fromCString(path), "assets"))
+      finally SDL_free(path.asInstanceOf[Ptr[Byte]])

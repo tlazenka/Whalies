@@ -1,0 +1,35 @@
+# Somebody plays, and somebody else decides what of that gets to the game. What runs/queries/help.sql makes of it is known.
+player somebody
+guard a friend
+level 1 0
+wait 30
+# a press on the right half of the whale, which has to wait for two refreshes
+wish 0 down 106 370
+wait 2
+down 106 370
+wait 2
+wish 0 up
+up
+wait 40
+# one that nobody grants
+wish 0 down 10 300
+wait 3
+wish 0 up
+wait 3
+# one below the whale that is granted at once, moves, and is taken away
+wish 0 down 60 460
+down 60 460
+wait 1
+wish 0 move 62 456
+move 62 456
+wait 1
+by a friend
+up
+wait 8
+wish 0 up
+# and the friend takes hold of a bubble that is still there
+down 90 400
+wait 3
+up
+by player
+wait 60

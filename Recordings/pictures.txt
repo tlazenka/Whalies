@@ -1,0 +1,45 @@
+# What is drawn in each trace: its name, the frames drawn, and a digest over all of them of the core's
+# draw list, of the look of 2026, and of the draw list without the core's own numbers for things, for ports
+# that have others (written by whaley_replay --record-pictures).
+app-life-level                        533 09cfda77dab7226a f74e75d209e2be24 0b3f1d00159ae639
+app-life-menu                         342 a3e45def7191afb9 a3e45def7191afb9 88199b841a4dca54
+app-life-score                        421 e4d31278ee8475ab 2262c23b3303ec3d d16ab58dafd6118c
+bubble-drag                           788 631e013df97aa2a2 5587036eed925330 8fb7b17281c3ea26
+bubbles-500                          2401 98b0f6b97f4a335e 8f23414609dd543c c111f4544b4e9711
+finished-game-menu                    769 c1519e997022cd87 605d9549e7eda782 e1f7484938cc0d6d
+finishing-the-game                    952 2537b6c75bb593c8 95c0704d1341f4dd dae7cbcff2479aad
+first-game                           6731 af1153bf0ec86139 a700a254543a90ea f3e339b0f5443798
+level1-death-restart                 1053 dd675259aa50ffcb 875cd71efab91255 e5afcd7e35c01262
+level1-die-restart-quit              1119 4d1b9fdb5bd00c65 f17e0d469a08f69c 98ef8674ba4d1f96
+level1-idle                          3701 653aa8f0ed04375e 198a64516c3088c5 0614e9599de8c9dc
+level1-last-coin                      684 52120e16a81129cb 12fa6ab3789a81a2 b93e9f004a27e87a
+level1-pause-tap-score               6416 62f843304ec4c747 8ffd5858d3acec61 24a9937d486352d3
+level1-playthrough                   6240 40437e92ad685f99 b0ebb7150c9d7a76 c62102a7d5688862
+level1-win-late-tap                  6373 500d09bcfac26905 b4ab5029439e3960 461529928fefe2b4
+level2-playthrough                  19001 3cad47ed97670368 f4441c7cf62eeaae 3f390aedfd60881f
+level3-death-restart                 1313 0ad1061d020c53a4 b47e0bcc01e79a6f 8101760a3eb45640
+level3-playthrough                   5669 71bf2a79ede5b869 1cfd5c976d88bacc 1407b33e6197457b
+level4-last-coin                     1110 304abd79a5d2e8e1 2fae3f010b60bf11 dd0328abd5e1a5ca
+level4-water                         3814 b11d27019fd65918 d4cd526e9f6a7e5e 856538acdfd5571d
+level5-death-restart                 1140 69215e93bd679734 c8655f91d3c852fc 90d0f1a14c9b4b66
+level5-last-coin                     2830 70c044a884e8d661 3e7db402fd0ec09d da606f878e97bc5c
+level5-water                         3601 c3ec892f59a4e8dd 3fa2e8d4a04a0b83 db9922ce2c8d8a71
+level6-last-coin                      492 f4a000a4560c2d83 c2b55fc5d2d126ac e58e9a67b81dda66
+level6-water                         3892 9fe34a253dc1be72 7c189a18cc2cebb8 c411be4ac09f92a7
+level6-won-bar-taps                   271 13d69a5f37012ea6 088bf629ab40881b e1c2447c9f9a39bb
+menu-basics                           514 d2accc4b49ebf705 0fa9cf0d98894248 a853c079930e5cbf
+menu-knock                            282 d31850372c9281b2 d31850372c9281b2 dbb1a188a2c48b2b
+menu-scene-changes                    280 705d63cd7ab1b0b5 76177a1672d1b6b0 e71ccbe0a6a1421a
+menu-title-dust                       211 d27565699cd927d2 d27565699cd927d2 cc65e0c213a61675
+menu-zoom                             661 3f1d0e6f6c33c73f 37a44746382d0396 da751c7c4735bcee
+modes                                 546 ea5ba40a8db207e3 6a87d07e5f38081f 7372c1ec0e4edf1c
+pause-resume                          650 ac9989c981e9dfbf 847188aa6d0d1313 593454afdd8c4d8d
+saved-game-menu                       679 59dc998fab28b069 9d5cfcdce4e9c7c9 08bb660d2e88e1e0
+saved-game-odd                        123 0633904c7646436b 0633904c7646436b c5edc431ce276d56
+small-screen-first-game              6731 d92c228c96c10233 9ef9a8f51d949dc5 82f0a12ad7e9b913
+small-screen-level2                  2802 6b1b0f73405d4d1b 07cc3234efe66380 ffb73a778b711f73
+small-screen-level3-death            1064 fca5743f99ce07fb 8a598819ff7c7358 d8c6a8ba688d910e
+small-screen-level4                   302 5785585c7340d4e9 48186a453c70a982 c8b62b10a3880fd5
+small-screen-level5-last-coin        2830 48403c25a78ea862 e8ff5f55d49d358b a2e0157720c8a6ef
+small-screen-level6                   302 a40ebf1dca30f7d4 c8eb5aa9ecb06e98 629e5a29e51da5eb
+small-screen-menu                     534 2dd78e5a9f14a8ea c8c0d9acf5b7a478 962e8b83cfea4ada

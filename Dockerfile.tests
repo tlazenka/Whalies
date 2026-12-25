@@ -1,0 +1,48 @@
+# Linux machines for the tests, one for each set of tools. "make test-docker" runs the tests in them, and docker-compose.yml
+# has their names. All of them are there for x86 and for ARM.
+#
+# The repository comes last, so that a change to it doesn't install the tools again.
+
+FROM ubuntu:24.04 AS tools
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential ca-certificates clang cmake git python3 libsqlite3-dev \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /workspace
+
+# For C, Python, and the original: that one takes GCC's Objective-C runtime.
+FROM tools AS linux
+RUN apt-get update && apt-get install -y --no-install-recommends libobjc-13-dev zlib1g-dev \
+    && rm -rf /var/lib/apt/lists/*
+COPY . .
+
+FROM tools AS objfw
+RUN apt-get update && apt-get install -y --no-install-recommends autoconf automake \
+    && rm -rf /var/lib/apt/lists/*
+RUN git clone --depth 1 --branch 1.5.7-release https://github.com/ObjFW/ObjFW.git /tmp/objfw \
+    && cd /tmp/objfw && ./autogen.sh && ./configure --without-tls OBJC=clang CC=clang \
+    && make -j"$(nproc)" install && ldconfig && rm -rf /tmp/objfw
+COPY . .
+
+# Idris compiles itself, which takes a while. On ARM it needs Chez Scheme 10, and Ubuntu has that from 26.04 on.
+FROM ubuntu:26.04 AS idris
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential ca-certificates chezscheme git libgmp-dev python3 \
+    && rm -rf /var/lib/apt/lists/*
+RUN git clone --depth 1 --branch v0.8.0 https://github.com/idris-lang/Idris2.git /tmp/idris2 \
+    && make -C /tmp/idris2 bootstrap SCHEME="$(command -v scheme || command -v chezscheme)" \
+    && make -C /tmp/idris2 install && rm -rf /tmp/idris2
+ENV PATH="/root/.idris2/bin:${PATH}"
+WORKDIR /workspace
+COPY . .
+
+FROM tools AS scala
+RUN apt-get update && apt-get install -y --no-install-recommends lld openjdk-17-jdk-headless zlib1g-dev \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=node:22 /usr/local/bin/node /usr/local/bin/
+COPY . .
+
+FROM swift:6.4 AS swift
+RUN apt-get update && apt-get install -y --no-install-recommends libsqlite3-dev make \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /workspace
+COPY . .

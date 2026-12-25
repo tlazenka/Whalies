@@ -1,0 +1,14 @@
+# The 3.5-inch screen, level 6 (under water): a few bubbles, a pause, and on.
+screen 320 480
+level 6 1
+wait 30
+tap 60 420 2
+wait 40
+tap 120 380 2
+wait 40
+tap 200 400 2
+wait 60
+tap 200 16 2
+wait 30
+tap 200 300 2
+wait 120

@@ -1,0 +1,107 @@
+name: Gray Whale in C
+
+# The portable C core of the 2010 game, held to recordings of the original: every trace replayed with GCC and Clang,
+# warnings as errors, and under the address and undefined-behaviour sanitizers; and as WebAssembly. Then gray-whale-c-raylib:
+# headless on the software renderer, for a desktop window, whose pictures are compared with those, and in a browser. Linux only.
+on:
+  push:
+    branches: [develop]
+    paths:
+      - "Makefile"
+      - "C/**"
+      - "Assets/**"
+      - "Recordings/**"
+      - "Whale-Clooney/Engine/cmake/**"
+      - "Whale-Clooney/Engine/vendor/raylib/**"
+      - ".github/workflows/whaley-c.yml"
+  pull_request:
+    paths:
+      - "Makefile"
+      - "C/**"
+      - "Assets/**"
+      - "Recordings/**"
+      - "Whale-Clooney/Engine/cmake/**"
+      - "Whale-Clooney/Engine/vendor/raylib/**"
+      - ".github/workflows/whaley-c.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: whaley-c-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - compiler: gcc
+            sanitize: OFF
+          - compiler: clang
+            sanitize: OFF
+          - compiler: gcc
+            sanitize: ON
+    name: ${{ matrix.compiler }}${{ matrix.sanitize == 'ON' && ' sanitized' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        env:
+          CC: ${{ matrix.compiler }}
+        run: >
+          cmake -S C -B build
+          -DWHALEY_WARNINGS_AS_ERRORS=ON
+          -DWHALEY_FRONTEND=${{ matrix.sanitize == 'ON' && 'OFF' || 'ON' }}
+          -DWHALEY_SANITIZE=${{ matrix.sanitize }}
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Replay every trace; play one on the headless front end
+        run: ctest --test-dir build --output-on-failure --parallel 4
+
+  desktop:
+    runs-on: ubuntu-24.04
+    name: For a desktop window (GLFW)
+    steps:
+      - uses: actions/checkout@v4
+      - name: X11 and OpenGL development packages, and a virtual display
+        run: >
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends
+          libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev libgl1-mesa-dri xvfb
+      - name: Build
+        run: make build/bin/gray-whale-c-raylib
+      - name: Build it for no display at all
+        run: |
+          cmake -S C -B build/headless -DWHALEY_FRONTEND=ON -DBUILD_TESTING=OFF
+          cmake --build build/headless --parallel --target gray-whale-c-raylib
+      - name: OpenGL draws what the software renderer draws
+        run: >
+          xvfb-run -a -s "-screen 0 1280x1024x24"
+          C/tests/tools/compare-frontends.sh build/bin/gray-whale-c-raylib build/headless/gray-whale-c-raylib
+
+  web:
+    runs-on: ubuntu-24.04
+    name: WebAssembly
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: mymindstorm/setup-emsdk@v14
+      - name: Replay every trace as WebAssembly
+        run: |
+          emcmake cmake -S C -B build/wasm-tests -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/wasm-tests --parallel
+          ctest --test-dir build/wasm-tests --output-on-failure --parallel 4
+      - name: Build the page
+        run: make gray-whale-c-pages
+      - name: The page starts in headless Chrome
+        run: node C/tests/tools/webcheck.mjs build/gray-whale-c-pages
+      - name: Keep the page
+        uses: actions/upload-artifact@v4
+        with:
+          name: gray-whale-c-pages
+          path: build/gray-whale-c-pages/
+          include-hidden-files: true
+          if-no-files-found: error

@@ -1,0 +1,29 @@
+# Level 1, mode 1: played for a while, then into a flame; the level starts over from the last coin.
+# (found by tests/tools/autoplay.c; do not edit by hand)
+level 1 1
+tap 49 519 2
+wait 39
+tap 68 429 2
+wait 55
+tap 112 370 2
+wait 55
+tap 82 338 2
+wait 68
+tap 131 336 2
+wait 55
+tap 210 336 2
+wait 55
+tap 210 336 2
+wait 55
+tap 240 336 2
+wait 55
+tap 131 336 2
+wait 55
+tap 208 336 2
+wait 55
+tap 208 336 2
+wait 55
+tap 208 336 2
+wait 55
+tap 238 336 2
+wait 369

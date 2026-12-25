@@ -1,0 +1,7 @@
+# The whale falls off its ledge into a flame. In the recordings of the C core it only ever burns on its way up.
+level 2 1
+wait 80
+tap 136 238 0
+wait 65
+# dead, until the level has started over
+wait 160

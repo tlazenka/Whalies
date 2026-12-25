@@ -105,7 +105,7 @@ class PublishPagesTests(unittest.TestCase):
         }))
         template = Path(__file__).resolve().parents[2] / "Scala/server/app/views/index.scala.html"
         generated = self.root / "pages"
-        package_web(staged, generated, template, root=self.root, pages=True)
+        package_web(staged, generated, template, root=self.root)
 
         result = publisher.publish(generated, self.repository)
         self.assertTrue(result.changed)

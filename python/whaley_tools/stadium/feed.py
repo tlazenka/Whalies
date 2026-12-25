@@ -26,7 +26,7 @@ def title(date, away, home, away_score, home_score):
 
 
 def build(root: Path):
-    data = root / 'Apps' / 'Stadium' / 'Data' / 'marlins-2026'
+    data = root / 'Whale-Clooney' / 'Data' / 'marlins-2026'
     innings = {}
     for r in rows(data, 'innings.csv'):
         innings.setdefault(r['gamePk'], []).append(
@@ -117,7 +117,7 @@ def build(root: Path):
         'type': 'FeatureCollection',
         'metadata': {
             'title': 'Miami Marlins, 2026 regular season',
-            'source': 'MLB Stats API (statsapi.mlb.com), gathered Oct 22 and 23, 2026; Apps/Stadium/Data/marlins-2026',
+            'source': 'MLB Stats API (statsapi.mlb.com), gathered Oct 22 and 23, 2026; Whale-Clooney/Data/marlins-2026',
             'generator': 'python3 python/whaley.py stadium feed',
             'asOf': '2026-10-23',
             'count': len(features),
@@ -132,13 +132,13 @@ def render(document):
 
 def run(args: Namespace, root: Path) -> int:
     text = render(build(root))
-    target = root / 'Apps' / 'Stadium' / 'Data' / 'marlins-2026' / 'ExplorerFeed.json'
+    target = root / 'Whale-Clooney' / 'Data' / 'marlins-2026' / 'ExplorerFeed.json'
     if args.write:
         target.write_text(text, encoding='utf-8')
-        print(f'{len(text.encode("utf-8"))} bytes -> {target.relative_to(root / "Apps")}')
+        print(f'{len(text.encode("utf-8"))} bytes -> {target.relative_to(root)}')
     if args.check:
         if target.read_text(encoding='utf-8') != text:
-            print(f'stale: {target.relative_to(root / "Apps")}')
+            print(f'stale: {target.relative_to(root)}')
             return 1
         print('saved feed equals a fresh build')
     if args.summary or not (args.write or args.check):

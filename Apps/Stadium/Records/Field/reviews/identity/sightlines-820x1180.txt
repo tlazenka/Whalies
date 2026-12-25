@@ -1,5 +1,0 @@
-picture 820 x 1180
-board: 300 rays, 0 blocked
-head: 1870 rays, 0 blocked
-lob: 3728 rays, 0 blocked
-torso: 1871 rays, 0 blocked

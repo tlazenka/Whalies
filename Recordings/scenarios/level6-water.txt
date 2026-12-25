@@ -1,0 +1,103 @@
+# Level 6, mode 1: the first 3891 refreshes of a run towards the goal.
+# (found by tests/tools/autoplay.c; do not edit by hand)
+level 6 1
+tap 49 514 2
+wait 46
+tap 98 469 2
+wait 52
+tap 98 431 2
+wait 58
+tap 49 412 2
+wait 54
+tap 50 363 2
+wait 71
+tap 18 345 2
+wait 71
+tap 67 339 2
+wait 71
+tap 146 351 2
+wait 77
+tap 44 355 2
+wait 46
+tap 89 338 2
+wait 107
+tap 61 356 2
+wait 47
+tap 134 338 2
+wait 70
+tap 104 338 2
+wait 77
+tap 202 347 2
+wait 103
+tap 143 355 2
+wait 84
+tap 130 356 2
+wait 76
+tap 190 368 2
+wait 100
+tap 160 368 2
+wait 113
+tap 130 369 2
+wait 77
+tap 113 355 2
+wait 46
+tap 132 338 2
+wait 77
+tap 131 347 2
+wait 116
+tap 160 338 2
+wait 36
+tap 112 356 2
+wait 46
+tap 192 338 2
+wait 101
+tap 207 355 2
+wait 53
+tap 189 347 2
+wait 116
+tap 162 338 2
+wait 51
+tap 128 338 2
+wait 70
+tap 162 338 2
+wait 70
+tap 190 338 2
+wait 71
+tap 128 338 2
+wait 70
+tap 132 338 2
+wait 116
+tap 158 338 2
+wait 70
+tap 190 338 2
+wait 71
+tap 128 338 2
+wait 70
+tap 162 338 2
+wait 70
+tap 190 338 2
+wait 71
+tap 158 338 2
+wait 70
+tap 190 338 2
+wait 71
+tap 128 338 2
+wait 70
+tap 132 338 2
+wait 70
+tap 162 338 2
+wait 70
+tap 190 338 2
+wait 71
+tap 128 338 2
+wait 70
+tap 162 338 2
+wait 70
+tap 190 338 2
+wait 71
+tap 128 338 2
+wait 70
+tap 162 338 2
+wait 77
+tap 130 347 2
+wait 220

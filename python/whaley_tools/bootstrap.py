@@ -86,6 +86,5 @@ def main(argv: Optional[List[str]] = None) -> int:
               if explicit else " No compatible interpreter was found.")
     print("error: whaley-tools requires Python 3.10 or newer; running " + version
           + " at " + sys.executable + "." + detail
-          + " Install Python 3.10+ or set the Xcode PYTHON build setting"
-          + " (PYTHON environment variable for terminal builds) to its executable.", file=sys.stderr)
+          + " Install Python 3.10+, or set the PYTHON environment variable to its executable.", file=sys.stderr)
     return 2

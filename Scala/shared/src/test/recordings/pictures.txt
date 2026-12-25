@@ -1,0 +1,11 @@
+# What is drawn in each trace: its name, the frames drawn, and a digest over all of them of the core's
+# draw list, of the look of 2026, and of the draw list without the core's own numbers for things, for ports
+# that have others (written by whaley_replay --record-pictures).
+level1-quit-twice                     276 ff8007ad635849f7 75bb3d20a6ad0888 68ae8b91b765aa09
+level2-burnt-falling                  306 8ecf84a9893318f6 7fce41fa156d00f3 f55cb66f1b4c31ea
+level3-burnt-sinking                  600 74839087aace398e af56c46c0bf8bd5f be4356fc1819e709
+level4-crowd                          384 e4e43c33a736eabf a47b4d515958bd9c 42d0768dc6d1893a
+level4-stalls                         516 4ab1bce7091a78c5 03fd91904fc03afc afe1ccb5e15db441
+level5-burnt-lying                    236 39e523e4c6c41972 c19d24b43cb8ece4 99d9f80054ced03d
+level5-swallowed                       81 76f75928e5e772df 2635ee40851f7e88 a9d2b377a6e4a2f9
+menu-lost-fingers                     197 a53acef80bd0a5de a53acef80bd0a5de 18a1454096eeac7e

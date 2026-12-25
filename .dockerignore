@@ -1,0 +1,11 @@
+# What is built on this machine stays here: the containers build for themselves.
+.git
+**/.build
+**/.bsp
+**/build
+**/target
+**/node_modules
+**/__pycache__
+Apps/Whaley.xcodeproj
+*.sqlite*
+whaley.sav
