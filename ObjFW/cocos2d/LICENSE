@@ -1,0 +1,38 @@
+This is a part of cocos2d for iPhone 2.2 (http://www.cocos2d-iphone.org), rewritten for ObjFW.
+
+Copyright (c) 2008-2011 - Ricardo Quesada and contributors
+Copyright (c) 2011-2012 - Zynga Inc. and contributors
+
+The contributors to the parts that are here, as the original's files name them:
+
+Copyright (c) 2007 Scott Lembcke
+Copyright (c) 2009 Jason Booth
+Copyright (c) 2009 Leonardo Kasperavičius
+Copyright (c) 2009 Matt Oswald
+Copyright (c) 2009 On-Core
+Copyright (c) 2009 Robert J Payne
+Copyright (c) 2009 Valentin Milea
+Copyright (c) 2010 ForzeField Studios S.L.
+Copyright (c) 2010 Lam Pham
+Copyright (c) 2010 Neophit
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+Support/uthash.h and Support/utlist.h are by Troy D. Hanson and have a licence of their own, at the top of each file.
+The sine and cosine in Support/ccMath.c have polynomials by Sun Microsystems, whose notice is there.

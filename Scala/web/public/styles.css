@@ -18,3 +18,4 @@ canvas:focus { outline: none; }
 .screen-reader-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 @keyframes loading { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+#states { position: fixed; left: 8px; top: 8px; margin: 0; padding: 8px; max-width: calc(100vw - 16px); overflow: hidden; border-radius: 8px; background: #000a; color: #cfe; font: 11px/1.4 ui-monospace, Menlo, Consolas, monospace; pointer-events: none; }

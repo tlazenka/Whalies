@@ -1,0 +1,74 @@
+# Level 5, mode 1: played from its last coin to the goal and on into the next scene.
+# (found by tests/tools/autoplay.c; do not edit by hand)
+screen 320 480
+# The 3.5-inch screen: level 5 taken up again at its last coin, with the extra bounce it was
+# begun with (a level keeps the mode it was started in while a coin is held).
+save levelsAchieved=5 hasExtraBounce=0
+save l5.chk=31 l5.cap=0,4,5,6,18,19,30,31 l5.tot=8 l5.bub=92 l5.time=260.75 l5.mode=1
+save l5.s1.bt=199.5 l5.s1.bb=120 l5.s1.bc=3 l5.s1.hs=77 l4.s0.hs=310 l4.s0.bt=140 l4.s0.bb=150 l4.s0.bc=9
+level 5 0
+wait 20
+tap 130 458 2
+wait 46
+tap 132 449 2
+wait 71
+tap 161 430 2
+wait 71
+tap 130 411 2
+wait 71
+tap 190 392 2
+wait 71
+tap 128 373 2
+wait 71
+tap 132 354 2
+wait 71
+tap 132 335 2
+wait 71
+tap 132 316 2
+wait 71
+tap 132 297 2
+wait 71
+tap 160 278 2
+wait 71
+tap 130 259 2
+wait 71
+tap 132 240 2
+wait 71
+tap 161 221 2
+wait 71
+tap 130 202 2
+wait 101
+tap 130 213 2
+wait 54
+tap 160 177 2
+wait 101
+tap 160 201 2
+wait 90
+tap 130 201 2
+wait 120
+tap 160 218 2
+wait 53
+tap 160 181 2
+wait 101
+tap 130 205 2
+wait 90
+tap 130 192 2
+wait 67
+tap 160 169 2
+wait 101
+tap 130 193 2
+wait 90
+tap 130 180 2
+wait 97
+tap 160 187 2
+wait 46
+tap 130 143 2
+wait 78
+tap 132 131 2
+wait 29
+tap 161 175 2
+wait 26
+tap 131 138 2
+wait 46
+tap 180 129 2
+wait 486

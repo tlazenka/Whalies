@@ -1,0 +1,8 @@
+-- The game with its whale moved by the function that the proof is about: see IMPLEMENTATION.MD. It needs
+-- build/inside/libwhaley_inside, which the Makefile makes.
+package inside
+
+sourcedir  = "src"
+main       = Inside
+executable = "gray-whale-idris-inside"
+modules    = Whale.Place, Whale.Level, Whale.Falling, Whale.Moves, Inside

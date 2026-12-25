@@ -1,0 +1,57 @@
+name: Gray Whale in Objective-C on ObjFW
+
+# The original's Objective-C on ObjFW instead of Apple's frameworks: it has to reproduce every recording of the original too, and
+# to paint with raylib what the C version paints with it. Linux only.
+on:
+  push:
+    branches: [develop]
+    paths:
+      - "Makefile"
+      - "ObjFW/**"
+      - "Assets/**"
+      - "Recordings/**"
+      - "C/**"
+      - "Whale-Clooney/Engine/cmake/**"
+      - "Whale-Clooney/Engine/vendor/raylib/**"
+      - ".github/workflows/whaley-objfw.yml"
+  pull_request:
+    paths:
+      - "Makefile"
+      - "ObjFW/**"
+      - "Assets/**"
+      - "Recordings/**"
+      - "C/**"
+      - "Whale-Clooney/Engine/cmake/**"
+      - "Whale-Clooney/Engine/vendor/raylib/**"
+      - ".github/workflows/whaley-objfw.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: whaley-objfw-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  objfw:
+    runs-on: ubuntu-24.04
+    name: ObjFW reproduces the traces
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clang and Autoconf, and the X11 and OpenGL development packages for raylib
+        run: >
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends clang autoconf automake
+          libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev
+      - name: Build ObjFW
+        run: |
+          git clone --depth 1 --branch 1.5.7-release https://github.com/ObjFW/ObjFW.git "$RUNNER_TEMP/objfw"
+          cd "$RUNNER_TEMP/objfw"
+          ./autogen.sh
+          ./configure --prefix="$RUNNER_TEMP/objfw-install" OBJC=clang CC=clang
+          make -j4 install
+      - name: Play every recording on it
+        run: make -j4 test-objfw OBJFW_CONFIG="$RUNNER_TEMP/objfw-install/bin/objfw-config"
+      - name: raylib paints what it paints for the C version
+        run: make -C ObjFW check-raylib OBJFW_CONFIG="$RUNNER_TEMP/objfw-install/bin/objfw-config"
+      - name: Build it for a desktop window
+        run: make build/bin/gray-whale-objfw-raylib OBJFW_CONFIG="$RUNNER_TEMP/objfw-install/bin/objfw-config"

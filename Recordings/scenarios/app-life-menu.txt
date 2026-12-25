@@ -1,0 +1,84 @@
+# What iOS does to an app, on the menu.
+wait 30
+# a knock; the pictures are still swinging when a call comes in.  Nothing
+# moves until the app is active again; it is redrawn four times a second.
+tap 160 540 2
+wait 2
+resign
+wait 40
+activate
+wait 20
+# a letter pops; with its dust in the air the home button is pressed: the
+# app saves and is no longer drawn at all
+tap 57 60 2
+wait 3
+resign
+wait 5
+background
+wait 30
+foreground
+wait 3
+activate
+wait 30
+# the clock is set: one frame of no time.  Memory runs short: nothing changes.
+timechange
+wait 5
+memwarn
+wait 5
+# A picture is held when the call comes (iOS takes the touch away).  The
+# second it takes to open only goes on when the app is active again -- and
+# then it opens, for a finger that left long ago.
+down 70 195
+wait 30
+cancel
+resign
+wait 100
+activate
+wait 20
+wait 30
+tap 300 500 2
+wait 20
+# things iOS does not do, which must still come out the same: told twice
+# that it resigns, told it is active when it is; sent to the background
+# while active; called to the foreground when it never left
+resign
+resign
+wait 20
+activate
+activate
+wait 10
+background
+wait 20
+background
+wait 10
+foreground
+wait 10
+foreground
+wait 10
+activate
+wait 10
+# Called to the foreground when it never left, this time while inactive:
+# the slow rhythm of an inactive app's redraws is not disturbed.
+resign
+wait 7
+foreground
+wait 40
+activate
+wait 10
+# Back from the background with something still in front of the app (it
+# stays inactive for a while): drawn at once, then four times a second.
+tap 250 60 2
+wait 2
+resign
+wait 4
+background
+wait 20
+foreground
+wait 50
+timechange
+wait 25
+activate
+wait 30
+# knocks to show everything still runs
+tap 160 540 2
+wait 30

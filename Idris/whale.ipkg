@@ -1,0 +1,8 @@
+-- What can be proven about Gray Whale. IDRIS.MD, at the top of the repository, is a tutorial about it.
+package whale
+
+sourcedir  = "src"
+main       = Main
+executable = "gray-whale-idris"
+modules    = Whale.Place, Whale.Level, Whale.Falling, Whale.Levels, Whale.Floors, Whale.Moves, Whale.Bubbles, Whale.World,
+             Whale.Courses, Whale.Guide, Whale.Safe, Whale.Solutions, HowToPlay, Recordings, Pilot, Remote, Controls, Main

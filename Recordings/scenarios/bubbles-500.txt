@@ -1,0 +1,1046 @@
+# More bubbles than the game allows (500): from the 501st on, each new
+# bubble pushes the oldest one out.  The taps land well to the left of the
+# resting whale, so every bubble flies to the same spot below it.
+level 1 1
+wait 260
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+tap 38 420 1
+wait 3
+wait 60

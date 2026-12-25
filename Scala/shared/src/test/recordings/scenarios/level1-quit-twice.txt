@@ -1,0 +1,18 @@
+# Two taps on the bar between two refreshes of the display. The scenes have not begun to change after the first one, so the second
+# counts as well.
+level 1 1
+wait 60
+tap 200 16 2
+wait 10
+# QUIT, and QUIT
+tap 30 16 0
+tap 30 16 0
+wait 60
+tap 71 195 3
+wait 60
+tap 200 16 2
+wait 10
+# QUIT, and CONTINUE: the game goes on while the menu takes its place
+tap 30 16 0
+tap 200 16 0
+wait 90

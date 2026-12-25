@@ -1,0 +1,13 @@
+# Game mode 2 (the third score slot) on level 3; a few bubbles left and right.
+level 3 2
+wait 30
+tap 20 500 2
+wait 50
+tap 300 500 2
+wait 50
+tap 160 520 2
+wait 60
+tap 40 400 2
+wait 45
+tap 280 440 2
+wait 300

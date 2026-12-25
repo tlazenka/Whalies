@@ -28,10 +28,7 @@ let package = Package(
         .library(name: "MuttniksStateMachines", targets: ["MuttniksStateMachines"]),
         .library(name: "CBLinearHierarchy", targets: ["CBLinearHierarchy"]),
         .library(name: "JSONViewKit", targets: ["JSONViewKit"]),
-        .library(name: "WhaleyHost", targets: ["WhaleyHost"]),
         .library(name: "WhaleyCore", targets: ["WhaleyCore"]),
-        .library(name: "WhaleyObjectiveC", targets: ["WhaleyObjectiveC"]),
-        .library(name: "WhaleySpriteKit", targets: ["WhaleySpriteKit"]),
         .executable(name: "whaley", targets: ["WhaleyCLI"]),
         .executable(name: "whaley-relay", targets: ["WhaleyRelay"]),
     ],
@@ -287,27 +284,7 @@ let package = Package(
                 .target(name: "CBLinearHierarchy", condition: .when(platforms: [.iOS, .macCatalyst])),
             ]
         ),
-        .target(
-            name: "WhaleyHost",
-            dependencies: ["WhaleyCore", "WhaleyObjectiveC", "WhaleySpriteKit"]
-        ),
         .target(name: "PostgresBlaster", dependencies: ["QueryBlaster"]),
-        .target(
-            name: "WhaleySpriteKit",
-            dependencies: ["WhaleyCore", "WhaleyObjectiveC"],
-            resources: [.process("Resources")]
-        ),
-        .target(
-            name: "WhaleyObjectiveC",
-            path: "Sources/WhaleyObjectiveC",
-            publicHeadersPath: "include",
-            cSettings: [
-                .headerSearchPath("."),
-                .headerSearchPath("src"),
-                .unsafeFlags(["-fno-objc-arc"]),
-            ],
-            linkerSettings: [.linkedFramework("SpriteKit"), .linkedFramework("UIKit"), .linkedFramework("AVFoundation"), .linkedLibrary("z")]
-        ),
         .target(
             name: "WhaleyCore",
             dependencies: ["SemanticCore", "CSQLite", "QueryBlaster", "MuttniksStateMachines"]

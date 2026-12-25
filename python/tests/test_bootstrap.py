@@ -122,8 +122,8 @@ class BootstrapTests(unittest.TestCase):
         os.environ[bootstrap._REEXEC] = "1"
         with patch.dict(sys.modules, {"whaley_tools.cli": SimpleNamespace(main=run)}):
             with patch.object(bootstrap, "candidates") as candidates:
-                self.assertEqual(bootstrap.main(["web", "package", "--target", "webkit"]), 23)
-        run.assert_called_once_with(["web", "package", "--target", "webkit"])
+                self.assertEqual(bootstrap.main(["web", "package", "--skip-build"]), 23)
+        run.assert_called_once_with(["web", "package", "--skip-build"])
         candidates.assert_not_called()
         self.assertEqual(os.environ["PYTHON"], sys.executable)
         self.assertNotIn(bootstrap._REEXEC, os.environ)
@@ -142,7 +142,7 @@ class BootstrapTests(unittest.TestCase):
                 status, output, error = self.legacy_main(["--help"])
         self.assertEqual(status, 2)
         self.assertEqual(output, "")
-        for message in ("requires Python 3.10", "3.9.6", sys.executable, "Xcode PYTHON build setting"):
+        for message in ("requires Python 3.10", "3.9.6", sys.executable, "PYTHON environment variable"):
             self.assertIn(message, error)
         self.assertNotIn("Traceback", error)
 

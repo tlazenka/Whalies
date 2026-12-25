@@ -7,9 +7,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import ANY, patch
 
 from whaley_tools import __version__, cli, paths, sbt
+from whaley_tools.assets import without_color_profile
 
 ROOT = Path(__file__).resolve().parents[2]
 ENTRY = ROOT / "python/whaley.py"
@@ -29,7 +30,7 @@ class CommandLineTests(unittest.TestCase):
 
     def staged_checkout(self):
         root = self.work / "another checkout"
-        (root / "Sources/WhaleySpriteKit/Resources").mkdir(parents=True)
+        (root / "Assets").mkdir(parents=True)
         (root / "Scala").mkdir()
         (root / "Scala/build.sbt").write_text("// fixture\n", encoding="utf-8")
         template = root / "Scala/server/app/views/index.scala.html"
@@ -41,7 +42,7 @@ class CommandLineTests(unittest.TestCase):
         data = b"unchanged original bytes"
         (assets / "painting.png").write_bytes(data)
         (assets / "provenance.json").write_text(json.dumps({
-            "painting.png": {"source": "Sources/WhaleySpriteKit/Resources/painting.png",
+            "painting.png": {"source": "Assets/painting.png",
                              "sha256": hashlib.sha256(data).hexdigest()},
         }), encoding="utf-8")
         (staged / "main.js").write_text("export const game = true;\n", encoding="utf-8")
@@ -50,7 +51,7 @@ class CommandLineTests(unittest.TestCase):
 
     def test_help_and_version_from_an_unrelated_directory(self):
         for command in ((), ("assets",), ("web", "package"), ("web", "publish"),
-                        ("sbt",), ("stadium", "ballgame"), ("test",), ("xcode", "simulator")):
+                        ("sbt",), ("stadium", "ballgame"), ("test",)):
             with self.subTest(command=command):
                 result = self.invoke(*command, "--help")
                 self.assertEqual(result.returncode, 0, result.stderr)
@@ -61,33 +62,27 @@ class CommandLineTests(unittest.TestCase):
     def test_assets_use_source_checkout_and_caller_relative_outputs(self):
         result = self.invoke("assets", "--source-output", "generated", "--asset-output", "staged")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual({file.name for file in (self.work / "generated").iterdir()},
-                         {"LevelData.scala", "SpriteData.scala", "PresentationData.scala", "GalleryData.scala"})
+        self.assertEqual({file.name for file in (self.work / "generated").iterdir()}, {"GameData.scala"})
         manifest = json.loads((self.work / "staged/provenance.json").read_text(encoding="utf-8"))
         self.assertIn("level5-568h.png", manifest)
         for name, metadata in manifest.items():
-            original = (ROOT / metadata["source"]).read_bytes()
+            original = without_color_profile((ROOT / metadata["source"]).read_bytes())
             self.assertEqual((self.work / "staged" / name).read_bytes(), original)
             self.assertEqual(metadata["sha256"], hashlib.sha256(original).hexdigest())
 
-    def test_web_targets_use_selected_checkout_and_preserve_placeholders(self):
+    def test_web_package_uses_selected_checkout(self):
         root = self.staged_checkout()
-        webkit = root / "Apps/WhaleyWebBundle"
-        webkit.mkdir(parents=True)
-        (webkit / ".keep").touch()
-        for target, destination in (("pages", root / "Scala/target/pages"), ("webkit", webkit)):
-            with self.subTest(target=target):
-                result = self.invoke("--root", root, "web", "package", "--target", target, "--skip-build")
-                self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertEqual((destination / "assets/painting.png").read_bytes(), b"unchanged original bytes")
-                self.assertEqual((destination / ".nojekyll").exists(), target == "pages")
-        self.assertTrue((webkit / ".keep").is_file())
+        destination = root / "Scala/target/pages"
+        result = self.invoke("--root", root, "web", "package", "--skip-build")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((destination / "assets/painting.png").read_bytes(), b"unchanged original bytes")
+        self.assertTrue((destination / ".nojekyll").is_file())
         result = self.invoke("--root", root, "web", "package", "--skip-build", "--output", "custom output")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue((self.work / "custom output/index.html").is_file())
 
     def test_invalid_arguments_and_checkouts_fail_without_writing(self):
-        for arguments in (("assets",), ("web", "package", "--target", "unknown"),
+        for arguments in (("assets",), ("web", "package", "--unknown"),
                           ("stadium", "kart", "--ascii", "--every", "0"),
                           ("stadium", "feed", "--unknown")):
             with self.subTest(arguments=arguments):
@@ -103,30 +98,11 @@ class CommandLineTests(unittest.TestCase):
         installed = self.work / "checkout owning venv"
         (installed / "Scala").mkdir(parents=True)
         (installed / "Scala/build.sbt").touch()
-        (installed / "Sources/WhaleySpriteKit/Resources").mkdir(parents=True)
+        (installed / "Assets").mkdir(parents=True)
         module = installed / ".venv/lib/python3.12/site-packages/whaley_tools/paths.py"
         with patch.object(paths, "__file__", str(module)), patch.object(Path, "cwd", return_value=working / "Scala"):
             self.assertEqual(paths.repository_root(), working)
             self.assertEqual(paths.repository_root(installed), installed)
-
-    def test_simulator_selection_reads_stdin_and_reports_missing_runtime(self):
-        devices = {"devices": {
-            "com.apple.CoreSimulator.SimRuntime.tvOS": [
-                {"name": "iPhone fixture", "udid": "wrong-runtime", "isAvailable": True}],
-            "com.apple.CoreSimulator.SimRuntime.iOS": [
-                {"name": "iPhone unavailable", "udid": "unavailable", "isAvailable": False},
-                {"name": "iPad", "udid": "tablet", "isAvailable": True},
-                {"name": "iPhone", "udid": "selected", "isAvailable": True}],
-        }}
-        result = self.invoke("xcode", "simulator", input=json.dumps(devices))
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout, "selected\n")
-        for document in ('{"devices": {}}', '{invalid', '[]'):
-            with self.subTest(document=document):
-                result = self.invoke("xcode", "simulator", input=document)
-                self.assertEqual(result.returncode, 1)
-                self.assertTrue(result.stderr)
-                self.assertNotIn("Traceback", result.stderr)
 
     def test_sbt_forwarding_and_web_build_failure_preserve_exit_status(self):
         arguments = ["-batch", "set Compile / scalacOptions += \"-feature\"", "web/stage"]
@@ -161,4 +137,29 @@ class CommandLineTests(unittest.TestCase):
         child.assert_called_once_with([
             str(java_home / "bin/java"), "-Xmx1G", "-Dlabel=two words", "-Dsbt.supershell=false",
             "-Dsbt.server.autostart=false", "-jar", str(jar), "testOnly example.Suite",
-        ], cwd=self.work / "Scala")
+        ], cwd=self.work / "Scala", env=ANY)
+        self.assertEqual(child.call_args.kwargs["env"]["JAVA_HOME"], str(java_home))
+
+    def test_a_mac_finds_what_homebrew_has_and_keeps_what_is_set(self):
+        java = self.work / "openjdk@17/libexec/openjdk.jdk/Contents/Home"
+        java.mkdir(parents=True)
+        (self.work / "llvm/bin").mkdir(parents=True)
+        (self.work / "llvm/bin/clang").touch()
+
+        def output(*command):
+            if command[0] == "xcrun":
+                return "/SDKs/MacOSX.sdk"
+            return str(self.work.joinpath(*command[2:]))
+
+        with patch.object(sbt.sys, "platform", "darwin"), patch.object(sbt.shutil, "which", return_value="brew"), \
+                patch.object(sbt, "output", side_effect=output):
+            self.assertEqual(sbt.from_homebrew({"PATH": "/usr/bin"}), {
+                "JAVA_HOME": str(java), "PATH": f"{self.work / 'llvm/bin'}{os.pathsep}/usr/bin",
+                "SDKROOT": "/SDKs/MacOSX.sdk", "WHALEY_NATIVE_LIB": str(self.work / "lib"),
+            })
+            chosen = {"JAVA_HOME": "/jdk", "SDKROOT": "/sdk", "WHALEY_NATIVE_LIB": "/lib", "PATH": "/usr/bin"}
+            self.assertEqual(set(sbt.from_homebrew(chosen)), {"PATH"})
+            (self.work / "llvm/bin/clang").unlink()
+            self.assertEqual(sbt.from_homebrew(chosen), {})
+        with patch.object(sbt.sys, "platform", "linux"):
+            self.assertEqual(sbt.from_homebrew({}), {})

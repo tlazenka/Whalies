@@ -1,0 +1,26 @@
+# Level 4, mode 2: played from its last coin to the goal and on into the next scene.
+# (found by tests/tools/autoplay.c; do not edit by hand)
+# The finished game: level 4 played again with endless bubbles, taken up at
+# its last coin.
+save levelsAchieved=7 hasExtraBounce=0
+save l4.chk=23 l4.cap=1,2,3,10,11,23 l4.tot=6 l4.bub=120 l4.time=305.125 l4.mode=2
+save l4.s2.bt=280 l4.s2.bb=119 l4.s2.bc=30 l4.s2.hs=4400 l4.s0.hs=310
+level 4 2
+tap 49 347 2
+wait 72
+tap 98 338 2
+wait 70
+tap 177 330 2
+wait 70
+tap 207 312 2
+wait 71
+tap 98 293 2
+wait 71
+tap 177 274 2
+wait 71
+tap 207 255 2
+wait 71
+tap 98 236 2
+wait 71
+tap 177 217 2
+wait 524

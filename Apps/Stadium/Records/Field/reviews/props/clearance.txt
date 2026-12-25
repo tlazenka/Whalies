@@ -1,9 +1,0 @@
-closest clearances over 81 hop poses x 8 turret headings (reach-limited at 0.3-0.6 m):
-  wheel rear-left      0.054 m  at lifts 0.000 0.000 0.350 0.350, nearest paint near body (-0.81, -0.28, 1.52)
-  wheel rear-right     0.054 m  at lifts 0.000 0.000 0.350 0.350, nearest paint near body (0.71, -0.31, 1.52)
-  wheel front-left     0.054 m  at lifts 0.350 0.350 0.000 0.000, nearest paint near body (-0.70, -0.34, -1.52)
-  wheel front-right    0.054 m  at lifts 0.350 0.350 0.000 0.000, nearest paint near body (0.75, -0.28, -1.52)
-  flame driver         0.045 m  at lifts 0.350 0.000 0.350 0.000, nearest trim near body (-0.72, 0.34, -0.18)
-  delivery mount       0.033 m  at lifts 0.350 0.000 0.350 0.000 turret 0.625, nearest trim near body (-0.14, 0.04, -0.08)
-  barrel               0.300 m  at lifts 0.000 0.000 0.000 0.000 turret 0.000 pitch -12, nearest (nothing within reach) near body (0.00, 0.00, 0.00)
-  Whaley               0.400 m  at lifts 0.000 0.000 0.000 0.000 turret 0.000, nearest (nothing within reach) near body (0.00, 0.00, 0.00)

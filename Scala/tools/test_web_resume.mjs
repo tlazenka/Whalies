@@ -1,158 +1,132 @@
 #!/usr/bin/env node
-// Exercise actual localStorage loading/writes and real checkpoint restoration.
-// Only the public, validated persistence format is seeded; no live app state
-// is injected. Positions and expected remaining coins come from original TMX.
+// Saved games in the browser's local storage: one from before this port had the original's format, taking up a level
+// at its last coin, the star, and what quitting and restarting forget. Where coins are comes from the TMX files.
 import assert from 'node:assert/strict';
-import { openGame, ready, readFrame, images, logicalImage, close, captureFrames,
-  levelFixture, bitmapCharacters, drawnText, clickLogical, scene, storedProgress } from './test_web.mjs';
+import { openGame, ready, refresh, readFrame, images, whales, placeOf, close, readLevel, bitmapCharacters, drawnText,
+  click, scene, isPaused, storedGame, oldProgressKey, saveKey, FRAME } from './test_web.mjs';
 
-const seed = [
+const old = [
   'whaley-progress|1', '1|false|false',
   'whaley-checkpoint|1|1|ExtraBounce|28|480|9|0,1,28',
   'whaley-checkpoint|1|4|Normal|1|300|5|0,1'
 ].join('\n');
+const characters = await bitmapCharacters();
 
-function decode(raw) {
-  assert.ok(raw, 'application must retain its versioned progress record');
-  const [prefix, settings, ...records] = raw.split('\n');
-  assert.equal(prefix, 'whaley-progress|1');
-  const [achieved, reward, invincible] = settings.split('|');
-  return { achieved: Number(achieved), reward: reward === 'true', invincible: invincible === 'true',
-    checkpoints: new Map(records.map(record => {
-      const [kind, version, number, mode, last, ticks, used, ids] = record.split('|');
-      assert.equal(kind, 'whaley-checkpoint');
-      assert.equal(version, '1');
-      return [Number(number), { mode, last: Number(last), ticks: Number(ticks), used: Number(used),
-        ids: ids.split(',').map(Number) }];
-    })) };
+/** The whale is at the coin, and the level's coins on screen are the ones that are left. */
+function atCoin(frame, level, coin, taken) {
+  const center = coin === null ? level.spawn : level.coins[coin];
+  const left = Math.min(Math.max(center.x - 160, 0), level.width - 320);
+  const bottom = Math.min(Math.max(center.y - 284, 0), level.height - 568);
+  const [whale] = whales(frame);
+  const at = placeOf(whale);
+  close(at.x, center.x - left, 'the whale is where the coin was', 1);
+  close(at.y, 568 - (center.y - bottom), 'the whale is where the coin was', 1);
+  const key = (x, y) => `${Math.round(x)},${Math.round(y)}`;
+  const expected = level.coins.filter((_, index) => !taken.includes(index))
+    .map(point => ({ x: point.x - left, y: 568 - (point.y - bottom) }))
+    .filter(point => point.x > -16 && point.x < 336 && point.y > -16 && point.y < 584).map(point => key(point.x, point.y)).sort();
+  const shown = images(frame, 'coin.png').map(placeOf).filter(coin => coin.width > 20).map(coin => key(coin.x, coin.y)).sort();
+  assert.deepEqual(shown, expected, 'the coins that are left');
 }
 
-function verifyPlacement(frame, fixture, checkpoint, characters, title) {
-  assert.ok(frame?.viewport, 'the first restored scene must draw');
-  const center = checkpoint ? fixture.coins[checkpoint.last]
-    : { x: fixture.spawn.x + 16, y: fixture.spawn.y + 16 };
-  assert.ok(center, 'checkpoint must reference a real original coin');
-  const collected = new Set(checkpoint?.ids ?? []);
-  const left = Math.min(Math.max(center.x - 160, 0), fixture.width - 320);
-  const bottom = Math.min(Math.max(center.y - 284, 0), fixture.height - 568);
-  const expectedPoint = point => ({ x: point.x - left, y: 568 - point.y + bottom });
-  const player = images(frame, 'player.png').find(image => logicalImage(image, frame).width > 20);
-  assert.ok(player, 'restored player must be drawn from the original atlas');
-  const observed = logicalImage(player, frame);
-  const expected = expectedPoint(center);
-  close(observed.x, expected.x, 'restored player x from checkpoint coin');
-  close(observed.y, expected.y, 'restored player y with the original camera');
-  close(observed.width, 32, 'restored player size');
-
-  const key = point => `${point.x.toFixed(5)},${point.y.toFixed(5)}`;
-  const expectedCoins = fixture.coins.filter((point, id) => !collected.has(id) &&
-    point.x + 16 >= left && point.x - 16 <= left + 320 &&
-    point.y + 16 >= bottom && point.y - 16 <= bottom + 568).map(point => key(expectedPoint(point))).sort();
-  const actualCoins = images(frame, 'coin.png').map(image => logicalImage(image, frame))
-    .filter(image => image.width > 20).map(key).sort();
-  assert.deepEqual(actualCoins, expectedCoins,
-    'restoration must remove collected coins while preserving every other visible original coin');
-  assert.equal(drawnText(frame, characters), checkpoint ? `x${collected.size}` : title.replaceAll(' ', ''),
-    'the original HUD reflects the restored collectible count');
-}
-
-const { browser, page, errors } = await openGame({ seed });
+const { browser, page, errors } = await openGame({ stored: { [oldProgressKey]: old } });
 try {
-  const characters = await bitmapCharacters();
-  const firstLevel = await levelFixture(page, 1);
-  const fourthLevel = await levelFixture(page, 4);
-  assert.ok(firstLevel.coins.length > 31, 'the original nearby-coin checkpoint fixture must exist');
-  const initial = decode(seed);
+  const [first, fourth] = [await readLevel(page, 1), await readLevel(page, 4)];
   const reload = async () => {
     await page.reload({ waitUntil: 'networkidle' });
     await ready(page);
-    await page.clock.runFor(250);
     assert.equal(await scene(page), 'gallery');
   };
   const start = async number => {
-    const frames = await captureFrames(page, () => page.keyboard.press(String(number)));
-    const first = frames.find(frame => frame.scene === 'game');
-    assert.ok(first);
-    return first;
+    await page.keyboard.press(String(number));
+    await page.clock.runFor(FRAME);
+    return readFrame(page);
   };
 
-  // The two persisted practice checkpoints make their levels reachable,
-  // without falsely claiming the final game-completion title/reward.
+  // The game is saved when the page goes, as the original's is when the app does.
+  const leave = async () => {
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
+    const game = await storedGame(page);
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+    return game;
+  };
+
   assert.equal(await page.title(), 'Gray Whale');
-  assert.equal(images(await readFrame(page), 'level4.png').length, 1);
-  const invincibility = page.getByRole('switch', { name: 'Invincibility', exact: true });
-  const checked = () => invincibility.getAttribute('aria-checked');
+  assert.equal(images(await readFrame(page), 'level4.png').length, 1, 'a level that was begun is open');
+  assert.equal(images(await readFrame(page), 'level5.png').length, 0);
+
+  const star = page.getByRole('switch', { name: 'Invincibility', exact: true });
+  const checked = () => star.getAttribute('aria-checked');
+  const toggled = async (action, expected, message) => { await action(); await page.clock.runFor(FRAME); assert.equal(await checked(), expected, message); };
   assert.equal(await checked(), 'false');
-  await invincibility.click();
-  assert.equal(await checked(), 'true');
-  assert.equal(decode(await storedProgress(page)).invincible, true);
+  await toggled(() => star.click(), 'true', 'a click on the star');
   assert.equal(await page.locator('#game').getAttribute('data-invincible'), 'true');
-  assert.equal(await scene(page), 'gallery', 'toggling the star must not open a submenu');
-  await page.keyboard.press('Space');
-  assert.equal(await checked(), 'false', 'Space activates the focused switch exactly once');
-  await page.keyboard.press('Enter');
-  assert.equal(await checked(), 'true', 'Enter activates the focused switch exactly once');
-  assert.equal(await scene(page), 'gallery', 'Enter on the switch must not also start a level');
-  await page.keyboard.down('i');
-  await page.keyboard.down('i');
-  await page.keyboard.up('i');
-  assert.equal(await checked(), 'false', 'holding I must not repeatedly toggle invincibility');
-  await page.keyboard.press('Control+i');
-  assert.equal(await checked(), 'false', 'modified shortcuts are left to the browser');
-  await page.keyboard.press('F1');
-  assert.equal(await checked(), 'true', 'F1 toggles directly without a submenu');
-  await reload();
-  assert.equal(await checked(), 'true', 'invincibility must survive a full document reload');
-
-  // Key 1 normally requests Normal mode; a real saved checkpoint retains its
-  // ExtraBounce mode. Inspect the first frame before simulation advances.
-  verifyPlacement(await start(1), firstLevel, initial.checkpoints.get(1), characters, 'DRYDOCK AT LIVERPOOL');
-  await invincibility.click();
-  assert.equal(await checked(), 'false');
-  await page.keyboard.press('Space');
-  assert.equal(await checked(), 'true');
-  assert.equal(await page.locator('#game').getAttribute('data-paused'), 'false',
-    'clicking the star or pressing Space on it must not pause gameplay');
-  await page.clock.runFor(100);
-  const earned = decode(await storedProgress(page)).checkpoints.get(1);
-  assert.ok(earned.ids.length > initial.checkpoints.get(1).ids.length,
-    'the simulation must keep advancing after a star toggle, collect a neighboring coin and save');
-  assert.ok([0, 1, 28].every(id => earned.ids.includes(id)));
-  assert.ok(earned.ticks > 480 && earned.ticks < 510, 'new coin save continues restored elapsed ticks');
-  assert.equal(earned.used, 9, 'new coin save retains the restored bubble counter');
-  assert.equal(earned.mode, 'ExtraBounce', 'new save reflects the restored gameplay mode');
-  assert.equal(drawnText(await readFrame(page), characters), `x${earned.ids.length}`);
-
-  const current = await readFrame(page);
-  const center = logicalImage(images(current, 'player.png')[0], current);
-  await clickLogical(page, center.x + 55, center.y + 55);
-  await page.clock.runFor(40);
-  assert.ok(images(await readFrame(page), 'bubble01.png').some(image => image.tint === '#d31895'),
-    'a real shot uses the saved ExtraBounce mode after the normal-mode hotkey');
-  const persisted = decode(await storedProgress(page));
-  await reload();
-  verifyPlacement(await start(1), firstLevel, persisted.checkpoints.get(1), characters, 'DRYDOCK AT LIVERPOOL');
-  assert.equal(decode(await storedProgress(page)).invincible, true);
-
-  const restarted = (await captureFrames(page, () => page.keyboard.press('r')))[0];
-  verifyPlacement(restarted, firstLevel, undefined, characters, 'DRYDOCK AT LIVERPOOL');
-  const cleared = decode(await storedProgress(page));
-  assert.equal(cleared.checkpoints.has(1), false, 'explicit restart removes this level checkpoint');
-  assert.deepEqual(cleared.checkpoints.get(4), initial.checkpoints.get(4), 'restart preserves another level save');
-  await reload();
-  verifyPlacement(await start(1), firstLevel, undefined, characters, 'DRYDOCK AT LIVERPOOL');
-  verifyPlacement(await start(4), fourthLevel, initial.checkpoints.get(4), characters, 'LAS MENINAS');
-  await clickLogical(page, 160, 16);
-  await page.clock.runFor(40);
-  await clickLogical(page, 40, 16);
   assert.equal(await scene(page), 'gallery');
-  assert.equal(decode(await storedProgress(page)).checkpoints.has(4), false, 'original QUIT removes the current checkpoint');
+  await toggled(() => page.keyboard.press('Space'), 'false', 'Space on the star presses it once');
+  await toggled(() => page.keyboard.press('Enter'), 'true', 'Enter on the star presses it once');
+  assert.equal(await scene(page), 'gallery', 'and starts no level');
+  await toggled(async () => { await page.keyboard.down('i'); await page.keyboard.down('i'); await page.keyboard.up('i'); }, 'false', 'I that is held down counts once');
+  await toggled(() => page.keyboard.press('Control+i'), 'false', 'Control+I is the browser\'s');
+  await toggled(() => page.keyboard.press('F1'), 'true', 'F1');
   await reload();
-  const final = decode(await storedProgress(page));
-  assert.equal(final.checkpoints.size, 0);
-  assert.equal(final.invincible, true);
-  assert.equal(final.achieved, 4, 'clearing attempts retains unlocked gallery progress');
+  assert.equal(await checked(), 'true', 'the star is remembered');
+
+  let frame = await start(1);
+  atCoin(frame, first, 28, [0, 1, 28]);
+  assert.equal(drawnText(frame, characters), 'x0', 'the original\'s bar counts from where the level was taken up');
+  await toggled(() => star.click(), 'false', 'the star works in a level');
+  await toggled(() => page.keyboard.press('Space'), 'true', 'Space too, if the star has the focus');
+  assert.equal(await isPaused(page), false, 'and does not pause');
+  await refresh(page, 6);
+  let game = await leave();
+  const level = game.levels[0];
+  assert.ok(level.collectiblesCaptured.length > 3, 'a coin beside the last one was taken');
+  assert.deepEqual(level.collectiblesCaptured.slice(0, 3), [0, 1, 28]);
+  assert.ok(level.totalTime > 8 && level.totalTime < 8.6, 'the clock goes on from the eight seconds of the old game');
+  assert.equal(level.bubblesUsed, 9);
+  assert.equal(level.gameMode, 1, 'with the extra bounce');
+  assert.equal(game.levelsAchieved, 4);
+  assert.equal(game.hasExtraBounce, false);
+  assert.equal(drawnText(await readFrame(page), characters), `x${level.collectiblesCaptured.length - 3}`);
+  const at = placeOf(whales(await readFrame(page))[0]);
+  await click(page, at.x + 55, at.y + 55);
+  await refresh(page, 2);
+  game = await leave();
+  assert.equal(game.levels[0].bubblesUsed, 10, 'a shot counts on');
+
+  await reload();
+  frame = await start(1);
+  atCoin(frame, first, game.levels[0].checkpointIndex, game.levels[0].collectiblesCaptured);
+  await page.keyboard.press('r');
+  await page.clock.runFor(FRAME);
+  frame = await readFrame(page);
+  atCoin(frame, first, null, []);
+  assert.equal(drawnText(frame, characters), 'DRYDOCKATLIVERPOOL', 'R starts the level anew');
+  game = await storedGame(page);
+  assert.deepEqual(game.levels[0].collectiblesCaptured, []);
+  assert.equal(game.levels[0].checkpointIndex, -1);
+  assert.deepEqual(game.levels[3].collectiblesCaptured, [0, 1], 'and leaves the others alone');
+
+  await reload();
+  atCoin(await start(4), fourth, 1, [0, 1]);
+  await click(page, 160, 16);
+  await refresh(page, 20);
+  await click(page, 40, 16);
+  await refresh(page, 60);
+  assert.equal(await scene(page), 'gallery', 'QUIT');
+  game = await storedGame(page);
+  assert.deepEqual(game.levels[3].collectiblesCaptured, [], 'forgets the level\'s coins');
+  assert.equal(game.levelsAchieved, 4, 'but not that it was reached');
+  await reload();
   assert.equal(images(await readFrame(page), 'level4.png').length, 1);
   assert.deepEqual(errors, []);
-  console.log('PASS: real TMX checkpoint restoration, collected-coin removal/player placement, retained counters and mode through a new coin save, persistent star toggle without pausing, keyboard switch activation, restart/QUIT clearing and independent level progress.');
 } finally { await browser.close(); }
+
+// Anything the game did not write counts as none, and does not stop it.
+const cut = await openGame({ stored: { [saveKey]: 'obj GameState 5\nkey levelsAchieved\nint 7\n', [oldProgressKey]: 'whaley-progress|1\n9|x' } });
+try {
+  assert.equal(await cut.page.title(), 'Gray Whale');
+  assert.equal(images(await readFrame(cut.page), 'level2.png').length, 0);
+  assert.deepEqual(cut.errors, []);
+} finally { await cut.browser.close(); }
+console.log('PASS: an old saved game, levels taken up at their last coin, the star by mouse and keys, R, QUIT and a broken saved game.');
