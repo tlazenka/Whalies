@@ -17,7 +17,7 @@ _Ms Gray Whale-Clooney live at https://tlazenka.github.io/MsGrayWhale-Clooney_
 | Whaley2010ObjFW     | Objective-C/ObjFW/raylib   | `make gray-whale-objfw-raylib` |          |          |      |
 |                     |                            |                              |          |          |      |
 
-## macOS prerequisities (some optional, but these can be handy. Linux details coming soon)
+## macOS prerequisities (some optional, but these can be handy. Linux details coming soon 🤞🖖)
 
 [Docker compose](https://docs.docker.com/compose/)
 
@@ -31,3 +31,20 @@ _Ms Gray Whale-Clooney live at https://tlazenka.github.io/MsGrayWhale-Clooney_
 
 [ObjFW Homebrew](https://formulae.brew.sh/formula/objfw)
 
+
+## Frequently Questioned Answers (FQA)
+
+A. Games are not art
+Q. Let's ask these first, general and practical:
+  1. Are they embodied?
+  1. Does the Idris in the repo permit it?
+
+## Roadmap
+
+More slop and verification. Then I validate, and iterate. Will be working through some hallucinations along the way, and trying to be gentle
+
+## Background
+
+This based on a game I wrote pre-LLM and before an introduction to Redex. I knew it then, I wrote its code, I saved its sprites. To borrow a Common Lisp metaphor, I felt its sand between my toes. I know its bugs. I know how this made it fun (for me)
+
+There are constraints now here I find helpful to continue. If not now to others, I will relax them, or seek help from Idris. Then Gray Whale and Dreigyn continue exploring the salon
