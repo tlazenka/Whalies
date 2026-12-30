@@ -41,7 +41,8 @@ const sc_incident *sc_ride_live(const sc_snapshot *s) {
 
 int sc_ride_reticle(const sc_snapshot *s) {
     const sc_incident *inc = sc_ride_live(s);
-    if (!inc) {
+    // On the board the bubble is for Whaley. A fan's request waits until the camera is back.
+    if (!inc || s->ride.jumbo.has_zoom) {
         return -1;
     }
     if (inc->locked >= 0) {

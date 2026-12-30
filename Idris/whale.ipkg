@@ -1,4 +1,4 @@
--- What can be proven about Gray Whale. IDRIS.MD, at the top of the repository, is a tutorial about it.
+-- What can be proven about Gray Whale
 package whale
 
 sourcedir  = "src"

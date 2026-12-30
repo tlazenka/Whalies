@@ -231,16 +231,31 @@ size_t screen_show(int terminal, int colors)
 	return nout;
 }
 
+/* A line without what is empty at its end */
+static void put_line(int row, int colors)
+{
+	const cell *c = &cells[row * cols];
+	unsigned ink = SCREEN_OWN, paper = SCREEN_OWN;
+	int end = cols;
+	while (end > 0 && c[end - 1].ch == ' ' && c[end - 1].paper == SCREEN_OWN) end--;
+	for (int col = 0; col < end; col++) put_cell(&c[col], &ink, &paper, colors);
+	if (ink != SCREEN_OWN || paper != SCREEN_OWN) put_string("\033[m");
+}
+
 void screen_print(FILE *f, int colors)
 {
 	nout = 0;
 	for (int row = 0; row < rows; row++) {
-		unsigned ink = SCREEN_OWN, paper = SCREEN_OWN;
-		int end = cols;
-		while (end > 0 && cells[row * cols + end - 1].ch == ' ' && cells[row * cols + end - 1].paper == SCREEN_OWN) end--;
-		for (int col = 0; col < end; col++) put_cell(&cells[row * cols + col], &ink, &paper, colors);
-		if (ink != SCREEN_OWN || paper != SCREEN_OWN) put_string("\033[m");
+		put_line(row, colors);
 		put_char('\n');
 	}
 	fwrite(out, 1, nout, f);
+}
+
+const char *screen_line(int row)
+{
+	nout = 0;
+	put_line(row, SCREEN_PLAIN);
+	put_char(0);
+	return out;
 }

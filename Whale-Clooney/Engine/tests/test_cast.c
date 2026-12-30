@@ -1,7 +1,7 @@
 // The people's presentation (milestone 3b), against StadiumKit's own expectations.
 //
 // plan: the cast read from the baked files is the package's; Variation's values; the seat plan is
-// Records/R3/seats.csv line by line (RevisionThreePeopleTests.theSeatPlanMatchesItsRecordAndKeepsAislesAndBaysClear),
+// POTSLOP/STADIUM-SEATS.csv line by line (RevisionThreePeopleTests.theSeatPlanMatchesItsRecordAndKeepsAislesAndBaysClear),
 // side-by-side repeats turn toward their member (aSideBySideRepeatTurnsTowardItsMemberWithoutMoving), family seating is
 // stable, reserved and complete in both packages (SceneTests.familySeatingIsStableReservedAndComplete), and both
 // packages seat the same people, groups and roles (RevisionThreeReleaseTests).
@@ -155,9 +155,9 @@ static void test_seat_record(void) {
         members = a.groups[g].member == g;
     }
     CHECK(members, "192 members, 192 groups, one for each figure (%d, %d)", cast.count, a.group_count);
-    // Records/R3/seats.csv comes from Records/Field/preview/venue_study.py; this pins that reading to the port.
+    // POTSLOP/STADIUM-SEATS.csv comes from Records/Field/preview/venue_study.py; this pins that reading to the port.
     char path[1024];
-    snprintf(path, sizeof path, "%s/Records/R3/seats.csv", stadium_root);
+    snprintf(path, sizeof path, "%s/../POTSLOP/STADIUM-SEATS.csv", stadium_root);
     char *text = read_text(path);
     CHECK(text != NULL, "%s reads", path);
     if (text) {

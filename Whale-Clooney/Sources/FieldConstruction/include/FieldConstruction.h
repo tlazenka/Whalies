@@ -235,7 +235,8 @@ int fc_seating_pieces(const fc_params *params, const fc_seat *occupied, int coun
 /// lists, built in its order into an empty mesh, is fc_build_seating's mesh bit for bit.
 void fc_build_seat_piece(fc_mesh *mesh, const fc_seat_piece *piece);
 
-/// Set car.fieldFinish to 1 for the raylib Field livery on the body, road wheel and delivery housing.
+/// Set car.faceted to 1 for the low-poly Field body, wheel and mount. The rounded car
+/// retains its optional car.fieldFinish livery. Both versions use the same rig.
 /// The ride car's body in car-local coordinates (x right, y up, z aft; origin at the resting body point).
 void fc_build_car(fc_mesh *mesh, const fc_params *params);
 

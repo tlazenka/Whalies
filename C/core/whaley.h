@@ -14,7 +14,7 @@
  *
  * The core reproduces the original iOS game exactly: given the same touches
  * and refresh timestamps, its state matches the original's on every frame
- * (64-bit build, 320x568-point screen).  See IMPLEMENTATION.MD and tests/.
+ * (64-bit build, 320x568-point screen).  tests/replay.c holds it to that.
  */
 #ifndef WHALEY_H
 #define WHALEY_H
@@ -63,6 +63,25 @@ enum { WHALEY_MODE_NORMAL = 0, WHALEY_MODE_EXTRA_BOUNCE = 1, WHALEY_MODE_INFINIT
 
 whaley *whaley_create(const whaley_config *cfg);
 void whaley_destroy(whaley *g);
+
+/* A host owns the controls and draws its bubbles. Start in a level (1 by
+ * default), without the menu, HUD or score screen. Death restarts at the
+ * last checkpoint; a win stays on the level until the host moves on. */
+whaley *whaley_create_embedded(const whaley_config *cfg);
+/* The host moves on: a level (1..6) from its beginning, after the change of
+ * scene that the game has between its own. */
+void whaley_start_level(whaley *g, int level);
+
+/* The host's bubbles for the next refresh only, copied here. Centres are
+ * screen points from the bottom left. A bubble being moved only spends a
+ * use on a jump, and a fixed one never does: it lasts for as long as the
+ * host holds it there. Read the resulting contacts in whaley_level_views(). */
+typedef struct {
+	int id;
+	double x, y, diameter;
+	int remaining_uses, moved, fixed;
+} whaley_external_bubble;
+void whaley_set_external_bubbles(whaley *g, const whaley_external_bubble *bubbles, int count);
 
 /* One refresh of a 60 Hz display.  `timestamp` is the refresh's time in
  * seconds on any monotonic clock that never reads zero (the original uses
@@ -192,11 +211,19 @@ typedef struct { double x, y; int id; } whaley_coin_view;               /* its c
  * the whale can still jump off it. */
 typedef struct { double x, y, radius; int id, held, bounces; } whaley_bubble_view;
 /* the whale met a bubble: from which side (-1: it was left of it) and whether it jumped off it */
-typedef struct { int bubble, side, jumped; } whaley_contact;
+typedef struct {
+	int bubble, side, jumped;
+	int external;              /* bubble is the host's id instead of a level bubble's */
+	int remaining_uses, popped;
+} whaley_contact;
 
 typedef struct {
 	int scene;                 /* a number of its own for each level scene, from 1 on */
 	int level;                 /* index for whaley_level_tilemap() */
+	int number;                /* level number, 1..6 */
+	double game_time;          /* elapsed level time, including previous attempts */
+	long taken, used, score;   /* likewise: coins, bubbles, and the points that they come to with the time */
+	double layer_x, layer_y;   /* add to map positions to get screen points from bottom left */
 	unsigned long updates;     /* how many times its rules have run; a paused level stands still */
 	double seconds;            /* the time the last of those was given */
 	double x, y;               /* the whale's centre */
@@ -216,6 +243,28 @@ typedef struct {
  * follows another), and returns how many there are.  What they point at is
  * good until the next call that takes the game. */
 int whaley_level_views(whaley *g, whaley_level_view *views, int max);
+
+/* ---- a game's memory ----------------------------------------------------
+ * comes from malloc(). While a region is in use it comes from there, and what was in it can be put back, to the same place. So a game that
+ * has all of its memory in one can go back to a moment before, and on from there:
+ *
+ *     whaley_region *r = whaley_region_create(WHALEY_REGION);
+ *     whaley_region_use(r);                          before everything that takes the game, or its look,
+ *     whaley *g = whaley_create(&cfg);
+ *     whaley_region_use(NULL);                       and after it, for whatever else uses malloc() through here
+ *     const void *now = whaley_region_memory(r, &size);              size bytes to be copied somewhere,
+ *     whaley_region_put_back(r, copy, size);         and g is again as it was then
+ *
+ * With the region all that is in it is gone, and whaley_destroy() isn't needed. One thread. */
+
+typedef struct whaley_region whaley_region;
+#define WHALEY_REGION ((size_t)24 << 20)               /* more than a game and its look have ever needed */
+whaley_region *whaley_region_create(size_t size);      /* NULL if there isn't so much memory */
+void whaley_region_destroy(whaley_region *r);
+void whaley_region_use(whaley_region *r);              /* or NULL, as at first */
+const void *whaley_region_memory(const whaley_region *r, size_t *size);
+void whaley_region_put_back(whaley_region *r, const void *memory, size_t size);
+void *whaley_memory(void *old, size_t size);           /* realloc() from there, and with a size of 0 free() */
 
 /* ---- somebody else moves the whale --------------------------------------
  * In every update of a level the game sees whether a flame burns the whale,

@@ -1,0 +1,26 @@
+// The games on raylib as apps for an iPhone, an iPad, and a Mac with Catalyst.
+//
+// raylib has no platform for these, so Apps/UIKit has one. A window, fingers, a mouse and keys come from UIKit. What raylib draws with, OpenGL ES 2,
+// is there on Metal, because Catalyst has no OpenGL. "make test-apps" tests it without a Mac.
+
+#include "Raylib.xcconfig"
+
+SDKROOT = iphoneos
+SUPPORTED_PLATFORMS = iphoneos iphonesimulator
+SUPPORTS_MACCATALYST = YES
+
+// An iPhone, an iPad, and a Mac on which a point of the app is one of the screen. With 2 alone a Mac would make everything smaller, and the
+// letters blurred. A Mac gets the one with Catalyst, and not the iPad's as well.
+TARGETED_DEVICE_FAMILY = 1,2,6
+SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO
+DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO
+
+HEADER_SEARCH_PATHS = $(inherited) "$(RAYLIB)" "$(SRCROOT)/Apps/UIKit"
+GCC_PREPROCESSOR_DEFINITIONS = $(inherited) PLATFORM_UIKIT GRAPHICS_API_OPENGL_ES2 $(NDEBUG_IN_$(CONFIGURATION))
+OTHER_LDFLAGS = $(inherited) -framework UIKit -framework Metal -framework QuartzCore -framework CoreGraphics -framework AVFoundation -framework AudioToolbox
+
+// The pictures stay PNG files as everybody reads them. For an iPhone Xcode would write them anew, as only UIKit reads them.
+COMPRESS_PNG_FILES = NO
+
+// What Xcode doesn't make by itself: one window, the ways a phone can be held, and a mouse that is no finger
+INFOPLIST_FILE = Apps/UIKit/Info.plist

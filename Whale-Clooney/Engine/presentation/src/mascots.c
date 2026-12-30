@@ -1,5 +1,5 @@
-// The flame driver, Whaley and Whaley's motion (see stadium/mascots.h), ported from FlameMascot.swift,
-// WhaleyMascot.swift and WhaleyMotion.swift line by line, in Float and in the Swift's order of operations.
+// The flame driver and Whaley's motion follow StadiumKit. Whaley is modeled for the ride
+// with flat panels, a stepped face and the original moving parts (see stadium/mascots.h).
 
 #include "stadium/mascots.h"
 
@@ -45,10 +45,14 @@ static void mesh_index(sc_mascot_mesh *m, uint32_t i) {
     m->indices[m->index_count++] = i;
 }
 
-static sc_v3f mesh_position(const sc_mascot_mesh *m, uint32_t i) { return V(m->positions[3 * i], m->positions[3 * i + 1], m->positions[3 * i + 2]); }
-
-/// SIMD's sum, in lane order, and the mascots' own unit vector.
-static sc_v3f unit(sc_v3f v) { return divs(v, sqrtf(dot(v, v))); }
+static void flat_triangle(sc_mascot_mesh *m, sc_v3f a, sc_v3f b, sc_v3f c) {
+    sc_v3f normal = normalize(cross(sub(b, a), sub(c, a)));
+    // Separate corners keep each face's flat normal at its edges.
+    sc_v3f corners[3] = {a, b, c};
+    for (int k = 0; k < 3; k++) {
+        mesh_index(m, (uint32_t)mesh_vertex(m, corners[k], normal));
+    }
+}
 
 // MARK: The flame driver
 
@@ -95,17 +99,6 @@ static int flame_vertex(int ring, int slice, int back) {
     return 1 + (ring - 1) * FLAME_SLICES + slice % FLAME_SLICES;
 }
 
-static void flame_triangle(sc_mascot_mesh *parts, const sc_v3f *v, int a, int b, int c, int band) {
-    sc_v3f u = sub(v[b], v[a]), w = sub(v[c], v[a]);
-    sc_v3f x = V(u.y * w.z - u.z * w.y, u.z * w.x - u.x * w.z, u.x * w.y - u.y * w.x);
-    sc_v3f normal = divs(x, sqrtf(dot(x, x)));
-    // Separate corners keep each face's flat normal at its edges.
-    int corners[3] = {a, b, c};
-    for (int k = 0; k < 3; k++) {
-        mesh_index(&parts[band], (uint32_t)mesh_vertex(&parts[band], v[corners[k]], normal));
-    }
-}
-
 void sc_flame_parts(sc_mascot_mesh out[SC_FLAME_BANDS]) {
     // Share the poles and the seam to avoid degenerate faces and a crack at 2 pi.
     sc_v3f vertices[2 + (FLAME_RINGS - 1) * FLAME_SLICES];
@@ -129,12 +122,12 @@ void sc_flame_parts(sc_mascot_mesh out[SC_FLAME_BANDS]) {
             int a = flame_vertex(ring, slice, back), b = flame_vertex(ring, slice + 1, back);
             int c = flame_vertex(ring + 1, slice, back), d = flame_vertex(ring + 1, slice + 1, back);
             if (ring == 0) {
-                flame_triangle(out, vertices, a, d, c, colour);
+                flat_triangle(&out[colour], vertices[a], vertices[d], vertices[c]);
             } else if (ring == FLAME_RINGS - 1) {
-                flame_triangle(out, vertices, a, b, c, colour);
+                flat_triangle(&out[colour], vertices[a], vertices[b], vertices[c]);
             } else {
-                flame_triangle(out, vertices, a, b, c, colour);
-                flame_triangle(out, vertices, b, d, c, colour);
+                flat_triangle(&out[colour], vertices[a], vertices[b], vertices[c]);
+                flat_triangle(&out[colour], vertices[b], vertices[d], vertices[c]);
             }
         }
     }
@@ -150,19 +143,20 @@ static const double hat_red[3] = {0.64, 0.075, 0.10};
 static const double hat_blue[3] = {0.075, 0.13, 0.28};
 static const double linen[3] = {0.91, 0.88, 0.77};
 
-#define BODY_RADII V(0.36f, 0.37f, 0.32f)
-#define EYE_RADII V(0.125f, 0.18f, 0.085f)
+#define BODY_RADII V(0.36f, 0.37f, 0.30f)
+#define FACE_Z (-BODY_RADII.z)
+#define EYE_RADII V(0.108f, 0.15f, 0)
 
 const sc_v3f sc_whaley_blowhole = {0, 0.32f, -0.17f};
 const sc_v3f sc_whaley_tail_root = {0, -0.015f, 0.28f};
 
-static sc_v3f eye_centre(float side) { return V(side * 0.13f, 0.13f, -0.285f); }
-static sc_v3f pupil_centre(float side) { return V(side * 0.12f, 0.13f, -0.362f); }
+static sc_v3f eye_centre(float side) { return V(side * 0.115f, 0.106f, FACE_Z - 0.004f); }
+static sc_v3f pupil_centre(float side) { return V(side * 0.115f, 0.106f, FACE_Z - 0.008f); }
 
 // The murumüts (Mihkli's cloth wedges, linen binding and top button), tilted back over the blowhole.
-#define HAT_CENTRE V(0, 0.27f, 0.075f)
-#define HAT_RADII V(0.24f, 0.14f, 0.20f)
-#define HAT_TILT (25 * FPI / 180)
+#define HAT_CENTRE V(0, 0.285f, 0.048f)
+#define HAT_RADII V(0.252f, 0.16f, 0.21f)
+#define HAT_TILT (17 * FPI / 180)
 
 static sc_v3f hat_direction(sc_v3f v) {
     float c = cosf(HAT_TILT), s = sinf(HAT_TILT);
@@ -184,15 +178,15 @@ static sc_whaley_part part(const char *name, sc_v3f centre, sc_v3f radii, const 
 void sc_whaley_parts(sc_whaley_part out[SC_WHALEY_PARTS]) {
     int n = 0;
     out[n++] = part("body", V(0, 0, 0), BODY_RADII, grey);
-    out[n++] = part("blowhole", sc_whaley_blowhole, V(0.046f, 0.009f, 0.032f), black);
-    out[n++] = part("hat-button", hat_point(V(0, HAT_RADII.y, 0)), V(0.026f, 0.018f, 0.026f), linen);
+    out[n++] = part("blowhole", sc_whaley_blowhole, V(0.046f, 0, 0.032f), black);
+    out[n++] = part("hat-button", hat_point(V(0, HAT_RADII.y, 0)), V(0.026f, 0, 0.026f), linen);
     for (int k = 0; k < 2; k++) {
         float side = k == 0 ? -1.0f : 1.0f;
-        out[n++] = part("fin", V(side * 0.32f, -0.09f, 0.04f), V(0.14f, 0.065f, 0.15f), grey);
-        out[n++] = part("tail", V(side * 0.13f, -0.015f, 0.36f), V(0.19f, 0.07f, 0.14f), grey);
+        out[n++] = part("fin", V(side * 0.32f, -0.09f, 0.04f), V(0.14f, 0.075f, 0.115f), grey);
+        out[n++] = part("tail", V(side * 0.13f, -0.015f, 0.36f), V(0.125f, 0.085f, 0.14f), grey);
         out[n++] = part("eye", eye_centre(side), EYE_RADII, pale);
-        out[n++] = part("pupil", pupil_centre(side), V(0.058f, 0.11f, 0.022f), black);
-        out[n++] = part("eye-glint", V(side * 0.12f - 0.015f, 0.18f, -0.383f), V(0.017f, 0.026f, 0.008f), pale);
+        out[n++] = part("pupil", pupil_centre(side), V(0.037f, 0.078f, 0), black);
+        out[n++] = part("eye-glint", add(pupil_centre(side), V(-0.013f, 0.047f, -0.002f)), V(0.014f, 0.014f, 0), pale);
     }
 }
 
@@ -210,245 +204,138 @@ sc_v3f sc_whaley_gaze_offset(const sc_whaley_part *part, sc_v3f direction) {
     float pitch = fmin_s(pitch_limit, fmax_s(-pitch_limit, atan2f(d.y, sqrtf(d.x * d.x + d.z * d.z))));
     float x = 0.035f * sinf(yaw) / sinf(yaw_limit);
     float y = 0.04f * sinf(pitch) / sinf(pitch_limit);
-    float side = part->centre.x < 0 ? -1.0f : 1.0f;
-    sc_v3f rest = sub(pupil_centre(side), eye_centre(side));
-    sc_v3f r = EYE_RADII;
-    float u0 = (rest.x + x) / r.x, v0 = (rest.y + y) / r.y;
-    float u1 = rest.x / r.x, v1 = rest.y / r.y;
-    float front_moved = -r.z * sqrtf(fmax_s(0, 1 - u0 * u0 - v0 * v0));
-    float front_rest = -r.z * sqrtf(fmax_s(0, 1 - u1 * u1 - v1 * v1));
-    return V(x, y, front_moved - front_rest);
+    return V(x, y, 0);
 }
 
-#define SPHERE_SLICES 32
-#define SPHERE_BANDS 24
+// MARK: Whaley's faceted model
 
-static uint32_t sphere_at(int band, int slice) { return (uint32_t)(1 + (band - 1) * SPHERE_SLICES + slice % SPHERE_SLICES); }
+// 70 faces (58 quads, 12 triangles): 20 body, 16 fins and tail, 15 cap,
+// 10 eyes, 8 grin and 1 blowhole. Each quad becomes two triangles in glTF.
 
-void sc_whaley_unit_sphere(sc_mascot_mesh *out) {
-    mesh_named(out, "WhaleyRoundedUnitSphere", grey);
-    sc_v3f top = V(0, 1, 0);
-    mesh_vertex(out, top, unit(top));
-    for (int band = 1; band < SPHERE_BANDS; band++) {
-        float phi = (float)band / (float)SPHERE_BANDS * FPI;
-        for (int slice = 0; slice < SPHERE_SLICES; slice++) {
-            float theta = (float)slice / (float)SPHERE_SLICES * 2 * FPI;
-            sc_v3f p = V(sinf(phi) * cosf(theta), cosf(phi), sinf(phi) * sinf(theta));
-            mesh_vertex(out, p, unit(p));
-        }
-    }
-    uint32_t bottom = (uint32_t)out->vertex_count;
-    sc_v3f low = V(0, -1, 0);
-    mesh_vertex(out, low, unit(low));
-    for (int slice = 0; slice < SPHERE_SLICES; slice++) {
-        mesh_index(out, 0), mesh_index(out, sphere_at(1, slice + 1)), mesh_index(out, sphere_at(1, slice));
-        for (int band = 1; band < SPHERE_BANDS - 1; band++) {
-            uint32_t a = sphere_at(band, slice), b = sphere_at(band, slice + 1);
-            uint32_t c = sphere_at(band + 1, slice), d = sphere_at(band + 1, slice + 1);
-            uint32_t six[6] = {a, b, c, b, d, c};
-            for (int k = 0; k < 6; k++) {
-                mesh_index(out, six[k]);
-            }
-        }
-        mesh_index(out, sphere_at(SPHERE_BANDS - 1, slice)), mesh_index(out, sphere_at(SPHERE_BANDS - 1, slice + 1)), mesh_index(out, bottom);
+// Each panel has its own normal. Use perimeter order so both triangles of a quad light as a single face.
+static void panel(sc_mascot_mesh *m, sc_v3f a, sc_v3f b, sc_v3f c, sc_v3f d) {
+    sc_v3f normal = normalize(cross(sub(b, a), sub(c, a)));
+    uint32_t base = (uint32_t)m->vertex_count;
+    mesh_vertex(m, a, normal);
+    mesh_vertex(m, b, normal);
+    mesh_vertex(m, c, normal);
+    mesh_vertex(m, d, normal);
+    const uint32_t order[] = {0, 1, 2, 0, 2, 3};
+    for (size_t i = 0; i < SC_COUNT(order); i++) {
+        mesh_index(m, base + order[i]);
     }
 }
 
-// MARK: The grin
-
-typedef struct v2 {
-    float x, y;
-} v2;
-
-static v2 V2(float x, float y) {
-    v2 v = {x, y};
-    return v;
-}
-static v2 sub2(v2 a, v2 b) { return V2(a.x - b.x, a.y - b.y); }
-static float cross2(v2 a, v2 b) { return a.x * b.y - a.y * b.x; }
-
-/// appendTriangle: a triangle with its face normal, or the given vertex normals; degenerate ones are dropped.
-static void append_triangle(sc_mascot_mesh *m, sc_v3f a, sc_v3f b, sc_v3f c, const sc_v3f *normals) {
-    sc_v3f n = cross(sub(b, a), sub(c, a));
-    float squared = dot(n, n);
-    if (!(isfinite(squared) && squared > 1e-20f)) {
-        return;
-    }
-    sc_v3f normal = divs(n, sqrtf(squared));
-    sc_v3f corners[3] = {a, b, c};
-    for (int k = 0; k < 3; k++) {
-        mesh_index(m, (uint32_t)mesh_vertex(m, corners[k], normals ? normals[k] : normal));
-    }
+static void pixel_rect(sc_mascot_mesh *m, float left, float bottom, float right, float top, float z) {
+    panel(m, V(left, bottom, z), V(left, top, z), V(right, top, z), V(right, bottom, z));
 }
 
-/// Sutherland-Hodgman: a convex polygon clipped to a triangle's projection on z; returns the new count.
-static int clip(const v2 *polygon, int count, const sc_v3f face[3], v2 *out) {
-    v2 triangle[3] = {V2(face[0].x, face[0].y), V2(face[1].x, face[1].y), V2(face[2].x, face[2].y)};
-    float sign = cross2(sub2(triangle[1], triangle[0]), sub2(triangle[2], triangle[0])) < 0 ? -1.0f : 1.0f;
-    v2 result[16], input[16];
-    int n = count;
-    memcpy(result, polygon, sizeof(v2) * (size_t)count);
-    for (int edge = 0; edge < 3; edge++) {
-        if (n == 0) {
-            break;
-        }
-        v2 a = triangle[edge], b = triangle[(edge + 1) % 3];
-        int m = n;
-        memcpy(input, result, sizeof(v2) * (size_t)m);
-        n = 0;
-        v2 previous = input[m - 1];
-        float before = sign * cross2(sub2(b, a), sub2(previous, a));
-        for (int i = 0; i < m; i++) {
-            v2 current = input[i];
-            float after = sign * cross2(sub2(b, a), sub2(current, a));
-            if ((before >= -0.00000001f) != (after >= -0.00000001f)) {
-                float t = fmin_s(1, fmax_s(0, before / (before - after)));
-                result[n++] = V2(previous.x + (current.x - previous.x) * t, previous.y + (current.y - previous.y) * t);
-            }
-            if (after >= -0.00000001f) {
-                result[n++] = current;
-            }
-            previous = current;
-            before = after;
-        }
-    }
-    memcpy(out, result, sizeof(v2) * (size_t)n);
-    return n;
+// The front and belt start on their top edge, with the long sides parallel to the axes.
+// Cutting equal distances along x and y keeps the diagonal panels planar between rings.
+static void octagon(sc_v3f v[8], float x, float y, float cut, float z) {
+    v[0] = V(-x + cut, y, z);
+    v[1] = V(x - cut, y, z);
+    v[2] = V(x, y - cut, z);
+    v[3] = V(x, -y + cut, z);
+    v[4] = V(x - cut, -y, z);
+    v[5] = V(-x + cut, -y, z);
+    v[6] = V(-x, -y + cut, z);
+    v[7] = V(-x, y - cut, z);
 }
 
-/// The legacy sprite's 32 red mouth pixels, row by row from the top; image right is Whaley's -x.
-static const int grin_rows[6][12] = {{10, 11, -1}, {10, 11, -1}, {6, 7, 10, 11, -1}, {0, 2, 3, 5, 6, 7, 8, 9, 10, -1}, {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, -1},
-                                     {2, 3, 7, 8, 9, -1}};
-
-static bool grin_filled(int row, int column) {
-    if (row < 0 || row >= 6) {
-        return false;
+static void whaley_body(sc_mascot_mesh *m, sc_v3f r) {
+    sc_v3f front[8], belt[8];
+    octagon(front, 0.245f, 0.28f, 0.076f, -r.z);
+    octagon(belt, r.x, r.y, 0.16f, 0);
+    for (int i = 0; i < 8; i++) {
+        int j = (i + 1) % 8;
+        panel(m, front[j], front[i], belt[i], belt[j]);
     }
-    for (int k = 0; grin_rows[row][k] >= 0; k++) {
-        if (grin_rows[row][k] == column) {
-            return true;
-        }
+    for (int i = 0; i < 3; i++) {
+        panel(m, front[i], front[i + 1], front[6 - i], front[7 - i]);
     }
-    return false;
+    // The four rear bevels taper into a small, square tail mount.
+    sc_v3f back[] = {V(-0.162f, 0.17f, 0.27f), V(0.162f, 0.17f, 0.27f), V(0.162f, -0.17f, 0.27f), V(-0.162f, -0.17f, 0.27f)};
+    for (int i = 0; i < 4; i++) {
+        int j = (i + 1) % 4;
+        panel(m, belt[2 * i + 1], belt[2 * i], back[i], back[j]);
+        flat_triangle(m, belt[2 * j], belt[2 * i + 1], back[j]);
+    }
+    panel(m, back[3], back[2], back[1], back[0]);
 }
 
-static bool on_edge(float value, float other, float edge) { return fabsf(value - edge) < 0.000001f && fabsf(other - edge) < 0.000001f; }
+// Taper from a rectangular root inside the body to a swept, blunt edge.
+static void flipper(sc_mascot_mesh *m, sc_v3f root, sc_v3f across, float thickness, sc_v3f tip) {
+    sc_v3f up = V(0, thickness, 0), edge = mul(across, 0.64f);
+    sc_v3f a = add(add(root, across), up), b = add(sub(root, across), up);
+    sc_v3f c = sub(sub(root, across), up), d = sub(add(root, across), up);
+    sc_v3f e = add(tip, edge), f = sub(tip, edge);
+    panel(m, a, b, f, e);
+    panel(m, c, d, e, f);
+    flat_triangle(m, b, c, f);
+    flat_triangle(m, d, a, e);
+}
 
+void sc_whaley_part_mesh(const sc_whaley_part *part, sc_mascot_mesh *out) {
+    mesh_named(out, part->name, part->paint);
+    sc_v3f p = part->centre, r = part->radii;
+    float side = p.x < 0 ? -1.0f : 1.0f;
+    if (!strcmp(part->name, "body")) {
+        whaley_body(out, r);
+    } else if (!strcmp(part->name, "blowhole")) {
+        // The top panel runs from y=.28 at z=-.30 to y=.37 at z=0.
+        sc_v3f a = V(r.x, 0, 0), b = V(0, 0.3f * r.z, r.z);
+        panel(out, sub(sub(p, a), b), add(sub(p, a), b), add(add(p, a), b), sub(add(p, a), b));
+    } else if (!strcmp(part->name, "hat-button")) {
+        sc_v3f a = hat_direction(V(r.x, 0, 0)), b = hat_direction(V(0, 0, r.z));
+        panel(out, sub(p, a), add(p, b), add(p, a), sub(p, b));
+    } else if (!strcmp(part->name, "fin")) {
+        flipper(out, sc_whaley_fin_root(part), V(0, 0, -side * r.z), r.y, add(p, V(side * r.x, -0.04f, 0.055f)));
+    } else if (!strcmp(part->name, "tail")) {
+        flipper(out, V(side * 0.065f, p.y, 0.17f), V(r.x, side * 0.052f, 0), r.y, add(p, V(side * 0.10f, 0.09f, r.z)));
+    } else if (!strcmp(part->name, "eye")) {
+        // A stepped white surround leaves room for the full gaze travel.
+        float inset = 0.034f;
+        pixel_rect(out, p.x - r.x, p.y - r.y + inset, p.x + r.x, p.y + r.y - inset, p.z);
+        pixel_rect(out, p.x - r.x + inset, p.y + r.y - inset, p.x + r.x - inset, p.y + r.y, p.z);
+        pixel_rect(out, p.x - r.x + inset, p.y - r.y, p.x + r.x - inset, p.y - r.y + inset, p.z);
+    } else if (!strcmp(part->name, "pupil") || !strcmp(part->name, "eye-glint")) {
+        pixel_rect(out, p.x - r.x, p.y - r.y, p.x + r.x, p.y + r.y, p.z);
+    }
+}
+
+// The original sprite's 32 red cells grouped into eight rectangles. Image right points along -x.
 void sc_whaley_mouth(sc_mascot_mesh *out) {
-    const float cell_x = 0.035f, cell_y = 0.024f;
-    const float image_left_x = 0.21f, top = -0.07f, relief = 0.002f;
-    sc_mascot_mesh sphere;
-    sc_whaley_unit_sphere(&sphere);
-    sc_v3f radii = BODY_RADII;
-    // The body's triangles that face the grin's side (-z).
-    int face_count = 0;
-    sc_v3f(*faces)[3] = malloc(sizeof *faces * (size_t)(sphere.index_count / 3));
-    for (int i = 0; i < sphere.index_count; i += 3) {
-        sc_v3f face[3];
-        for (int k = 0; k < 3; k++) {
-            face[k] = mulv(mesh_position(&sphere, sphere.indices[i + k]), radii);
-        }
-        if (cross(sub(face[1], face[0]), sub(face[2], face[0])).z < -0.000001f) {
-            memcpy(faces[face_count++], face, sizeof face);
-        }
-    }
+    static const struct { int column, row, width, height; } runs[] = {
+        {10, 0, 2, 3}, {6, 2, 2, 1}, {0, 3, 1, 1}, {2, 3, 2, 1}, {5, 3, 6, 1}, {0, 4, 10, 1}, {2, 5, 2, 1}, {7, 5, 3, 1}};
     mesh_named(out, "WhaleyGrin", red);
-    for (int row = 0; row < 6; row++) {
-        for (int k = 0; grin_rows[row][k] >= 0; k++) {
-            int column = grin_rows[row][k];
-            float x1 = image_left_x - (float)column * cell_x, x0 = x1 - cell_x;
-            float y1 = top - (float)row * cell_y, y0 = y1 - cell_y;
-            v2 rectangle[4] = {V2(x0, y0), V2(x1, y0), V2(x1, y1), V2(x0, y1)};
-            for (int f = 0; f < face_count; f++) {
-                const sc_v3f *face = faces[f];
-                v2 polygon[16];
-                int n = clip(rectangle, 4, face, polygon);
-                if (n < 3) {
-                    continue;
-                }
-                sc_v3f normal = cross(sub(face[1], face[0]), sub(face[2], face[0]));
-                sc_v3f back[16], front[16], normals[16];
-                for (int i = 0; i < n; i++) {
-                    v2 p = polygon[i];
-                    float z = face[0].z - (normal.x * (p.x - face[0].x) + normal.y * (p.y - face[0].y)) / normal.z;
-                    back[i] = V(p.x, p.y, z);
-                    front[i] = sub(back[i], V(0, 0, relief));
-                    normals[i] = unit(divv(back[i], mulv(radii, radii)));
-                }
-                for (int i = 1; i < n - 1; i++) {
-                    sc_v3f corner_normals[3] = {normals[0], normals[i + 1], normals[i]};
-                    append_triangle(out, front[0], front[i + 1], front[i], corner_normals);
-                }
-                // Only the silhouette's edges need walls; shared edges already meet at the same depth.
-                for (int i = 0; i < n; i++) {
-                    int next = (i + 1) % n;
-                    v2 a = polygon[i], b = polygon[next];
-                    bool boundary = (on_edge(a.x, b.x, x0) && !grin_filled(row, column + 1)) || (on_edge(a.x, b.x, x1) && !grin_filled(row, column - 1)) ||
-                                    (on_edge(a.y, b.y, y1) && !grin_filled(row - 1, column)) || (on_edge(a.y, b.y, y0) && !grin_filled(row + 1, column));
-                    if (boundary) {
-                        append_triangle(out, front[i], front[next], back[i], NULL);
-                        append_triangle(out, front[next], back[next], back[i], NULL);
-                    }
-                }
-            }
-        }
+    for (size_t i = 0; i < SC_COUNT(runs); i++) {
+        float x = 0.21f - (float)runs[i].column * 0.035f, y = -0.07f - (float)runs[i].row * 0.024f;
+        pixel_rect(out, x - (float)runs[i].width * 0.035f, y - (float)runs[i].height * 0.024f, x, y, FACE_Z - 0.004f);
     }
-    free(faces);
-    sc_mascot_mesh_free(&sphere);
 }
 
-// MARK: The cap
-
+// The six cloth wedges share their seam positions, but each catches the light separately.
 void sc_whaley_hat_parts(sc_mascot_mesh out[SC_WHALEY_HAT_PARTS]) {
-    const int panels = 6, rings = 8, slices = 6;
-    float sector = 2 * FPI / (float)panels;
-    sc_v3f r = HAT_RADII;
-    for (int panel = 0; panel < panels; panel++) {
-        float first_angle = -FPI / 2 - sector / 2 + (float)panel * sector;
-        char name[32] = "hat-panel-0";
-        name[10] = (char)('0' + panel);
-        mesh_named(&out[panel], name, panel % 2 == 0 ? hat_red : hat_blue);
-        mesh_vertex(&out[panel], hat_point(V(0, r.y, 0)), hat_direction(V(0, 1, 0)));
-        for (int ring = 1; ring <= rings; ring++) {
-            float phi = (float)ring / (float)rings * FPI / 2;
-            for (int slice = 0; slice <= slices; slice++) {
-                float theta = first_angle + (float)slice / (float)slices * sector;
-                sc_v3f p = V(r.x * sinf(phi) * cosf(theta), r.y * cosf(phi), r.z * sinf(phi) * sinf(theta));
-                mesh_vertex(&out[panel], hat_point(p), hat_direction(unit(divv(p, mulv(r, r)))));
-            }
-        }
-        for (int slice = 0; slice < slices; slice++) {
-            mesh_index(&out[panel], 0), mesh_index(&out[panel], (uint32_t)(slice + 2)), mesh_index(&out[panel], (uint32_t)(slice + 1));
-        }
-        for (int ring = 0; ring < rings - 1; ring++) {
-            for (int slice = 0; slice < slices; slice++) {
-                uint32_t a = (uint32_t)(1 + ring * (slices + 1) + slice);
-                uint32_t b = a + 1, c = a + (uint32_t)(slices + 1), d = c + 1;
-                uint32_t six[6] = {a, b, c, b, d, c};
-                for (int k = 0; k < 6; k++) {
-                    mesh_index(&out[panel], six[k]);
-                }
-            }
-        }
+    sc_v3f lower[6], upper[6], crown[6];
+    for (int i = 0; i < 6; i++) {
+        float angle = (float)(i - 2) * FPI / 3;
+        float x = HAT_RADII.x * cosf(angle), z = HAT_RADII.z * sinf(angle);
+        lower[i] = hat_point(V(0.85f * x, -0.026f, 0.85f * z));
+        upper[i] = hat_point(V(x, 0.033f, z));
+        crown[i] = hat_point(V(0.43f * x, HAT_RADII.y - 0.005f, 0.43f * z));
     }
-    sc_mascot_mesh *rim = &out[panels];
-    mesh_named(rim, "hat-rim", linen);
-    int segments = panels * slices;
-    for (int segment = 0; segment <= segments; segment++) {
-        float theta = (float)segment / (float)segments * 2 * FPI;
-        float x = r.x * 1.015f * cosf(theta);
-        float z = r.z * 1.015f * sinf(theta);
-        sc_v3f n = hat_direction(unit(V(cosf(theta) / r.x, 0, sinf(theta) / r.z)));
-        mesh_vertex(rim, hat_point(V(x, -0.014f, z)), n);
-        mesh_vertex(rim, hat_point(V(x, 0.006f, z)), n);
-        if (segment < segments) {
-            uint32_t a = (uint32_t)(segment * 2), b = a + 1, c = a + 2, d = a + 3;
-            uint32_t six[6] = {a, b, c, b, d, c};
-            for (int k = 0; k < 6; k++) {
-                mesh_index(rim, six[k]);
-            }
-        }
+    mesh_named(&out[6], "hat-rim", linen);
+    for (int i = 0; i < 6; i++) {
+        char name[32];
+        snprintf(name, sizeof name, "hat-panel-%d", i);
+        mesh_named(&out[i], name, i % 2 == 0 ? hat_red : hat_blue);
+        int j = (i + 1) % 6;
+        panel(&out[i], upper[i], crown[i], crown[j], upper[j]);
+        panel(&out[6], lower[i], upper[i], upper[j], lower[j]);
     }
+    panel(&out[0], crown[0], crown[5], crown[4], crown[1]);
+    panel(&out[3], crown[1], crown[4], crown[3], crown[2]);
 }
 
 // MARK: Whaley's motion

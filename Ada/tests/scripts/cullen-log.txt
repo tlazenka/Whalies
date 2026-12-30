@@ -1,0 +1,77 @@
+# What was looked for at the shelf, and what has become of one poem: lessons 9 to 12
+key f6
+wait 40
+# Whoever looks for something is in the log as well, and the readers that are made up are there before.
+key f3
+wait 20
+type krill
+key enter
+wait 20
+see No lines found. Enter other words and select Search.
+key f1
+wait 20
+key up
+key up
+key up
+key up
+key up
+key up
+key enter
+wait 20
+see Note 9: The search log
+see Every search on the shelf is in the
+key enter
+wait 20
+see 37 rows
+key enter
+wait 20
+key enter
+wait 5
+type SELECT words, found FROM search ORDER BY id
+key enter
+wait 40
+see 37 searches. What you search for on
+key enter
+wait 20
+type SELECT words, count(*) FROM search WHERE found = 0 GROUP BY words ORDER BY 2 DESC
+key enter
+wait 40
+see krill comes first. It was searched
+sql SELECT count(*) = 4 FROM analytics WHERE event = 'searched' AND json_extract(properties, '$.words') = 'krill'
+key enter
+wait 20
+see There is a view for this.
+type SELECT reader, count(*), sum(found = 0) FROM sea
+wait 5
+see search
+key tab
+wait 5
+type  GROUP BY reader
+key enter
+wait 40
+see Whaley has been here twice, and
+see you
+shot cullen_readers
+# A row of the changes has the page beside it as it was then, open at its line.
+key f2
+wait 20
+key control+a
+type SELECT * FROM change WHERE printing = 2 AND line = 9
+key enter
+wait 20
+see Color, 1925
+see 2nd Spicy grove, cinnamon tree,
+click ←
+wait 10
+see Survey Graphic, 1925
+see Spicy grove and banyan tree.
+shot cullen_change
+# The number of an event isn't that of a line on the shelf.
+key control+a
+type SELECT * FROM search
+key enter
+wait 20
+see 37 rows
+not Survey Graphic, 1925
+not Cullen, 1925
+sql SELECT count(*) = 0 FROM misfit

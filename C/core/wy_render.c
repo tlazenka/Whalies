@@ -16,8 +16,7 @@ static whaley_draw *draw_new(whaley *g, int type)
 {
 	if (g->ndraws == g->capdraws) {
 		g->capdraws = g->capdraws ? g->capdraws * 2 : 512;
-		g->draws = realloc(g->draws, sizeof(whaley_draw) * (size_t)g->capdraws);
-		if (!g->draws) abort();
+		g->draws = wy_resize(g->draws, sizeof(whaley_draw) * (size_t)g->capdraws);
 	}
 	whaley_draw *d = &g->draws[g->ndraws++];
 	memset(d, 0, sizeof *d);
@@ -80,8 +79,7 @@ static void grid_begin(whaley *g, const wn *n)
 	for (int i = 0; i < count && i < n->gridTilesOff; i++) on[n->gridOrder[i]] = 0;
 	if (g->ngridFlags == g->capgridFlags) {
 		g->capgridFlags = g->capgridFlags ? g->capgridFlags * 2 : 4;
-		g->gridFlags = realloc(g->gridFlags, sizeof(unsigned char *) * (size_t)g->capgridFlags);
-		if (!g->gridFlags) abort();
+		g->gridFlags = wy_resize(g->gridFlags, sizeof(unsigned char *) * (size_t)g->capgridFlags);
 	}
 	g->gridFlags[g->ngridFlags++] = on;
 	whaley_draw *d = draw_new(g, WHALEY_DRAW_GRID_BEGIN);
@@ -191,7 +189,7 @@ void wy_visit(whaley *g, wn *root)
 	waff identity = { 1, 0, 0, 1, 0, 0 };
 	g->ndraws = 0;
 	g->drawnScene = 0;
-	for (int i = 0; i < g->ngridFlags; i++) free(g->gridFlags[i]);
+	for (int i = 0; i < g->ngridFlags; i++) wy_free(g->gridFlags[i]);
 	g->ngridFlags = 0;
 	visit(g, root, identity);
 }

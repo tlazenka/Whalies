@@ -1,0 +1,114 @@
+# The desks after BeOS: every window has a tab, what stands on the desk is a list in the corner, and a question is a window of its own
+look beos
+see Run
+see Aaron Doug
+not Esc
+not Leave
+shot beos_engine
+# A window is taken by its tab, and twice on that brings it back. So does its border, all around.
+mark Run
+grab 1st Engine
+move 120 60
+away 120 60
+release
+wait 40
+click 1st Engine
+click 1st Engine
+away 0 0
+wait 40
+down 15 100
+move 30 30
+away 30 30
+release
+wait 40
+click 1st Engine
+click 1st Engine
+away 0 0
+wait 40
+# With Shift the tab slides along the window, and that stays where it is.
+mark 1st Engine
+shift
+grab 1st Engine
+move 90 40
+release
+away 90 0
+shot beos_slid
+wait 40
+click 1st Engine
+click 1st Engine
+away 0 0
+wait 40
+# The corner makes it larger or smaller.
+mark 3rd Help
+down 683 486
+move -120 -160
+release
+away -120 0
+shot beos_resized
+# The box at the right of its tab makes it as large as the page, and brings it back.
+at 482 22
+wait 5
+away 0 0
+shot beos_zoomed
+at 113 22
+wait 5
+away -120 0
+# What is beside a tab is seen there, and can be touched.
+grab 1st Engine
+move -40 221
+release
+wait 40
+shot beos_beside
+click Add to Scrubapped
+wait 20
+sql SELECT count(*) = 1 FROM analytics WHERE event = 'card_added'
+key f3
+wait 20
+see Properties
+shot beos_explorer
+key f4
+wait 20
+shot beos_scrubapped
+key f5
+wait 20
+see Scenes
+shot beos_builder
+key f1
+wait 20
+see Note A
+shot beos_notes
+# Close is the box on a tab.
+at 27 22
+wait 20
+not Note A
+# The menu in the corner, and a question with the names of what its buttons do
+click Ada Lovelace
+wait 5
+click Leave
+wait 5
+see Leave the program?
+see Cancel
+not Yes
+shot beos_alert
+click Cancel
+wait 5
+not Leave the program?
+# The other desk has the same look.
+click Countee
+wait 30
+see And God stepped out on space,
+click 1st Countee Cullen
+wait 5
+shot beos_menu
+click Help
+wait 10
+see Room
+shot beos_countee
+key escape
+wait 5
+click 1st Countee Cullen
+wait 5
+click Leave
+wait 5
+click 1st Leave
+left

@@ -1,0 +1,876 @@
+[
+  {
+    "id": "Note 1",
+    "title": "Text patterns",
+    "look": "copper",
+    "says": [
+      "These lessons are about texts. The table `shelf` has a row for each poem and each essay: poems by Countee Cullen, Keats, Blake and Millay, with some essays between them. The table `line` has a row for each of their lines.",
+      "What Ada Lovelace's lessons have shown can be used here as well. LIKE compares a text with a pattern, letter by letter."
+    ],
+    "quote": {
+      "words": "And what shoulder and what art\nCould twist the sinews of thy heart?",
+      "from": "William Blake, The Tiger, 1794"
+    },
+    "example": "SELECT * FROM shelf WHERE who = 'Cullen'",
+    "questions": [
+      {
+        "asks": "How much is there by each author? Select the `who` and the sum of the `lines`.",
+        "answer": "SELECT who, sum(lines) FROM shelf GROUP BY who",
+        "hints": [
+          "It is the table `shelf`, with a group for each `who`.",
+          "SELECT who, sum(lines) FROM shelf GROUP BY who"
+        ],
+        "then": "{rows} authors. Almost half of the shelf is by Keats."
+      },
+      {
+        "asks": "Read one of the poems first: select the `text` of every `line` whose `title` is `Yet Do I Marvel`, in the order of `n`.",
+        "answer": "SELECT text FROM line WHERE title = 'Yet Do I Marvel' ORDER BY n",
+        "order": 1,
+        "hints": [
+          "WHERE says which `title`, in single quotes, and ORDER BY comes after it.",
+          "SELECT text FROM line WHERE title = 'Yet Do I Marvel' ORDER BY n"
+        ],
+        "then": "The poem has fourteen lines, and is a sonnet."
+      },
+      {
+        "asks": "Where does it say `art`? Select the `who`, the `title` and the `text` of every `line` whose `text` is like `'%art%'`.",
+        "answer": "SELECT who, title, text FROM line WHERE text LIKE '%art%'",
+        "hints": [
+          "The pattern is a text, so it goes in single quotes: `text LIKE '%art%'`.",
+          "SELECT who, title, text FROM line WHERE text LIKE '%art%'"
+        ],
+        "then": "{rows} lines. Read some of them. Most have a heart in them, or the earth, or a part of something, and hardly any has art."
+      },
+      {
+        "asks": "Now write a blank on each side of it: `'% art %'`. How many lines are left?",
+        "answer": "SELECT count(*) FROM line WHERE text LIKE '% art %'",
+        "hints": [
+          "`count(*)`, and the two blanks inside the quotes.",
+          "SELECT count(*) FROM line WHERE text LIKE '% art %'"
+        ],
+        "then": "{value}. The hearts are gone. So is every `art` before a comma, and every one at the beginning or the end of a line, because to LIKE a blank is a letter like any other."
+      }
+    ]
+  },
+  {
+    "id": "Note 2",
+    "title": "The index",
+    "look": "copper",
+    "says": [
+      "At the end of many books there is an index: the words, and the pages where they are. The table `word` is an index for the whole shelf, by lines. It isn't compared with anything. It is asked for words, with MATCH.",
+      "It has the columns `text`, `who` and `title`, so its rows can be read like lines.",
+      "Postgres, a database that is often used where many people write, has such an index as well, with other words for it. The command Postgres above your statement shows how it would be written there."
+    ],
+    "quote": {
+      "words": "Turn to the copious index, you will find\nSomewhere in the column, headed letter B,",
+      "from": "John Keats, The Cap and Bells"
+    },
+    "example": "SELECT who, title, text FROM word WHERE word MATCH 'jungle'",
+    "questions": [
+      {
+        "asks": "How many lines have the word `art`?",
+        "answer": "SELECT count(*) FROM word WHERE word MATCH 'art'",
+        "hints": [
+          "The name of the table is there twice: `FROM word WHERE word MATCH`, and then the word in quotes.",
+          "SELECT count(*) FROM word WHERE word MATCH 'art'"
+        ],
+        "then": "{value}, and none of them has only a heart. Those with `art` before a comma are found as well."
+      },
+      {
+        "asks": "Whose lines are they? Select each `who` and the number of lines, with the largest first.",
+        "answer": "SELECT who, count(*) FROM word WHERE word MATCH 'art' GROUP BY who ORDER BY count(*) DESC",
+        "order": 2,
+        "hints": [
+          "After MATCH the statement goes on as usual: GROUP BY, and then ORDER BY with DESC.",
+          "SELECT who, count(*) FROM word WHERE word MATCH 'art' GROUP BY who ORDER BY count(*) DESC"
+        ],
+        "then": "Keats is first, before everybody who has written an essay about art. The next question shows the reason."
+      },
+      {
+        "asks": "Look at how he uses the word. Select the `title` and the `text` of the lines with `art` whose `who` is `Keats`.",
+        "answer": "SELECT title, text FROM word WHERE word MATCH 'art' AND who = 'Keats'",
+        "hints": [
+          "MATCH is a condition like the others, so AND goes between the two.",
+          "SELECT title, text FROM word WHERE word MATCH 'art' AND who = 'Keats'"
+        ],
+        "then": "In all but one of them it is the verb: thou art. An index has how a word is written, and not what it means. For that somebody has to read the line."
+      },
+      {
+        "asks": "How does SQLite find the lines? With EXPLAIN QUERY PLAN before a statement it doesn't run it, but says what it would do. This one uses the pattern first, and then the index. The statement is complete. Run it.",
+        "answer": [
+          "EXPLAIN QUERY PLAN",
+          "SELECT text FROM line WHERE text LIKE '%art%'",
+          "UNION ALL",
+          "SELECT text FROM word WHERE word MATCH 'art'"
+        ],
+        "written": true,
+        "hints": [
+          "There is nothing to write. Run it as it is."
+        ],
+        "then": "`SCAN line` goes through the whole table, line after line. The other part uses the index, and goes directly to the word. On this shelf the difference is small. In a library it would be large."
+      }
+    ]
+  },
+  {
+    "id": "Note 3",
+    "title": "Several words",
+    "look": "copper",
+    "says": [
+      "What is between the quotes of MATCH has a syntax of its own. `'sun sea'` finds lines with both words, in any order, and so does `'sun AND sea'`. For `OR` one of them is enough, and `NOT` finds the first without the second. These are written in capitals, because otherwise they are words like the others.",
+      "In double quotes, inside the single ones, words have to be side by side: `'\"copper sun\"'`. `NEAR(sun sea, 5)` allows up to five others between them."
+    ],
+    "quote": {
+      "words": "“Beauty is truth, truth beauty,”—that is all\nYe know on earth, and all ye need to know.",
+      "from": "John Keats, Ode on a Grecian Urn, 1820"
+    },
+    "example": "SELECT who, title, text FROM word WHERE word MATCH 'sun OR moon'",
+    "questions": [
+      {
+        "asks": "Which lines have both `beauty` and `truth`? Select the `who`, the `title` and the `text`.",
+        "answer": "SELECT who, title, text FROM word WHERE word MATCH 'beauty AND truth'",
+        "hints": [
+          "Both words go between the same two quotes.",
+          "SELECT who, title, text FROM word WHERE word MATCH 'beauty AND truth'"
+        ],
+        "then": "{rows} lines. One is from the Ode on a Grecian Urn. The others are by Du Bois, who often names a third thing with them: goodness, right, or freedom."
+      },
+      {
+        "asks": "How many lines have `thou art`, side by side?",
+        "answer": "SELECT count(*) FROM word WHERE word MATCH '\"thou art\"'",
+        "hints": [
+          "Double quotes inside the single ones: `'\"thou art\"'`.",
+          "SELECT count(*) FROM word WHERE word MATCH '\"thou art\"'"
+        ],
+        "then": "{value}. That is a third of all lines with `art`."
+      },
+      {
+        "asks": "Which lines have `art`, but neither `thou art` nor `art thou`? Select the `who`, the `title` and the `text`.",
+        "answer": "SELECT who, title, text FROM word WHERE word MATCH 'art NOT \"thou art\" NOT \"art thou\"'",
+        "hints": [
+          "NOT twice, and after each of them two words in double quotes.",
+          "SELECT who, title, text FROM word WHERE word MATCH 'art NOT \"thou art\" NOT \"art thou\"'"
+        ],
+        "then": "{rows} lines, and many of them are about art: they are in the essays of Locke, Du Bois, Hughes and Schuyler, who disagree about it. A few verbs are still there, because other words can stand between the two."
+      },
+      {
+        "asks": "Cullen's poem Heritage has the line `Copper sun or scarlet sea`. Which other lines have `sun` near `sea`, with at most five words between them? Select the `who`, the `title` and the `text`.",
+        "answer": "SELECT who, title, text FROM word WHERE word MATCH 'NEAR(sun sea, 5)'",
+        "hints": [
+          "NEAR goes between the quotes as well, with its brackets and the number.",
+          "SELECT who, title, text FROM word WHERE word MATCH 'NEAR(sun sea, 5)'"
+        ],
+        "then": "Two of them are this line: as it is in Cullen's book, and as Locke has printed it. The third is from a story by Du Bois, about somebody who sees neither."
+      }
+    ]
+  },
+  {
+    "id": "Note 4",
+    "title": "Words and endings",
+    "look": "copper",
+    "says": [
+      "What is a word? For this index it is letters and digits side by side, and anything else separates two words. So `don't` is two words, and has to be in double quotes. Capitals make no difference, and neither do accents. Cullen's first name is sometimes written with one.",
+      "A star after a word finds all words that begin like it: `'sing*'`. `stem` is the same index without the endings. In it `sings` and `singing` are the same word as `sing`, by a rule."
+    ],
+    "quote": {
+      "words": "‘Drop thy pipe, thy happy pipe;\nSing thy songs of happy cheer!’\nSo I sung the same again,",
+      "from": "William Blake, Introduction, 1789"
+    },
+    "example": "SELECT who, title, text FROM word WHERE word MATCH '\"don''t\"'",
+    "questions": [
+      {
+        "asks": "Ada Lovelace's log is about a whale. Is there one on the shelf? Select the `who`, the `title` and the `text` of the lines with a word that begins with `whale`.",
+        "answer": "SELECT who, title, text FROM word WHERE word MATCH 'whale*'",
+        "hints": [
+          "The star goes inside the quotes, right after the word.",
+          "SELECT who, title, text FROM word WHERE word MATCH 'whale*'"
+        ],
+        "then": "{rows} lines, and all of them are by Keats."
+      },
+      {
+        "asks": "Keats writes `crownèd` where he needs two syllables. Which lines have `crowned`, with the accent or without? Select the same three columns.",
+        "answer": "SELECT who, title, text FROM word WHERE word MATCH 'crowned'",
+        "hints": [
+          "The index has left the accents out, so they can be left out here as well.",
+          "SELECT who, title, text FROM word WHERE word MATCH 'crowned'"
+        ],
+        "then": "{rows} lines, and one of them has the accent. Where he needed one syllable he wrote `crown'd`. That isn't found here: with the apostrophe it is two words, `crown` and `d`."
+      },
+      {
+        "asks": "How many lines have `sing`, with any ending? Ask `stem`.",
+        "answer": "SELECT count(*) FROM stem WHERE stem MATCH 'sing'",
+        "hints": [
+          "It is asked like the other index, and its name is there twice again.",
+          "SELECT count(*) FROM stem WHERE stem MATCH 'sing'"
+        ],
+        "then": "{value}. In `word` you would have found the lines with exactly these four letters, and they are fewer."
+      },
+      {
+        "asks": "The rule is for endings, and doesn't include grammar. For it `sang` and `sung` are other words. How many lines have any of the three?",
+        "answer": "SELECT count(*) FROM stem WHERE stem MATCH 'sing OR sang OR sung'",
+        "hints": [
+          "OR between them, in capitals.",
+          "SELECT count(*) FROM stem WHERE stem MATCH 'sing OR sang OR sung'"
+        ],
+        "then": "{value}. The index doesn't add other forms by itself. They have to be in the search."
+      }
+    ]
+  },
+  {
+    "id": "Note 5",
+    "title": "Rank",
+    "look": "copper",
+    "says": [
+      "So far the lines were in the order of the shelf. `ORDER BY rank` puts the best matches first. This depends on three things: how often the word is there, how rare it is on the shelf, and how short the text is that has it. One word in a hundred counts for more than one in ten thousand.",
+      "`page` is an index like `word`, but with a whole poem or essay in each row. It has the words of the `title` in it as well."
+    ],
+    "quote": {
+      "words": "Euclid alone has looked on Beauty bare.\nLet all who prate of Beauty hold their peace,",
+      "from": "Edna St. Vincent Millay, Sonnet: Euclid Alone Has Looked, 1923"
+    },
+    "example": "SELECT who, title, rank FROM page WHERE page MATCH 'beauty' ORDER BY rank",
+    "questions": [
+      {
+        "asks": "No line on this shelf has both `heart` and `art` in it. How many rows of `page` have both?",
+        "answer": "SELECT count(*) FROM page WHERE page MATCH 'heart AND art'",
+        "hints": [
+          "`page` is asked in the same way: `FROM page WHERE page MATCH`.",
+          "SELECT count(*) FROM page WHERE page MATCH 'heart AND art'"
+        ],
+        "then": "{value}. In all of these texts the two words are in different lines."
+      },
+      {
+        "asks": "Where is `beauty` ranked highest? Select the `who` and the `title` of the first ten rows of `page`.",
+        "answer": "SELECT who, title FROM page WHERE page MATCH 'beauty' ORDER BY rank LIMIT 10",
+        "order": 2,
+        "hints": [
+          "`ORDER BY rank`, and then LIMIT.",
+          "SELECT who, title FROM page WHERE page MATCH 'beauty' ORDER BY rank LIMIT 10"
+        ],
+        "then": "None of them has more than fourteen lines. One is by Millay, and begins: “Euclid alone has looked on Beauty bare.”"
+      },
+      {
+        "asks": "And where lowest? Select the `who`, the `title` and the `rank` of the last five.",
+        "answer": "SELECT who, title, rank FROM page WHERE page MATCH 'beauty' ORDER BY rank DESC LIMIT 5",
+        "order": 2,
+        "hints": [
+          "DESC reverses the order.",
+          "SELECT who, title, rank FROM page WHERE page MATCH 'beauty' ORDER BY rank DESC LIMIT 5"
+        ],
+        "then": "The rank is below zero, and the lower it is, the better is the match. These texts have the word as well, once or twice in all of their lines."
+      },
+      {
+        "asks": "Who has a `nightingale`? Select the `who` and the `title` of the first five.",
+        "answer": "SELECT who, title FROM page WHERE page MATCH 'nightingale' ORDER BY rank LIMIT 5",
+        "order": 2,
+        "hints": [
+          "The same statement, with another word and another LIMIT.",
+          "SELECT who, title FROM page WHERE page MATCH 'nightingale' ORDER BY rank LIMIT 5"
+        ],
+        "then": "Look at the last of them. The Ode to a Nightingale doesn't have the word in its lines. It is only in the title."
+      },
+      {
+        "asks": "Now give the title more weight. `bm25(page, 10, 1)` is the rank with a weight for each column: ten for the `title`, and one for the `text`. Select the same five, sorted by that.",
+        "answer": "SELECT who, title FROM page WHERE page MATCH 'nightingale' ORDER BY bm25(page, 10, 1) LIMIT 5",
+        "order": 2,
+        "hints": [
+          "It is written where `rank` was.",
+          "SELECT who, title FROM page WHERE page MATCH 'nightingale' ORDER BY bm25(page, 10, 1) LIMIT 5"
+        ],
+        "then": "Now the ode is in the first place. The words are the same, and only their weights have been changed."
+      }
+    ]
+  },
+  {
+    "id": "Note 6",
+    "title": "Passages",
+    "look": "copper",
+    "says": [
+      "Some texts are long, such as Endymion, so a result should show where the word is. `highlight(word, 0, '[', ']')` returns the text with something before and after each word that was found. The 0 is the column, counted from there: in `word` that is the `text`.",
+      "`snippet(page, 1, '[', ']', '...', 8)` returns only the best piece of it, eight words long, and the dots stand for what is left out. In `page` the `text` is column 1."
+    ],
+    "quote": {
+      "words": "Africa? A book one thumbs\nListlessly, till slumber comes.",
+      "from": "Countee Cullen, Heritage, 1925"
+    },
+    "example": "SELECT who, highlight(word, 0, '[', ']') FROM word WHERE word MATCH 'copper'",
+    "questions": [
+      {
+        "asks": "Blake's best-known poem begins with `tiger`. Which lines have this word? Select the `who`, and the line with square brackets around the word.",
+        "answer": "SELECT who, highlight(word, 0, '[', ']') FROM word WHERE word MATCH 'tiger'",
+        "hints": [
+          "`highlight` is written where another column would be, with its four values in brackets.",
+          "SELECT who, highlight(word, 0, '[', ']') FROM word WHERE word MATCH 'tiger'"
+        ],
+        "then": "The Man-Tiger-Organ in the lines by Keats is a real one: an organ in the form of a tiger above a man, which can growl. It is in a museum in London."
+      },
+      {
+        "asks": "For a whole page a piece is enough. Select the `title`, and a snippet of eight words, for `'sun AND sea'` in `page`: the best five.",
+        "answer": "SELECT title, snippet(page, 1, '[', ']', '...', 8) FROM page WHERE page MATCH 'sun AND sea' ORDER BY rank LIMIT 5",
+        "order": 1,
+        "hints": [
+          "`snippet` has six values in its brackets, as above. Then comes `ORDER BY rank LIMIT 5`.",
+          "SELECT title, snippet(page, 1, '[', ']', '...', 8) FROM page WHERE page MATCH 'sun AND sea' ORDER BY rank LIMIT 5"
+        ],
+        "then": "A stroke is where a line ends, and two are where a stanza ends. This is how verse is written within a sentence."
+      },
+      {
+        "asks": "What is put around a word can be searched as well. Which lines have `love` twice? Select the `who` and the line with its brackets, where that is like `'%[%[%'`.",
+        "answer": "SELECT who, highlight(word, 0, '[', ']') FROM word WHERE word MATCH 'love' AND highlight(word, 0, '[', ']') LIKE '%[%[%'",
+        "hints": [
+          "The same `highlight` is written twice: after SELECT, and after AND.",
+          "SELECT who, highlight(word, 0, '[', ']') FROM word WHERE word MATCH 'love' AND highlight(word, 0, '[', ']') LIKE '%[%[%'"
+        ],
+        "then": "{rows} lines, and most of them are by Keats."
+      }
+    ]
+  },
+  {
+    "id": "Note 7",
+    "title": "Index and shelf",
+    "look": "copper",
+    "says": [
+      "The index has where a word is. The year and the book of the text are in the table `shelf`. Both have `who` and `title`, so `word JOIN shelf USING (who, title)` puts them side by side.",
+      "MATCH is applied first, and finds a few lines. Only for these is `shelf` read."
+    ],
+    "quote": {
+      "words": "I sit with Shakespeare and he winces not.",
+      "from": "W. E. B. Du Bois, Of the Training of Black Men, 1903"
+    },
+    "example": "SELECT year, who, title, text FROM word JOIN shelf USING (who, title) WHERE word MATCH 'marvel' ORDER BY year",
+    "questions": [
+      {
+        "asks": "When does `Harlem` first appear? Select the `year`, the `who` and the `text`, with the earliest first.",
+        "answer": "SELECT year, who, text FROM word JOIN shelf USING (who, title) WHERE word MATCH 'harlem' ORDER BY year",
+        "order": 1,
+        "hints": [
+          "The JOIN comes right after `word`, and before WHERE.",
+          "SELECT year, who, text FROM word JOIN shelf USING (who, title) WHERE word MATCH 'harlem' ORDER BY year"
+        ],
+        "then": "In 1920, with Du Bois. None of these lines is by Cullen. He has a poem called Harlem Wine, but the word is only in its title."
+      },
+      {
+        "asks": "Is `art` as frequent in poems as in prose? Select each `kind`, and in how many lines it is.",
+        "answer": "SELECT kind, count(*) FROM word JOIN shelf USING (who, title) WHERE word MATCH 'art' GROUP BY kind",
+        "hints": [
+          "`kind` is a column of `shelf`.",
+          "SELECT kind, count(*) FROM word JOIN shelf USING (who, title) WHERE word MATCH 'art' GROUP BY kind"
+        ],
+        "then": "The number is the same for both. But in poems it is mostly the verb, and in prose hardly ever. The numbers don't show that."
+      },
+      {
+        "asks": "In which `book` is `heart` most often? Select the `book`, and in how many lines, for the five with the most.",
+        "answer": "SELECT book, count(*) FROM word JOIN shelf USING (who, title) WHERE word MATCH 'heart' GROUP BY book ORDER BY count(*) DESC LIMIT 5",
+        "order": 2,
+        "hints": [
+          "A group for each `book`, and `ORDER BY count(*) DESC`.",
+          "SELECT book, count(*) FROM word JOIN shelf USING (who, title) WHERE word MATCH 'heart' GROUP BY book ORDER BY count(*) DESC LIMIT 5"
+        ],
+        "then": "These are long books, so they have more lines with any word."
+      },
+      {
+        "asks": "Now select how many there are in a thousand lines. For each `who` it is `1000 * count(*)`, divided by all lines of this author, which is `(SELECT sum(lines) FROM shelf WHERE shelf.who = word.who)`. The largest comes first.",
+        "answer": "SELECT who, 1000 * count(*) / (SELECT sum(lines) FROM shelf WHERE shelf.who = word.who) FROM word WHERE word MATCH 'heart' GROUP BY who ORDER BY 2 DESC",
+        "order": 2,
+        "hints": [
+          "Two columns, from `word` alone. `ORDER BY 2 DESC` sorts by the second.",
+          "SELECT who, 1000 * count(*) / (SELECT sum(lines) FROM shelf WHERE shelf.who = word.who) FROM word WHERE word MATCH 'heart' GROUP BY who ORDER BY 2 DESC"
+        ],
+        "then": "Cullen is first, by far."
+      }
+    ]
+  },
+  {
+    "id": "Note 8",
+    "title": "Vocabulary",
+    "look": "copper",
+    "says": [
+      "An index can also be read from one end to the other. `entry` is what `word` consists of: a row for each place where a word is. `term` is the word, `doc` the `id` of the line, and `offset` how many words come before it.",
+      "By hand this would take months. Here a statement can include all of the words at once."
+    ],
+    "quote": {
+      "words": "Yet the sweet converse of an innocent mind,\nWhose words are images of thoughts refin’d,",
+      "from": "John Keats, Sonnet to Solitude, 1817"
+    },
+    "example": "SELECT * FROM entry WHERE term = 'copper'",
+    "questions": [
+      {
+        "asks": "How many different words are there on the shelf?",
+        "answer": "SELECT count(DISTINCT term) FROM entry",
+        "hints": [
+          "DISTINCT goes inside the brackets of `count`.",
+          "SELECT count(DISTINCT term) FROM entry"
+        ],
+        "then": "{value}. For the index `sing` and `singing` are two, so the vocabulary is a little smaller than this number."
+      },
+      {
+        "asks": "Which ten are the most frequent? Select the `term`, and how often it is there, with the largest first.",
+        "answer": "SELECT term, count(*) FROM entry GROUP BY term ORDER BY count(*) DESC LIMIT 10",
+        "order": 2,
+        "hints": [
+          "Form a group for each `term`.",
+          "SELECT term, count(*) FROM entry GROUP BY term ORDER BY count(*) DESC LIMIT 10"
+        ],
+        "then": "None of them says what a text is about, and most lines have some of them. This is why `rank` gives little weight to such words."
+      },
+      {
+        "asks": "Which words are used by nobody here but Cullen? `entry JOIN line ON line.id = doc` says whose each of them is. Form a group for each `term`, and keep those in which both `min(who)` and `max(who)` are `Cullen`. Select the `term`, and how often it is there, with the largest first.",
+        "answer": "SELECT term, count(*) FROM entry JOIN line ON line.id = doc GROUP BY term HAVING min(who) = 'Cullen' AND max(who) = 'Cullen' ORDER BY count(*) DESC",
+        "order": 2,
+        "hints": [
+          "HAVING comes after GROUP BY, with both conditions and AND between them.",
+          "SELECT term, count(*) FROM entry JOIN line ON line.id = doc GROUP BY term HAVING min(who) = 'Cullen' AND max(who) = 'Cullen' ORDER BY count(*) DESC"
+        ],
+        "then": "{rows}. Judas, the jungle and Keats come first. Keats himself doesn't use his name."
+      },
+      {
+        "asks": "And which of Cullen's words are used by nobody else but Keats? Then there are two different `who` in the group: the first in the alphabet is `Cullen`, and the last is `Keats`. Select the same two columns.",
+        "answer": "SELECT term, count(*) FROM entry JOIN line ON line.id = doc GROUP BY term HAVING count(DISTINCT who) = 2 AND min(who) = 'Cullen' AND max(who) = 'Keats' ORDER BY count(*) DESC",
+        "order": 2,
+        "hints": [
+          "`count(DISTINCT who) = 2`, and then `min` and `max` as before.",
+          "SELECT term, count(*) FROM entry JOIN line ON line.id = doc GROUP BY term HAVING count(DISTINCT who) = 2 AND min(who) = 'Cullen' AND max(who) = 'Keats' ORDER BY count(*) DESC"
+        ],
+        "then": "{rows}, with `bliss`, `dove`, `faery` and `couch` before the others. The index shows that nobody else here has them. It doesn't show from whom Cullen has them."
+      }
+    ]
+  },
+  {
+    "id": "Note 9",
+    "title": "The search log",
+    "look": "copper",
+    "says": [
+      "Every search on the shelf is in the log. The `event` is `'searched'`, and its `properties` have the `words`, and how many lines were `found`. `json_extract(properties, '$.words')` returns one of them, as in Ada Lovelace's lessons.",
+      "There are searches in the log already, by readers who are made up: Ada, Whaley, Idris, Ms Clooney, a pupil, and Cullen."
+    ],
+    "quote": {
+      "words": "Sometimes whoever seeks abroad may find\nThee sitting careless on a granary floor,",
+      "from": "John Keats, To Autumn, 1820"
+    },
+    "example": "SELECT * FROM analytics WHERE event = 'searched'",
+    "questions": [
+      {
+        "asks": "What has been searched for? Select the `words`, and what was `found`, for each search, in the order of `id`.",
+        "answer": "SELECT json_extract(properties, '$.words'), json_extract(properties, '$.found') FROM analytics WHERE event = 'searched' ORDER BY id",
+        "order": 1,
+        "hints": [
+          "Two columns, each with a `json_extract` of its own: `'$.words'` and `'$.found'`.",
+          "SELECT json_extract(properties, '$.words'), json_extract(properties, '$.found') FROM analytics WHERE event = 'searched' ORDER BY id"
+        ],
+        "then": "{rows} searches. What you search for on the shelf is added to them."
+      },
+      {
+        "asks": "Which searches have found nothing? Select their `words`, and how often each was searched for, with the largest first.",
+        "answer": "SELECT json_extract(properties, '$.words'), count(*) FROM analytics WHERE event = 'searched' AND json_extract(properties, '$.found') = 0 GROUP BY 1 ORDER BY 2 DESC",
+        "order": 2,
+        "hints": [
+          "WHERE has two conditions. `GROUP BY 1` is the first column, so it doesn't have to be written once more.",
+          "SELECT json_extract(properties, '$.words'), count(*) FROM analytics WHERE event = 'searched' AND json_extract(properties, '$.found') = 0 GROUP BY 1 ORDER BY 2 DESC"
+        ],
+        "then": "{value} comes first. It was searched for several times, and never found."
+      },
+      {
+        "asks": "There is a view for this. `search` has a row for each search, with the `reader`, the `words`, and what was `found`. How many searches has each `reader`, and how many of these have found nothing? What is true counts as 1, and what isn't as 0. So `sum(found = 0)` is the number of those.",
+        "answer": "SELECT reader, count(*), sum(found = 0) FROM search GROUP BY reader",
+        "hints": [
+          "Three columns, and a group for each `reader`.",
+          "SELECT reader, count(*), sum(found = 0) FROM search GROUP BY reader"
+        ],
+        "then": "Whaley has been here twice, and most of his searches have found nothing."
+      },
+      {
+        "asks": "Some of these words may be there with another ending, which `stem` finds. `asked` is what MATCH was given for them. Which `words` have found nothing, although `stem` has lines for them? Select each only once, and with how many: `(SELECT count(*) FROM stem WHERE stem MATCH asked)`.",
+        "answer": "SELECT words, lines FROM (SELECT DISTINCT words, (SELECT count(*) FROM stem WHERE stem MATCH asked) AS lines FROM search WHERE found = 0) WHERE lines > 0",
+        "hints": [
+          "The query that counts gets a name: `AS lines`. Then all of it goes into brackets, and `WHERE lines > 0` is written outside.",
+          "SELECT words, lines FROM (SELECT DISTINCT words, (SELECT count(*) FROM stem WHERE stem MATCH asked) AS lines FROM search WHERE found = 0) WHERE lines > 0"
+        ],
+        "then": "Ada has searched for `engines`, and `engine` is there. The pupil has searched for `bored`, and `stem` finds lines with `bore`, such as Blake's: “Till it bore an apple bright,”. A rule removes the endings. It doesn't take the meaning into account."
+      },
+      {
+        "asks": "The log has what was found then. Is it still the same? Select the `words`, what was `found`, and how many lines `word` has now for what was `asked`: all those where the two are not equal.",
+        "answer": "SELECT words, found, now FROM (SELECT words, found, (SELECT count(*) FROM word WHERE word MATCH asked) AS now FROM search) WHERE found <> now",
+        "hints": [
+          "As before, but with `word` in place of `stem`, and with `AS now`. Outside is `WHERE found <> now`.",
+          "SELECT words, found, now FROM (SELECT words, found, (SELECT count(*) FROM word WHERE word MATCH asked) AS now FROM search) WHERE found <> now"
+        ],
+        "then": "No rows, so all of it is still the same. If a book were added to the shelf, there would be rows. The shelf has what there is now, and the log what there was then."
+      }
+    ]
+  },
+  {
+    "id": "Note 10",
+    "title": "Searches in sequence",
+    "look": "copper",
+    "says": [
+      "A row has no connection to the next one, but a window function can read it. `lead(words) OVER (PARTITION BY session ORDER BY id)` returns the `words` of the next row in the same `session`. It is the opposite of `lag`.",
+      "If somebody finds nothing and searches again, the second search shows what they meant. An index can't show this."
+    ],
+    "quote": {
+      "words": "We were very tired, we were very merry—\nWe had gone back and forth all night on the ferry.",
+      "from": "Edna St. Vincent Millay, Recuerdo, 1922"
+    },
+    "example": "SELECT session, id, reader, words, found FROM search ORDER BY id",
+    "questions": [
+      {
+        "asks": "What was searched for next? Select the `words` of each search, and the `words` of the one after it.",
+        "answer": "SELECT words, lead(words) OVER (PARTITION BY session ORDER BY id) FROM search",
+        "hints": [
+          "Two columns. The second is `lead(words)` with its window, as above.",
+          "SELECT words, lead(words) OVER (PARTITION BY session ORDER BY id) FROM search"
+        ],
+        "then": "The last one of each session has a NULL beside it, because no search follows."
+      },
+      {
+        "asks": "And after a search that found nothing? Select the same two columns, but only where nothing was `found`. WHERE is applied first, and would remove rows before the window has read them. So the window goes into brackets, and WHERE is written outside.",
+        "answer": "SELECT words, next FROM (SELECT words, found, lead(words) OVER (PARTITION BY session ORDER BY id) AS next FROM search) WHERE found = 0",
+        "hints": [
+          "In the brackets are `words`, `found`, and the window with a name: `AS next`.",
+          "SELECT words, next FROM (SELECT words, found, lead(words) OVER (PARTITION BY session ORDER BY id) AS next FROM search) WHERE found = 0"
+        ],
+        "then": "Read them one after the other. After `engines` comes `engine`, which is the form in the index. After `homework` comes `recess`."
+      },
+      {
+        "asks": "How many of them were followed by a search that found something?",
+        "answer": "SELECT count(*) FROM (SELECT found, lead(found) OVER (PARTITION BY session ORDER BY id) AS next FROM search) WHERE found = 0 AND next > 0",
+        "hints": [
+          "The same window over `found`. Outside are two conditions: nothing this time, and something the next.",
+          "SELECT count(*) FROM (SELECT found, lead(found) OVER (PARTITION BY session ORDER BY id) AS next FROM search) WHERE found = 0 AND next > 0"
+        ],
+        "then": "{value}. The first word that a reader thinks of is often not the one that is in the text."
+      },
+      {
+        "asks": "Which `words` have led to a page? Then the next event of the session is `'page_opened'`. So select these two kinds of events from `analytics`, and keep the searches that have a page after them.",
+        "answer": "SELECT words FROM (SELECT event, json_extract(properties, '$.words') AS words, lead(event) OVER (PARTITION BY session ORDER BY id) AS next FROM analytics WHERE event IN ('searched', 'page_opened')) WHERE event = 'searched' AND next = 'page_opened'",
+        "hints": [
+          "In the brackets: `event`, the `words` by `json_extract`, and `lead(event)` with its window, all of it `WHERE event IN ('searched', 'page_opened')`.",
+          "SELECT words FROM (SELECT event, json_extract(properties, '$.words') AS words, lead(event) OVER (PARTITION BY session ORDER BY id) AS next FROM analytics WHERE event IN ('searched', 'page_opened')) WHERE event = 'searched' AND next = 'page_opened'"
+        ],
+        "then": "{rows} of them. Idris has searched for `proof`, and has opened a poem by Cullen with the line: “Death is proof enough;”."
+      },
+      {
+        "asks": "And whom did they read after Keats? A `'page_opened'` has the `who`. Select each `who` whose page was opened right after one by him, and how often, with the largest first.",
+        "answer": "SELECT who, count(*) FROM (SELECT json_extract(properties, '$.who') AS who, lag(json_extract(properties, '$.who')) OVER (PARTITION BY session ORDER BY id) AS before FROM analytics WHERE event = 'page_opened') WHERE before = 'Keats' GROUP BY who ORDER BY count(*) DESC",
+        "order": 2,
+        "hints": [
+          "Whom they read before is `lag(json_extract(properties, '$.who'))`. In the brackets are all pages, and outside is WHERE that was `Keats`.",
+          "SELECT who, count(*) FROM (SELECT json_extract(properties, '$.who') AS who, lag(json_extract(properties, '$.who')) OVER (PARTITION BY session ORDER BY id) AS before FROM analytics WHERE event = 'page_opened') WHERE before = 'Keats' GROUP BY who ORDER BY count(*) DESC"
+        ],
+        "then": "{value} comes first."
+      }
+    ]
+  },
+  {
+    "id": "Note 11",
+    "title": "Changed lines",
+    "look": "copper",
+    "says": [
+      "One poem by Cullen is here twice. In March 1925 Alain Locke published `Heritage` in a magazine, with 102 lines. In the autumn it was in Cullen's own book, with 128 lines, and had been changed. Locke went on printing the one, and Cullen the other. `printing` has each time that the poem was published.",
+      "`change` has what was different then: which `line` it was, its `place`, and its `text` from then on. A line keeps its number, whatever its text is. If it was removed, its `text` is NULL."
+    ],
+    "quote": {
+      "words": "All things must change\nAs the wind is blown;",
+      "from": "Countee Cullen, To You Who Read My Book, 1925"
+    },
+    "example": "SELECT * FROM printing",
+    "questions": [
+      {
+        "asks": "First without the changes. On the shelf the two are `Heritage` and `Heritage (as Locke printed it)`. Which lines are in Cullen's and not in Locke's? Select the `text` of the one, EXCEPT the `text` of the other.",
+        "answer": "SELECT text FROM line WHERE title = 'Heritage' EXCEPT SELECT text FROM line WHERE title = 'Heritage (as Locke printed it)'",
+        "hints": [
+          "Two queries with EXCEPT between them, and each has its own `title`.",
+          "SELECT text FROM line WHERE title = 'Heritage' EXCEPT SELECT text FROM line WHERE title = 'Heritage (as Locke printed it)'"
+        ],
+        "then": "{rows} lines. But which of them are new, and which were there before with another comma? That is only known if the changes have been kept."
+      },
+      {
+        "asks": "Now follow one line through all of the printings: number 9. Select the `year`, the `who` and the `text`, from `change` JOIN `printing`, in the order of `change.id`.",
+        "answer": "SELECT year, who, text FROM change JOIN printing ON printing.id = change.printing WHERE line = 9 ORDER BY change.id",
+        "order": 3,
+        "hints": [
+          "The condition of the JOIN is `ON printing.id = change.printing`.",
+          "SELECT year, who, text FROM change JOIN printing ON printing.id = change.printing WHERE line = 9 ORDER BY change.id"
+        ],
+        "then": "Locke has a banyan tree there, and Cullen a cinnamon tree, by turns for 22 years. The last one is Cullen's. He had died the year before."
+      },
+      {
+        "asks": "What a line was before is in the previous row with the same `line`. Which lines got other words in Cullen's book, `printing` 2? Select what each of them `was`, and its new `text`.",
+        "answer": "SELECT was, text FROM (SELECT printing, text, lag(text) OVER (PARTITION BY line ORDER BY id) AS was FROM change) WHERE printing = 2 AND text <> was",
+        "hints": [
+          "In the brackets, `lag(text) OVER (PARTITION BY line ORDER BY id) AS was`. Outside, `printing = 2 AND text <> was`.",
+          "SELECT was, text FROM (SELECT printing, text, lag(text) OVER (PARTITION BY line ORDER BY id) AS was FROM change) WHERE printing = 2 AND text <> was"
+        ],
+        "then": "{rows} lines. In 26 of them it is only a comma, a capital, or the like. A comma can change how a line is read."
+      },
+      {
+        "asks": "And which lines were removed? Then the `text` is NULL, and what is needed is what the line `was`. This is `printing` 2 again.",
+        "answer": "SELECT was FROM (SELECT printing, text, lag(text) OVER (PARTITION BY line ORDER BY id) AS was FROM change) WHERE printing = 2 AND text IS NULL",
+        "hints": [
+          "The same brackets. Outside, `text IS NULL`.",
+          "SELECT was FROM (SELECT printing, text, lag(text) OVER (PARTITION BY line ORDER BY id) AS was FROM change) WHERE printing = 2 AND text IS NULL"
+        ],
+        "then": "Two, out of 102. One of them has `my fathers`. In Cullen's book it is `his fathers`."
+      },
+      {
+        "asks": "Now all of it: how many lines have changed in which way, in `printing` 2? It is `'new'` if it `was` NULL, `'gone'` if its `text` is NULL, `'moved'` if both are the same, and otherwise `'other words'`. CASE returns that, and then there is a group for each.",
+        "answer": "SELECT CASE WHEN was IS NULL THEN 'new' WHEN text IS NULL THEN 'gone' WHEN text = was THEN 'moved' ELSE 'other words' END, count(*) FROM (SELECT printing, text, lag(text) OVER (PARTITION BY line ORDER BY id) AS was FROM change) WHERE printing = 2 GROUP BY 1",
+        "hints": [
+          "`CASE WHEN was IS NULL THEN 'new' WHEN text IS NULL THEN 'gone' WHEN text = was THEN 'moved' ELSE 'other words' END`, and `count(*)`.",
+          "SELECT CASE WHEN was IS NULL THEN 'new' WHEN text IS NULL THEN 'gone' WHEN text = was THEN 'moved' ELSE 'other words' END, count(*) FROM (SELECT printing, text, lag(text) OVER (PARTITION BY line ORDER BY id) AS was FROM change) WHERE printing = 2 GROUP BY 1"
+        ],
+        "then": "28 are new, and two are gone. So 102 lines became 128."
+      }
+    ]
+  },
+  {
+    "id": "Note 12",
+    "title": "Versions",
+    "look": "copper",
+    "says": [
+      "It isn't necessary to keep five copies of a poem. The text of a line at any time is what it became the last time before that. So the changes contain every version, including those that weren't printed.",
+      "`row_number() OVER (PARTITION BY line ORDER BY id DESC)` counts the rows of each `line` from the last one back. Take the changes until some `printing`, and of each `line` only number 1, and the result is the poem as it was then.",
+      "The page of `Heritage` does the same. Its two arrows go from printing to printing, and a stroke stands beside each line that was different the time before."
+    ],
+    "quote": {
+      "words": "What is last year’s snow to me,\nLast year’s anything? The tree\nBudding yearly must forget\nHow its past arose or set—",
+      "from": "Countee Cullen, Heritage, 1925"
+    },
+    "example": "SELECT text FROM change WHERE printing = 1 ORDER BY place",
+    "questions": [
+      {
+        "asks": "Select Cullen's book from the changes: the `text` of each line as it was after `printing` 2, in the order of `place`. Leave out those that were removed.",
+        "answer": "SELECT text FROM (SELECT text, place, row_number() OVER (PARTITION BY line ORDER BY id DESC) AS back FROM change WHERE printing <= 2) WHERE back = 1 AND text IS NOT NULL ORDER BY place",
+        "order": 1,
+        "hints": [
+          "In the brackets are `text`, `place`, and the `row_number()` with a name, `AS back`, `FROM change WHERE printing <= 2`. Outside, `back = 1`, and no NULL.",
+          "SELECT text FROM (SELECT text, place, row_number() OVER (PARTITION BY line ORDER BY id DESC) AS back FROM change WHERE printing <= 2) WHERE back = 1 AND text IS NOT NULL ORDER BY place"
+        ],
+        "then": "{rows} lines. `change` doesn't have the poem, only what has become of its lines. The poem is the result."
+      },
+      {
+        "asks": "Which version was the latest one in 1930? The last printing until then is `(SELECT max(id) FROM printing WHERE year <= 1930)`. Select its lines.",
+        "answer": "SELECT text FROM (SELECT text, place, row_number() OVER (PARTITION BY line ORDER BY id DESC) AS back FROM change WHERE printing <= (SELECT max(id) FROM printing WHERE year <= 1930)) WHERE back = 1 AND text IS NOT NULL ORDER BY place",
+        "order": 1,
+        "hints": [
+          "It is the same statement. Only the 2 is replaced by this query in brackets.",
+          "SELECT text FROM (SELECT text, place, row_number() OVER (PARTITION BY line ORDER BY id DESC) AS back FROM change WHERE printing <= (SELECT max(id) FROM printing WHERE year <= 1930)) WHERE back = 1 AND text IS NOT NULL ORDER BY place"
+        ],
+        "then": "{rows} lines, so it was Locke's again. In changes like these the last one always applies."
+      },
+      {
+        "asks": "Is the result complete? All of Cullen's book should be in it. Select the `text` of `Heritage` from `line`, EXCEPT what there was after `printing` 2.",
+        "answer": "SELECT text FROM line WHERE title = 'Heritage' EXCEPT SELECT text FROM (SELECT text, place, row_number() OVER (PARTITION BY line ORDER BY id DESC) AS back FROM change WHERE printing <= 2) WHERE back = 1",
+        "hints": [
+          "After EXCEPT comes your first answer here, without its ORDER BY.",
+          "SELECT text FROM line WHERE title = 'Heritage' EXCEPT SELECT text FROM (SELECT text, place, row_number() OVER (PARTITION BY line ORDER BY id DESC) AS back FROM change WHERE printing <= 2) WHERE back = 1"
+        ],
+        "then": "No rows, so nothing is missing. A guarantee can be checked with a query that has to find nothing."
+      },
+      {
+        "asks": "How many lines more did it have each time, or fewer? It is one more if a line `was` NULL, and one fewer if its `text` is. So for each `printing`: `sum((was IS NULL) - (text IS NULL))`.",
+        "answer": "SELECT printing, sum((was IS NULL) - (text IS NULL)) FROM (SELECT printing, text, lag(text) OVER (PARTITION BY line ORDER BY id) AS was FROM change) GROUP BY printing",
+        "hints": [
+          "In the brackets is what a line `was`, by `lag`, as in the last note. Outside is a group for each `printing`.",
+          "SELECT printing, sum((was IS NULL) - (text IS NULL)) FROM (SELECT printing, text, lag(text) OVER (PARTITION BY line ORDER BY id) AS was FROM change) GROUP BY printing"
+        ],
+        "then": "102, and then 26 more or fewer by turns. In 1927 nothing was changed, so there is no row."
+      },
+      {
+        "asks": "How does the poem end? Line 37 is the last one in Cullen's book, and in Locke's it is in the middle. For each `printing` select the `year`, the `who`, and what that line was then: `(SELECT text FROM change WHERE line = 37 AND change.printing <= printing.id ORDER BY change.id DESC LIMIT 1)`.",
+        "answer": "SELECT year, who, (SELECT text FROM change WHERE line = 37 AND change.printing <= printing.id ORDER BY change.id DESC LIMIT 1) FROM printing",
+        "hints": [
+          "Three columns `FROM printing`. The third one is the whole query in brackets.",
+          "SELECT year, who, (SELECT text FROM change WHERE line = 37 AND change.printing <= printing.id ORDER BY change.id DESC LIMIT 1) FROM printing"
+        ],
+        "then": "In Locke's it is a question, and in Cullen's it isn't. The changes have both."
+      }
+    ]
+  },
+  {
+    "id": "Note 13",
+    "title": "Corrections",
+    "look": "copper",
+    "says": [
+      "Up to here the statements have only read. In the reading room several readers write as well. On the table there is a proof: a sheet that the printer has set, with his mistakes still in it. This one is `The Creation`, by James Weldon Johnson, and `proof` has it line by line.",
+      "UPDATE changes rows that are there. SET says what to, and WHERE which of them. Without a WHERE all rows are changed, and there is no question before that.",
+      "The shelf stays as it is. Only the sheet can be written on, and for each question there is a new one."
+    ],
+    "quote": {
+      "words": "Then God walked around,\nAnd God looked around\nOn all that He had made.",
+      "from": "James Weldon Johnson, The Creation, 1922"
+    },
+    "example": "SELECT * FROM proof WHERE line < 9",
+    "questions": [
+      {
+        "asks": "In line 8 the printer has set `swap`, and it should be `swamp`: `{text}` Write the `text` of that `line` as it should be, and leave all the others as they are.",
+        "answer": "UPDATE proof SET text = 'Down in a cypress swamp.' WHERE line = 8",
+        "with": "SELECT text FROM proof WHERE line = 8",
+        "scene": "DELETE FROM proof; DELETE FROM reading; DELETE FROM answer; INSERT INTO proof (line, text) SELECT line, text FROM correction WHERE seen = 0",
+        "look": "SELECT line, text FROM proof ORDER BY line",
+        "show": "SELECT line, text FROM proof WHERE line = 8",
+        "hints": [
+          "`UPDATE proof SET text = '...' WHERE line = 8`, with the whole line between the quotes.",
+          "UPDATE proof SET text = 'Down in a cypress swamp.' WHERE line = 8"
+        ],
+        "then": "Everybody who reads the line from now on finds `swamp`. What the printer had there is gone. The sheet doesn't keep it."
+      },
+      {
+        "asks": "With RETURNING at its end an UPDATE also returns the rows that it has changed, as they are now. In line 2 there is `and sad`, and it should be `and said`. You don't have to write all of it: `replace(text, 'sad', 'said')` is the line with this correction. Return the `text`.",
+        "answer": "UPDATE proof SET text = replace(text, 'sad', 'said') WHERE line = 2 RETURNING text",
+        "scene": "DELETE FROM proof; DELETE FROM reading; DELETE FROM answer; INSERT INTO proof (line, text) SELECT line, text FROM correction WHERE seen = 0",
+        "look": "SELECT line, text FROM proof ORDER BY line",
+        "returns": true,
+        "hints": [
+          "`SET text = replace(text, 'sad', 'said')`, then WHERE, and `RETURNING text` at the end.",
+          "UPDATE proof SET text = replace(text, 'sad', 'said') WHERE line = 2 RETURNING text"
+        ],
+        "then": "`{value}` To the right of the sign, `text` is what the line is at that moment. This is important for what follows."
+      },
+      {
+        "asks": "Line 59 has two mistakes: `{text}` You and Cullen both have it open. You correct `spit`, and leave `wins` to him. Write the whole line as you have it, with `split`.",
+        "answer": "UPDATE proof SET text = 'And split the air with their wins.' WHERE line = 59",
+        "with": "SELECT text FROM proof WHERE line = 59",
+        "scene": "DELETE FROM proof; DELETE FROM reading; DELETE FROM answer; INSERT INTO proof (line, text) SELECT line, text FROM correction WHERE seen = 0",
+        "meanwhile": "UPDATE proof SET text = 'And spit the air with their wings.' WHERE line = 59",
+        "look": "SELECT line, text FROM proof ORDER BY line",
+        "show": "SELECT line, text FROM proof WHERE line = 59",
+        "but": [
+          {
+            "if": "SELECT text = 'And split the air with their wings.' FROM proof WHERE line = 59",
+            "says": "Now both are correct. To see what can happen here, leave `wins` to Cullen. Write the whole line as you have it."
+          }
+        ],
+        "hints": [
+          "Between the quotes is the line with `split`, and still with `wins`.",
+          "UPDATE proof SET text = 'And split the air with their wins.' WHERE line = 59"
+        ],
+        "then": "Cullen had corrected `wings` a moment before you. You have written over that, and haven't seen it. The database has told neither you nor him. The last one to write replaces what was there."
+      },
+      {
+        "asks": "Other readers write as well. `correction` has everything that was written on this sheet one evening: the `reader`, the `line`, and which version of it they had `seen`. The printer's is version 1, and each correction makes the next. So whoever writes version 5 should have seen version 4. Who hasn't? Select the `reader` and the `line`, where `seen` is less than the version before theirs. Which version each of them has written is `row_number() OVER (PARTITION BY line ORDER BY id)`.",
+        "answer": "SELECT reader, line FROM (SELECT *, row_number() OVER (PARTITION BY line ORDER BY id) AS version FROM correction) WHERE seen < version - 1",
+        "hints": [
+          "In the brackets are `*` and the `row_number()` with a name, `AS version`. Outside, `seen < version - 1`.",
+          "SELECT reader, line FROM (SELECT *, row_number() OVER (PARTITION BY line ORDER BY id) AS version FROM correction) WHERE seen < version - 1"
+        ],
+        "then": "{rows} times in one evening, without intention. Whaley has twice only pressed Enter, and each time somebody's correction was gone."
+      },
+      {
+        "asks": "And whose corrections were replaced? Those of the reader who had written the version before: `lag(reader)`, in the same window. For each of these select the `line`, who was written over, and the `reader` who did it. If a window is needed twice, it can have a name: `WINDOW w AS (...)` is written after FROM, and then it is `OVER w`.",
+        "answer": "SELECT line, before, reader FROM (SELECT *, row_number() OVER w AS version, lag(reader) OVER w AS before FROM correction WINDOW w AS (PARTITION BY line ORDER BY id)) WHERE seen < version - 1",
+        "hints": [
+          "In the brackets: `*`, `row_number() OVER w AS version`, and `lag(reader) OVER w AS before`. Outside are three columns, and the same WHERE.",
+          "SELECT line, before, reader FROM (SELECT *, row_number() OVER w AS version, lag(reader) OVER w AS before FROM correction WINDOW w AS (PARTITION BY line ORDER BY id)) WHERE seen < version - 1"
+        ],
+        "then": "Idris three times, Ada once, and Cullen three times. None of them was told. The log shows it."
+      },
+      {
+        "asks": "What was the effect? The sheet at the end of that evening is the last `text` of each `line`. Which of these are not in the book? Select the `line` and the `text`, where that is `NOT IN (SELECT text FROM line WHERE title = 'The Creation')`.",
+        "answer": "SELECT line, text FROM (SELECT *, row_number() OVER (PARTITION BY line ORDER BY id DESC) AS back FROM correction) WHERE back = 1 AND text NOT IN (SELECT text FROM line WHERE title = 'The Creation')",
+        "hints": [
+          "The brackets are the same as for Heritage: `row_number() OVER (PARTITION BY line ORDER BY id DESC) AS back`. Outside, `back = 1`, and the condition above.",
+          "SELECT line, text FROM (SELECT *, row_number() OVER (PARTITION BY line ORDER BY id DESC) AS back FROM correction) WHERE back = 1 AND text NOT IN (SELECT text FROM line WHERE title = 'The Creation')"
+        ],
+        "then": "{rows} lines, and each of them had been correct before, on that same evening. One reader had corrected it, another one has written over that, and neither of them knows."
+      }
+    ]
+  },
+  {
+    "id": "Note 14",
+    "title": "Conflicts",
+    "look": "copper",
+    "says": [
+      "The sheet could be locked while somebody has it. Then nothing is lost, and everybody else waits. There is another way: whoever writes says which version they have seen.",
+      "`WHERE line = 59 AND version = 1` is checked in the moment in which the line is written, and nobody else can write in between. If it is still that version, the line changes, and it gets the next number: `version = version + 1`. If it isn't, no row matches, and nothing happens. RETURNING shows which of the two it was.",
+      "As long as only one of the two has changed anything, a rule can decide how to go on. If both have, there is room for both."
+    ],
+    "quote": {
+      "words": "Come to-day, and come to-morrow,\nI do love you both together!",
+      "from": "John Keats, A Song of Opposites"
+    },
+    "example": "SELECT * FROM proof WHERE line = 59",
+    "questions": [
+      {
+        "asks": "Once more from the beginning. Line 59 is `{text}`, version {version}. You correct `spit`, and Cullen corrects `wins`. This time change it only if it still is version {version}, count the `version` up, and return the new one.",
+        "answer": "UPDATE proof SET text = 'And split the air with their wins.', version = version + 1 WHERE line = 59 AND version = 1 RETURNING version",
+        "with": "SELECT text, version FROM proof WHERE line = 59",
+        "scene": "DELETE FROM proof; DELETE FROM reading; DELETE FROM answer; INSERT INTO proof (line, text) SELECT line, text FROM correction WHERE seen = 0",
+        "meanwhile": "UPDATE proof SET text = 'And spit the air with their wings.', version = 2 WHERE line = 59",
+        "look": "SELECT line, version, text FROM proof ORDER BY line",
+        "show": "SELECT line, version, text FROM proof WHERE line = 59",
+        "returns": true,
+        "but": [
+          {
+            "if": "SELECT text LIKE '%split%' FROM proof WHERE line = 59",
+            "says": "This has written over Cullen's correction again. After WHERE it also has to say which version you have seen."
+          }
+        ],
+        "hints": [
+          "SET has two parts now, with a comma between them: the `text`, and `version = version + 1`. WHERE has two conditions.",
+          "UPDATE proof SET text = 'And split the air with their wins.', version = version + 1 WHERE line = 59 AND version = 1 RETURNING version"
+        ],
+        "then": "No row was returned, so nothing has changed. Cullen's correction is still there, and this time you know about it."
+      },
+      {
+        "asks": "So read it again. It is now `{text}`, version {version}. Write your correction into that one, so that both are in it, and say again which version you have seen. Return the `text`.",
+        "answer": "UPDATE proof SET text = 'And split the air with their wings.', version = version + 1 WHERE line = 59 AND version = 2 RETURNING text",
+        "with": "SELECT text, version FROM proof WHERE line = 59",
+        "scene": "DELETE FROM proof; DELETE FROM reading; DELETE FROM answer; INSERT INTO proof (line, text) SELECT line, text FROM correction WHERE seen = 0; UPDATE proof SET text = 'And spit the air with their wings.', version = 2 WHERE line = 59",
+        "look": "SELECT line, version, text FROM proof ORDER BY line",
+        "returns": true,
+        "hints": [
+          "It is the same statement, with another `text`, and with another number after WHERE.",
+          "UPDATE proof SET text = 'And split the air with their wings.', version = version + 1 WHERE line = 59 AND version = 2 RETURNING text"
+        ],
+        "then": "`{value}` Both corrections are in it."
+      },
+      {
+        "asks": "Does a reader have to decide every time? `clash` has the conflicts of that evening: the line as it `was` when both had read it, and what it became in `mine` and in `yours`. If both have written the same, or if only one has changed it at all, it is clear what has to be there. Select the `id`, and that line. Where it isn't clear, it is NULL, and that is what a CASE without ELSE returns.",
+        "answer": "SELECT id, CASE WHEN mine = yours THEN mine WHEN yours = was THEN mine WHEN mine = was THEN yours END FROM clash",
+        "hints": [
+          "Three times WHEN and THEN: `mine = yours`, `yours = was`, and `mine = was`.",
+          "SELECT id, CASE WHEN mine = yours THEN mine WHEN yours = was THEN mine WHEN mine = was THEN yours END FROM clash"
+        ],
+        "then": "{rows} conflicts, and three of these are left for a reader to decide. In the others no word is lost. This is proved in Idris."
+      },
+      {
+        "asks": "Then keep both. INSERT puts new rows into a table, and a SELECT can say which. Line 37 of `Heritage` has stayed different in Locke's version and in Cullen's. `reading` has room for both: the `title`, the `line`, the `reader` and the `text`. Insert both of them, for `'Heritage'`. They are in `change`, from `printing` 1 and 2, and the table `printing` says `who`.",
+        "answer": "INSERT INTO reading (title, line, reader, text) SELECT 'Heritage', line, who, text FROM change JOIN printing ON printing.id = change.printing WHERE line = 37 AND change.printing <= 2",
+        "scene": "DELETE FROM proof; DELETE FROM reading; DELETE FROM answer",
+        "look": "SELECT title, line, reader, text FROM reading ORDER BY title, line, reader",
+        "show": "SELECT reader, text FROM reading ORDER BY reader",
+        "hints": [
+          "After `INSERT INTO reading (title, line, reader, text)` comes the SELECT with these four columns, `FROM change JOIN printing ON printing.id = change.printing`.",
+          "INSERT INTO reading (title, line, reader, text) SELECT 'Heritage', line, who, text FROM change JOIN printing ON printing.id = change.printing WHERE line = 37 AND change.printing <= 2"
+        ],
+        "then": "Both versions are kept, and each has the name of the reader whose it is."
+      },
+      {
+        "asks": "And some things can only be there once. `answer` says which line answers which, and who has said so. Blake asks: `{his}` This is line {tiger}. Line {marvel} is by Cullen: `{mine}` It can be read as an answer. Record this: `line` {marvel}, `answers` {tiger}, and the `reader` is `'you'`. If it is there already, leave it, with ON CONFLICT DO NOTHING, and return the `reader`.",
+        "answer": "INSERT INTO answer (line, answers, reader) VALUES ({marvel}, {tiger}, 'you') ON CONFLICT DO NOTHING RETURNING reader",
+        "with": "SELECT asks.id AS tiger, asks.text AS his, says.id AS marvel, says.text AS mine FROM line AS asks, line AS says WHERE asks.title = 'The Tiger' AND asks.n = 20 AND says.title = 'Yet Do I Marvel' AND says.n = 14",
+        "scene": "DELETE FROM proof; DELETE FROM reading; DELETE FROM answer",
+        "meanwhile": "INSERT INTO answer SELECT says.id, asks.id, 'Cullen' FROM line AS asks, line AS says WHERE asks.title = 'The Tiger' AND asks.n = 20 AND says.title = 'Yet Do I Marvel' AND says.n = 14",
+        "look": "SELECT line, answers, reader FROM answer",
+        "returns": true,
+        "hints": [
+          "`INSERT INTO answer (line, answers, reader) VALUES (..., ..., 'you')`, then ON CONFLICT DO NOTHING, and `RETURNING reader`.",
+          "INSERT INTO answer (line, answers, reader) VALUES ({marvel}, {tiger}, 'you') ON CONFLICT DO NOTHING RETURNING reader"
+        ],
+        "then": "No row was returned. Cullen had recorded the same a moment before you, and it is there once."
+      },
+      {
+        "asks": "The sheet is nearly finished. One line is still version 1, as the printer has set it: line 4. A letter is missing in it: `{text}` Correct it, as somebody who has seen version 1, and return the `text`.",
+        "answer": "UPDATE proof SET text = replace(text, 'word', 'world'), version = version + 1 WHERE line = 4 AND version = 1 RETURNING text",
+        "with": "SELECT text FROM proof WHERE line = 4",
+        "scene": "DELETE FROM proof; DELETE FROM reading; DELETE FROM answer; INSERT INTO proof (line, version, text) SELECT n, 2, text FROM line WHERE title = 'The Creation'; UPDATE proof SET version = 1, text = (SELECT text FROM correction WHERE line = 4 AND seen = 0) WHERE line = 4",
+        "look": "SELECT line, version, text FROM proof ORDER BY line",
+        "returns": true,
+        "hints": [
+          "With `replace(text, 'word', 'world')` the quotation marks don't have to be written. The rest is as before.",
+          "UPDATE proof SET text = replace(text, 'word', 'world'), version = version + 1 WHERE line = 4 AND version = 1 RETURNING text"
+        ],
+        "then": "This was the last mistake on the sheet, and the last question here."
+      }
+    ]
+  }
+]

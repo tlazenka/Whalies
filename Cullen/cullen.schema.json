@@ -1,0 +1,161 @@
+{
+  "$comment": "This is merged into Ada's document (RFC 7396), so only the differences are here. A null removes something of hers.",
+  "$id": "urn:adalove:game:cullen:1",
+  "title": "Counter and Countee",
+  "description": "Countee Cullen teaches full text search, on his poems and those of others.",
+  "$defs": {
+    "screen_opened": {
+      "properties": {
+        "screen": {
+          "enum": ["desktop", "title", "notes", "engine", "shelf", "room", "music"],
+          "x-ui": { "optionLabels": { "shelf": "Shelf", "room": "Room", "explorer": null, "scrubapped": null, "builder": null } }
+        }
+      }
+    },
+    "sql_taken": {
+      "properties": {
+        "source": {
+          "enum": ["notes", "shelf"],
+          "x-ui": { "optionLabels": { "shelf": "Shelf", "explorer": null, "scrubapped": null, "builder": null } }
+        }
+      }
+    },
+    "reader_came": {
+      "title": "A reader comes",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reader"],
+      "properties": { "reader": { "type": "string", "description": "The name of the reader.", "x-ui": { "version": 1, "control": "picker", "label": "Reader" } } },
+      "x-ui": { "version": 1, "story": "{reader} comes to the shelf." }
+    },
+    "searched": {
+      "title": "A search",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["words", "found"],
+      "properties": {
+        "words": { "type": "string", "description": "As they were typed.", "x-ui": { "version": 1, "control": "picker", "label": "Words" } },
+        "asked": { "type": "string", "description": "What the index was asked, in the form for MATCH.", "x-ui": { "version": 1, "control": "text", "label": "Asked" } },
+        "found": { "type": "integer", "minimum": 0, "x-ui": { "version": 1, "control": "slider", "label": "Lines" } }
+      },
+      "x-ui": { "version": 1, "story": "A search for {words}. Lines: {found}." }
+    },
+    "book_taken": {
+      "title": "A book is opened",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["book"],
+      "properties": { "book": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Book" } } },
+      "x-ui": { "version": 1, "story": "The book {book} is opened." }
+    },
+    "page_opened": {
+      "title": "A page is opened",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["who", "title", "line"],
+      "properties": {
+        "who": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Author" } },
+        "title": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Title" } },
+        "line": { "type": "integer", "minimum": 0, "description": "The line that was found, or 0 if it was opened for all of it.", "x-ui": { "version": 1, "control": "slider", "label": "Line" } }
+      },
+      "x-ui": { "version": 1, "story": "{title}, by {who}, is opened." }
+    },
+    "printing_opened": {
+      "title": "A printing is opened",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["book"],
+      "properties": { "book": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Book" } } },
+      "x-ui": { "version": 1, "story": "Heritage is opened as it was in {book}." }
+    },
+    "chair_taken": {
+      "title": "A reader joins the table",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chair", "title"],
+      "properties": {
+        "chair": { "type": "string", "description": "The name of the reader in the reading room.", "x-ui": { "version": 1, "control": "picker", "label": "Reader" } },
+        "title": { "type": "string", "description": "The sheet on the table.", "x-ui": { "version": 1, "control": "picker", "label": "Title" } }
+      },
+      "x-ui": { "version": 1, "story": "{chair} joins the table. The sheet is {title}." }
+    },
+    "line_written": {
+      "title": "A line is saved",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "line", "seen", "came"],
+      "properties": {
+        "title": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Title" } },
+        "line": { "type": "integer", "minimum": 1, "x-ui": { "version": 1, "control": "slider", "label": "Line" } },
+        "seen": { "type": "integer", "minimum": 1, "description": "The version that the reader had read.", "x-ui": { "version": 1, "control": "slider", "label": "Seen" } },
+        "came": {
+          "type": "string",
+          "enum": ["written", "same", "theirs", "both"],
+          "description": "Written: the line is saved. Same: another reader had saved the same text. Theirs: only another reader had changed the line. Both: both had.",
+          "x-ui": { "version": 1, "control": "picker", "label": "Outcome", "optionLabels": { "written": "Saved", "same": "Same text", "theirs": "Other version kept", "both": "Changed by both" } }
+        }
+      },
+      "x-ui": { "version": 1, "story": "Line {line} of {title} is saved. Outcome: {came}." }
+    },
+    "line_settled": {
+      "title": "Two versions of a line",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "line", "how"],
+      "properties": {
+        "title": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Title" } },
+        "line": { "type": "integer", "minimum": 1, "x-ui": { "version": 1, "control": "slider", "label": "Line" } },
+        "how": {
+          "type": "string",
+          "enum": ["mine", "theirs", "both"],
+          "x-ui": { "version": 1, "control": "segmented", "label": "Kept", "optionLabels": { "mine": "Mine", "theirs": "Theirs", "both": "Both" } }
+        }
+      },
+      "x-ui": { "version": 1, "story": "Two readers have changed line {line} of {title}. Kept: {how}." }
+    },
+    "scrub_started": null,
+    "filter_finished": null,
+    "filter_cleared": null,
+    "interface_edited": null,
+    "part_put_back": null,
+    "edit_undone": null,
+    "edit_redone": null,
+    "card_added": null,
+    "card_removed": null
+  },
+  "x-ui": {
+    "theme": {
+      "backdrop": "#8A3B12",
+      "paper": "#F3E3CF",
+      "ink": "#24140B",
+      "faint": "#CDA57F",
+      "accent": "#A8481B",
+      "pattern": "stipple",
+      "lettering": "roman"
+    },
+    "cards": [
+      {
+        "id": "nobodySays",
+        "order": 50,
+        "title": "Searches without a result",
+        "presentation": "table",
+        "sql": [
+          "SELECT json_extract(properties, '$.words') AS \"Words\", count(*) AS \"Searches\"",
+          "FROM analytics WHERE event = 'searched' AND json_extract(properties, '$.found') = 0",
+          "GROUP BY \"Words\" ORDER BY \"Searches\" DESC, max(id) DESC LIMIT 8"
+        ]
+      },
+      {
+        "id": "dogEared",
+        "order": 51,
+        "title": "Texts opened",
+        "presentation": "table",
+        "sql": [
+          "SELECT json_extract(properties, '$.title') AS \"Title\", json_extract(properties, '$.who') AS \"Author\", count(*) AS \"Times\"",
+          "FROM analytics WHERE event = 'page_opened'",
+          "GROUP BY \"Title\", \"Author\" ORDER BY \"Times\" DESC, max(id) DESC LIMIT 8"
+        ]
+      }
+    ]
+  }
+}

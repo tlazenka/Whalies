@@ -473,12 +473,7 @@ bool whaley_runs_play(whaley_runs *r, long long run, session *s)
 		while (s->refreshes < g->refresh && !s->closed(s)) s->refreshed(s, session_refresh(s));
 		if (s->closed(s) || !strcmp(g->kind, "over")) break;
 		snprintf(s->by, sizeof s->by, "%s", g->who);
-		if (!strcmp(g->kind, "began")) session_touch(s, 'b', g->x, g->y);
-		else if (!strcmp(g->kind, "moved")) session_touch(s, 'm', g->x, g->y);
-		else if (!strcmp(g->kind, "ended")) session_touch(s, 'e', 0, 0);
-		else if (!strcmp(g->kind, "cancelled")) session_touch(s, 'c', 0, 0);
-		else if (!strcmp(g->kind, "invincible") || !strcmp(g->kind, "mortal")) session_set_invincible(s, *g->kind == 'i');
-		else session_app(s, g->kind);
+		session_again(s, g->kind, g->x, g->y);
 		s->asked(s);
 	}
 	free(all);

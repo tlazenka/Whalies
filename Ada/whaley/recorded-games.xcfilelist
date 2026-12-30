@@ -1,0 +1,30 @@
+# The games of the original that a new log begins with, in this order. They are those of Recordings/scenarios that begin without
+# a saved game, on the 4-inch iPhone. bubbles-500 is left out, as it is nothing but bubbles. The last one is what Idris has the whale do,
+# by the plan that is in steps.sql, and the original has played that as well: Idris/lessons.trace.gz.
+#
+# This is a file list as Xcode has them, so that it knows what the header of them is made of. Ada/embed.sh and CMake read it, too.
+$(SRCROOT)/Recordings/scenarios/first-game.txt
+$(SRCROOT)/Recordings/scenarios/level1-idle.txt
+$(SRCROOT)/Recordings/scenarios/level1-death-restart.txt
+$(SRCROOT)/Recordings/scenarios/level1-playthrough.txt
+$(SRCROOT)/Recordings/scenarios/level1-win-late-tap.txt
+$(SRCROOT)/Recordings/scenarios/level1-pause-tap-score.txt
+$(SRCROOT)/Recordings/scenarios/level1-die-restart-quit.txt
+$(SRCROOT)/Recordings/scenarios/level2-playthrough.txt
+$(SRCROOT)/Recordings/scenarios/level3-death-restart.txt
+$(SRCROOT)/Recordings/scenarios/level3-playthrough.txt
+$(SRCROOT)/Recordings/scenarios/bubble-drag.txt
+$(SRCROOT)/Recordings/scenarios/modes.txt
+$(SRCROOT)/Recordings/scenarios/pause-resume.txt
+$(SRCROOT)/Recordings/scenarios/menu-basics.txt
+$(SRCROOT)/Recordings/scenarios/menu-knock.txt
+$(SRCROOT)/Recordings/scenarios/menu-title-dust.txt
+$(SRCROOT)/Recordings/scenarios/menu-zoom.txt
+$(SRCROOT)/Recordings/scenarios/menu-scene-changes.txt
+$(SRCROOT)/Recordings/scenarios/app-life-menu.txt
+$(SRCROOT)/Recordings/scenarios/app-life-level.txt
+$(SRCROOT)/Recordings/scenarios/level4-water.txt
+$(SRCROOT)/Recordings/scenarios/level5-death-restart.txt
+$(SRCROOT)/Recordings/scenarios/level5-water.txt
+$(SRCROOT)/Recordings/scenarios/level6-water.txt
+$(SRCROOT)/Ada/whaley/four-coins.txt

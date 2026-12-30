@@ -3,30 +3,9 @@
 // ride height above the ground). The body rolls and pitches about that point; the wheels, flame driver, delivery
 // mount and Whaley do not, so every surface near them is cut around their full motion range.
 
-#include "fc_internal.h"
+#include "fc_car.h"
 #include "fc_hood.h"
 #include <stdlib.h>
-
-typedef struct {
-    const fc_params *p;
-    float front, back, side, radius, hub, origin;  // rig, metres; hub and origin are heights above the ground
-    float u;                                        // drawing unit: wheelbase / 100
-    float travel;                                   // largest rise of a tyre against the shell, metres
-    float margin;                                   // clearance kept around every moving surface
-    float archA;                                    // half-width of each arch opening
-    float lip;                                      // arch lip band
-    float well;                                     // inner wall of the wheel wells (top)
-    float wellFloor;                                // the centre body's floor half-width
-    float cabinFloor;                               // floor inside the open cabin
-    float floorY, waist, crown, deck, cowl, nose, noseZ, tailZ, recessZ, cabinFront, cabinBack;
-    float pipeSide, pipeHeight, pipeBack;
-    float driverX, driverZ, driverY, driverR;
-    int fieldFinish;                                // Field livery and fittings for the raylib bake
-    int splash;                                     // paint layer on (Field r2) or plain (fit studies)
-} car;
-
-/// Height above the ground to car-local y.
-static float G(const car *c, float h) { return h - c->origin; }
 
 static void read_car(car *c, const fc_params *p) {
     c->p = p;
@@ -831,7 +810,12 @@ void fc_build_car(fc_mesh *mesh, const fc_params *params) {
     if (!mesh) return;
     car c;
     read_car(&c, params);
-    if (P(params, "car.part", 0) > 0.5) {
+    int detail = P(params, "car.part", 0) > 0.5;
+    if (P(params, "car.faceted", 0) > 0.5) {
+        fc_faceted_body(mesh, &c, detail);
+        return;
+    }
+    if (detail) {
         // Fine detail dropped first at distance. The swept flashes bookend the permanent centre stripes.
         if (c.fieldFinish) {
             for (int side = -1; side <= 1; side += 2) {
@@ -859,6 +843,10 @@ void fc_build_car(fc_mesh *mesh, const fc_params *params) {
 void fc_build_wheel(fc_mesh *mesh, const fc_params *params) {
     if (!mesh) return;
     float r = (float)P(params, "car.wheelRadius", 0.34), w = (float)P(params, "car.tyreWidth", 0.26) / 2;
+    if (P(params, "car.faceted", 0) > 0.5) {
+        fc_faceted_wheel(mesh, r, w);
+        return;
+    }
     float rim = r * 20.0f / 32.0f * 1.10f;
     // Axle along +x: profile height runs along the axle, radius in the y-z plane.
     frame3 f;
@@ -1005,6 +993,10 @@ static void field_barrel(fc_mesh *mesh, frame3 f) {
 
 void fc_build_mount(fc_mesh *mesh, const fc_params *params, int part) {
     if (!mesh) return;
+    if (P(params, "car.faceted", 0) > 0.5) {
+        fc_faceted_mount(mesh, params, part);
+        return;
+    }
     int field = P(params, "car.fieldFinish", 0) > 0.5;
     if (part >= 2 && part <= 5) {
         fc_fitting t = fc_mount_fitting(params, 0);

@@ -57,36 +57,36 @@ static void *room(void *array, int *cap, int n, size_t size)
 {
 	if (n <= *cap && array) return array;
 	*cap = n > *cap * 2 ? n : *cap * 2;
-	array = realloc(array, size * (size_t)(*cap ? *cap : 1));
+	array = whaley_memory(array, size * (size_t)(*cap ? *cap : 1));
 	if (!array) abort();
 	return array;
 }
 
 static void *zeroed(size_t size)
 {
-	void *p = calloc(1, size);
+	void *p = whaley_memory(NULL, size);
 	if (!p) abort();
-	return p;
+	return memset(p, 0, size);
 }
 
 whaley_look *whaley_look_create(void) { return zeroed(sizeof(whaley_look)); }
 
 static void forget(watched *w)
 {
-	free(w->surfaces);
-	free(w->flames);
-	free(w);
+	whaley_memory(w->surfaces, 0);
+	whaley_memory(w->flames, 0);
+	whaley_memory(w, 0);
 }
 
 void whaley_look_destroy(whaley_look *look)
 {
 	if (!look) return;
 	for (int i = 0; i < look->nlevels; i++) forget(look->levels[i]);
-	free(look->levels);
-	free(look->draws);
-	free(look->targets);
-	free(look->events);
-	free(look);
+	whaley_memory(look->levels, 0);
+	whaley_memory(look->draws, 0);
+	whaley_memory(look->targets, 0);
+	whaley_memory(look->events, 0);
+	whaley_memory(look, 0);
 }
 
 void whaley_look_set_reduced_motion(whaley_look *look, int on) { look->reduced_motion = on != 0; }

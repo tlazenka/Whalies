@@ -1,0 +1,27 @@
+#:schema ../Hub/project.schema.json
+
+title     = "SlopBlaster"
+says      = "Games whose world, saved games and state machines are written down once, in Scala, which writes their SQL, C and Idris. Lagoon is the first."
+owns      = ["SlopBlaster", "POTSLOP/SLOPBLASTER.md"]
+languages = ["C", "Scala 3.10", "SQL", "Idris"]
+platforms = ["macOS", "Ubuntu"]
+libraries = ["SQLite", "raylib"]
+tools     = ["JDK", "pkgconf"]
+
+[configuration]
+make  = ["SlopBlaster/Makefile"]
+idris = ["SlopBlaster/slop.ipkg"]
+
+[game.Lagoon]
+says = "C, raylib, SQLite"
+make = "lagoon"
+
+# ---- what the review before a merge has found ----
+
+[resource.scumm]
+kind    = "sample code"
+title   = "ScummVM: the engine for SCUMM"
+author  = "The ScummVM team"
+url     = "https://github.com/scummvm/scummvm/tree/master/engines/scumm"
+archive = "https://web.archive.org/web/20250828151951/https://github.com/scummvm/scummvm/tree/master/engines/scumm"
+says    = "One machine for many games: their rules are scripts, of which up to 80 run side by side. It is under the GPL, so it is a source of ideas and not of code."

@@ -1,6 +1,6 @@
 // Revision 3, milestone 2: people and seating (chapters 21, 23 and 24). The compact adult, seated grips that keep the
 // elbow bent, the face, garments, hands and shoes refitted around the moving body, the phone on the palms, the distant
-// version, and the seat plan against its record, Records/R3/seats.csv.
+// version, and the seat plan against its record, POTSLOP/STADIUM-SEATS.csv.
 
 import Foundation
 #if canImport(simd)
@@ -271,9 +271,9 @@ func theSeatPlanMatchesItsRecordAndKeepsAislesAndBaysClear() throws {
     let a = VenueLayout.build(skin: skin, cast: cast, seed: p.seed, stands: stands)
     #expect(a == VenueLayout.build(skin: skin, cast: cast, seed: p.seed, stands: stands), "the same seed seats everyone the same way")
     #expect(cast.members.count == 192 && a.groups.count == 192 && Set(a.groups.map(\.member)) == Set(0..<192))
-    // Records/R3/seats.csv comes from Records/Field/preview/venue_study.py; this pins that reading to the app.
+    // POTSLOP/STADIUM-SEATS.csv comes from Records/Field/preview/venue_study.py; this pins that reading to the app.
     let stadium = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-    let text = try String(contentsOf: stadium.appendingPathComponent("Records/R3/seats.csv"), encoding: .utf8)
+    let text = try String(contentsOf: stadium.deletingLastPathComponent().appendingPathComponent("POTSLOP/STADIUM-SEATS.csv"), encoding: .utf8)
     let recorded = text.split(separator: "\n").dropFirst().map(String.init)
     let rightward = VenueLayout.rightward(stands)
     var lines: [String] = []

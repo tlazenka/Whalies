@@ -1,0 +1,36 @@
+# A game at one moment is a table, too. It isn't in the file, but is worked out when somebody asks for it.
+click Clear
+wait 10
+see Tables
+mouse hangs
+wheel 0 -60
+wait 60
+see The objects at moment(session, tick).
+type SELECT * FROM mo
+wait 5
+see moment
+key tab
+type (2, 600) WHERE kind = 'whale'
+key enter
+wait 60
+see 1 row.
+see stands
+shot tables_moment
+# Without a session it is the game that was played last, and nobody has played since.
+key f2
+click Clear
+wait 10
+type SELECT kind, count(*) FROM moment GROUP BY kind
+key enter
+wait 60
+see bubble
+see flame
+# Where there is no such table, the desk names all that it has: the log's, those that are worked out, and the music's.
+click Clear
+wait 10
+type SELECT * FROM music
+key enter
+wait 60
+see analytics
+see moment
+see tune

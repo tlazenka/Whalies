@@ -392,25 +392,6 @@ public final class AnalyticsStore: @unchecked Sendable {
             )
         }
 
-        let dockerPasteboardCopies =
-            try await database
-            .query(
-                """
-                SELECT COUNT(*)
-                FROM analytics
-                WHERE event = 'docker_command_copied'
-                """
-            ) { row in row.int(at: 0) }
-            .first ?? 0
-        result.append(
-            .init(
-                id: "dockerPasteboardCopies",
-                eyebrow: "I hope you read the README",
-                value: "\(dockerPasteboardCopies) Docker commands",
-                detail: "copied to your pasteboard, perhaps unwittingly"
-            )
-        )
-
         return result
     }
 }

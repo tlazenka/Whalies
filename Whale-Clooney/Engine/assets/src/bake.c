@@ -800,7 +800,7 @@ static const char *const *build_asset(const sc_package *pkg, int index, fc_mesh 
         case WHEEL:
         case MOUNT: {
             fc_params *q = ride_parameters(pkg, &p, roles);
-            fc_params_set(q, "car.fieldFinish", 1);
+            fc_params_set(q, "car.faceted", 1);
             if (assets[index].kind == WHEEL) {
                 fc_build_wheel(mesh, q);
             } else if (assets[index].kind == MOUNT) {

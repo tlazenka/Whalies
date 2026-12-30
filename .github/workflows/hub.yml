@@ -1,0 +1,63 @@
+name: The hub
+
+# Whether the repository is as POTSLOP/SLOP.MD says, and the tests of the tool that finds this out, with GCC and Clang, warnings as errors,
+# and under the address and undefined-behaviour sanitizers. For a pull request also whether an agent has reviewed what has changed.
+# Every file belongs to a project, so this goes by all of them.
+on:
+  push:
+    branches: [develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hub-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      # A review names the commits that it is about, so they have to be there. For a pull request that is its own branch.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - name: As POTSLOP/SLOP.MD says
+        run: make hub-check
+      - name: Reviewed
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: build/bin/hub check --merge "$BASE"
+
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - compiler: gcc
+            sanitize: OFF
+          - compiler: clang
+            sanitize: OFF
+          - compiler: gcc
+            sanitize: ON
+    name: ${{ matrix.compiler }}${{ matrix.sanitize == 'ON' && ' sanitized' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        env:
+          CC: ${{ matrix.compiler }}
+        run: >
+          cmake -S Hub -B build -DCMAKE_BUILD_TYPE=Debug
+          -DWHALEY_WARNINGS_AS_ERRORS=ON
+          -DWHALEY_SANITIZE=${{ matrix.sanitize }}
+      - name: Build
+        run: cmake --build build --parallel
+      # hub runs once and ends, and leaves its memory to the system
+      - name: Test
+        env:
+          ASAN_OPTIONS: detect_leaks=0
+        run: ctest --test-dir build --output-on-failure

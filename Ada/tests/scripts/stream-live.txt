@@ -1,0 +1,50 @@
+# Another program has the same log and plays Gray Whale. What happens there comes into the stream while it happens.
+shared
+key f3
+wait 20
+key t
+wait 60
+see The events are shown as a stream.
+beside 6
+followed
+wait 40
+see Whaley26
+see Level 1 begins
+not Shown as
+shot stream_live
+# A stream of coins gets every new one, and nothing else.
+key f
+wait 10
+click Event
+wait 10
+click coinCollected
+wait 60
+see Filter: Event is coinCollected.
+beside 6
+wait 60
+sql SELECT count(DISTINCT session) > 1 FROM analytics WHERE event = 'coinCollected'
+not Level 1 begins
+shot stream_coins
+# Whoever looks at something earlier isn't taken away from it.
+key c
+wait 60
+key up
+key up
+key up
+wait 60
+mark When
+beside 3
+wait 40
+away 0 0
+shot stream_stays
+# The same goes for somebody who is at a question.
+key end
+wait 60
+key down
+key down
+wait 60
+see Note A, question 2
+beside 3
+wait 40
+see Note A, question 2
+see Question 2 of 4. No answer yet.

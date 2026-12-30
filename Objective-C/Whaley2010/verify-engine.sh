@@ -1,8 +1,8 @@
 #!/bin/sh
-# XcodeGen preflight for the historical cocos2d-backed Whaley2010 app.
+# Preflight for the historical cocos2d-backed Whaley2010 app: the first build phase of its target.
 set -eu
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-PKG="$ROOT/Objective-C/WhaleyCocos2D"
+PKG="$ROOT/Vendor/cocos2d"
 GAME="$ROOT/Objective-C/Whaley2010/Game"
 
 for required in \

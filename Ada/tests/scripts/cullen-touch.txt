@@ -1,0 +1,97 @@
+# Countee Cullen on a phone, by touch. The way to him is on the desktop.
+size 390 760
+wait 20
+tap Close
+wait 20
+tap Countee
+wait 40
+see Counter and Countee. Edit the
+see And God stepped out on space,
+shot cullen_phone_first
+tap Notes
+wait 20
+see 0 of 64 questions answered.
+see Vocabulary
+shot cullen_phone_folder
+tap The index
+wait 20
+see At the end of many books there is an
+tap Run
+wait 30
+see 9 rows
+shot cullen_phone_example
+# In a window of another size the letters are not as wide, and the columns go along.
+size 780 1520 2
+wait 5
+see Heritage (as Locke printed it)
+size 390 760
+wait 5
+see Heritage (as Locke printed it)
+tap Next
+wait 20
+see How many lines have the word
+tap SELECT
+wait 5
+shot cullen_phone_keys
+tap Shelf
+wait 20
+see 18 books
+tap Enter words.
+wait 30
+tap n
+tap i
+tap g
+wait 5
+see night
+not nigger
+tap h
+tap t
+tap i
+wait 5
+tap nightingale
+wait 5
+tap Search
+wait 40
+see 11 lines
+shot cullen_phone_found
+tap As does the
+wait 30
+see Endymion, Book I
+shot cullen_phone_page
+tap Close
+wait 20
+see 11 lines
+tap Books
+wait 20
+tap Second April
+wait 20
+see Spring
+tap Spring
+wait 30
+see To what purpose, April, do you return
+tap Close
+wait 10
+# There is a poem that can be turned to every time that it was printed.
+tap Books
+wait 10
+tap Color
+wait 20
+press 101 lines
+move 0 -400
+release
+wait 60
+tap Heritage
+wait 30
+see Color, 1925
+tap →
+wait 10
+see The New Negro, 1925
+see Copper sun, a scarlet sea,
+shot cullen_phone_printing
+tap Close
+wait 10
+tap Ada
+wait 40
+see Aaron Douglas
+sql SELECT count(*) = 0 FROM misfit
+sql SELECT count(*) = 3 FROM analytics WHERE event = 'page_opened' AND session > (SELECT max(session) FROM analytics WHERE event = 'reader_came')

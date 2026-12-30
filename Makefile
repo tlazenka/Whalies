@@ -1,8 +1,8 @@
 # Gray Whale, and Ms Gray Whale-Clooney.
 #
 # At the top are the games: "make" with the name of one builds it and starts it. At the bottom are the tests, which run on
-# this machine and in Docker. "make" by itself lists both, from the lines with two #. INSTRUCTIONS.MD says what each game
-# needs, and how it is played.
+# this machine and in Docker. "make" by itself lists both, from the lines with two #. README.MD
+# has more about most of the games.
 
 help:
 	@sed -n -e 's/^## //p' -e 's/^##$$//p' $(firstword $(MAKEFILE_LIST))
@@ -25,9 +25,18 @@ needs = @command -v $(1) >/dev/null || { echo "$(@F) needs $(1): $(2)" >&2; exit
 ##   make gray-whale-scala-s2d      in Scala, in a window
 ##   make gray-whale-scala-web      ... in the browser
 ##   make gray-whale-idris          in C, and Idris keeps the whale alive: LEVEL=3, and TEXT=1 for this terminal
-##   make whaley2010                the original of 2010: writes the Xcode project, and opens it
-##   make whale-clooney             Ms Gray Whale-Clooney, in a window
+##   make whaley2010                the original of 2010: opens the Xcode project, which has the raylib games as well
+##   make whale-clooney             Ms Gray Whale-Clooney, in a window. A bubble that is dragged onto the billboard leads to whaley-ada
 ##   make whale-clooney-web         ... in the browser
+##   make lagoon                    Lagoon, the first game of SlopBlaster, in a window: see POTSLOP/SLOPBLASTER.md
+##   make whaley-ada                Ada Lovelace teaches SQL, on what has happened in Whaley: see POTSLOP/ADA.md. At the desk next to hers
+##                                  Countee Cullen teaches full text search, in Counter and Countee: see POTSLOP/COUNTEE-CULLEN.md
+##   make whaley-ada LOOK=beos      ... with both desks after BeOS: see POTSLOP/LOOKS.md
+##   make whaley-ada ARGS=--music   ... beginning with the music, note by note: see POTSLOP/MUSIC.md
+##   make whaley-stream             Gray Whale, and next to it the stream of all that happens there. LOOK=beos is for that, too
+##   make whaley-ask                asks the event log in this terminal: SQL="SELECT * FROM session". Without SQL it lists the objects of the
+##                                  game that is being played, or that was played last
+##   make whaley-watch              that game in letters in this terminal, until Ctrl-C
 ##
 ##   ARGS="--level 3" hands options to a game. make build/bin/gray-whale-c-raylib only builds it.
 ##
@@ -35,20 +44,45 @@ needs = @command -v $(1) >/dev/null || { echo "$(@F) needs $(1): $(2)" >&2; exit
 
 ARGS     ?=
 PROGRAMS := gray-whale-c-raylib gray-whale-c-text gray-whale-c-runs gray-whale-objfw-raylib gray-whale-objfw-sdl \
-            gray-whale-scala-s2d whale-clooney
+            gray-whale-scala-s2d whale-clooney whaley-ada
 
-.PHONY: help $(PROGRAMS) gray-whale-idris whaley2010 gray-whale-c-web gray-whale-scala-web whale-clooney-web FORCE
+.PHONY: help $(PROGRAMS) gray-whale-idris whaley2010 whaley-stream whaley-ask whaley-watch lagoon gray-whale-c-web gray-whale-scala-web \
+  whale-clooney-web FORCE
+
+LOOK     ?=
+with_look = $(if $(LOOK),--look $(LOOK))
 
 $(PROGRAMS): %: build/bin/%
-	build/bin/$@ $(ARGS)
+	build/bin/$@ $(if $(filter whaley-ada,$@),$(with_look)) $(ARGS)
 
-# You play, and Idris steps in: see IDRIS.MD. "make -C Idris watch" is the other way round.
+# Two programs, and one event log between them
+whaley-stream: build/bin/gray-whale-c-raylib build/bin/whaley-ada
+	build/bin/gray-whale-c-raylib $(ARGS) & build/bin/whaley-ada --stream --mute $(with_look); wait
+
+# The statement goes to the program as somebody has written it, whatever signs are in it: neither make nor the shell reads it.
+ifndef SQL
+SQL := SELECT * FROM moment
+endif
+override SQL := $(value SQL)
+export SQL
+
+whaley-ask: build/bin/whaley-ada
+	@build/bin/whaley-ada --ask "$$SQL" $(ARGS)
+
+# The picture has 35 lines, or more on a longer phone. A terminal with fewer shows the lower ones.
+whaley-watch: build/bin/whaley-ada
+	build/bin/whaley-ada --every 0.1 --ask "SELECT line FROM letters WHERE row > (SELECT max(row) FROM letters) + 2 - $$(tput lines)" $(ARGS)
+
+# You play, and Idris steps in. "make -C Idris watch" is the other way round.
 gray-whale-idris:
 	$(call needs,idris2,brew install idris2)
 	$(MAKE) -C Idris play
 
-whaley2010: xcode-project
-	open Apps/Whaley.xcodeproj
+whaley2010:
+	open Whaley.xcodeproj
+
+lagoon:
+	$(MAKE) -C SlopBlaster lagoon-window ARGS="$(ARGS)"
 
 # A page has to come from a server. This one is for this machine only, and goes on until Ctrl-C.
 PORT ?= 8000
@@ -118,6 +152,12 @@ build/bin/whale-clooney: FORCE
 	cmake --build build/whale-clooney-raylib --parallel --target $(@F)
 	$(call into_bin,../whale-clooney-raylib/$(@F))
 
+build/bin/whaley-ada: FORCE
+	$(call needs,cmake,brew install cmake)
+	cmake -S Ada -B build/ada-raylib -DCMAKE_BUILD_TYPE=Release -DPLATFORM=$(PLATFORM) -DBUILD_TESTING=OFF
+	cmake --build build/ada-raylib --parallel --target $(@F)
+	$(call into_bin,../ada-raylib/$(@F))
+
 # The original of 2010 without a display, on Linux only
 build/bin/gray-whale-objc-headless: FORCE
 	$(MAKE) -C Objective-C/Harness
@@ -133,15 +173,12 @@ build/bin/gray-whale-objc-headless: FORCE
 ##   make whale-clooney-pages       ... of Ms Gray Whale-Clooney: build/pages
 ##   make whaley-pages-publish      tests the page of the Scala version, and puts it on GitHub Pages
 ##   make web-server                serves the Scala version at http://localhost:9000, from Docker
-##   make whaley-query              asks a running game, with the command line tool in Swift, in Docker
-##   make xcode-project             writes Apps/Whaley.xcodeproj
 ##   make format                    formats the Swift
 ##   make format-objc               ... and the Objective-C of the Swift package
 ##
 # ======================================================================================================================
 
-.PHONY: gray-whale-c-pages whaley-pages whale-clooney-pages wasm whaley-pages-publish web-server whaley-query \
-  xcode-project format format-objc
+.PHONY: gray-whale-c-pages whaley-pages whale-clooney-pages wasm whaley-pages-publish web-server format format-objc
 
 gray-whale-c-pages:
 	$(call needs,emcmake,brew install emscripten)
@@ -175,19 +212,211 @@ whaley-pages-publish: test-pages
 web-server:
 	docker compose up --build db server
 
-whaley-query:
-	docker compose --profile cli run --rm whaley-cli query $(ARGS)
-
-xcode-project:
-	$(call needs,xcodegen,brew install xcodegen)
-	bash Objective-C/Whaley2010/verify-engine.sh
-	cd Apps && xcodegen generate
-
 format:
 	swift format . --recursive --in-place
 
 format-objc:
 	find Sources -type f \( -name '*.h' -o -name '*.m' \) -exec clang-format -i {} +
+
+# ======================================================================================================================
+##
+## ADA'S MACHINE. In "Ada teaches Ada" somebody will write a small one, and this is the one that runs it. A translator punches
+## cards for a program in Ada, and the machine does what is on them. One of these things is a tap beside the whale: see
+## POTSLOP/ADA-TEACHES-ADA.md.
+##
+##   make try-engine                a program in Ada card by card, four coins, two that are refused, and cards that you type in
+##   make try-engine ADA=my.adb     one of your own, card by card, or one of those in Ada/engine/programs, such as operations.adb
+##   make try-engine CARDS=my.cards ... in cards
+##   make show-cards ADA=my.adb     the cards of a program in Ada, and nothing runs
+##   make watch-engine              the four coins in a window, or with TEXT=1 in this terminal. ADA= or CARDS= shows another one
+##   make try-closures              a hop that remembers its side and is handed on, two that stay, and a world. And then yours
+##
+# ======================================================================================================================
+
+.PHONY: try-engine show-cards try-closures watch-engine
+
+engine := build/bin/ada-engine
+decks  := Ada/engine/programs
+
+# The program that somebody has asked for. If it isn't in this folder, it is one of those that are there.
+wanted := $(or $(ADA),$(CARDS))
+found  := $(or $(firstword $(wildcard $(wanted) $(addprefix $(decks)/,$(wanted)))),$(wanted))
+
+# Whether somebody is there to press a key. With SCRIPTED=1 nobody is.
+at_keys := $(if $(SCRIPTED),,$(shell test -t 0 && test -t 2 && echo yes))
+
+build/bin/ada-engine: FORCE
+	$(call needs,cmake,brew install cmake)
+	cmake -S Ada/engine -B build/ada-engine -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+	cmake --build build/ada-engine --parallel --target $(@F)
+	$(call into_bin,../ada-engine/$(@F))
+
+ifneq ($(wanted),)
+try-engine: build/bin/ada-engine
+	$(engine) $(if $(at_keys),--step,--trace) $(found) || true
+else
+try-engine: build/bin/ada-engine
+	@echo "A program in Ada. On the left are its lines, then the cards that the translator has punched for them, and on the right is the"
+	@echo "stack after each card:"
+	$(engine) $(if $(at_keys),--step,--trace) $(decks)/climb.adb
+	@echo
+	@echo "This program brings four coins. Idris has found out how, and has written it:"
+	$(engine) $(decks)/four_coins.adb
+	@echo
+	@echo "The translator checks a program before anything runs. Here a case has forgotten something:"
+	! $(engine) $(decks)/forgotten.adb
+	@echo
+	@echo "The machine looks through the cards as well. These add a number to a truth:"
+	! $(engine) $(decks)/muddle.cards
+	@echo
+ifdef at_keys
+	@echo "And now you:"
+	$(engine)
+else
+	@echo "And cards that are typed in, by a script here:"
+	printf 'HEIGHT\nLOAD_LITERAL 10\nLESS_THAN_INTEGER\nADD_INTEGER\nNOT\n' | $(engine)
+endif
+	@echo
+	@echo "make watch-engine shows the four coins in a window. There are more programs in $(decks):"
+	@echo "make try-engine ADA=operations.adb"
+endif
+
+show-cards: ADA ?= climb.adb
+show-cards: build/bin/ada-engine
+	$(engine) --cards $(or $(found),$(decks)/$(ADA))
+
+# Cards that make a closure which counts. They are shown to whoever is there to type something, and typed in here if nobody is.
+counter := LOAD_LITERAL 0;ALLOCATE_REFERENCE;next: SUBPROGRAM [^N] -> N;LOAD_CAPTURED 0;LOAD_INDIRECT_VALUE;INCREMENT;$\
+           LOAD_CAPTURED 0;STORE_INDIRECT_VALUE;LOAD_CAPTURED 0;LOAD_INDIRECT_VALUE;RETURN;MAKE_CLOSURE next;$\
+           LOAD_VALUE 0;CALL_CLOSURE;LOAD_VALUE 0;CALL_CLOSURE
+
+try-closures: build/bin/ada-engine
+	@echo "Milestone 2: closures, as the machines for ML have them. This hop remembers which side is next, and is handed to somebody who"
+	@echo "does it until the whale is high enough. Before the colon is who is being done, and in brackets what that has been made with:"
+	$(engine) $(if $(at_keys),--step,--trace) $(decks)/hop.cards
+	@echo
+	@echo "Two hops, each with a side of its own, and the subprogram that has made them is over. In Ada nobody may write that, and in ML"
+	@echo "it is nothing special:"
+	$(engine) $(if $(at_keys),--step,--trace) $(decks)/two-hops.cards
+	@echo
+	@echo "And a world. It is a function that says what is somewhere, and whatever comes into it is a new function around the old one. So"
+	@echo "the one from before the whale has gone up is still there, on the left:"
+	$(engine) $(decks)/a-world.cards
+	@echo
+ifdef at_keys
+	@echo "And now you. These cards make one that counts, and call it twice:"
+	@echo
+	@echo '$(counter)' | tr ';' '\n' | sed 's/^/    /'
+	@echo
+	$(engine)
+else
+	@echo "And one that counts, typed in by a script here:"
+	echo '$(counter)' | tr ';' '\n' | $(engine)
+endif
+
+# The machine only says what its finger does, and one of the versions of the game does the same. With 1 a program ends that has raised
+# something, and there is still something to show. With 2 it has never begun.
+watch-engine: shown := $(if $(TEXT),gray-whale-c-text,gray-whale-c-raylib)
+watch-engine: build/bin/ada-engine build/bin/$(if $(TEXT),gray-whale-c-text,gray-whale-c-raylib)
+	$(engine) --script build/engine.txt $(or $(found),$(decks)/four_coins.adb) || test $$? -eq 1
+	build/bin/$(shown) --live --script build/engine.txt
+
+# ======================================================================================================================
+##
+## COUNTER AND COUNTEE. Countee Cullen teaches full text search, on his poems and those of others: see POTSLOP/COUNTEE-CULLEN.md. His desk is in
+## make whaley-ada.
+##
+##   make try-shelf                 looks for words on the shelf, and shows the poem that a line is from
+##   make reading-room              two windows at one table, for two who put a printer's sheet right at the same time
+##
+# ======================================================================================================================
+
+.PHONY: try-shelf reading-room
+
+build/bin/cullen-shelf: FORCE
+	$(call needs,cmake,brew install cmake)
+	cmake -S Cullen -B build/cullen -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+	cmake --build build/cullen --parallel --target $(@F)
+	$(call into_bin,../cullen/$(@F))
+
+# The shelf is an SQLite file as well then, and whoever has sqlite3 can ask it, too.
+try-shelf: build/bin/cullen-shelf
+	build/bin/cullen-shelf --file build/shelf.sqlite $(if $(at_keys),,< Cullen/tests/searches.txt)
+
+# Two programs, and one file of SQLite between them. One piano is enough.
+reading-room: build/bin/whaley-ada
+	build/bin/whaley-ada --room --size 960 640 $(ARGS) & build/bin/whaley-ada --room --mute --size 960 640 $(ARGS); wait
+
+# ======================================================================================================================
+##
+## EVERY NOTE IS A ROW. SQL finds things in the music of both desks, and in any other that is a MIDI file: see POTSLOP/MUSIC.md.
+##
+##   make try-music                 the two pieces as tables, in build/music.sqlite, and what is in both of them
+##   make try-music SONGS="a.mid"   ... or these songs. It can be as many as there are.
+##   make try-music MELODY="Bb4 G5 F5 Gb5 F5 Eb5 Bb4 G5"
+##                                  where that melody is, in whatever key, with one mistake in it at most, or MISTAKES=2
+##
+# ======================================================================================================================
+
+.PHONY: try-music
+
+build/bin/ada-music: FORCE
+	$(call needs,cmake,brew install cmake)
+	cmake -S Ada -B build/ada-raylib -DCMAKE_BUILD_TYPE=Release -DPLATFORM=$(PLATFORM) -DBUILD_TESTING=OFF
+	cmake --build build/ada-raylib --parallel --target $(@F)
+	$(call into_bin,../ada-raylib/$(@F))
+
+try-music: build/bin/ada-music
+	build/bin/ada-music build/music.sqlite $(if $(MELODY),--melody "$(MELODY)") $(if $(MISTAKES),--mistakes $(MISTAKES)) $(SONGS)
+
+# ======================================================================================================================
+##
+## THE HUB. hub.toml lists the projects and what they are made with, every project has a project.toml and a log, and POTSLOP/SLOP.MD has the rules.
+##
+##   make hub                       the games, and what starts them
+##   make hub-check                 whether everything is as POTSLOP/SLOP.MD says
+##   make hub-sync                  writes what the toml files say into the logs, and the texts of Localizable.xcstrings for C
+##   make hub-log PROJECT=Ada       a log as text
+##   make hub-desk                  all logs at Ada's desk, or with PROJECT=Ada only one. It is a copy, so nothing there changes a log
+##   make hub-review                what has changed since BASE=origin/develop, for an agent to review before a merge
+##   make hub-git                   tells git how to show and merge the logs, for this copy of the repository
+##
+##   build/bin/hub help             what else there is, such as recording a response
+##
+# ======================================================================================================================
+
+.PHONY: hub hub-check hub-sync hub-log hub-desk hub-review hub-git
+
+BASE ?= origin/develop
+
+build/bin/hub: FORCE
+	$(call needs,cmake,brew install cmake)
+	@cmake -S Hub -B build/hub -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF > build/hub.log || { cat build/hub.log >&2; exit 1; }
+	@cmake --build build/hub --parallel --target $(@F) > build/hub.log || { cat build/hub.log >&2; exit 1; }
+	@mkdir -p build/bin && ln -sf ../hub/$(@F) $@
+
+hub: build/bin/hub
+	@build/bin/hub
+
+hub-check hub-sync: hub-%: build/bin/hub
+	@build/bin/hub $*
+
+hub-log: PROJECT ?= Hub
+hub-log: build/bin/hub
+	@build/bin/hub log $(PROJECT)
+
+hub-review: build/bin/hub
+	@build/bin/hub review $(BASE)
+
+hub-desk: build/bin/hub build/bin/whaley-ada
+	$(if $(PROJECT),cp $(PROJECT)/potslop.sqlite build/hub-logs.sqlite,build/bin/hub gather build/hub-logs.sqlite)
+	build/bin/whaley-ada --log build/hub-logs.sqlite $(ARGS)
+
+# .gitattributes says which files these are for. Without them git takes a log for what it is, a file that it can't show or merge.
+hub-git: build/bin/hub
+	git config diff.hub.textconv "build/bin/hub log"
+	git config merge.hub.name "the events of both logs"
+	git config merge.hub.driver "build/bin/hub merge %O %A %B"
 
 # ======================================================================================================================
 ##
@@ -197,14 +426,21 @@ format-objc:
 ##   make test-swift-stadium        the Swift package of Ms Gray Whale-Clooney: Whale-Clooney/Package.swift
 ##   make test-clooney              ... and her game in C
 ##   make test-c                    Gray Whale in C, held to 42 recorded games of the original
-##   make test-objfw                ... in Objective-C on ObjFW
+##   make test-ada                  Ada's Notes, what Whaley puts into her log, Countee Cullen's shelf and lessons, and the music as tables
+##   make test-objfw                Gray Whale in Objective-C on ObjFW
 ##   make test-scala                ... in Scala: on the JVM, on Node and native
 ##   make test-idris                ... in Idris, with its proofs
+##   make test-postgres             what is asked at Countee Cullen's desk, at Postgres as well: whether it says the same. For that it takes
+##                                  Postgres 16 or later, on this machine and only as long as it lasts. "make test" goes without it.
+##   make test-engine               Ada's machine. Whether the one in Idris does the same is asked by make test-idris.
 ##   make test-python               the Python tools, and that raylib and S2D are complete
+##   make test-hub                  the hub's tool, and whether everything is as POTSLOP/SLOP.MD says
 ##   make test-objc                 the original of 2010 itself. This takes Linux, so on a Mac it is for Docker.
 ##   make test-ios                  ... for iOS, as an unsigned archive. This takes a Mac.
+##   make test-apps                 the platform that the raylib games have on an iPhone and on a Mac with Catalyst, and the games on it
+##   make test-xcode                builds them as apps, by the Xcode project. This takes a Mac.
 ##
-##   make test-docker-swift         runs one of them in Docker. All but test-ios are there.
+##   make test-docker-swift         runs one of them in Docker. All but test-ios and test-xcode are there.
 ##   make test-pages                the page of the Scala version, in Chrome
 ##   make test-web-server           what "make web-server" serves, while it runs
 ##
@@ -212,11 +448,13 @@ format-objc:
 ##
 # ======================================================================================================================
 
-EVERYWHERE := python c clooney objfw swift swift-stadium idris scala
+EVERYWHERE := python c ada clooney apps objfw swift swift-stadium idris scala
 ON_LINUX   := $(EVERYWHERE) objc
-ON_A_MAC   := $(EVERYWHERE) ios
+ON_A_MAC   := $(EVERYWHERE) ios xcode
+ON_LINUX   += engine hub
+ON_A_MAC   += engine hub
 
-.PHONY: test test-docker $(ON_LINUX:%=test-%) test-ios $(ON_LINUX:%=test-docker-%) test-pages test-web-server
+.PHONY: test test-docker test-postgres $(ON_LINUX:%=test-%) test-ios test-xcode $(ON_LINUX:%=test-docker-%) test-pages test-web-server
 
 test: $(addprefix test-,$(if $(MAC),$(ON_A_MAC),$(ON_LINUX)))
 	@echo "All tests have passed."
@@ -235,6 +473,19 @@ test-c:
 	cmake --build build/c --parallel
 	ctest --test-dir build/c --output-on-failure --parallel 4
 
+# Scripts play her in a window that is not there, and build/ada/shots has what they saw.
+test-ada:
+	$(call needs,cmake,brew install cmake)
+	cmake -S Ada -B build/ada -DCMAKE_BUILD_TYPE=Release -DPLATFORM=Memory
+	cmake --build build/ada --parallel
+	ctest --test-dir build/ada --output-on-failure --parallel 4
+
+test-postgres:
+	$(call needs,cmake,brew install cmake)
+	cmake -S Ada -B build/ada -DCMAKE_BUILD_TYPE=Release -DPLATFORM=Memory
+	cmake --build build/ada --parallel --target cullen_pairs
+	"$(PYTHON)" Cullen/tests/postgres.py build/ada/cullen_pairs
+
 test-objfw:
 	$(MAKE) -C ObjFW check
 
@@ -245,6 +496,12 @@ test-idris:
 	$(call needs,idris2,brew install idris2)
 	$(MAKE) -C Idris check
 
+test-engine:
+	$(call needs,cmake,brew install cmake)
+	cmake -S Ada/engine -B build/engine -DCMAKE_BUILD_TYPE=Debug
+	cmake --build build/engine --parallel
+	ctest --test-dir build/engine --output-on-failure --parallel 4
+
 # Plays every scenario on the original: does it still do what is on record?
 test-objc:
 	$(if $(MAC),@echo "Without a display the original only runs on Linux: make test-docker-objc" >&2; exit 1)
@@ -252,6 +509,21 @@ test-objc:
 
 test-ios:
 	bash Objective-C/Whaley2010/check-appstore-archive.sh
+
+test-xcode:
+	bash Apps/check-apps.sh
+
+# Without UIKit and Metal: a script says what somebody does, and the GPU draws into memory. build/apps/shots has the pictures.
+test-apps:
+	$(call needs,cmake,brew install cmake)
+	cmake -S Apps -B build/apps
+	cmake --build build/apps --parallel
+	ctest --test-dir build/apps --output-on-failure
+	cmake -S Whale-Clooney/Engine -B build/apps-stadium -DPLATFORM=UIKit -DSTADIUM_FRONTEND=ON -DBUILD_TESTING=OFF
+	cmake --build build/apps-stadium --parallel --target whale-clooney whaley-ada
+	cmake -S C -B build/apps-whale -DPLATFORM=UIKit -DWHALEY_FRONTEND=ON -DBUILD_TESTING=OFF
+	cmake --build build/apps-whale --parallel --target gray-whale-c-raylib
+	sh Apps/tests/games.sh build/apps-stadium build/apps-whale
 
 test-clooney:
 	$(call needs,cmake,brew install cmake)
@@ -262,6 +534,12 @@ test-clooney:
 
 test-python:
 	"$(PYTHON)" python/whaley.py test
+
+test-hub: build/bin/hub
+	cmake -S Hub -B build/hub-test -DCMAKE_BUILD_TYPE=Debug
+	cmake --build build/hub-test --parallel
+	ctest --test-dir build/hub-test --output-on-failure
+	build/bin/hub check
 
 # ---- In Docker ----
 #

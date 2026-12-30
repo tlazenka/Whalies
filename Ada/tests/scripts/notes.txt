@@ -1,0 +1,101 @@
+# What the desk opens with: a statement that has been run, and its painting. Nobody has run it, so it isn't in the log, which has the games that
+# Whaley was recorded with.
+see 'The Creation'
+see Aaron Douglas
+see Ada Lovelace teaches SQL. Edit the statement and run it.
+wait 20
+shot first
+sql SELECT count(*) = 0 FROM analytics WHERE event = 'query_run'
+# Closed, it leaves the desktop.
+click Close
+wait 20
+not Aaron Douglas
+see events in the log. Select an icon.
+shot desktop
+# The Notes with the keyboard: a lesson, a wrong answer, a hint, and going on
+key enter
+wait 30
+see 0 of 50 questions answered. Select a note to open it.
+see Note A
+see Note J
+see Margaret Carpenter, 1836
+shot notes
+key enter
+wait 30
+see The first lessons are about the
+see Ada Lovelace, Note B, 1843
+key enter
+wait 20
+sql SELECT json_extract(properties, '$.rows') = 10 FROM analytics WHERE event = 'query_run'
+key enter
+wait 20
+see Select every column of `painting`.
+type SELECT * FROM paintings
+key enter
+wait 20
+see Did you mean painting?
+# Without a statement there is nothing to run: no error, and nothing in the log.
+key control+a
+type -- SELECT
+key enter
+wait 20
+not there is no statement
+sql SELECT count(*) = 1 FROM analytics WHERE event = 'query_failed'
+key control+a
+type SELECT title FROM painting
+key enter
+wait 20
+see The result has 1 column, and
+key f7
+wait 20
+see The statement has four words, and
+key control+a
+type SELECT *
+key tab
+wait 5
+type  painting
+key enter
+wait 40
+see 10 paintings. Select a row to see
+see Dazzle-ships in Drydock at
+shot answer
+click The Creation
+wait 20
+see Howard University Gallery of Art
+see James Weldon Johnson
+shot facts
+key escape
+wait 10
+sql SELECT count(*) = 1 FROM analytics WHERE event = 'question_answered' AND json_extract(properties, '$.tries') = 2 AND json_extract(properties, '$.hints') = 1
+key enter
+wait 20
+see Select only who painted them.
+# Somebody comes back another day: the log knows how far they have got.
+again
+see Aaron Douglas
+key f1
+wait 20
+see 1 of 50 questions answered.
+key enter
+wait 20
+see The first lessons are about the
+# On the desk is the painting that a row is about, and all of the row.
+key enter
+wait 40
+see 10 rows
+click Las Meninas
+wait 20
+see Row 5 of 10
+shot row
+key escape
+wait 10
+not Row 5 of 10
+key escape
+wait 10
+key down
+key down
+key down
+key enter
+wait 60
+see Note D
+shot middle

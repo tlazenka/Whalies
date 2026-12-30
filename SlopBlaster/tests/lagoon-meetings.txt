@@ -1,0 +1,6 @@
+sting | jelly | rising | calf | swimming | 6 | 6 | 6 | 6 | 16 | 16 | 16 | 16 | 0 | 0 | 0 | 0 | 1
+sting | jelly | sinking | calf | swimming | 6 | 6 | 6 | 6 | 16 | 16 | 16 | 16 | 0 | 0 | 0 | 0 | 1
+eat | calf | swimming | krill | adrift | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 0 | 0 | 0 | 0 | 1
+welcome | calf | swimming | mother | waiting | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 0 | 0 | 0 | 0 | 1
+nip | crab | snapping | calf | swimming | 6 | 6 | 6 | 6 | 16 | 16 | 16 | 16 | 0 | 0 | 0 | 0 | 1
+chase | calf | swimming | crab | resting | 20 | 16 | 20 | 16 | 16 | 16 | 16 | 16 | 1 | 0 | 1 | 0 | 3

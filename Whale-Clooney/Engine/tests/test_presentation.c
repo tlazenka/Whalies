@@ -1099,7 +1099,7 @@ void test_presentation_cart(void) {
     cart_pieces();
 }
 
-// MARK: The mascots (FlameMascotTests, WhaleyEyeTests, WhaleyMotionTests, WhaleyIdleTests, WhaleyRoundedTests)
+// MARK: The mascots (FlameMascotTests, WhaleyEyeTests, WhaleyMotionTests, WhaleyIdleTests and the faceted model)
 
 static sc_v3f at3(const float *a, uint32_t i) { return sc_v3f_make(a[3 * i], a[3 * i + 1], a[3 * i + 2]); }
 static sc_v3f sub3(sc_v3f a, sc_v3f b) { return sc_v3f_make(a.x - b.x, a.y - b.y, a.z - b.z); }
@@ -1207,6 +1207,31 @@ static sc_v3f eye_gaze(float yaw_degrees, float pitch_degrees) {
     return sc_v3f_make(sinf(yaw) * cosf(pitch), sinf(pitch), -cosf(yaw) * cosf(pitch));
 }
 
+static float cross2z(sc_v3f a, sc_v3f b) { return a.x * b.y - a.y * b.x; }
+
+static bool contains_projection(float px, float py, const sc_v3f t[3]) {
+    float area = cross2z(sub3(t[1], t[0]), sub3(t[2], t[0]));
+    if (!(fabsf(area) > 0.000000001f)) {
+        return false;
+    }
+    float d[3];
+    for (int k = 0; k < 3; k++) {
+        sc_v3f e = sub3(t[(k + 1) % 3], t[k]), q = sc_v3f_make(px - t[k].x, py - t[k].y, 0);
+        d[k] = cross2z(e, q);
+    }
+    return (d[0] >= -0.00000001f && d[1] >= -0.00000001f && d[2] >= -0.00000001f) || (d[0] <= 0.00000001f && d[1] <= 0.00000001f && d[2] <= 0.00000001f);
+}
+
+static bool covers_point(const sc_mascot_mesh *m, float x, float y) {
+    for (int i = 0; i < m->index_count; i += 3) {
+        sc_v3f t[] = {at3(m->positions, m->indices[i]), at3(m->positions, m->indices[i + 1]), at3(m->positions, m->indices[i + 2])};
+        if (contains_projection(x, y, t)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 static void whaley_eyes(void) {
     sc_whaley_part parts[SC_WHALEY_PARTS];
     sc_whaley_parts(parts);
@@ -1230,25 +1255,28 @@ static void whaley_eyes(void) {
             }
         }
         CHECK(follows, "the pupils look toward the aim and their glints follow (side %.0f)", side);
-        float rest_inset = pupil->centre.z - (eye->centre.z - eye->radii.z * sqrtf(1 - powf((pupil->centre.x - eye->centre.x) / eye->radii.x, 2) -
-                                                                                      powf((pupil->centre.y - eye->centre.y) / eye->radii.y, 2)));
-        bool inside = true;
+        sc_mascot_mesh white, iris, shine;
+        sc_whaley_part_mesh(eye, &white);
+        sc_whaley_part_mesh(pupil, &iris);
+        sc_whaley_part_mesh(glint, &shine);
+        bool inside = glint->centre.z < pupil->centre.z && pupil->centre.z < eye->centre.z;
+        for (int v = 0; v < shine.vertex_count; v++) {
+            sc_v3f p = at3(shine.positions, (uint32_t)v);
+            inside = inside && covers_point(&iris, p.x, p.y);
+        }
         for (int yaw = -40; yaw <= 40; yaw += 10) {
             for (int pitch = -35; pitch <= 35; pitch += 7) {
                 sc_v3f o = sc_whaley_gaze_offset(pupil, eye_gaze((float)yaw, (float)pitch));
-                sc_v3f c = sc_v3f_make(pupil->centre.x + o.x, pupil->centre.y + o.y, pupil->centre.z + o.z);
-                float x = (c.x - eye->centre.x) / eye->radii.x, y = (c.y - eye->centre.y) / eye->radii.y;
-                float surface = eye->centre.z - eye->radii.z * sqrtf(1 - x * x - y * y);
-                inside = inside && fabsf(c.z - surface - rest_inset) < 0.000001f;
-                for (int sample = 0; sample < 72; sample++) {
-                    float angle = (float)sample / 72 * 2 * FPI;
-                    float u = (c.x + pupil->radii.x * cosf(angle) - eye->centre.x) / eye->radii.x;
-                    float v = (c.y + pupil->radii.y * sinf(angle) - eye->centre.y) / eye->radii.y;
-                    inside = inside && u * u + v * v < 1;
+                for (int v = 0; v < iris.vertex_count; v++) {
+                    sc_v3f p = at3(iris.positions, (uint32_t)v);
+                    inside = inside && o.z == 0 && covers_point(&white, p.x + o.x, p.y + o.y);
                 }
             }
         }
-        CHECK(inside, "the pupil keeps its inset in the white and stays inside it (side %.0f)", side);
+        CHECK(inside, "the glint stays on the pupil and the pupil inside the stepped white (side %.0f)", side);
+        sc_mascot_mesh_free(&shine);
+        sc_mascot_mesh_free(&iris);
+        sc_mascot_mesh_free(&white);
         sc_v3f bad[4] = {{0, 0, 0}, {NAN, 0, -1}, {0, INFINITY, -1}, {0, 0, -INFINITY}};
         bool zeros = true;
         for (int i = 0; i < 4; i++) {
@@ -1406,7 +1434,7 @@ static void whaley_idle(void) {
     CHECK(converges, "the gaze converges on the reticle from the bouncing body");
 }
 
-static bool valid_rounded(const sc_mascot_mesh *m) {
+static bool valid_facets(const sc_mascot_mesh *m) {
     if (m->vertex_count == 0 || m->index_count == 0 || m->index_count % 3) {
         return false;
     }
@@ -1423,7 +1451,7 @@ static bool valid_rounded(const sc_mascot_mesh *m) {
         }
         for (int k = 0; k < 3; k++) {
             sc_v3f n = at3(m->normals, ix[k]);
-            if (!(fabsf(dot3(n, n) - 1) < 0.0001f && dot3(n, x) > 0)) {
+            if (!(fabsf(dot3(n, n) - 1) < 0.0001f && dot3(n, x) > 0.9999f * l)) {
                 return false;
             }
         }
@@ -1431,47 +1459,39 @@ static bool valid_rounded(const sc_mascot_mesh *m) {
     return true;
 }
 
-static float cross2z(sc_v3f a, sc_v3f b) { return a.x * b.y - a.y * b.x; }
-
-static bool contains_projection(float px, float py, const sc_v3f t[3]) {
-    float area = cross2z(sub3(t[1], t[0]), sub3(t[2], t[0]));
-    if (!(fabsf(area) > 0.000000001f)) {
-        return false;
+static void whaley_faceted(void) {
+    sc_whaley_part parts[SC_WHALEY_PARTS];
+    sc_whaley_parts(parts);
+    // Each flat face owns its corners. A quad has four vertices and two triangles,
+    // a triangle three vertices and one triangle. Both contribute two to the difference.
+    int corners = 0, triangles = 0;
+    for (int i = 0; i < SC_WHALEY_PARTS; i++) {
+        sc_mascot_mesh m;
+        sc_whaley_part_mesh(&parts[i], &m);
+        CHECK(valid_facets(&m), "flat normals and nondegenerate faces for %s", parts[i].name);
+        corners += m.vertex_count;
+        triangles += m.index_count / 3;
+        if (strcmp(parts[i].name, "body") == 0) {
+            bool outward = true;
+            for (int v = 0; v < m.vertex_count; v++) {
+                outward = outward && dot3(at3(m.normals, (uint32_t)v), at3(m.positions, (uint32_t)v)) > 0;
+            }
+            CHECK(outward, "all body panels face out from the centre");
+        }
+        sc_mascot_mesh_free(&m);
     }
-    float d[3];
-    for (int k = 0; k < 3; k++) {
-        sc_v3f e = sub3(t[(k + 1) % 3], t[k]), q = sc_v3f_make(px - t[k].x, py - t[k].y, 0);
-        d[k] = cross2z(e, q);
-    }
-    return (d[0] >= -0.00000001f && d[1] >= -0.00000001f && d[2] >= -0.00000001f) || (d[0] <= 0.00000001f && d[1] <= 0.00000001f && d[2] <= 0.00000001f);
-}
-
-static void whaley_rounded(void) {
-    sc_mascot_mesh sphere;
-    sc_whaley_unit_sphere(&sphere);
-    bool smooth = valid_rounded(&sphere) && sphere.index_count / 3 <= 1600 && sphere.vertex_count < sphere.index_count / 2;
-    for (int v = 0; v < sphere.vertex_count; v++) {
-        sc_v3f p = at3(sphere.positions, (uint32_t)v), n = at3(sphere.normals, (uint32_t)v);
-        smooth = smooth && fabsf(dot3(p, p) - 1) < 0.00001f && dot3(sub3(n, p), sub3(n, p)) < 0.0000001f;
-    }
-    for (int i = 0; i < sphere.index_count; i += 3) {
-        sc_v3f a = at3(sphere.positions, sphere.indices[i]), b = at3(sphere.positions, sphere.indices[i + 1]), c = at3(sphere.positions, sphere.indices[i + 2]);
-        sc_v3f centre = sc_v3f_make((a.x + b.x + c.x) / 3, (a.y + b.y + c.y) / 3, (a.z + b.z + c.z) / 3);
-        smooth = smooth && dot3(cross3(sub3(b, a), sub3(c, a)), centre) > 0 && sqrtf(dot3(centre, centre)) > 0.99f;
-    }
-    CHECK(smooth, "a bounded, smooth mesh for the rounded parts");
     sc_mascot_mesh hat[SC_WHALEY_HAT_PARTS];
     sc_whaley_hat_parts(hat);
-    int hat_triangles = 0;
     bool cap = true;
     for (int i = 0; i < SC_WHALEY_HAT_PARTS; i++) {
-        hat_triangles += hat[i].index_count / 3;
-        cap = cap && valid_rounded(&hat[i]) && hat[i].vertex_count < hat[i].index_count;
+        corners += hat[i].vertex_count;
+        triangles += hat[i].index_count / 3;
+        cap = cap && valid_facets(&hat[i]);
         for (int v = 0; v < hat[i].vertex_count; v++) {
             cap = cap && hat[i].positions[3 * v + 2] > sc_whaley_blowhole.z + 0.032f;
         }
     }
-    CHECK(cap && hat_triangles <= 700, "the cap's seven parts are smooth and behind the blowhole (%d triangles)", hat_triangles);
+    CHECK(cap, "the cap's seven faceted parts sit behind the blowhole");
     int least_shared = 1 << 30;
     for (int panel = 0; panel < 6; panel++) {
         const sc_mascot_mesh *a = &hat[panel], *b = &hat[(panel + 1) % 6];
@@ -1480,8 +1500,6 @@ static void whaley_rounded(void) {
             for (int j = 0; j < b->vertex_count; j++) {
                 sc_v3f d = sub3(at3(a->positions, (uint32_t)i), at3(b->positions, (uint32_t)j));
                 if (dot3(d, d) < 0.0000000001f) {
-                    sc_v3f dn = sub3(at3(a->normals, (uint32_t)i), at3(b->normals, (uint32_t)j));
-                    cap = cap && dot3(dn, dn) < 0.0000001f;
                     shared++;
                     break;
                 }
@@ -1489,10 +1507,14 @@ static void whaley_rounded(void) {
         }
         least_shared = shared < least_shared ? shared : least_shared;
     }
-    CHECK(cap && least_shared >= 8, "adjacent panels share their seam with continuous lighting");
+    CHECK(least_shared >= 2, "adjacent cloth panels meet at both ends of the seam");
     sc_mascot_mesh mouth;
     sc_whaley_mouth(&mouth);
-    CHECK(valid_rounded(&mouth) && memcmp(mouth.paint, (double[3]){1, 0.02, 0.03}, sizeof mouth.paint) == 0, "the grin is a valid red mesh");
+    corners += mouth.vertex_count;
+    triangles += mouth.index_count / 3;
+    int faces = (corners - triangles) / 2;
+    CHECK(faces > 0 && faces <= 70, "the whole mascot fits the 70-face budget (%d faces, %d triangles)", faces, triangles);
+    CHECK(valid_facets(&mouth) && memcmp(mouth.paint, (double[3]){1, 0.02, 0.03}, sizeof mouth.paint) == 0, "the grin is a valid red mesh");
     int front_count = 0;
     sc_v3f(*front)[3] = malloc(sizeof *front * (size_t)(mouth.index_count / 3));
     for (int i = 0; i < mouth.index_count; i += 3) {
@@ -1540,7 +1562,6 @@ static void whaley_rounded(void) {
     for (int i = 0; i < SC_WHALEY_HAT_PARTS; i++) {
         sc_mascot_mesh_free(&hat[i]);
     }
-    sc_mascot_mesh_free(&sphere);
 }
 
 /// The committed mascots: their nodes, hinges and motions as the presentation moves them.
@@ -1571,22 +1592,21 @@ static void baked_mascots(void) {
                      (float)t->items[2]->number == roots[i].z;
         }
         CHECK(hinged, "each hinge at its node's translation");
-        // The left fin, read back: the fin's ellipsoid about its root.
+        CHECK(b.assets[1].triangles <= 140, "the baked Whaley stays within the triangle budget");
+        // Read back the left fin in its hinge's frame.
         const sc_json *mesh = named ? sc_json_get(sc_json_get(f.json, "meshes")->items[sc_json_get(nodes->items[1], "mesh")->integer], "primitives") : NULL;
         uint32_t count = 0;
         float *positions = mesh ? sc_glb_floats(&f, (int)sc_json_get(sc_json_get(mesh->items[0], "attributes"), "POSITION")->integer, &count) : NULL;
-        sc_mascot_mesh sphere;
-        sc_whaley_unit_sphere(&sphere);
-        const sc_whaley_part *fin = part_named(parts, "fin", -1);
-        bool fin_ok = positions && count == (uint32_t)sphere.vertex_count;
+        sc_mascot_mesh fin;
+        sc_whaley_part_mesh(part_named(parts, "fin", -1), &fin);
+        bool fin_ok = positions && count == (uint32_t)fin.vertex_count;
         for (uint32_t v = 0; fin_ok && v < count; v++) {
-            sc_v3f expect = {fin->centre.x - roots[0].x + fin->radii.x * sphere.positions[3 * v], fin->centre.y - roots[0].y + fin->radii.y * sphere.positions[3 * v + 1],
-                             fin->centre.z - roots[0].z + fin->radii.z * sphere.positions[3 * v + 2]};
+            sc_v3f expect = sub3(at3(fin.positions, v), roots[0]);
             fin_ok = memcmp(&expect, positions + 3 * v, sizeof expect) == 0;
         }
-        CHECK(fin_ok, "the left fin is the rounded sphere on its radii, in its hinge's frame, bit for bit");
+        CHECK(fin_ok, "the left fin's panels are in the hinge's frame, bit for bit");
         free(positions);
-        sc_mascot_mesh_free(&sphere);
+        sc_mascot_mesh_free(&fin);
         sc_glb_file_free(&f);
     } else {
         CHECK(false, "whaley.glb reads back");
@@ -1599,7 +1619,7 @@ void test_presentation_mascots(void) {
     whaley_eyes();
     whaley_motion();
     whaley_idle();
-    whaley_rounded();
+    whaley_faceted();
     baked_mascots();
 }
 

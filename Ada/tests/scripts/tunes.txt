@@ -1,0 +1,121 @@
+# What SQL finds in the music: the place that a row is about is beside the answer, and can be heard
+size 1612 1072 2
+log
+wait 20
+click Clear
+wait 30
+see The pieces of music.
+type SELECT tune, bar, beat FROM melody WHERE steps MATCH '^do
+wait 5
+see down1
+type wn3 + up5 + up5 + up5' AND voice = 'chords'
+key enter
+wait 40
+see 1 row
+see Bar 31
+see Play
+shot tunes_ada
+# F9 puts the needle there, whether the music was on or not.
+key f9
+wait 60
+plays 0 181.5
+click Play
+wait 5
+plays 0 180.6
+shot tunes_heard
+# A tune is about where it begins, and a chord about its bar.
+key control+a
+type SELECT * FROM tune
+key enter
+wait 30
+see Bar 0
+key control+a
+type SELECT tune, bar, beat, name, degree FROM chord WHERE bar = 3
+key enter
+wait 30
+see Bar 3
+see III7
+# A melody with a wrong note in it: the notes that were found are black, up to the last of them.
+key control+a
+type WITH RECURSIVE asked (n, pitch) AS ( VALUES (1, 70), (2, 79), (3, 77), (4, 78), (5, 77), (6, 75), (7, 70), (8, 79) ), walk (start, place, heard, wrong) AS ( SELECT id, id, n, n - 1 FROM part JOIN asked ON n <= 2 UNION SELECT start, further.id, wanted.n, wrong + CASE WHEN further.id - place > wanted.n - heard THEN further.id - place ELSE wanted.n - heard END - 1 FROM walk JOIN part AS here ON here.id = place JOIN par
+type t AS further ON further.id BETWEEN place + 1 AND place + 2 JOIN asked AS was ON was.n = heard JOIN asked AS wanted ON wanted.n BETWEEN heard + 1 AND heard + 2 WHERE further.pitch - here.pitch = wanted.pitch - was.pitch AND wrong + CASE WHEN further.id - place > wanted.n - heard THEN further.id - place ELSE wanted.n - heard END - 1 <= 1 ) SELECT first.tune, first.voice, first.bar, first.beat, max(last.at) AS until, mi
+type n(wrong + 8 - heard) AS mistakes FROM walk JOIN part AS first ON first.id = start JOIN part AS last ON last.id = place WHERE wrong + 8 - heard <= 1 GROUP BY first.id, first.tune, first.voice, first.bar, first.beat ORDER BY mistakes, first.id;
+key enter
+wait 30
+see 1 row
+see Bar 0
+shot tunes_mistake
+# What is about no place has no window for one, and neither has a bar that isn't there.
+key control+a
+type SELECT kind, count(*) FROM chord GROUP BY kind
+key enter
+wait 30
+not Play
+key control+a
+type SELECT 'Nocturne' AS tune, 99 AS bar
+key enter
+wait 30
+see 1 row
+not Play
+key control+a
+type SELECT tune, bar FROM melody WHERE steps MATCH '^up2 + up'' + 7
+key enter
+wait 30
+not Play
+key escape
+wait 20
+# At the other desk is his music as well, and what the two have in common.
+key f6
+wait 60
+click Clear
+wait 30
+type SELECT tune, bar, beat, voice FROM melody WHERE steps MATCH '^down1 + down1 + down1 + down1 + down1'
+key enter
+wait 40
+see 6 rows
+see Bar 29
+key f9
+wait 5
+plays 1 96.2
+mouse right hand
+wait 10
+see Bar 30
+shot tunes_countee
+click Play
+wait 5
+plays 0 179.9
+# In Postgres' words
+key f10
+wait 20
+see 'here:A <->
+key f10
+wait 10
+# In a lesson it is under the question, and on a phone under the answer.
+key f1
+wait 20
+key enter
+wait 20
+key enter
+wait 20
+key control+a
+type SELECT tune, bar, beat FROM melody WHERE steps MATCH '^down3 + up5 + up5 + up5' AND voice = 'chords'
+key enter
+wait 40
+see Bar 29
+shot tunes_lesson
+size 390 760
+wait 20
+key f2
+wait 40
+see 6 rows
+see Bar 29
+see Nocturne
+shot tunes_phone
+tap Play
+wait 5
+plays 1 96.2
+# In a window of another size the letters are not as wide, and what is in the columns can still be read.
+size 780 1520 2
+wait 10
+see Nocturne
+see 4.333

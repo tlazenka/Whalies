@@ -2,26 +2,32 @@ name: Gray Whale in C
 
 # The portable C core of the 2010 game, held to recordings of the original: every trace replayed with GCC and Clang,
 # warnings as errors, and under the address and undefined-behaviour sanitizers; and as WebAssembly. Then gray-whale-c-raylib:
-# headless on the software renderer, for a desktop window, whose pictures are compared with those, and in a browser. Linux only.
+# headless on the software renderer, for a desktop window, whose pictures are compared with those, and in a browser. And Ada, who
+# teaches SQL on what happens in it, and Countee Cullen, who teaches full text search: her log, her Notes, his shelf, his lessons, his
+# reading room, and scripts that play both. Linux only.
 on:
   push:
     branches: [develop]
     paths:
       - "Makefile"
       - "C/**"
+      - "Ada/**"
+      - "Cullen/**"
       - "Assets/**"
       - "Recordings/**"
       - "Whale-Clooney/Engine/cmake/**"
-      - "Whale-Clooney/Engine/vendor/raylib/**"
+      - "Vendor/raylib/**"
       - ".github/workflows/whaley-c.yml"
   pull_request:
     paths:
       - "Makefile"
       - "C/**"
+      - "Ada/**"
+      - "Cullen/**"
       - "Assets/**"
       - "Recordings/**"
       - "Whale-Clooney/Engine/cmake/**"
-      - "Whale-Clooney/Engine/vendor/raylib/**"
+      - "Vendor/raylib/**"
       - ".github/workflows/whaley-c.yml"
 
 permissions:
@@ -59,6 +65,35 @@ jobs:
         run: cmake --build build --parallel
       - name: Replay every trace; play one on the headless front end
         run: ctest --test-dir build --output-on-failure --parallel 4
+
+  ada:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - compiler: clang
+            sanitize: OFF
+          - compiler: gcc
+            sanitize: ON
+    name: Ada, ${{ matrix.compiler }}${{ matrix.sanitize == 'ON' && ' sanitized' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        env:
+          CC: ${{ matrix.compiler }}
+        run: |
+          cmake -S Ada -B build/ada -DPLATFORM=Memory -DWHALEY_WARNINGS_AS_ERRORS=ON -DWHALEY_SANITIZE=${{ matrix.sanitize }}
+          cmake --build build/ada --parallel
+      - name: Her log, her Notes, his shelf, his lessons, and the scripts
+        run: ctest --test-dir build/ada --output-on-failure --parallel 4
+      - name: Keep what the scripts saw
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ada-${{ matrix.compiler }}
+          path: build/ada/shots/
+          if-no-files-found: ignore
 
   desktop:
     runs-on: ubuntu-24.04

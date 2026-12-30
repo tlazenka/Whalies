@@ -1,0 +1,55 @@
+# Leave is in the line at the top, and it asks before that.
+see Leave
+click Leave
+wait 2
+see Leave the program?
+not Edit the statement
+shot leave_asks
+click No
+wait 2
+not Leave the program?
+see Edit the statement and run it.
+# At Countee's desk, too
+key f6
+wait 40
+see Counter and Countee
+tap Leave
+wait 2
+see Leave the program?
+tap No
+wait 2
+see Counter and Countee
+tap Leave
+wait 2
+tap Yes
+wait 2
+left
+# On a phone there is room for it on the desktop.
+size 390 760
+again
+not Leave
+key escape
+wait 20
+see Leave
+shot leave_phone
+tap Leave
+wait 2
+tap Yes
+wait 2
+left
+# And Escape leads there, with the keys
+size 805 536
+again
+key escape
+wait 20
+key escape
+wait 2
+see Leave the program?
+key n
+wait 2
+not Leave the program?
+key escape
+wait 2
+key enter
+wait 2
+left

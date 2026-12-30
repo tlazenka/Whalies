@@ -1,0 +1,353 @@
+#:schema ../Hub/project.schema.json
+
+title     = "Counter and Countee"
+says      = "Countee Cullen teaches full text search, on a shelf of 473 poems and essays. In the reading room several readers put a proof sheet right."
+owns      = ["Cullen", "POTSLOP/COUNTEE-CULLEN.md"]
+languages = ["C", "SQL", "Python"]
+platforms = ["macOS", "Ubuntu"]
+libraries = ["SQLite"]
+tools     = ["CMake", "PostgreSQL"]
+
+[configuration]
+cmake = ["Cullen/CMakeLists.txt"]
+
+[game."Counter and Countee"]
+says   = "C, raylib, SQLite"
+make   = "whaley-ada"
+header = "Ada/lovelace/frontend/raylib/visit.h"
+
+# ---- what is seen and heard ----
+
+[resource.countee-cullen]
+kind    = "asset"
+medium  = "photograph"
+title   = "Countee Cullen in Central Park, June 20, 1941"
+author  = "Carl Van Vechten"
+year    = 1941
+basis   = "free"
+licence = "public domain"
+because = "The Library of Congress knows of no restrictions but those of privacy and publicity. The donor's ended in 1986."
+url     = "https://www.loc.gov/pictures/collection/van/"
+archive = "https://web.archive.org/web/20260728141025/https://www.loc.gov/pictures/collection/van/"
+files   = ["Cullen/countee-cullen.png"]
+says    = "His portrait. It is always shown whole, without a color, and with the photographer's name, as the Library passes on that he wished."
+
+[resource.mood-indigo]
+kind      = "asset"
+medium    = "music"
+title     = "Mood Indigo"
+author    = "Duke Ellington and Barney Bigard, with words by Irving Mills. Arranged for trombones by JJ Pebbles"
+year      = 1930
+published = 1931
+basis     = "free"
+licence   = "public domain"
+url       = "https://musescore.com/user/29625051/scores/6934996"
+files     = ["Cullen/mood-indigo.mid"]
+says      = "The music at Countee's desk. The developer has supplied the file, which is from this address. The page names no licence for the arrangement."
+
+# ---- the shelf: what each text is from ----
+
+[resource.blake-innocence]
+kind    = "asset"
+medium  = "text"
+title   = "Songs of Innocence"
+author  = "William Blake"
+year    = 1789
+basis   = "free"
+licence = "public domain"
+url     = "https://www.gutenberg.org/ebooks/1934"
+archive = "https://web.archive.org/web/20261223175508/https://www.gutenberg.org/ebooks/1934"
+files   = ["Cullen/shelf/blake-innocence.txt"]
+says    = "From the edition of R. Brimley Johnson, London 1901. The copy was made by David Price."
+
+[resource.blake-experience]
+kind    = "asset"
+medium  = "text"
+title   = "Songs of Experience"
+author  = "William Blake"
+year    = 1794
+basis   = "free"
+licence = "public domain"
+url     = "https://www.gutenberg.org/ebooks/1934"
+archive = "https://web.archive.org/web/20261223175508/https://www.gutenberg.org/ebooks/1934"
+files   = ["Cullen/shelf/blake-experience.txt"]
+says    = "\"The Tiger\" asks who has made such a thing, as \"Yet Do I Marvel\" does. The same edition and copy."
+
+[resource.cullen-color]
+kind    = "asset"
+medium  = "text"
+title   = "Color"
+author  = "Countee Cullen"
+year    = 1925
+basis   = "free"
+licence = "public domain"
+url     = "https://www.gutenberg.org/ebooks/70543"
+archive = "https://web.archive.org/web/20260817171506/https://gutenberg.org/ebooks/70543"
+files   = ["Cullen/shelf/cullen-color.txt"]
+says    = "His first book, with \"Heritage\". The copy was made by Tim Lindell, David E. Brown and the Distributed Proofreaders."
+
+[resource.du-bois-criteria]
+kind    = "asset"
+medium  = "text"
+title   = "Criteria of Negro Art, in The Crisis"
+author  = "W. E. B. Du Bois"
+year    = 1926
+basis   = "free"
+licence = "public domain"
+url     = "https://github.com/news4wombats/pragmatism"
+archive = "https://web.archive.org/web/20250920041555/https://github.com/news4wombats/pragmatism"
+files   = ["Cullen/shelf/du-bois-criteria.txt"]
+says    = "About the purpose of art. From the versions of Robert W. Williams and Alex King."
+
+[resource.du-bois-darkwater]
+kind    = "asset"
+medium  = "text"
+title   = "Darkwater: Voices from Within the Veil"
+author  = "W. E. B. Du Bois"
+year    = 1920
+basis   = "free"
+licence = "public domain"
+url     = "https://standardebooks.org/ebooks/w-e-b-du-bois/darkwater"
+archive = "https://web.archive.org/web/20261101114614/https://standardebooks.org/ebooks/w-e-b-du-bois/darkwater"
+files   = ["Cullen/shelf/du-bois-darkwater.txt"]
+says    = "Essays and poems. The copy was made by Lukas Bystricky."
+
+[resource.du-bois-souls]
+kind    = "asset"
+medium  = "text"
+title   = "The Souls of Black Folk"
+author  = "W. E. B. Du Bois"
+year    = 1903
+basis   = "free"
+licence = "public domain"
+url     = "https://standardebooks.org/ebooks/w-e-b-du-bois/the-souls-of-black-folk"
+archive = "https://web.archive.org/web/20261022151334/https://standardebooks.org/ebooks/w-e-b-du-bois/the-souls-of-black-folk"
+files   = ["Cullen/shelf/du-bois-souls.txt"]
+says    = "Essays. The copy was made by Zoey Leigh Peterson."
+
+[resource.fire]
+kind    = "asset"
+medium  = "text"
+title   = "Fire!!"
+author  = "Wallace Thurman, editor"
+year    = 1926
+basis   = "free"
+licence = "public domain"
+url     = "https://www.gutenberg.org/ebooks/71448"
+archive = "https://web.archive.org/web/20260716120004/https://gutenberg.org/ebooks/71448"
+files   = ["Cullen/shelf/fire.txt"]
+says    = "A magazine of one number, with a poem by Cullen. The copy was made by Mary Glenn Krause, Carla Foust and the Distributed Proofreaders."
+
+[resource.johnson-creation]
+kind    = "asset"
+medium  = "text"
+title   = "The Creation, in The Book of American Negro Poetry"
+author  = "James Weldon Johnson"
+year    = 1922
+basis   = "free"
+licence = "public domain"
+url     = "https://www.gutenberg.org/ebooks/11986"
+archive = "https://web.archive.org/web/20260905015622/https://www.gutenberg.org/ebooks/11986"
+files   = ["Cullen/shelf/johnson-creation.txt"]
+says    = "The poem that the painting in level 2 is after. The copy was made by Suzanne Shell, Charles M. Bidwell and the Distributed Proofreaders."
+
+[resource.keats-1817]
+kind    = "asset"
+medium  = "text"
+title   = "Poems"
+author  = "John Keats"
+year    = 1817
+basis   = "free"
+licence = "public domain"
+url     = "https://standardebooks.org/ebooks/john-keats/poetry"
+archive = "https://web.archive.org/web/20261022153331/https://standardebooks.org/ebooks/john-keats/poetry"
+files   = ["Cullen/shelf/keats-1817.txt"]
+says    = "Keats was Cullen's model. The copy of all of Keats was made by Robin Whittleton."
+
+[resource.keats-endymion]
+kind    = "asset"
+medium  = "text"
+title   = "Endymion"
+author  = "John Keats"
+year    = 1818
+basis   = "free"
+licence = "public domain"
+url     = "https://standardebooks.org/ebooks/john-keats/poetry"
+archive = "https://web.archive.org/web/20261022153331/https://standardebooks.org/ebooks/john-keats/poetry"
+files   = ["Cullen/shelf/keats-endymion.txt"]
+says    = "The same copy."
+
+[resource.keats-1820]
+kind    = "asset"
+medium  = "text"
+title   = "Lamia, Isabella, The Eve of St. Agnes, and Other Poems"
+author  = "John Keats"
+year    = 1820
+basis   = "free"
+licence = "public domain"
+url     = "https://standardebooks.org/ebooks/john-keats/poetry"
+archive = "https://web.archive.org/web/20261022153331/https://standardebooks.org/ebooks/john-keats/poetry"
+files   = ["Cullen/shelf/keats-1820.txt"]
+says    = "The same copy."
+
+[resource.keats-others]
+kind    = "asset"
+medium  = "text"
+title   = "Poems that are in none of his books"
+author  = "John Keats"
+basis   = "free"
+licence = "public domain"
+because = "They came into print in different years, most of them after his death in 1821, and all before 1929."
+url     = "https://standardebooks.org/ebooks/john-keats/poetry"
+archive = "https://web.archive.org/web/20261022153331/https://standardebooks.org/ebooks/john-keats/poetry"
+files   = ["Cullen/shelf/keats-others.txt"]
+says    = "Among them is \"La Belle Dame sans Merci\". The same copy."
+
+[resource.millay-renascence]
+kind    = "asset"
+medium  = "text"
+title   = "Renascence and Other Poems"
+author  = "Edna St. Vincent Millay"
+year    = 1917
+basis   = "free"
+licence = "public domain"
+url     = "https://www.gutenberg.org/ebooks/109"
+archive = "https://web.archive.org/web/20260219090348/https://gutenberg.org/ebooks/109"
+files   = ["Cullen/shelf/millay-renascence.txt"]
+says    = "Cullen's thesis was about her. The copy was made by Alan Light."
+
+[resource.millay-second-april]
+kind    = "asset"
+medium  = "text"
+title   = "Second April"
+author  = "Edna St. Vincent Millay"
+year    = 1921
+basis   = "free"
+licence = "public domain"
+url     = "https://www.gutenberg.org/ebooks/1247"
+archive = "https://web.archive.org/web/20260910121353/https://www.gutenberg.org/ebooks/1247"
+files   = ["Cullen/shelf/millay-second-april.txt"]
+says    = "The copy was made by Judy Boss."
+
+[resource.millay-figs]
+kind    = "asset"
+medium  = "text"
+title   = "A Few Figs from Thistles"
+author  = "Edna St. Vincent Millay"
+year    = 1922
+basis   = "free"
+licence = "public domain"
+url     = "https://www.gutenberg.org/ebooks/4399"
+archive = "https://web.archive.org/web/20260308235707/https://www.gutenberg.org/ebooks/4399"
+files   = ["Cullen/shelf/millay-figs.txt"]
+says    = "The edition with several poems that earlier ones don't have. The copy was made by David Starner."
+
+[resource.millay-harp-weaver]
+kind    = "asset"
+medium  = "text"
+title   = "The Harp-Weaver and Other Poems"
+author  = "Edna St. Vincent Millay"
+year    = 1923
+basis   = "free"
+licence = "public domain"
+url     = "https://www.gutenberg.org/ebooks/59474"
+archive = "https://web.archive.org/web/20261209185858/https://www.gutenberg.org/ebooks/59474"
+files   = ["Cullen/shelf/millay-harp-weaver.txt"]
+says    = "The copy was made by Laura Natal Rodrigues and Al Haines. The last lines that it lacks are here."
+
+[resource.nation]
+kind    = "asset"
+medium  = "text"
+title   = "The Negro-Art Hokum, and The Negro Artist and the Racial Mountain, in The Nation"
+author  = "George Schuyler and Langston Hughes"
+year    = 1926
+basis   = "free"
+licence = "public domain"
+url     = "https://www.thenation.com/article/archive/negro-artist-and-racial-mountain/"
+archive = "https://web.archive.org/web/20260415200746/https://www.thenation.com/article/archive/negro-artist-and-racial-mountain/"
+files   = ["Cullen/shelf/nation.txt"]
+says    = "Two essays of June 1926, the second an answer to the first, which is from whobuiltamerica.org. Slips in copying are put right."
+
+[resource.new-negro]
+kind    = "asset"
+medium  = "text"
+title   = "The New Negro"
+author  = "Alain Locke, editor"
+year    = 1925
+basis   = "free"
+licence = "public domain"
+url     = "https://github.com/newtfire/locke-anthology"
+archive = "https://web.archive.org/web/20221022031305/https://github.com/newtfire/locke-anthology"
+files   = ["Cullen/shelf/new-negro.txt"]
+says    = "\"The Legacy of the Ancestral Arts\", and \"Heritage\" as it was there. From a scan, and what the scan has misread is put right."
+
+# ---- what the work goes by ----
+
+[resource.whose-heritage]
+kind    = "paper"
+title   = "Whose Heritage? The Curious Case of Countee Cullen's Poetics in the Harlem Survey Graphic"
+author  = "Whit Frazier Peterson"
+year    = 2026
+licence = "CC-BY-4.0"
+url     = "https://www.cambridge.org/core/journals/public-humanities/article/whose-heritage-the-curious-case-of-countee-cullens-poetics-in-the-harlem-survey-graphic/A53086F25984F21EE2E77CDE9A7C1E5F"
+archive = "https://doi.org/10.1017/pub.2026.10150"
+says    = "The developer's starting point: which texts are on the shelf, and the versions of \"Heritage\" in lessons 9 to 12."
+
+[resource.survey-graphic]
+kind    = "documentation"
+title   = "Survey Graphic, March 1, 1925, in African American Poetry: A Digital Anthology"
+author  = "Amardeep Singh, editor"
+url     = "https://scalar.lehigh.edu/african-american-poetry-a-digital-anthology/survey-graphic-march-1-1925-special-issue-1925"
+archive = "https://web.archive.org/web/20260819203555/https://scalar.lehigh.edu/african-american-poetry-a-digital-anthology/survey-graphic-march-1-1925-special-issue-1925"
+says    = "\"Heritage\" as it was first printed."
+
+[resource.cullen-and-millay]
+kind    = "documentation"
+title   = "The too brief career of Countee Cullen"
+author  = "The New Criterion"
+url     = "https://newcriterion.com/article/the-too-brief-career-of-countee-cullen/"
+archive = "https://web.archive.org/web/20260113094047/https://newcriterion.com/article/the-too-brief-career-of-countee-cullen/"
+says    = "That his thesis was about Edna St. Vincent Millay."
+
+[resource.cullen-life]
+kind    = "documentation"
+title   = "Countee Cullen"
+author  = "Poetry Foundation"
+url     = "https://www.poetryfoundation.org/poets/countee-cullen"
+archive = "https://web.archive.org/web/20261115101358/https://www.poetryfoundation.org/poets/countee-cullen"
+says    = "His life, for the notes at the desk."
+
+[resource.fts5]
+kind    = "documentation"
+title   = "SQLite FTS5 Extension"
+author  = "The SQLite developers"
+url     = "https://sqlite.org/fts5.html"
+archive = "https://web.archive.org/web/20261101093505/https://www.sqlite.org/fts5.html"
+says    = "The language of the searches, and bm25(), snippet() and highlight(), which the lessons teach."
+
+[resource.postgres-text-search]
+kind    = "documentation"
+title   = "PostgreSQL 18, chapter 12: Full Text Search"
+author  = "The PostgreSQL Global Development Group"
+year    = 2025
+url     = "https://www.postgresql.org/docs/18/textsearch.html"
+archive = "https://web.archive.org/web/20261118085002/https://www.postgresql.org/docs/18/textsearch.html"
+says    = "What each statement of the lessons becomes in the window Postgres."
+
+# ---- what the review before a merge has found ----
+
+[resource.diff3]
+kind   = "paper"
+title  = "A Formal Investigation of Diff3"
+author = "Sanjeev Khanna, Keshav Kunal, Benjamin C. Pierce"
+year   = 2007
+url    = "https://doi.org/10.1007/978-3-540-77050-3_40"
+says   = "The rule of the reading room, was, mine and yours, for a whole text, in which lines come and go as well."
+
+[resource.sqlite-session]
+kind    = "documentation"
+title   = "SQLite: The Session Extension"
+author  = "D. Richard Hipp"
+url     = "https://sqlite.org/sessionintro.html"
+archive = "https://web.archive.org/web/20261206074915/https://sqlite.org/sessionintro.html"
+says    = "SQLite can record what has changed in a file, and apply that to another one. Where the two conflict it asks a function."

@@ -1,0 +1,29 @@
+# A calf swims into the crab twice. The game looks at its log once a second, and adds to what is tuned because of
+# what it finds there: after a nip the next one costs less, for a minute. tally says what the log comes to so far, and
+# tuned what the game goes by: what each thing is tuned to, what the game adds to that, and what the two come to.
+#
+#     make lagoon-text ARGS="--script games/lagoon/scripts/twice.txt --words"
+#
+# watches/twice.txt goes through this game again, and retries/twice-again.txt plays on from before the first nip.
+
+tuned        # as the game begins it adds nothing
+right 16     # through the crab while it snaps, to the krill behind it: a nip, which costs 200 ticks of air
+look
+tally
+
+wait 5       # before tick 21 the game looks at its log, and finds a nip of the last minute
+tuned
+sql SELECT tunable, wants, adds, comes_to, says FROM difficulty
+
+left 3       # two cells away from the crab, which holds on until tick 100, rests until tick 200, and snaps again
+wait 176
+look
+right 2      # and into it once more: 150 ticks of air, where 200 would have been all that the calf has left
+look
+
+wait 19      # the game has looked again, and found two
+tally
+tuned
+
+# What the game adds is in the log, as lines of its own: what is added now, and what was added before.
+sql SELECT tick, kind, a, b FROM event WHERE kind LIKE 'adjust:%'

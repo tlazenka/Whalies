@@ -1,0 +1,40 @@
+# The reading room on a phone, by touch
+size 390 760
+wait 20
+tap Close
+wait 20
+tap Countee
+wait 40
+tap Room
+wait 40
+see Readers
+see The Creation
+see Proof
+tap Down in a cypress swap.
+wait 40
+see Line 8, version 1. Enter the text
+not This is a proof: a sheet that the
+shot room_phone_keys
+tap Save
+wait 20
+see The line already has this text.
+tap 2nd Down in a cypress swap.
+wait 40
+tap m
+wait 5
+somebody 8 Down there in a cypress swap.
+wait 30
+see Reader 2 has changed this line since
+tap Save
+wait 40
+see Two readers have changed line 8.
+see Keep both
+shot room_phone_two
+tap Use mine
+wait 30
+see Your version has replaced the other
+tap Cancel
+wait 20
+see This is a proof: a sheet that the
+shot room_phone
+sql SELECT count(*) = 0 FROM misfit

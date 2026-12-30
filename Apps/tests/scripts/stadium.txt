@@ -1,0 +1,16 @@
+# The ride through the stadium, on an iPhone of 390 x 844 points with 2 pixels each. A finger that is held blows a bubble. Then the phone is turned.
+frames 40
+shot stadium-ride
+pixel 20 40 79bddf             # the sky
+pixel 200 800 286643           # the grass
+touch began 1 120 560
+frames 25
+touch moved 1 130 540
+frames 10
+shot stadium-bubble
+touch ended 1 130 540
+frames 30
+view 844 390 2
+frames 5
+shot stadium-wide
+pixel 100 350 286643

@@ -1,0 +1,35 @@
+// How raylib and the games on it are built as apps: from the same sources, and with the same flags, as "make" builds the programs. The
+// CMakeLists.txt or the Makefile of a game has its reasons. What only one of them takes is in the project. This is what they have in common, and
+// one of two more goes with it:
+//
+//     RaylibUIKit.xcconfig     for an iPhone, an iPad, and a Mac with Catalyst: WhaleyRaylib, WhaleyAda and WhaleyClooney
+//     RaylibMac.xcconfig       for a Mac alone: Whaley2010ObjFW, because its library is only there for a Mac
+
+// The raylib that is in the repository
+RAYLIB = $(SRCROOT)/Vendor/raylib/src
+
+// One floating-point operation at a time. A fused multiply-add rounds differently, and the recordings hold the games to the last bit.
+OTHER_CFLAGS = $(inherited) -ffp-contract=off
+
+// The warnings that the games are kept free of. Three of Xcode's own go further. What they find here is how the C is written, not
+// mistakes.
+WARNING_CFLAGS = $(inherited) -Wall -Wextra -Wno-unused-parameter
+CLANG_WARN_COMMA = NO
+GCC_WARN_UNINITIALIZED_AUTOS = YES
+GCC_WARN_64_TO_32_BIT_CONVERSION = NO
+
+// A release is what CMake's is.
+GCC_OPTIMIZATION_LEVEL[config=Release] = 3
+NDEBUG_IN_Release = NDEBUG
+
+// Frameworks are named, and not found by what is imported, because ObjFW doesn't go with Foundation's module.
+CLANG_ENABLE_MODULES = NO
+
+// The app around a game
+GENERATE_INFOPLIST_FILE = YES
+MARKETING_VERSION = 1.0
+CURRENT_PROJECT_VERSION = 1
+INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.games
+
+// The library that Xcode would put a debug build into is for SwiftUI's previews.
+ENABLE_DEBUG_DYLIB = NO

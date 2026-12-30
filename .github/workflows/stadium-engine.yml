@@ -7,20 +7,22 @@ name: Stadium engine (C)
 # against the library and against the Swift they port, and the Shapes package's art and people, ported from StadiumKit's
 # Swift and baked into Whale-Clooney/Assets/shapes under the same checks. The ride's presentation, ported from
 # StadiumKit, and the cart's occupants baked into Whale-Clooney/Assets/mascots. The people's presentation, ported from
-# StadiumKit and held to its seat record (Records/R3/seats.csv). The fans' thoughts, deliveries and marks, ported from
+# StadiumKit and held to its seat record (POTSLOP/STADIUM-SEATS.csv). The fans' thoughts, deliveries and marks, ported from
 # StadiumKit. The board's coverage of the fans, the skin model (manifests, catalogs, recipes, the validator, the pins
 # and staging), the turf's wear in play, VoiceOver's strokes and element, the menu and the view profiles, and the
 # board's field coverage and overlays, the fan's phone over the ride with its placeholder, the sound (the cue table, the palettes, every synthesized sound written again from the
 # Swift's lines, and the mixer), and skin switching (the baked packages staged against their pins and records, the choice
 # for the next game, the recovery screen and the remembered choice), ported from StadiumKit. The raylib front end: its
-# golden frames rendered headless, a switch of package and the recovery screen among them, and whale-clooney built for a
-# desktop window and for the Web. The Swift the ports follow is pinned, so the Swift files they
-# follow trigger this workflow too. Linux only.
+# golden frames rendered headless, a switch of package and the recovery screen among them, the way from the billboard to
+# the desks in Ada and Cullen and back, and whale-clooney built for a desktop window and for the Web. The Swift the
+# ports follow is pinned, so the Swift files they follow trigger this workflow too. Linux only.
 on:
   push:
     branches: [develop]
     paths:
       - "Makefile"
+      - "Ada/**"
+      - "Cullen/**"
       - "Whale-Clooney/Engine/**"
       - "Whale-Clooney/Assets/**"
       - "Whale-Clooney/Sources/FieldConstruction/**"
@@ -77,12 +79,14 @@ on:
       - "Whale-Clooney/Sources/StadiumKit/Views/StadiumSplash.swift"
       - "Whale-Clooney/Tests/**/Fixtures/**"
       - "Whale-Clooney/Data/**"
-      - "Whale-Clooney/Records/R3/seats.csv"
+      - "POTSLOP/STADIUM-SEATS.csv"
       - "python/whaley_tools/stadium/ballgame.py"
       - ".github/workflows/stadium-engine.yml"
   pull_request:
     paths:
       - "Makefile"
+      - "Ada/**"
+      - "Cullen/**"
       - "Whale-Clooney/Engine/**"
       - "Whale-Clooney/Assets/**"
       - "Whale-Clooney/Sources/FieldConstruction/**"
@@ -139,7 +143,7 @@ on:
       - "Whale-Clooney/Sources/StadiumKit/Views/StadiumSplash.swift"
       - "Whale-Clooney/Tests/**/Fixtures/**"
       - "Whale-Clooney/Data/**"
-      - "Whale-Clooney/Records/R3/seats.csv"
+      - "POTSLOP/STADIUM-SEATS.csv"
       - "python/whaley_tools/stadium/ballgame.py"
       - ".github/workflows/stadium-engine.yml"
 
@@ -212,6 +216,8 @@ jobs:
     name: raylib front end (golden frames, software renderer)
     steps:
       - uses: actions/checkout@v4
+      - name: SQLite, for the desks behind the billboard
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
       - name: Configure
         run: >
           cmake -S Whale-Clooney/Engine -B build/headless
@@ -235,8 +241,8 @@ jobs:
     name: whale-clooney for a desktop window (GLFW)
     steps:
       - uses: actions/checkout@v4
-      - name: X11 and OpenGL development packages
-        run: sudo apt-get update && sudo apt-get install -y libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev
+      - name: X11, OpenGL and SQLite development packages
+        run: sudo apt-get update && sudo apt-get install -y libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev libsqlite3-dev
       - name: Configure
         run: >
           cmake -S Whale-Clooney/Engine -B build/desktop

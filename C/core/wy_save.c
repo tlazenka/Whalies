@@ -46,8 +46,7 @@ static void sb_put(sbuf *b, const char *s)
 	size_t len = strlen(s);
 	if (b->n + len + 1 > b->cap) {
 		b->cap = (b->cap + len + 1) * 2;
-		b->p = realloc(b->p, b->cap);
-		if (!b->p) abort();
+		b->p = wy_resize(b->p, b->cap);
 	}
 	memcpy(b->p + b->n, s, len + 1);
 	b->n += len;

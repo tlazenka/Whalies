@@ -11,7 +11,6 @@ public struct JSONNodeView: View {
 
     let analytics: AnalyticsStore?
     let title: String
-    let copiesCommand: Bool
     let remembersFacet: Bool
     let onEvent: (@MainActor (String, [String: Any]) -> Void)?
 
@@ -30,7 +29,6 @@ public struct JSONNodeView: View {
         analytics: AnalyticsStore? = nil,
         initialFilter: FieldFilter? = nil,
         title: String = "Whaley JSON Explorer",
-        copiesCommand: Bool = true,
         remembersFacet: Bool = true,
         preferences: UserDefaults = .standard,
         onEvent: (@MainActor (String, [String: Any]) -> Void)? = nil
@@ -38,7 +36,6 @@ public struct JSONNodeView: View {
         self.root = root
         self.analytics = analytics
         self.title = title
-        self.copiesCommand = copiesCommand
         self.remembersFacet = remembersFacet
         self.defaults = preferences.providing(ExplorerDefaults.self, SearchDefaults.self)
         self.onEvent = onEvent
@@ -222,10 +219,6 @@ public struct JSONNodeView: View {
         case .ended:
             if let filter {
                 applyFilter(filter, source: "touch")
-                if copiesCommand {
-                    UIPasteboard.general.string = dockerCommand(for: filter)
-                    record("docker_command_copied", properties: ["path": filter.path])
-                }
             }
             scrubOrigin = nil
             scrubStartTouchPoint = nil

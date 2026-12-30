@@ -1,0 +1,105 @@
+# The whale in front of the paintings, level 1 as the whales have seen it, the Numbers of Bernoulli, and another colour for the desk
+key f1
+wait 10
+click Note E
+wait 40
+see Note E: Joins
+key enter
+wait 10
+see 6 rows
+key enter
+wait 10
+type SELECT game, title FROM hangs WHERE level = 5
+key enter
+wait 20
+see 2 rows, one for each game. The painting
+see The Scapegoat
+shot hangs
+key enter
+wait 10
+type SELECT level, city FROM hangs JOIN painting USING (title) WHERE game = 'whaley10'
+key enter
+wait 20
+see Level 5 has NULL. JOIN has found the
+key enter
+wait 10
+type SELECT title, count(*) FROM hangs JOIN thing USING (level) WHERE game = 'whaley26' AND kind = 'flame' GROUP BY title
+key enter
+wait 20
+see Each number is there twice.
+see 215
+key escape
+wait 10
+click Note F
+wait 40
+see Note F: Events
+# the last of its questions, whose place is at the right of the header
+at 227 47
+wait 10
+see WITH RECURSIVE
+key enter
+wait 40
+see 175 rows
+see ##########
+see #   *    #
+shot map
+key escape
+wait 10
+click Note G
+wait 40
+see Note G: A plan
+at 227 47
+wait 10
+see SQL can search for a way as well.
+key enter
+wait 40
+see 21 rows
+see #012######
+shot way
+key escape
+wait 10
+click Note H
+wait 40
+see Note H
+at 227 47
+wait 10
+see Ada Lovelace's Note G ends with a
+key enter
+wait 40
+see The last of them, -1/30, is the one
+see -0.033333
+shot bernoulli
+key enter
+wait 40
+see One player only provides data about
+key enter
+wait 10
+at 227 47
+wait 10
+type SELECT title, poet FROM painting WHERE poet IS NOT NULL
+key enter
+wait 40
+see John Keats
+shot poets
+key enter
+wait 40
+see Note J: Changes
+shot changes
+key enter
+wait 10
+key enter
+wait 10
+see #000000
+type UPDATE ui SET document = json_set(document, '$."x-ui".theme.accent', '#0B5FA5') WHERE id = 'star'
+key enter
+wait 60
+see The document has changed, and
+sql SELECT json_extract(document, '$."x-ui".theme.accent') = '#0B5FA5' FROM ui WHERE id = 'star'
+shot colour
+key enter
+wait 10
+type UPDATE ui SET document = shipped
+key enter
+wait 60
+see The interface is as it was at first.
+sql SELECT count(*) = 0 FROM ui WHERE document <> shipped

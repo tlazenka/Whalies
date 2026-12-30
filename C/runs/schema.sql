@@ -1,4 +1,4 @@
--- Gray Whale's world, and what has been played in it: one SQLite file. IMPLEMENTATION.MD tells more about it.
+-- Gray Whale's world, and what has been played in it: one SQLite file.
 --
 -- Lengths are the game's points, 32 to a tile. In a map they count from its lower left corner, and on the screen, where the
 -- fingers are, from its upper left. Time counts in refreshes of a display that has 60 of them in a second, from the start of a

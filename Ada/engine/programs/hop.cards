@@ -1,0 +1,33 @@
+-- Note H of POTSLOP/ADA-TEACHES-ADA.md: a hop that remembers which side is next, and somebody who does it until the whale is high enough. Beside
+-- the cards is the Ada. What that doesn't say is that Next has to be a reference: Hop is made with a copy of what it needs, and what
+-- it changes has to be the same for everybody.
+
+        LOAD_LITERAL 0            -- Next : Side := Left;
+        ALLOCATE_REFERENCE
+        MAKE_CLOSURE hop          -- Until_High (Hop'Access);
+        MAKE_CLOSURE until_high
+        CALL_CLOSURE
+
+hop:    SUBPROGRAM [^N] ->        -- procedure Hop is
+        LOAD_CAPTURED 0           -- Tap (Next);
+        LOAD_INDIRECT_VALUE
+        TAP
+        LOAD_LITERAL 30           -- Wait (30);
+        WAIT
+        LOAD_LITERAL 1            -- Next := Side'Val (1 - Side'Pos (Next));
+        LOAD_CAPTURED 0
+        LOAD_INDIRECT_VALUE
+        SUBTRACT_INTEGER
+        LOAD_CAPTURED 0
+        STORE_INDIRECT_VALUE
+        RETURN                    -- end Hop;
+
+until_high: SUBPROGRAM (->) ->    -- procedure Until_High (Act : not null access procedure) is
+again:  HEIGHT                    -- while Height < 10 loop
+        LOAD_LITERAL 10
+        LESS_THAN_INTEGER
+        BRANCH_IF_FALSE high
+        LOAD_VALUE 0              --    Act.all;
+        CALL_CLOSURE
+        BRANCH again              -- end loop;
+high:   RETURN                    -- end Until_High;

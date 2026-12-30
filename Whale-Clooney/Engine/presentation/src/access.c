@@ -42,7 +42,7 @@ bool sc_access_refresh(sc_access *a, const sc_snapshot *s, bool voiceover_runnin
         a->action_count = 0;
         return true;
     }
-    const char *ride = whaley ? "Bullpen Car on the track. Under construction" : "Bullpen Car on the track";
+    const char *ride = whaley ? "Bullpen Car on the track. Whaley on the Jumbotron" : "Bullpen Car on the track";
     if (shown) {
         char words[96];
         if (shown->result >= 0) {

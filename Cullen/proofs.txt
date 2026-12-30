@@ -1,0 +1,82 @@
+# The proofs that lie in the reading room. A proof is a sheet that the printer has set, and somebody has to read it before it becomes a
+# page of a book, because there are mistakes in it. These are made up. Each of them is one word that has become another one, so a list of
+# words doesn't find them, and whoever reads does. The book is on the shelf.
+#
+#     = The Tiger              A sheet, by its title on the shelf. Under it stands what the printer has set wrong:
+#     17 spears > pears        in line 17 there should be "spears", and he has "pears".
+#
+# The first sheet is the one that Countee Cullen's lessons are about. proof.c puts it on the table.
+
+= The Creation
+2 said > sad
+4 world > word
+8 swamp > swap
+19 ball > bell
+36 edge > hedge
+43 flowers > lowers
+44 finger > finer
+45 oak > oat
+47 rivers > rivets
+56 beasts > beats
+59 split > spit
+59 wings > wins
+87 lump > lamp
+
+= The Tiger
+1 bright > right
+8 seize > size
+9 art > ant
+13 chain > chair
+17 spears > pears
+18 tears > ears
+20 lamb > lamp
+
+= Recuerdo
+1 tired > tried
+3 stable > table
+6 whistles > thistles
+9 pear > bear
+12 gold > cold
+17 pears > peas
+18 fares > faces
+
+= Yet Do I Marvel
+3 mole > mule
+5 reason > season
+6 baited > waited
+8 stair > star
+11 cares > cars
+12 brain > rain
+
+= To Autumn
+1 mellow > yellow
+7 swell > sell
+11 cells > bells
+15 hair > chair
+19 gleaner > cleaner
+20 brook > book
+27 gnats > goats
+33 twitter > titter
+
+= Afternoon on a Hill
+1 gladdest > saddest
+3 touch > teach
+5 cliffs > cuffs
+7 bow > blow
+11 mark > bark
+
+= On First Looking Into Chapman’s Homer
+1 realms > reams
+4 bards > birds
+10 planet > plant
+11 eagle > eager
+14 peak > pea
+
+= La Belle Dame Sans Merci
+3 lake > cake
+17 steed > seed
+20 song > son
+25 roots > boots
+30 sighed > signed
+37 princes > prices
+46 loitering > littering

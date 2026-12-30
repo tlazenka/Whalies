@@ -527,7 +527,7 @@ struct fe_people {
     const fe_daylight *day;
     /// The game the people are cast for (sc_session.serial; 0 before the first) and whether they are.
     uint64_t game;
-    bool cast_made;
+    bool cast_made, meshes_ready;
     sc_people people;
     sc_field_cast field;
     int spectator_count, neighbour_count;
@@ -626,7 +626,7 @@ static void release_cast(fe_people *p) {
     if (p->cast_made) {
         sc_people_free(&p->people);
     }
-    p->cast_made = false;
+    p->cast_made = p->meshes_ready = false;
     if (p->cloud_built) {
         UnloadMesh(p->cloud);
     }
@@ -862,12 +862,15 @@ static void build_stands(fe_people *p, sc_v3f sun) {
     free(chairs);
 }
 
-/// Casts and seats the people for a new game.
-static void recast(fe_people *p, const sc_session *s, sc_v3f sun) {
+/// The sprite roster and the board both need the cast, even when no skinned meshes are drawn.
+static void recast(fe_people *p, const sc_session *s) {
     release_cast(p);
     sc_people_make(&p->people, &p->cast, &s->parameters, s->game.figures, s->game.figure_count);
     p->cast_made = true;
     sc_field_cast_make(&p->field, &p->cast, s->parameters.seed, &s->parameters);
+}
+
+static void seat_cast(fe_people *p, const sc_session *s, sc_v3f sun) {
     p->spectator_count = s->game.figure_count;
     p->spectators = calloc((size_t)(p->spectator_count > 0 ? p->spectator_count : 1), sizeof(fe_instance));
     for (int i = 0; i < p->spectator_count; i++) {
@@ -879,6 +882,7 @@ static void recast(fe_people *p, const sc_session *s, sc_v3f sun) {
         p->athletes[i].marks_detail = sc_detail_switch_make(SC_DETAIL_FINE);
     }
     build_stands(p, sun);
+    p->meshes_ready = true;
 }
 
 static const fe_file *figure_file(const fe_people *p, const sc_person *person) {
@@ -1182,10 +1186,13 @@ static float cloud_level_gap(float distance) { return fmaxf(0.002f, 4.0f / 16777
 
 void fe_people_update(fe_people *p, const sc_session *s, const sc_pinhole *camera, float view_pixels, sc_v3f sun, bool reduced_motion) {
     if (p->game != s->serial) {
-        recast(p, s, sun);
+        recast(p, s);
         p->game = s->serial;
     }
     const sc_snapshot *snap = &s->snapshot;
+    if (!p->meshes_ready) {
+        seat_cast(p, s, sun);
+    }
     float pixels = view_pixels > 0 ? view_pixels : SC_DETAIL_REFERENCE_PIXELS;
     update_spectators(p, s, camera, pixels, sun, reduced_motion);
     update_athletes(p, snap, camera, pixels, sun);
@@ -1213,9 +1220,9 @@ void fe_people_update(fe_people *p, const sc_session *s, const sc_pinhole *camer
     }
 }
 
-const sc_people *fe_people_cast_for(fe_people *p, const sc_session *s, sc_v3f sun) {
+const sc_people *fe_people_cast_for(fe_people *p, const sc_session *s) {
     if (p->game != s->serial) {
-        recast(p, s, sun);
+        recast(p, s);
         p->game = s->serial;
     }
     return p->cast_made ? &p->people : NULL;

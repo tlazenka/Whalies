@@ -1,7 +1,7 @@
 /*
  * The game in letters: # a wall, = ground, $ a coin, ^ a flame, O the goal,
  * a bubble as large as it is, a whale with a face, and what is written in the
- * game as it is written.  They are the letters of `whaley observe`.
+ * game as it is written.
  */
 #ifndef WHALEY_LETTERS_H
 #define WHALEY_LETTERS_H

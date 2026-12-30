@@ -1,4 +1,4 @@
-Assets/phone/screen.png, the construction sign on the fan's phone and on the board
+Assets/phone/screen.png, the construction sign on the fan's phone
 
 It was made as the icon of the Whaley WebKit app, which is in the history up to commit abc1db0.
 
