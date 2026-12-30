@@ -1,0 +1,17 @@
+# Two of the questions write a level as a map, letter by letter. On a desk every letter is the tile that it stands for.
+key control+a
+wait 20
+type WITH RECURSIVE slice AS MATERIALIZED (   SELECT across, up FROM     (SELECT DISTINCT across FROM tile WHERE level = 1),     (SELECT DISTINCT up FROM tile WHERE up < 21)), free AS MATERIALIZED (   SELECT across, up FROM slice   EXCEPT SELECT across, up FROM tile   WHERE level = 1 AND kind = 'wall
+type '   EXCEPT SELECT across, up FROM thing   WHERE level = 1 AND kind = 'flame'), way (across, up, steps) AS (   SELECT across, up, 0 FROM thing   WHERE level = 1 AND kind = 'whale'   UNION SELECT free.across, free.up, steps + 1   FROM way JOIN free   ON abs(free.across - way.across)     + abs(free.u
+type p - way.up) = 1   WHERE steps < 35), sign (across, up, letter) AS (   SELECT across, up, CASE max(kind)     WHEN 'flame' THEN '^' WHEN 'coin' THEN '$'     ELSE coalesce(substr('0123456789abcdefghijklmnopqrstuvwxyz',       min(steps) + 1, 1), '#') END   FROM slice LEFT JOIN way USING (across, up)   L
+type EFT JOIN (SELECT * FROM thing WHERE level = 1     AND kind IN ('flame', 'coin')) USING (across, up)   GROUP BY across, up) SELECT DISTINCT up, group_concat(letter, '') OVER (   PARTITION BY up ORDER BY across   ROWS BETWEEN UNBOUNDED PRECEDING     AND UNBOUNDED FOLLOWING) AS map FROM sign ORDER BY u
+type p DESC
+key enter
+wait 60
+see 21 rows
+see map
+shot map
+click 20
+wait 10
+see Row 1 of 21
+key escape

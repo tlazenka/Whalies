@@ -1,5 +1,5 @@
 # The original game without a device: builds the Objective-C game (../Whaley2010)
-# and its cocos2d-iphone 2.2 (../WhaleyCocos2D) on Linux, headless, to record
+# and its cocos2d-iphone 2.2 (Vendor/cocos2d) on Linux, headless, to record
 # ground-truth traces.  Needs only clang and the GCC Objective-C runtime:
 #
 #     apt install clang libobjc-13-dev zlib1g-dev
@@ -10,13 +10,13 @@
 #                       in Recordings say?
 #     make -j4 record   the same, and what it does becomes these traces
 #
-# RECORDINGS= names another folder with scenarios and traces.  IMPLEMENTATION.MD, at
-# the top of the repository, says how to read them.
+# RECORDINGS= names another folder with scenarios and traces.  src/driver.m reads
+# the ones, and writes the others.
 
 ROOT       ?= ../..
 BUILD      ?= $(ROOT)/build/objc-headless
 APP        ?= ../Whaley2010
-LIBS       ?= ../WhaleyCocos2D/Sources/Cocos2D
+LIBS       ?= $(ROOT)/Vendor/cocos2d/Sources/Cocos2D
 RESOURCES  ?= $(ROOT)/Assets
 RECORDINGS ?= $(ROOT)/Recordings
 PROGRAM    := $(BUILD)/gray-whale-objc-headless

@@ -285,15 +285,14 @@ static void temp_add(wn **array, int *n, wn *node)
 static void temp_release(wn **array, int n)
 {
 	for (int i = 0; i < n; i++) wy_release(array[i]);
-	free(array);
+	wy_free(array);
 }
 
 static void projectiles_add(wy_game *gm, wn *p)
 {
 	if (gm->nprojectiles == gm->capprojectiles) {
 		gm->capprojectiles = gm->capprojectiles ? gm->capprojectiles * 2 : 16;
-		gm->projectiles = realloc(gm->projectiles, sizeof(wn *) * (size_t)gm->capprojectiles);
-		if (!gm->projectiles) abort();
+		gm->projectiles = wy_resize(gm->projectiles, sizeof(wn *) * (size_t)gm->capprojectiles);
 	}
 	gm->projectiles[gm->nprojectiles++] = p;
 	wy_retain(p);
@@ -301,18 +300,20 @@ static void projectiles_add(wy_game *gm, wn *p)
 }
 
 /* for whaley_level_views(): the whale met a bubble */
-static void note_contact(wy_game *gm, const wn *projectile, bool jumped)
+static void note_contact(wy_game *gm, const wn *projectile, bool jumped, bool external)
 {
 	if (gm->ncontacts == gm->capcontacts) {
 		gm->capcontacts = gm->capcontacts ? gm->capcontacts * 2 : 8;
-		gm->contacts = realloc(gm->contacts, sizeof *gm->contacts * (size_t)gm->capcontacts);
-		if (!gm->contacts) abort();
+		gm->contacts = wy_resize(gm->contacts, sizeof *gm->contacts * (size_t)gm->capcontacts);
 	}
 	cgf horizontal = wy_sprite_center(gm->player).x - projectile->position.x;
 	whaley_contact *c = &gm->contacts[gm->ncontacts++];
 	c->bubble = PROJ(projectile)->serial;
 	c->side = horizontal < 0 ? -1 : horizontal > 0 ? 1 : gm->player->flipX ? -1 : 1;
 	c->jumped = jumped;
+	c->external = external;
+	c->remaining_uses = (int)PROJ(projectile)->bouncesLeft;
+	c->popped = c->remaining_uses == 0;
 }
 
 /* -initWithLevel:withGameMode: */
@@ -331,7 +332,7 @@ static wn *game_layer_new(whaley *g, wy_level *level, long gameMode)
 	gm->waterLevel = (level->num >= WaterLevelStart);
 
 	wy_emit(g, WHALEY_EV_MUSIC_PAUSE, 0, 0, 0);
-	wy_set_touch_enabled(self, true);
+	wy_set_touch_enabled(self, !g->embedded);
 	gm->touchSustained = false;
 	gm->isPaused = false;
 	gm->phase = 0;
@@ -500,21 +501,25 @@ wn *wy_game_scene(whaley *g, wy_level *level, long gameMode)
 	background->scaleX = (float)(s.w / background->contentSize.w);
 	background->scaleY = (float)(s.h / background->contentSize.h);
 	wy_set_opacity(background, 190);
-	wy_set_position(background, wp(gm->tileMap->position.x, gm->tileMap->position.y));
+	if (g->embedded) {
+		/* Keep the painting's proportions on a wide screen. */
+		wy_set_scale(background, WY_MAX(background->scaleX, background->scaleY));
+		wy_set_position(background, wp((s.w - scaledWidth(background)) / 2, (s.h - scaledHeight(background)) / 2));
+	} else {
+		wy_set_position(background, wp(gm->tileMap->position.x, gm->tileMap->position.y));
+	}
 	wy_add_child0(scene, background);
 
 	wy_add_child0(scene, gameLayer);
 
-	wn *hud = wy_hud_new(g, gameLayer);
-	wy_add_child0(scene, hud);
-
-	wn *winScreen = wy_win_new(g, gameLayer);
-	wy_add_child0(scene, winScreen);
-
-	gm->hud = hud;
-	wy_retain(hud);
-	gm->winScreen = winScreen;
-	wy_retain(winScreen);
+	if (!g->embedded) {
+		gm->hud = wy_hud_new(g, gameLayer);
+		wy_add_child0(scene, gm->hud);
+		gm->winScreen = wy_win_new(g, gameLayer);
+		wy_add_child0(scene, gm->winScreen);
+		wy_retain(gm->hud);
+		wy_retain(gm->winScreen);
+	}
 
 	if (g->isiPhone5) {
 		if ((level->num == 2) || (level->num == 5)) {
@@ -849,7 +854,10 @@ static const wy_touch_vt game_touch = { game_touch_began, game_touch_moved, game
 static void player_dead(wn *self, wn *sender)
 {
 	(void)sender;
-	if (GAME(self)->hud) wy_hud_replay_level(GAME(self)->hud);
+	if (self->g->embedded) {
+		wy_level *level = GAME(self)->level;
+		wy_replace_scene(self->g, wy_transition_new(self->g, 0.5f, wy_game_scene(self->g, level, level->gameMode)));
+	} else if (GAME(self)->hud) wy_hud_replay_level(GAME(self)->hud);
 }
 
 /* -calculateScore */
@@ -1041,9 +1049,23 @@ static void game_loop(wn *self, double dt)
 		wrc playerRect = wy_sprite_rectangle(player);
 
 		int n = 0;
-		wn **tempFrozenProjectiles = temp_array(gm->nprojectiles);
+		wn **tempFrozenProjectiles = temp_array(gm->nprojectiles + g->nexternal);
 		for (int i = 0; i < gm->nprojectiles; i++)
 			if (PROJ(gm->projectiles[i])->isFrozen) temp_add(tempFrozenProjectiles, &n, gm->projectiles[i]);
+
+		/* Project the host's bubbles through the camera seen on the previous
+		 * frame. These proxies join this collision pass only, never the scene. */
+		int local = n;
+		for (int i = 0; i < g->nexternal; i++) {
+			const whaley_external_bubble *b = &g->external[i];
+			if (b->remaining_uses <= 0 || !(b->diameter > 0)) continue;
+			wn *proxy = projectile_new(g, gm->bubbleTex, true, NormalSize, b->moved, b->remaining_uses);
+			PROJ(proxy)->serial = b->id;
+			PROJ(proxy)->lasts = b->fixed;
+			wy_set_content_size(proxy, ws(b->diameter, b->diameter));
+			wy_set_position(proxy, wp(b->x - self->position.x, b->y - self->position.y));
+			temp_add(tempFrozenProjectiles, &n, proxy);
+		}
 
 		for (int i = 0; i < n; i++) {
 			wn *projectile = tempFrozenProjectiles[i];
@@ -1059,7 +1081,11 @@ static void game_loop(wn *self, double dt)
 			if (wy_rect_intersects_circle(playerRect, projectileRect, -1, -1, 0)) {
 				if ((fabs(diffx) <= (scaledWidth(player) / CloseBubbleDivisor))
 				    && (fabs(diffy) <= (scaledHeight(player) / CloseBubbleDivisor))) {
-					remove_projectile(gm, projectile);
+					if (i < local) remove_projectile(gm, projectile);
+					else {
+						if (!p->lasts) p->bouncesLeft = 0;
+						note_contact(gm, projectile, false, true);
+					}
 				} else {
 					bool wasJump = false;
 					cgf playerDesiredX = playerCenter2.x;
@@ -1094,7 +1120,7 @@ static void game_loop(wn *self, double dt)
 						else playerDesiredX = 0;
 						pl->desiredPos = wp(playerDesiredX, player->position.y);
 					}
-					if ((!gm->hasInfiniteBubbles) && ((!p->isBeingMoved) || wasJump)) {
+					if ((i >= local || !gm->hasInfiniteBubbles) && !p->lasts && ((!p->isBeingMoved) || wasJump)) {
 						p->bouncesLeft = p->bouncesLeft - 1;
 						switch (p->bouncesLeft) {
 						case 2:
@@ -1105,14 +1131,14 @@ static void game_loop(wn *self, double dt)
 							break;
 						}
 					}
-					note_contact(gm, projectile, wasJump);
+					note_contact(gm, projectile, wasJump, i >= local);
 				}
 			}
 		}
 
 		bool foundProjectileBeingMoved = false;
 
-		for (int i = 0; i < n; i++) {
+		for (int i = 0; i < local; i++) {
 			wn *projectile = tempFrozenProjectiles[i];
 			wy_projectile *p = PROJ(projectile);
 			if (p->isBeingMoved) {
@@ -1165,7 +1191,7 @@ static void game_loop(wn *self, double dt)
 			wy_set_touch_enabled(self, false);
 			wy_remove_child(self, gm->goal, false);
 			wy_sound_play_if_idle(g, gm->goalSound);
-			wy_run_action(player, wy_sequence2(wy_delay(0.5f), wy_call_func_n(self, player_won)));
+			if (!g->embedded) wy_run_action(player, wy_sequence2(wy_delay(0.5f), wy_call_func_n(self, player_won)));
 		}
 
 		set_viewpoint_center(g, wy_sprite_center(player), self, map, true);
@@ -1218,13 +1244,13 @@ static void game_dealloc(wn *self)
 static void game_free(wn *self)
 {
 	wy_game *gm = GAME(self);
-	free(gm->collectibles);
-	free(gm->hazards);
-	free(gm->projectiles);
-	free(gm->contacts);
-	free(gm->flameViews);
-	free(gm->coinViews);
-	free(gm->bubbleViews);
+	wy_free(gm->collectibles);
+	wy_free(gm->hazards);
+	wy_free(gm->projectiles);
+	wy_free(gm->contacts);
+	wy_free(gm->flameViews);
+	wy_free(gm->coinViews);
+	wy_free(gm->bubbleViews);
 }
 
 /* ---- looking on ---- */
@@ -1237,6 +1263,13 @@ static void level_view(wn *layer, whaley_level_view *v)
 	memset(v, 0, sizeof *v);
 	v->scene = gm->sceneNumber;
 	v->level = gm->mapIndex;
+	v->number = (int)gm->level->num;
+	v->game_time = gm->level->totalTime;
+	v->taken = gm->level->totalCollectibles;
+	v->used = gm->level->bubblesUsed;
+	v->score = wy_game_calculate_score(layer);
+	v->layer_x = layer->position.x;
+	v->layer_y = layer->position.y;
 	v->updates = gm->updates;
 	v->seconds = gm->seconds;
 	v->x = center.x;
@@ -1264,8 +1297,7 @@ static void level_view(wn *layer, whaley_level_view *v)
 	v->coins = gm->coinViews;
 	if (gm->nprojectiles > gm->capbubbleViews) {
 		gm->capbubbleViews = gm->nprojectiles * 2;
-		gm->bubbleViews = realloc(gm->bubbleViews, sizeof *gm->bubbleViews * (size_t)gm->capbubbleViews);
-		if (!gm->bubbleViews) abort();
+		gm->bubbleViews = wy_resize(gm->bubbleViews, sizeof *gm->bubbleViews * (size_t)gm->capbubbleViews);
 	}
 	for (int i = 0; i < gm->nprojectiles; i++) {
 		const wn *p = gm->projectiles[i];

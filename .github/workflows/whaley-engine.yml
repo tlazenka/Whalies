@@ -1,0 +1,65 @@
+name: Ada's machine
+
+# The machine that "Ada teaches Ada" runs on: what its cards do, programs with a whale and made-up ones, and somebody at a terminal,
+# with GCC and Clang, warnings as errors, and under the address and undefined-behaviour sanitizers. Whether the machine in Idris does
+# the same is asked by whaley-idris. Linux only.
+on:
+  push:
+    branches: [develop]
+    paths:
+      - "Makefile"
+      - "Ada/engine/**"
+      - "C/CMakeLists.txt"
+      - "C/core/**"
+      - "C/presentation/**"
+      - "C/frontends/common/**"
+      - "C/frontends/text/**"
+      - ".github/workflows/whaley-engine.yml"
+  pull_request:
+    paths:
+      - "Makefile"
+      - "Ada/engine/**"
+      - "C/CMakeLists.txt"
+      - "C/core/**"
+      - "C/presentation/**"
+      - "C/frontends/common/**"
+      - "C/frontends/text/**"
+      - ".github/workflows/whaley-engine.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: whaley-engine-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - compiler: gcc
+            sanitize: OFF
+          - compiler: clang
+            sanitize: OFF
+          - compiler: gcc
+            sanitize: ON
+    name: ${{ matrix.compiler }}${{ matrix.sanitize == 'ON' && ' sanitized' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        env:
+          CC: ${{ matrix.compiler }}
+        run: >
+          cmake -S Ada/engine -B build -DCMAKE_BUILD_TYPE=Debug
+          -DWHALEY_WARNINGS_AS_ERRORS=ON
+          -DWHALEY_SANITIZE=${{ matrix.sanitize }}
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Test
+        run: ctest --test-dir build --output-on-failure --parallel 4
+      - name: Try it, as somebody who comes to it would
+        if: matrix.sanitize == 'OFF'
+        run: make try-engine try-closures SCRIPTED=1

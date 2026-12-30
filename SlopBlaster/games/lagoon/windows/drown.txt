@@ -1,0 +1,8 @@
+# The end, while nobody does anything: a calf with little breath left. What is said of it is said once, and the game
+# plays no tick after it.
+#
+#     build/bin/lagoon-window-headless --script games/lagoon/windows/drown.txt --words --scale 2
+
+sql UPDATE tunable SET value = 30 WHERE name = 'breath'
+wait 60
+look

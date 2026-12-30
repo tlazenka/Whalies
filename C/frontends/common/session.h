@@ -86,9 +86,13 @@ bool session_app(session *s, const char *what);
 /* How the script or recording wants the game to start; false if there is no such file.  "-" is the standard input.  Then
  * the rest of it, which returns 0 if all went well. */
 bool session_open_script(session *s, const char *path, whaley_config *cfg);
+bool session_read_script(session *s, FILE *script, whaley_config *cfg);        /* one that is open already, or NULL */
 int session_play_script(session *s, const char *path);
 bool session_open_recording(session *s, const char *path, whaley_config *cfg);
 int session_play_recording(session *s, const char *path);
+
+/* What a note of NOTED_INPUT says, once more. False if the game knows no such thing. */
+bool session_again(session *s, const char *kind, double x, double y);
 
 /* The saved game in a file: its bytes, or NULL if there are none; and the game's last save, false if it cannot be written. */
 char *session_read_save(const char *path, size_t *size);

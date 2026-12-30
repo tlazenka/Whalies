@@ -251,7 +251,9 @@ void wy_sound_free(whaley *g, int source);                   /* the CDSoundSourc
 float wy_sinf(float x);                                      /* wy_trig.c: the same answer on every platform */
 float wy_cosf(float x);
 
-void *wy_alloc(size_t n);                                    /* zeroed; aborts on failure */
+void *wy_alloc(size_t n);                                    /* wy_memory.c: zeroed; aborts on failure */
+void *wy_resize(void *p, size_t n);                          /* as realloc(), and aborts on failure */
+void wy_free(void *p);
 char *wy_strdup(const char *s);
 
 /* ------------------------------------------------------------------
@@ -328,6 +330,9 @@ struct whaley {
 	wsz winSize;
 	bool isiPhone5;
 	bool invincible;
+	bool embedded;
+	whaley_external_bubble *external;
+	int nexternal, capexternal;
 	whaley_mover mover;                   /* NULL: the game moves the whale itself */
 	void *moverContext;
 	int nextLevelScene, drawnScene;       /* numbers for level scenes; the one being visited */

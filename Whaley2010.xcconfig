@@ -1,0 +1,20 @@
+// How the game of 2010 is compiled for a current iPhone.
+//
+// What is in the app is in the project: the sources of 2010, but for those that cocos2d's project template left and the game has never
+// used (HelloWorldLayer, IntroLayer, RootViewController); Bootstrap, which puts them on a current iPhone; the art, maps and sound that
+// all versions of the game share, but for the pictures of the 2026 look; and licences.
+
+WHALEY2010 = $(SRCROOT)/Objective-C/Whaley2010
+COCOS2D = $(SRCROOT)/Vendor/cocos2d/Sources/Cocos2D
+
+// The game counts its references itself.
+CLANG_ENABLE_OBJC_ARC = NO
+
+// The original Constants.h has tentative definitions of its strings, in several translation units. In 2010 the compiler made one of
+// them, as it still does with -fcommon.
+GCC_NO_COMMON_BLOCKS = NO
+
+GCC_PRECOMPILE_PREFIX_HEADER = YES
+GCC_PREFIX_HEADER = $(WHALEY2010)/Game/Prefix.pch
+HEADER_SEARCH_PATHS = $(inherited) "$(WHALEY2010)/Game" "$(WHALEY2010)/Bootstrap" "$(COCOS2D)/cocos2d" "$(COCOS2D)/cocos2d/Support" "$(COCOS2D)/cocos2d/Platforms/iOS" "$(COCOS2D)/CocosDenshion" "$(COCOS2D)/kazmath/include" "$(SDKROOT)/usr/include/libxml2"
+OTHER_LDFLAGS = $(inherited) -lz -lxml2

@@ -1,0 +1,28 @@
+# Goes through the game that scripts/walk.txt has played, and plays nothing itself.
+#
+#     make lagoon-text ARGS="mine.sqlite --script games/lagoon/scripts/walk.txt"
+#     make lagoon-text ARGS="mine.sqlite --watch --script games/lagoon/watches/walk.txt --words"
+
+look                # a view begins at the end: the calf is with its mother
+lines               # what was written in the last tick
+start
+look                # the world as the game begins
+step 16             # sixteen ticks on, to the first krill
+lines
+previous            # the last line of that tick, with the world as it was when it was written
+look
+previous 2          # and two lines before that: the game tells the krill that it is bitten
+look
+next outside        # what somebody did next: a key, in the tick after
+lines
+to 40
+look boxes          # where something hit, and where something could be hurt, after tick 40
+back 10
+look
+
+# Whoever watches can ask the file anything, and change nothing in it.
+sql SELECT count(*) FROM event
+sql UPDATE calf SET x = 1
+sql SELECT actor.name, member.role FROM member JOIN actor ON actor.id = member.actor ORDER BY member.role
+
+end                 # with --words: the story from tick 30 to the end

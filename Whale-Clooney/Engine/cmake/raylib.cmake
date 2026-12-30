@@ -1,16 +1,16 @@
-# raylib 6.2 for the Stadium engine, vendored in vendor/raylib and checked at configure time.
+# raylib 6.2 for all games in C and Objective-C, vendored in Vendor/raylib and checked at configure time.
 #
-# vendor/raylib holds the tag's src/ folder whole and the build files raylib's CMake reads, unchanged, and nothing is
-# downloaded. Before any of raylib's CMake runs, every file there must match its record, vendor/raylib/UPSTREAM.sha256,
+# Vendor/raylib holds the tag's src/ folder whole and the build files raylib's CMake reads, unchanged, and nothing is
+# downloaded. Before any of raylib's CMake runs, every file there must match its record, Vendor/raylib/UPSTREAM.sha256,
 # and the src/ folder must hash to the digest pinned below, which the tag's own src/ gave when it was pinned. An edited,
 # missing or added file stops the configure step. (.DS_Store files, which Finder writes, are passed over.)
 #
 #   include(cmake/raylib.cmake)    stadium_raylib(<build raylib: ON or OFF>) sets raylib_SOURCE_DIR, raylib_BINARY_DIR
 #   -DSTADIUM_RAYLIB_DIR=<dir>     builds another copy instead, to try another version: unchecked, with a warning
 #
-# From Whale-Clooney/Engine, given a clean clone of a tag (IMPLEMENTATION.MD, at the repository's top, has the steps):
+# From Whale-Clooney/Engine, given a clean clone of a tag (git clone --depth 1 --branch TAG https://github.com/raysan5/raylib):
 #   cmake -DRAYLIB_SOURCE_DIR=<clone> -P cmake/raylib.cmake               prints the digest of its src/, to pin
-#   cmake -DRAYLIB_SOURCE_DIR=<clone> -DVENDOR=ON -P cmake/raylib.cmake   vendors it: vendor/raylib's files become the
+#   cmake -DRAYLIB_SOURCE_DIR=<clone> -DVENDOR=ON -P cmake/raylib.cmake   vendors it: Vendor/raylib's files become the
 #                                                                         clone's, with their record
 
 set(stadium_raylib_tag 6.2)
@@ -21,7 +21,7 @@ set(stadium_raylib_src_sha256 26794cf37fef3b0854e02880c8b5d8784b548b72c2a7a8b829
 # What is vendored of a raylib tree: its src/ folder whole, and the files its CMake reads (README.md and LICENSE are
 # its packaging's description and licence).
 set(stadium_raylib_kept src cmake CMakeLists.txt CMakeOptions.txt raylib.pc.in LICENSE README.md)
-get_filename_component(stadium_raylib_dir "${CMAKE_CURRENT_LIST_DIR}/../vendor/raylib" ABSOLUTE)
+get_filename_component(stadium_raylib_dir "${CMAKE_CURRENT_LIST_DIR}/../../../Vendor/raylib" ABSOLUTE)
 
 # Every file under dir, relative to it and sorted by path: all but .DS_Store files and, at the top, the vendored
 # folder's record.
@@ -101,7 +101,7 @@ function(stadium_raylib_check_record dir)
     endif()
     message(FATAL_ERROR "The vendored raylib in ${dir} differs from its record, UPSTREAM.sha256:${report}\n"
                         "Restore the folder with git (git checkout -- <folder>, and delete what was added). A "
-                        "deliberate change is listed in IMPLEMENTATION.MD, and recorded in UPSTREAM.sha256 and the pin "
+                        "deliberate change is listed in hub.toml, and recorded in UPSTREAM.sha256 and the pin "
                         "in cmake/raylib.cmake together.")
 endfunction()
 
@@ -132,7 +132,7 @@ if(CMAKE_SCRIPT_MODE_FILE)
         file(WRITE "${stadium_raylib_dir}/UPSTREAM.sha256" "${manifest}")
         list(LENGTH files count)
         message("Vendored ${count} files into ${stadium_raylib_dir}, and wrote their record. Pin the tag, its commit "
-                "and the digest above in cmake/raylib.cmake, and update IMPLEMENTATION.MD.")
+                "and the digest above in cmake/raylib.cmake, and the tag in hub.toml.")
     endif()
     return()
 endif()
@@ -162,8 +162,8 @@ macro(stadium_raylib build)
         if(NOT stadium_raylib_found STREQUAL stadium_raylib_src_sha256)
             message(FATAL_ERROR "The vendored raylib's src/ hashes to ${stadium_raylib_found}, not the pinned "
                                 "${stadium_raylib_src_sha256}, though every file matches UPSTREAM.sha256: the record "
-                                "was changed without the pin. Restore vendor/raylib with git, or vendor a tag as "
-                                "IMPLEMENTATION.MD says.")
+                                "was changed without the pin. Restore Vendor/raylib with git, or vendor a tag as the "
+                                "top of cmake/raylib.cmake says.")
         endif()
         message(STATUS "raylib ${stadium_raylib_tag}: vendored in ${raylib_SOURCE_DIR}, as recorded and pinned "
                        "(${stadium_raylib_found_COUNT} files in src/)")
@@ -172,14 +172,19 @@ macro(stadium_raylib build)
     if(${build})
         # raylib's own build, only for what links it. Its platform is chosen per build folder: Memory, the software
         # renderer with a memory framebuffer, needs no window, GPU or X11 (the previews and golden frames); Desktop
-        # (GLFW) and Web (Emscripten, the default under emcmake) are for whale-clooney.
+        # (GLFW) and Web (Emscripten, the default under emcmake) are for whale-clooney. UIKit is what Xcode builds the apps for
+        # iPhone, iPad and Mac Catalyst with. Here it has a host and a GPU for tests: Apps/CMakeLists.txt.
         if(EMSCRIPTEN)
-            set(PLATFORM Web CACHE STRING "raylib platform: Memory, Desktop or Web")
+            set(PLATFORM Web CACHE STRING "raylib platform: Memory, Desktop, Web or UIKit")
         else()
-            set(PLATFORM Memory CACHE STRING "raylib platform: Memory, Desktop or Web")
+            set(PLATFORM Memory CACHE STRING "raylib platform: Memory, Desktop, Web or UIKit")
         endif()
         set(BUILD_EXAMPLES OFF CACHE BOOL "Build the raylib examples")
-        add_subdirectory("${raylib_SOURCE_DIR}" "${raylib_BINARY_DIR}" EXCLUDE_FROM_ALL)
+        if(PLATFORM STREQUAL "UIKit")
+            add_subdirectory("${stadium_raylib_dir}/../../Apps" "${raylib_BINARY_DIR}" EXCLUDE_FROM_ALL)
+        else()
+            add_subdirectory("${raylib_SOURCE_DIR}" "${raylib_BINARY_DIR}" EXCLUDE_FROM_ALL)
+        endif()
         if(EMSCRIPTEN)
             # The browser and audio backends use EM_ASM, which requires the GNU C dialect.
             set_property(TARGET raylib PROPERTY C_EXTENSIONS ON)

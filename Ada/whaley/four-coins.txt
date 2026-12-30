@@ -1,0 +1,21 @@
+# The lessons of HowToPlay.idr, which leave 34 coins.
+level 1 0
+wait 242
+tap 90 276 6
+wait 234
+tap 155 288 6
+wait 226
+tap 106 260 6
+wait 242
+tap 41 276 6
+wait 35
+tap 90 260 6
+wait 433
+tap 188 288 6
+wait 35
+tap 200 260 6
+wait 108
+tap 265 260 6
+wait 36
+tap 200 260 6
+wait 598

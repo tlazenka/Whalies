@@ -1,5 +1,5 @@
 ||| A game that runs in another program, at the other end of two pipes. It is told what to do in the language of the scenarios, and
-||| says what comes of it in that of the recordings, so this can be the original game. IMPLEMENTATION.MD has both languages.
+||| says what comes of it in that of the recordings, so this can be the original game. Objective-C/Harness/src/driver.m has both languages.
 module Remote
 
 import Data.String

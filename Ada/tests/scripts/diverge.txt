@@ -1,0 +1,107 @@
+# Whoever presses into the game that is beside the stream plays on from there. The game that was there stays, and this one is a second stream.
+key f3
+wait 20
+key t
+wait 60
+key up
+key up
+key up
+key up
+key up
+key up
+key up
+key up
+wait 60
+moment 29.9 of 25
+other none
+see Press in the game to play on from there.
+not Streams
+shot diverge_before
+# The whale is at 627 262. A bubble under its right end
+down 640 300
+wait 6
+moment 0.1 of 27
+see Session 27 diverges from session 25. Stop ends it.
+see Stop
+release
+wait 40
+see The stream diverges from session 25 after 29.9 s
+sql SELECT session = 27 AND parent = 25 AND tick = began AND abs(tick / 60.0 - 29.9) < 0.06 FROM divergence
+sql SELECT count(*) = 2 FROM input WHERE session = 27
+moment 0.8 of 27
+not Streams
+shot diverge_plays
+# While it is played the mouse isn't on the documents, and nothing else is in front.
+mouse 200 150
+wait 5
+not Preview
+moment 0.9 of 27
+# Nothing goes on while something is asked, and then it goes on from there.
+click Leave
+wait 40
+see Leave the program?
+click No
+wait 1
+moment 1.0 of 27
+# Stopped, both are there at the same moment.
+key p
+wait 40
+see Press in the game to play on from there.
+see Streams
+see Session 25
+moment 1.0 of 27
+other 30.9 of 25
+sql SELECT ended_at IS NULL AND ticks > 60 FROM session WHERE id = 27
+shot diverge_both
+# In the picture of the one that has been played last it goes on. It is the same session.
+down 430 200
+wait 3
+release
+wait 30
+see Stop
+moment 1.6 of 27
+other 31.5 of 25
+key escape
+wait 5
+see Play
+sql SELECT count(*) = 1 FROM divergence
+# From the parting on, one beside the other
+key p
+wait 60
+see Stop
+moment 1.0 of 27
+other 30.9 of 25
+key p
+key comma
+key comma
+key comma
+key comma
+key comma
+key comma
+wait 5
+moment 0.9 of 27
+other 30.8 of 25
+# The other one, at the same moment, and back. The pictures stay at their sides.
+mark Session 25
+click Other
+wait 40
+moment 30.8 of 25
+other 0.9 of 27
+away 0 0
+key o
+wait 40
+moment 0.9 of 27
+away 0 0
+# In the other picture somebody plays on from that one, and the one that was left is beside it.
+down 640 200
+wait 3
+release
+wait 80
+see Session 28 diverges from session 25. Stop ends it.
+moment 1.4 of 28
+other 32.2 of 25
+key p
+wait 30
+sql SELECT count(*) = 2 AND min(parent) = 25 AND max(parent) = 25 FROM divergence
+# The first has ended, as another one is played now.
+sql SELECT ended_at IS NOT NULL FROM session WHERE id = 27

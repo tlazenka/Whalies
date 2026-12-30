@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Revision 3, milestone 2: the occupied terraces (chapter 24).
 
-    python3 -I venue_study.py record [--out DIR]   the full seat list (seats.csv); how the sections are filled is printed
+    python3 -I venue_study.py record [--out DIR]   the full seat list, POTSLOP/STADIUM-SEATS.csv; how the sections are filled is printed
     python3 -I venue_study.py check                the same seed twice, 192 targets, aisles and bays clear; a thought's trail
 
 A line-for-line reading of Variation, CrowdCast and VenueLayout (StadiumKit/Presentation) in the arithmetic the app
 uses: 64-bit wrapping integers for the hash and single precision for every arc, pitch and gap. The variant lists come
 from the Field package's manifest in its own order, so the seat list names exactly the people the app seats.
-VenueLayoutRecordTests rebuilds the layout in Swift and compares it with seats.csv, so the reading cannot drift.
+VenueLayoutRecordTests rebuilds the layout in Swift and compares it with POTSLOP/STADIUM-SEATS.csv, so the reading cannot drift.
 """
 
 import csv
@@ -330,7 +330,7 @@ def write_record(out_dir):
     groups, reserved = build(SEED, lists)
     rows = record(groups, reserved)
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "seats.csv"), "w", newline="", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, "STADIUM-SEATS.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["kind", "group", "position", "row", "seat_or_arc", "role", "variant", "accommodation", "configuration", "repeat_varied"])
         for g in groups:
@@ -560,7 +560,7 @@ def main():
         print(__doc__)
         return 2
     if args[0] == "record":
-        out = args[args.index("--out") + 1] if "--out" in args else os.path.join(STADIUM, "Records", "R3")
+        out = args[args.index("--out") + 1] if "--out" in args else os.path.normpath(os.path.join(STADIUM, ".."))
         groups, reserved, rows = write_record(out)
         print("\n".join(summary(groups, reserved, rows)))
         return 0

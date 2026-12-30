@@ -1,0 +1,21 @@
+// Who signs the apps of this project.
+//
+// A team is somebody's own, so it is not in git. It goes into Local.xcconfig, beside this file, which git ignores and everybody makes
+// for themselves. Until there is one, Xcode shows it in red.
+//
+//     echo 'DEVELOPMENT_TEAM = ABCDE12345' > Local.xcconfig
+//
+// The ID of a team is on https://developer.apple.com/account, under "Membership details". A personal team isn't there: its ID is the
+// "Organizational Unit" of the certificate "Apple Development" in Keychain Access.
+//
+// A team that is chosen in Xcode, under "Signing & Capabilities", is written into the project, for everybody, and goes before this.
+
+CODE_SIGN_STYLE = Automatic
+
+#include? "Local.xcconfig"
+
+// On a Mac the games need no team, with Catalyst or without: they are signed to run on this Mac only then, which is the identity "-". With a team
+// they are signed by it. (Without one the name on the right is MAC_IDENTITY_OF_, which is set here. With one it ends in the team's ID, is
+// not set anywhere, and the default counts.)
+MAC_IDENTITY_OF_ = -
+CODE_SIGN_IDENTITY[sdk=macosx*] = $(MAC_IDENTITY_OF_$(DEVELOPMENT_TEAM):default=Apple Development)

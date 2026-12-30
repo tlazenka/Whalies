@@ -728,7 +728,8 @@ void sc_audio_voices(sc_audio *a, const struct sc_session *s) {
     int figures[1];
     sc_v3f heads[1];
     int beeping = 0;
-    if (live && live->figure >= 0 && live->figure < s->game.figure_count) {
+    // A request waits while the camera is on the board for Whaley, and doesn't beep all the while.
+    if (live && !snap->ride.jumbo.has_zoom && live->figure >= 0 && live->figure < s->game.figure_count) {
         figures[0] = live->figure;
         heads[0] = sc_scene(sc_figure_head(&s->game.figures[live->figure]));
         beeping = 1;

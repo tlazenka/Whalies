@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:whalies:hub:1",
+  "title": "hub.toml",
+  "description": "The projects, and what they may be made with. POTSLOP/SLOP.MD has the rules.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "projects", "licence", "language", "platform", "library", "tool"],
+  "properties": {
+    "title": { "type": "string" },
+    "projects": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "The folders that have a project.toml and a potslop.sqlite."
+    },
+    "licence": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/licence" },
+      "description": "By their names in SPDX's list: https://spdx.org/licenses. One that has only its own name here begins with LicenseRef-."
+    },
+    "language": { "type": "object", "additionalProperties": { "$ref": "#/$defs/component" } },
+    "platform": { "type": "object", "additionalProperties": { "$ref": "#/$defs/component" } },
+    "library": { "type": "object", "additionalProperties": { "$ref": "#/$defs/component" } },
+    "tool": { "type": "object", "additionalProperties": { "$ref": "#/$defs/component" } }
+  },
+  "$defs": {
+    "licence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "allowed": { "type": "boolean", "description": "Whether libraries and languages may be under it. Missing while the developer has not settled it." },
+        "says": { "type": "string" }
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["licence", "url"],
+      "properties": {
+        "from": {
+          "type": "string",
+          "enum": ["local", "platform"],
+          "description": "Of a library: local is in the folder Vendor, under this name. platform is what the tools of a platform install or fetch."
+        },
+        "version": { "type": "string", "description": "This version, and no other." },
+        "oldest": { "type": "string", "description": "This version or a later one." },
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "licence": { "type": "string", "description": "An SPDX expression, such as Zlib, or MIT AND (Unlicense OR MIT-0)." },
+        "allowed": { "type": "boolean", "description": "What the developer has settled for this one, whatever its licence." },
+        "url": { "type": "string", "pattern": "^https://" },
+        "macOS": { "type": "string", "description": "How a Mac gets it." },
+        "Ubuntu": { "type": "string", "description": "How Ubuntu gets it." },
+        "changed": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Of a local library: the files that are not as they came in. The others are held to UPSTREAM.sha256, in its folder."
+        },
+        "pinned": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "description": "Files that repeat the version, and the text in them, with {version} for it."
+        },
+        "says": { "type": "string" }
+      }
+    }
+  }
+}

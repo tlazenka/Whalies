@@ -1,9 +1,5 @@
-// The cart's two occupants, ported from StadiumKit (milestone 3a): the flame driver (Model/FlameMascot.swift), Whaley
-// (Model/WhaleyMascot.swift) and Whaley's motion (Model/WhaleyMotion.swift). Their meshes are baked into
-// Whale-Clooney/Assets/mascots (stadium-glb-6); the motion is run by a front end every frame.
-//
-// The Swift builds the meshes in Float, in its order of operations, and so does this port: the same vertices, normals
-// and indices, in the same order, on the same maths library.
+// The cart's two occupants. Both meshes are baked into Whale-Clooney/Assets/mascots
+// (stadium-glb-6). The front end poses the moving parts every frame.
 
 #ifndef STADIUM_MASCOTS_H
 #define STADIUM_MASCOTS_H
@@ -42,7 +38,7 @@ void sc_flame_parts(sc_mascot_mesh out[SC_FLAME_BANDS]);
 
 // MARK: Whaley
 
-/// An ellipsoid: the rounded unit sphere scaled by radii about a centre.
+/// Model-space reference point, size and paint for one part of Whaley.
 typedef struct sc_whaley_part {
     const char *name;
     sc_v3f centre, radii;
@@ -59,14 +55,14 @@ extern const sc_v3f sc_whaley_blowhole;
 extern const sc_v3f sc_whaley_tail_root;
 sc_v3f sc_whaley_fin_root(const sc_whaley_part *fin);
 
-/// WhaleyMascot.roundedUnitSphere: 32 slices by 24 bands, radial normals.
-void sc_whaley_unit_sphere(sc_mascot_mesh *out);
+/// Build one flat-shaded part in the body frame. The bake accounts for the hinge.
+void sc_whaley_part_mesh(const sc_whaley_part *part, sc_mascot_mesh *out);
 #define SC_WHALEY_HAT_PARTS 7
 /// WhaleyMascot.hatParts: the murumüts' six panels, alternately red and blue, and its linen rim.
 void sc_whaley_hat_parts(sc_mascot_mesh out[SC_WHALEY_HAT_PARTS]);
-/// WhaleyMascot.mouth: the legacy sprite's stepped grin, clipped onto the body's triangles.
+/// WhaleyMascot.mouth: the legacy sprite's stepped grin, on the flat front panel.
 void sc_whaley_mouth(sc_mascot_mesh *out);
-/// How far a pupil or its glint moves along the curved eye toward a gaze in Whaley's frame; zero for other parts and
+/// How far a pupil or its glint moves across the flat eye toward a gaze in Whaley's frame; zero for other parts and
 /// for no usable direction.
 sc_v3f sc_whaley_gaze_offset(const sc_whaley_part *part, sc_v3f direction);
 

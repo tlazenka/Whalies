@@ -1,0 +1,432 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:adalove:game:adalove:1",
+  "title": "Ada Lovelace teaches SQL",
+  "description": "Ada Lovelace teaches SQL, on the logs of games. What is done here is in the log as well.",
+  "$defs": {
+    "screen_opened": {
+      "title": "A screen opens",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["screen"],
+      "properties": {
+        "screen": {
+          "type": "string",
+          "description": "In older logs there is a title in place of the desktop.",
+          "enum": ["desktop", "title", "notes", "engine", "explorer", "scrubapped", "builder", "music"],
+          "x-ui": {
+            "version": 1, "control": "picker", "label": "Screen",
+            "optionLabels": { "desktop": "Desktop", "title": "Title", "notes": "Notes", "engine": "Engine", "explorer": "Explorer", "scrubapped": "Scrubapped", "builder": "Builder", "music": "Music" }
+          }
+        },
+        "input": {
+          "type": "string",
+          "description": "Only in older logs. Now keys, mouse and touch can be used at any time.",
+          "enum": ["keyboard", "touch"],
+          "x-ui": { "version": 1, "control": "segmented", "label": "Input", "optionLabels": { "keyboard": "Keyboard", "touch": "Touch" } }
+        }
+      },
+      "x-ui": { "version": 1, "story": "The {screen} screen opens." }
+    },
+    "input_changed": {
+      "title": "Keyboard or touch",
+      "description": "Only in older logs. Now keys, mouse and touch can be used at any time.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input"],
+      "properties": {
+        "input": {
+          "type": "string",
+          "enum": ["keyboard", "touch"],
+          "x-ui": { "version": 1, "control": "segmented", "label": "Input", "optionLabels": { "keyboard": "Keyboard", "touch": "Touch" } }
+        }
+      },
+      "x-ui": { "version": 1, "story": "The input is now {input}." }
+    },
+    "music_switched": {
+      "title": "The music",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["on"],
+      "properties": {
+        "on": { "type": "boolean", "x-ui": { "version": 1, "control": "toggle", "label": "It plays" } }
+      },
+      "x-ui": { "version": 1, "story": "The music is switched. It plays: {on}." }
+    },
+    "keys_switched": {
+      "title": "The keyboard on the screen",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["on"],
+      "properties": {
+        "on": { "type": "boolean", "x-ui": { "version": 1, "control": "toggle", "label": "It is shown" } }
+      },
+      "x-ui": { "version": 1, "story": "The keyboard on the screen is switched. It is shown: {on}." }
+    },
+    "help_opened": {
+      "title": "The help",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["topic"],
+      "properties": {
+        "topic": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Topic" } }
+      },
+      "x-ui": { "version": 1, "story": "The help shows the topic {topic}." }
+    },
+    "view_switched": {
+      "title": "The view of the events",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["view"],
+      "properties": {
+        "view": { "type": "string", "enum": ["list", "pages", "stream"], "x-ui": { "version": 1, "control": "segmented", "label": "Shown as", "optionLabels": { "list": "List", "pages": "Pages", "stream": "Stream" } } }
+      },
+      "x-ui": { "version": 1, "story": "The events are shown as a {view}." }
+    },
+    "note_opened": {
+      "title": "A Note is opened",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["note", "title"],
+      "properties": {
+        "note": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Note" } },
+        "title": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Title" } }
+      },
+      "x-ui": { "version": 1, "story": "{note} is opened: {title}." }
+    },
+    "question_asked": {
+      "title": "A question is asked",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["note", "question"],
+      "properties": {
+        "note": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Note" } },
+        "question": { "type": "integer", "minimum": 1, "x-ui": { "version": 1, "control": "stepper", "label": "Question" } }
+      },
+      "x-ui": { "version": 1, "story": "Question {question} of {note} is asked." }
+    },
+    "hint_taken": {
+      "title": "A hint is shown",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["note", "question", "hint"],
+      "properties": {
+        "note": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Note" } },
+        "question": { "type": "integer", "minimum": 1, "x-ui": { "version": 1, "control": "stepper", "label": "Question" } },
+        "hint": { "type": "integer", "minimum": 1, "x-ui": { "version": 1, "control": "stepper", "label": "Hint" } }
+      },
+      "x-ui": { "version": 1, "story": "Hint {hint} for question {question} of {note} is shown." }
+    },
+    "query_run": {
+      "title": "A statement is run",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sql", "rows", "columns", "screen"],
+      "properties": {
+        "sql": { "type": "string", "x-ui": { "version": 1, "control": "text", "label": "SQL" } },
+        "rows": { "type": "integer", "minimum": 0, "x-ui": { "version": 1, "control": "slider", "label": "Rows" } },
+        "columns": { "type": "integer", "minimum": 0, "x-ui": { "version": 1, "control": "stepper", "label": "Columns" } },
+        "screen": { "type": "string", "enum": ["notes", "engine"], "x-ui": { "version": 1, "control": "segmented", "label": "Screen", "optionLabels": { "notes": "Notes", "engine": "Engine" } } }
+      },
+      "x-ui": { "version": 1, "story": "This statement is run: {sql}" }
+    },
+    "query_failed": {
+      "title": "A statement has an error",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sql", "error", "screen"],
+      "properties": {
+        "sql": { "type": "string", "x-ui": { "version": 1, "control": "text", "label": "SQL" } },
+        "error": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Error" } },
+        "screen": { "type": "string", "enum": ["notes", "engine"], "x-ui": { "version": 1, "control": "segmented", "label": "Screen", "optionLabels": { "notes": "Notes", "engine": "Engine" } } }
+      },
+      "x-ui": { "version": 1, "story": "A statement has an error: {error}." }
+    },
+    "answer_wrong": {
+      "title": "An answer is not correct",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["note", "question", "tries"],
+      "properties": {
+        "note": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Note" } },
+        "question": { "type": "integer", "minimum": 1, "x-ui": { "version": 1, "control": "stepper", "label": "Question" } },
+        "tries": { "type": "integer", "minimum": 1, "x-ui": { "version": 1, "control": "slider", "label": "Tries" } }
+      },
+      "x-ui": { "version": 1, "story": "Try {tries} at question {question} of {note} is not correct." }
+    },
+    "question_answered": {
+      "title": "A question is answered",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["note", "question", "tries", "hints"],
+      "properties": {
+        "note": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Note" } },
+        "question": { "type": "integer", "minimum": 1, "x-ui": { "version": 1, "control": "stepper", "label": "Question" } },
+        "tries": { "type": "integer", "minimum": 1, "x-ui": { "version": 1, "control": "slider", "label": "Tries" } },
+        "hints": { "type": "integer", "minimum": 0, "x-ui": { "version": 1, "control": "slider", "label": "Hints" } }
+      },
+      "x-ui": { "version": 1, "story": "Question {question} of {note} is answered, at try {tries}." }
+    },
+    "note_finished": {
+      "title": "A Note is finished",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["note"],
+      "properties": {
+        "note": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Note" } }
+      },
+      "x-ui": { "version": 1, "story": "{note} is finished." }
+    },
+    "scrub_started": {
+      "title": "A scrub begins",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "kind"],
+      "properties": {
+        "path": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Field" } },
+        "kind": { "type": "string", "enum": ["numeric", "categorical"], "x-ui": { "version": 1, "control": "segmented", "label": "Kind", "optionLabels": { "numeric": "Number", "categorical": "Name" } } }
+      },
+      "x-ui": { "version": 1, "story": "A scrub begins on {path}." }
+    },
+    "filter_finished": {
+      "title": "A filter is set",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "kind", "description", "resultsAfter", "source"],
+      "properties": {
+        "path": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Field" } },
+        "kind": { "type": "string", "enum": ["numeric", "categorical"], "x-ui": { "version": 1, "control": "segmented", "label": "Kind", "optionLabels": { "numeric": "Number", "categorical": "Name" } } },
+        "description": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Filter" } },
+        "resultsAfter": { "type": "integer", "minimum": 0, "x-ui": { "version": 1, "control": "slider", "label": "Events left" } },
+        "source": { "type": "string", "enum": ["touch", "keyboard", "field_name_value_tokens"], "x-ui": { "version": 1, "control": "picker", "label": "Set by", "optionLabels": { "touch": "Mouse or touch", "keyboard": "Keyboard", "field_name_value_tokens": "List" } } }
+      },
+      "x-ui": { "version": 1, "story": "The filter is {description}. Events left: {resultsAfter}." }
+    },
+    "filter_cleared": {
+      "title": "A filter is cleared",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {},
+      "x-ui": { "version": 1, "story": "The filter is cleared." }
+    },
+    "sql_taken": {
+      "title": "SQL is opened in the Engine",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source"],
+      "properties": {
+        "source": { "type": "string", "enum": ["explorer", "scrubapped", "notes", "builder"], "x-ui": { "version": 1, "control": "picker", "label": "From", "optionLabels": { "explorer": "Explorer", "scrubapped": "Scrubapped", "notes": "Notes", "builder": "Builder" } } }
+      },
+      "x-ui": { "version": 1, "story": "The SQL of {source} is opened in the Engine." }
+    },
+    "ui_changed": {
+      "title": "The interface is changed",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rows"],
+      "properties": {
+        "rows": { "type": "integer", "minimum": 0, "x-ui": { "version": 1, "control": "stepper", "label": "Documents" } }
+      },
+      "x-ui": { "version": 1, "story": "The interface is changed. Documents: {rows}." }
+    },
+    "interface_edited": {
+      "title": "The Builder changes a part",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document", "part", "attribute", "value"],
+      "properties": {
+        "document": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Document" } },
+        "part": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Part" } },
+        "attribute": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Attribute" } },
+        "value": { "type": "string", "x-ui": { "version": 1, "control": "text", "label": "Now" } }
+      },
+      "x-ui": { "version": 1, "story": "In the document {document}, the {attribute} of {part} is now {value}." }
+    },
+    "part_put_back": {
+      "title": "A part is restored",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document", "part"],
+      "properties": {
+        "document": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Document" } },
+        "part": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Part" } }
+      },
+      "x-ui": { "version": 1, "story": "In the document {document}, the original of {part} is restored." }
+    },
+    "edit_undone": {
+      "title": "Changes are undone",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document"],
+      "properties": {
+        "document": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Document" } },
+        "steps": { "type": "integer", "minimum": 1, "description": "How many changes. In older logs it is always one.", "x-ui": { "version": 1, "control": "stepper", "label": "Steps" } }
+      },
+      "x-ui": { "version": 1, "story": "Changes to the document {document} are undone." }
+    },
+    "edit_redone": {
+      "title": "Changes are redone",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document"],
+      "properties": {
+        "document": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Document" } },
+        "steps": { "type": "integer", "minimum": 1, "description": "How many changes. In older logs it is always one.", "x-ui": { "version": 1, "control": "stepper", "label": "Steps" } }
+      },
+      "x-ui": { "version": 1, "story": "Changes to the document {document} are redone." }
+    },
+    "card_added": {
+      "title": "A table or chart is added",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document", "card"],
+      "properties": {
+        "document": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Document" } },
+        "card": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Table or chart" } }
+      },
+      "x-ui": { "version": 1, "story": "A table is added to Scrubapped, in the document {document}: {card}." }
+    },
+    "card_removed": {
+      "title": "A table or chart is removed",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document", "card"],
+      "properties": {
+        "document": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Document" } },
+        "card": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Table or chart" } }
+      },
+      "x-ui": { "version": 1, "story": "A table or chart is removed from Scrubapped, in the document {document}: {card}." }
+    }
+  },
+  "x-ui": {
+    "version": 1,
+    "kind": "game",
+    "theme": {
+      "backdrop": "#33265C",
+      "paper": "#D2E5D8",
+      "ink": "#18211D",
+      "faint": "#8DB09C",
+      "accent": "#B0183E",
+      "pattern": "weave",
+      "lettering": "roman"
+    },
+    "cards": [
+      {
+        "id": "questions",
+        "order": 40,
+        "title": "Statements",
+        "presentation": "table",
+        "sql": [
+          "SELECT count(*) AS \"Run\", sum(event = 'query_failed') AS \"With an error\",",
+          "  max(length(json_extract(properties, '$.sql'))) AS \"Letters in the longest\"",
+          "FROM analytics WHERE event IN ('query_run', 'query_failed')",
+          "HAVING count(*) > 0"
+        ]
+      },
+      {
+        "id": "favoriteWord",
+        "order": 41,
+        "title": "Statements by SQL keyword",
+        "presentation": "chart",
+        "sql": [
+          "WITH words (word) AS (VALUES ('WHERE'), ('ORDER BY'), ('LIMIT'), ('DISTINCT'),",
+          "  ('GROUP BY'), ('HAVING'), ('JOIN'), ('OVER'), ('WITH'), ('json_extract'), ('count('))",
+          "SELECT rtrim(word, '(') AS \"Keyword\", count(*) AS \"Statements\" FROM words JOIN analytics",
+          "  ON event = 'query_run' AND instr(lower(json_extract(properties, '$.sql')), lower(word))",
+          "GROUP BY word ORDER BY \"Statements\" DESC, word LIMIT 8"
+        ]
+      },
+      {
+        "id": "holes",
+        "order": 42,
+        "title": "Questions answered",
+        "presentation": "table",
+        "sql": [
+          "SELECT count(*) AS \"Answered\",",
+          "  sum(json_extract(properties, '$.tries') = 1 AND json_extract(properties, '$.hints') = 0)",
+          "    AS \"At the first try, without a hint\"",
+          "FROM analytics WHERE event = 'question_answered' HAVING count(*) > 0"
+        ]
+      },
+      {
+        "id": "secondThoughts",
+        "order": 43,
+        "title": "Questions with the most tries",
+        "presentation": "table",
+        "sql": [
+          "SELECT json_extract(properties, '$.note') AS \"Note\",",
+          "  json_extract(properties, '$.question') AS \"Question\", json_extract(properties, '$.tries') AS \"Tries\"",
+          "FROM analytics WHERE event = 'question_answered' AND json_extract(properties, '$.tries') > 1",
+          "ORDER BY \"Tries\" DESC, id LIMIT 5"
+        ]
+      },
+      {
+        "id": "totalScrubs",
+        "order": 44,
+        "title": "Filters",
+        "presentation": "table",
+        "sql": [
+          "WITH ordered AS (",
+          "  SELECT json_extract(properties, '$.resultsAfter') AS result_count,",
+          "    row_number() OVER (ORDER BY json_extract(properties, '$.resultsAfter')) AS row_number,",
+          "    count(*) OVER () AS total",
+          "  FROM analytics WHERE event = 'filter_finished')",
+          "SELECT total AS \"Filters\", CAST(round(avg(result_count)) AS INTEGER) AS \"Events left (median)\"",
+          "FROM ordered WHERE row_number IN ((total + 1) / 2, (total + 2) / 2)",
+          "HAVING count(*) > 0"
+        ]
+      },
+      {
+        "id": "favoriteFilterField",
+        "order": 45,
+        "title": "Filters by field",
+        "presentation": "chart",
+        "sql": [
+          "SELECT replace(json_extract(properties, '$.path'), '$.properties.', '') AS \"Field\",",
+          "  count(*) AS \"Filters\"",
+          "FROM analytics WHERE event = 'filter_finished'",
+          "GROUP BY \"Field\" ORDER BY \"Filters\" DESC, \"Field\" LIMIT 8"
+        ]
+      },
+      {
+        "id": "effectiveFilter",
+        "order": 46,
+        "title": "Filters that left the fewest events",
+        "presentation": "table",
+        "sql": [
+          "SELECT json_extract(properties, '$.description') AS \"Filter\",",
+          "  json_extract(properties, '$.resultsAfter') AS \"Events left\"",
+          "FROM analytics WHERE event = 'filter_finished'",
+          "ORDER BY \"Events left\", id LIMIT 5"
+        ]
+      },
+      {
+        "id": "upNext",
+        "order": 47,
+        "title": "Fields filtered in sequence",
+        "presentation": "table",
+        "sql": [
+          "WITH filters AS (",
+          "  SELECT replace(json_extract(properties, '$.path'), '$.properties.', '') AS path,",
+          "    lead(replace(json_extract(properties, '$.path'), '$.properties.', ''))",
+          "      OVER (ORDER BY id) AS next_path",
+          "  FROM analytics WHERE event = 'filter_finished')",
+          "SELECT path AS \"Field\", next_path AS \"Next field\", count(*) AS \"Times\" FROM filters",
+          "WHERE next_path IS NOT NULL AND path <> next_path",
+          "GROUP BY path, next_path ORDER BY \"Times\" DESC, path, next_path LIMIT 5"
+        ]
+      },
+      {
+        "id": "decorator",
+        "order": 48,
+        "title": "Changes to the interface, by game",
+        "presentation": "chart",
+        "sql": [
+          "SELECT coalesce(game.title, 'All games') AS \"Game\", count(*) AS \"Changes\"",
+          "FROM analytics LEFT JOIN game ON game.name = json_extract(properties, '$.document')",
+          "WHERE event = 'interface_edited' GROUP BY \"Game\" ORDER BY \"Changes\" DESC, \"Game\" LIMIT 8"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:whalies:project:1",
+  "title": "project.toml",
+  "description": "A project of the hub: its games, its configurations, what it uses, and its sources. All paths are from the top of the repository. POTSLOP/SLOP.MD has the rules.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "says", "owns", "languages", "platforms", "configuration"],
+  "properties": {
+    "title": { "type": "string" },
+    "says": { "type": "string", "description": "What it is, in a sentence." },
+    "owns": { "type": "array", "items": { "type": "string" }, "description": "The folders and files that belong to it. Everything in the repository belongs to a project." },
+    "languages": { "type": "array", "items": { "type": "string" }, "description": "As hub.toml has them." },
+    "platforms": { "type": "array", "items": { "type": "string" }, "description": "As hub.toml has them." },
+    "libraries": { "type": "array", "items": { "type": "string" }, "description": "As hub.toml has them." },
+    "tools": { "type": "array", "items": { "type": "string" }, "description": "As hub.toml has them." },
+    "configuration": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The files that say how it is built and run.",
+      "properties": {
+        "xcode": { "$ref": "#/$defs/files" },
+        "cmake": { "$ref": "#/$defs/files" },
+        "compose": { "$ref": "#/$defs/files" },
+        "docker": { "$ref": "#/$defs/files" },
+        "sbt": { "$ref": "#/$defs/files" },
+        "idris": { "$ref": "#/$defs/files" },
+        "swift": { "$ref": "#/$defs/files" },
+        "make": { "$ref": "#/$defs/files" }
+      }
+    },
+    "strings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["first"],
+      "description": "Its part of Localizable.xcstrings, which has the texts that somebody reads.",
+      "properties": {
+        "first": { "type": "string", "pattern": "^[a-z0-9]+$", "description": "The first word of the keys of its texts." },
+        "C": { "type": "string", "description": "What hub sync writes for C, without the endings: a header with the names and the English texts, and a .c with the other languages." }
+      }
+    },
+    "game": { "type": "object", "additionalProperties": { "$ref": "#/$defs/game" } },
+    "resource": { "type": "object", "additionalProperties": { "$ref": "#/$defs/resource" } }
+  },
+  "$defs": {
+    "files": { "type": "array", "items": { "type": "string" } },
+    "game": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["says", "make"],
+      "properties": {
+        "says": { "type": "string", "description": "What it is made with, in a few words." },
+        "make": { "type": "string", "description": "What starts it: make, and this." },
+        "xcode": { "type": "string", "description": "Its scheme in the Xcode project." },
+        "web": { "type": "string", "pattern": "^https://" },
+        "header": { "type": "string", "description": "Of a game that another one can hold: how it is opened, played and closed." },
+        "holds": { "type": "array", "items": { "type": "string" }, "description": "The games that can be played inside this one." }
+      }
+    },
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "title", "says"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["asset", "paper", "documentation", "sample code", "library", "influence", "mechanic", "genre", "guideline", "spec"]
+        },
+        "medium": {
+          "type": "string",
+          "enum": ["music", "recording", "sound", "art", "photograph", "font", "model", "level", "text", "data"],
+          "description": "Of an asset."
+        },
+        "title": { "type": "string" },
+        "author": { "type": "string" },
+        "year": { "type": "integer", "description": "When it was first published. Of music, when it was written." },
+        "published": { "type": "integer", "description": "Of music: when it was first published, if that was another year." },
+        "url": { "type": "string", "pattern": "^https?://" },
+        "archive": { "type": "string", "pattern": "^https://", "description": "An address that lasts, if url is none itself: the Internet Archive, a DOI, perma.cc." },
+        "basis": {
+          "type": "string",
+          "enum": ["free", "agent", "developer"],
+          "description": "Why it may be used: it is free to use under US copyright law, an agent has made it, or the developer has supplied it."
+        },
+        "licence": { "type": "string", "description": "An SPDX expression, or public domain." },
+        "because": { "type": "string", "description": "Why it is in the public domain, if its age doesn't say so." },
+        "files": {
+          "$ref": "#/$defs/files",
+          "description": "What the log keeps of it. A path is a file in the repository. A name without a folder is a file that only the log has: hub put."
+        },
+        "paths": { "$ref": "#/$defs/files", "description": "Where it is in the repository, without a copy in the log." },
+        "says": { "type": "string", "description": "What it is to the project." }
+      }
+    }
+  }
+}

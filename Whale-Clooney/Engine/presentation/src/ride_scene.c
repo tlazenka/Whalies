@@ -166,7 +166,7 @@ int sc_cart_scene(const sc_snapshot *s, const sc_stadium_parameters *p, const sc
             sc_frame h = hinge(sc_whaley_fin_root(q), V(0, 0, 1), side * w.fin_angle);
             out[n++] = (sc_cart_placement){SC_PIECE_WHALEY_FIN_LEFT + fins++, -1, sc_frame_compose(&body, &h)};
         } else if (strcmp(q->name, "pupil") == 0) {
-            // A pupil and its glint move together along the curved eye.
+            // A pupil and its glint move together across the flat eye.
             sc_frame shift = sc_frame_at(sc_whaley_gaze_offset(q, w.gaze));
             out[n++] = (sc_cart_placement){SC_PIECE_WHALEY_EYES_LEFT + eyes++, -1, sc_frame_compose(&body, &shift)};
         }

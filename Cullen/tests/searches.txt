@@ -1,0 +1,8 @@
+art
+
+"copper sun"
+1
+sun AND sea
+sing*
+don't you
+SELECT who, count(*) FROM word WHERE word MATCH 'beauty' GROUP BY who ORDER BY 2 DESC

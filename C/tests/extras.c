@@ -1,7 +1,7 @@
 /*
  * What the core and the look can do beyond the game of 2010, which no trace
  * of that game can check: the invincible whale, today's titles, the look for
- * players who want less motion.
+ * players who want less motion and the Jumbotron's embedded game.
  *
  *     extras TRACE        a recorded game in which the whale dies in a flame
  *
@@ -13,6 +13,7 @@
 
 #include "whaley.h"
 #include "whaley_look.h"
+#include "wy_data.h"
 
 static int failures;
 
@@ -101,6 +102,120 @@ static const char *level_name(int level, const char *const *titles)
 	return name;
 }
 
+static whaley_level_view refresh(whaley *g)
+{
+	whaley_vsync(g, (whaley_frame_count(g) + 1) * WHALEY_FRAME_TIME);
+	whaley_level_view v;
+	if (whaley_level_views(g, &v, 1) != 1) {
+		check(0, "the embedded game stays in a level");
+		exit(1);
+	}
+	return v;
+}
+
+/* Place the whale for one collision test without replacing any collision rules. */
+static void place(void *ctx, int level, int water, whaley_whale *w)
+{
+	(void)level;
+	(void)water;
+	const double *point = ctx;
+	w->x = point[0] - 16;
+	w->y = point[1] - 16;
+	w->air_mode = WHALEY_GROUNDED;
+}
+
+/* One scene is giving way to another. */
+static int tiles_fall(whaley *g)
+{
+	int count;
+	const whaley_draw *list = whaley_draw_list(g, &count);
+	for (int i = 0; i < count; i++)
+		if (list[i].type == WHALEY_DRAW_GRID_BEGIN) return 1;
+	return 0;
+}
+
+static void embedded(void)
+{
+	whaley_config cfg = { .screen_width = 320, .screen_height = 180, .start_level = 1 };
+	whaley *g = whaley_create_embedded(&cfg);
+	double point[] = { 140, 415 };
+	whaley_set_mover(g, place, point);
+	whaley_set_invincible(g, 1);
+	for (int i = 0; i < 80; i++) refresh(g);
+	whaley_level_view v = refresh(g);
+	check(v.number == 1 && v.game_time > 1 && v.layer_y < 0, "embedded level 1 scrolls its camera");
+	int count, painting = 0;
+	const whaley_draw *list = whaley_draw_list(g, &count);
+	for (int i = 0; i < count; i++) {
+		const whaley_draw *d = &list[i];
+		if (d->role == WHALEY_ROLE_PAINTING) painting = d->a == d->d && d->ty == (180 - d->h * d->d) / 2;
+	}
+	check(painting, "the wide board crops the painting about its centre");
+
+	int local = v.nbubbles;
+	double x = v.x + v.layer_x, y = v.y + v.layer_y;
+	whaley_external_bubble b[] = {
+		{ 101, x - 22, y, 44, 2, 1, 0 }, { 102, x + 22, y, 44, 2, 0, 0 },
+		{ 103, x, y, 44, 2, 1, 0 }, { 104, x - 18, y - 28, 44, 1, 1, 0 }
+	};
+	whaley_set_external_bubbles(g, b, 4);
+	memset(b, 0, sizeof b);
+	v = refresh(g);
+	const whaley_contact *c = v.contacts;
+	check(v.nbubbles == local && v.ncontacts == 4 && c[0].external && c[0].bubble == 101 && c[0].remaining_uses == 2 &&
+	      c[1].remaining_uses == 1 && c[2].popped && !c[2].jumped && c[3].bubble == 104 && c[3].jumped && c[3].popped &&
+	      v.air_mode == WHALEY_JUMPING_UP, "held and loose pushes, centre pop and last jump use the projected bubbles");
+	v = refresh(g);
+	check(v.ncontacts == 0, "host bubbles expire after one refresh");
+	x = v.x + v.layer_x, y = v.y + v.layer_y;
+	whaley_external_bubble fixed[] = { { 105, x, y, 44, 1, 1, 1 }, { 106, x - 18, y - 28, 44, 1, 1, 1 } };
+	whaley_set_external_bubbles(g, fixed, 2);
+	v = refresh(g);
+	c = v.contacts;
+	check(v.ncontacts == 2 && !c[0].popped && !c[0].jumped && c[1].jumped && !c[1].popped && c[1].remaining_uses == 1,
+	      "a fixed bubble outlasts the whale's middle and his jumps");
+
+	int coins = v.ncoins;
+	if (v.ncoins > 0) {
+		double xcoin = point[0] = v.coins[0].x, ycoin = point[1] = v.coins[0].y;
+		v = refresh(g);
+		check(v.coins_taken == 1, "the embedded whale collects a checkpoint coin");
+		int scene = v.scene;
+		for (int i = 0; i < v.nflames; i++) if (v.flames[i].active) {
+			point[0] = v.flames[i].x;
+			point[1] = v.flames[i].y;
+			break;
+		}
+		whaley_set_invincible(g, 0);
+		refresh(g);
+		whaley_set_mover(g, NULL, NULL);
+		v = refresh(g);
+		check(v.dead, "a flame still burns the embedded whale");
+		for (int i = 0; i < 150 && v.scene == scene; i++) v = refresh(g);
+		check(v.scene == scene + 1 && !v.dead && v.x == xcoin && v.y == ycoin, "death restarts at the checkpoint without the HUD");
+	} else check(0, "a checkpoint coin is available");
+
+	point[0] = wy_levels[v.level].goal_x + 16;
+	point[1] = wy_levels[v.level].goal_y + 16;
+	whaley_set_mover(g, place, point);
+	for (int i = 0; i < 3 && !v.won; i++) v = refresh(g);
+	unsigned long won = v.updates;
+	for (int i = 0; i < 90; i++) v = refresh(g);
+	check(v.won && v.updates == won && !v.paused, "the goal leaves the host in control of the next level");
+
+	int last = v.scene;
+	whaley_set_mover(g, NULL, NULL);
+	whaley_start_level(g, 2);
+	for (int i = 0; i < 10; i++) v = refresh(g);
+	check(v.scene == last + 1 && v.number == 2 && !v.won && tiles_fall(g), "the host moves on, over the game's change of scene");
+	for (int i = 0; i < 30; i++) v = refresh(g);
+	check(v.number == 2 && !tiles_fall(g), "after half a second only the new level is there");
+	whaley_start_level(g, 1);
+	v = refresh(g);
+	check(v.number == 1 && v.ncoins == coins && v.game_time < 1, "a level that comes round again is as new");
+	whaley_destroy(g);
+}
+
 int main(int argc, char **argv)
 {
 	if (argc != 2) { fprintf(stderr, "usage: extras TRACE\n"); return 2; }
@@ -120,5 +235,6 @@ int main(int argc, char **argv)
 
 	check(!strcmp(level_name(2, NULL), "LIFE LINE"), "level 2 had its name of 2010");
 	check(!strcmp(level_name(2, whaley_current_titles), "THE CREATION"), "level 2 has today's name when asked");
+	embedded();
 	return failures ? 1 : 0;
 }

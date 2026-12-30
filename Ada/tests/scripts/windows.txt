@@ -1,0 +1,109 @@
+# The windows of a desk, taken by their headers and put somewhere else
+see Aaron Douglas
+mark Clear
+mouse 1st Engine
+see Drag a header to move its window.
+grab 1st Engine
+move 2 1                                           # that was only a click, by somebody whose hand isn't quite still
+release
+away 0 0
+wait 40
+grab 1st Engine
+move 120 60
+away 120 60
+shot windows_dragged
+release
+away 120 60
+# Twice on its header, and it is back.
+click 1st Engine
+click 1st Engine
+away 0 0
+wait 40
+# It lies on the icons then, and they can't be touched through it. Whatever somebody does, some of its header stays on the desk.
+grab 1st Engine
+move 560 0
+release
+click Notes
+wait 20
+see Clear
+not Note A
+grab 1st Engine
+move 2000 2000
+release
+see Clear
+shot windows_corner
+grab 1st Engine
+move -2400 -2400
+release
+click Explorer
+wait 20
+see Properties
+# On another page they are where they belong, and this one is as it was left.
+key f1
+wait 20
+mark Columns
+grab 1st Notes
+move 60 30
+release
+away 60 30
+# What is in it has gone along, and can be used where it is now.
+click Columns
+wait 20
+see The first lessons are about the
+key escape
+wait 20
+away 60 30
+key escape
+wait 20
+# One that is covered isn't touched through the one that lies on it, and the one that was taken last is on top.
+key f1
+wait 20
+key enter
+wait 40
+key tab
+key enter
+wait 20
+mark Run
+grab SQL
+move -300 40
+release
+away -300 40
+shot windows_covered
+grab Note A: Columns
+move 4 0
+release
+wait 40
+click Run
+wait 20
+away -300 40
+# On a phone they lie in a column that goes up and down with a finger. One that has rested on a header for a moment takes the window along.
+size 360 780
+wait 20
+mark SQL
+press Note A
+move 0 -60
+release
+wait 60
+grab SQL
+release
+mark SQL
+press SQL
+wait 25
+move 30 50
+away 30 50
+shot windows_phone
+release
+wait 20
+away 30 50
+# There is no room to leave one lying about, so they are in their places again on the next page.
+tap Notes
+wait 20
+tap Note A
+wait 40
+tap Run
+wait 20
+mark SQL
+tap Next
+wait 20
+size 805 536
+wait 20

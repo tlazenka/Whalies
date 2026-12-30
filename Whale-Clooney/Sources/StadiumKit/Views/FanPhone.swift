@@ -200,7 +200,7 @@ struct PhoneScreen: View {
             NavigationStack {
                 Group {
                     if let feed {
-                        JSONNodeView(root: feed.root, analytics: session.explorer.analytics, title: "Every moment", copiesCommand: false,
+                        JSONNodeView(root: feed.root, analytics: session.explorer.analytics, title: "Every moment",
                                      remembersFacet: false, preferences: session.explorer.preferences,
                                       onEvent: { event, properties in session.phoneRecorded(event, properties) })
                     } else {

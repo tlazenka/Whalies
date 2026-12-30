@@ -1,17 +1,22 @@
 // stadium-frames: the ride drawn by the raylib front end at chosen ticks of the scripted stories, headless (raylib's
 // software renderer, PLATFORM=Memory), for review and as golden frames; and the board's face as its canvas paints it.
 //
-//   stadium-frames ASSETS OUT_DIR [--package field|shapes] [--from field|shapes] [--recovery] [--check GOLDEN_DIR]
+//   stadium-frames ASSETS OUT_DIR [--package field|shapes] [--from field|shapes] [--recovery] [--check GOLDEN_DIR | --audit]
 //
 // ASSETS is Whale-Clooney/Assets (the package's folder, mascots/ and the phone's placeholder in phone/). The ride's
 // story (the ride hand, 2400 ticks), the balk story (the pitcher's hand), the wild pitch (the pitcher's wild hand, 4000
 // ticks) and the interlude (4300 ticks with no input but Done at 4101: the first phone visit, fan 153's from tick 3906,
 // ends with the hot dog sent to him; touches on the phone's screen move his finger) run on a play session at the
 // shipped parameters' 390 by 844 picture, and the frames listed below (in each story's order of ticks) are written as
-// <package>-<story>-<tick>.png, the faces (480 by 270) as <package>-face-<story>-<tick>.png. With --check each is
+// <package>-<story>-<tick>.png, the faces (Field 160 by 90, Shapes 480 by 270) as <package>-face-<story>-<tick>.png. In the billboard's
+// story a hand carries a bubble onto it (stadium/billboard.h), lets go of it, and the picture comes nearer; in the poster's nothing is
+// behind it. With --check each is
 // compared with the picture of the same name in GOLDEN_DIR: the check fails when more than 0.5% of its pixels differ by
 // more than 24 in a channel, or the mean difference passes 1.0, so another compiler's rounding passes and a changed
 // picture does not.
+//
+// --audit renders Field at 320 x 224 on every third simulation tick and every checkpoint through
+// the final shot of each story. It checks the whole draw list and writes no screenshots.
 //
 // The pitcher and mustard stories use the current raylib rules. The rulebook uses ticks since opening the wild pitch's
 // question bubble. The ride and ordinary phone visit retain the Swift controls.
@@ -44,8 +49,9 @@ typedef struct frame {
 
 /// The frames, in story order: each shows something of the ride's picture.
 static const frame frames[] = {
+    {"whaley", 290, false, "a held bubble lifts Whaley on the zoomed board", false},
     {"ride", 1, false, "the cart at rest on the ring, the board from the turret", false},
-    {"ride", 1, true, "the construction sign on the Jumbotron", false},
+    {"ride", 1, true, "the live Whaley game on the Jumbotron", false},
     {"ride", 101, false, "the rear right wheel at the top of its hop, a bubble under it", false},
     {"ride", 460, true, "the infield's plate cut, the catcher and the batter, the home badge in its corner", false},
     {"ride", 600, true, "the infield's first base cut: the first baseman and the runner", false},
@@ -90,6 +96,10 @@ static const frame frames[] = {
     {"interlude", 4170, false, "the hot dogs falling from fan 153, one in his raised hand, the condiment on him", false},
     {"interlude", 4174, false, "the marks staying on fan 153 once the pieces have gone", false},
     {"interlude", 4191, true, "fan 153 back on his phone, marked", false},
+    {"billboard", 24, false, "a bubble on its way to the billboard beside the Jumbotron", false},
+    {"billboard", 58, false, "over it: the billboard is green, and below is what happens if somebody lets go", false},
+    {"billboard", 61, false, "let go: the picture comes nearer, and gets more dots", false},
+    {"poster", 58, false, "over a billboard that leads nowhere, as on the web: whose the portraits are, and no green", false},
 };
 
 /// The interlude's touches on the phone's screen, in its points, each after the tick it lands on: a press dragged up the
@@ -160,13 +170,84 @@ static void keep(Image shot, const char *file, const char *about, const char *ou
     keep_within(shot, file, about, out_dir, golden, false, failures);
 }
 
-static int run_story(const char *name, sc_frontend *f, const char *out_dir, const char *golden, const char *package, int *failures) {
+// Count whole scenes. A frame displaying a split feed still has only one screen in the world.
+typedef struct budget {
+    int count, tick, last_upload;
+    sc_draw_stats peak;
+} budget;
+
+_Static_assert(SC_BOARD_INTERVAL == 6 && SC_BOARD_COLORS == 256 && SC_DRAW_BOARD == 1,
+               "The Field Jumbotron uses one indexed panel at ten frames per second");
+
+static void check_budget(sc_frontend *f, budget *b, const char *name, int tick, int *failures) {
+    if (!sc_frontend_constructed(f)) return;
+    sc_draw_stats a = sc_frontend_stats(f);
+    if (b->count == 0 && strcmp(name, "ride") == 0) {
+        printf("indexed texture and command estimate: %d/%d bytes\n", a.indexed_bytes, SC_DRAW_VRAM);
+    }
+    if (!a.active || a.indexed_bytes <= 0 || a.indexed_bytes > SC_DRAW_VRAM || a.park <= 0 || a.park > SC_DRAW_PARK || a.cast > SC_DRAW_CAST || a.car > SC_DRAW_CAR ||
+        a.whaley > SC_DRAW_WHALEY || a.board > SC_DRAW_BOARD || a.wear > SC_DRAW_WEAR ||
+        a.board_colors < 2 || a.board_colors > SC_BOARD_COLORS || a.board_tick > tick ||
+        a.commands != a.park + a.cast + a.car + a.whaley + a.wear + a.board || a.commands > SC_DRAW_LIMIT ||
+        a.triangles < a.commands || a.triangles > 2 * a.commands || a.refused ||
+        (tick == 1 && (a.whaley != SC_DRAW_WHALEY || a.cast == 0 || a.car == 0))) {
+        fprintf(stderr, "FAIL %s %d budget %d/%d, %d refused, park %d, cast %d, car %d, Whaley %d, wear %d, board %d\n",
+                name, tick, a.commands, SC_DRAW_LIMIT, a.refused, a.park, a.cast, a.car, a.whaley, a.wear, a.board);
+        ++*failures;
+    }
+    // On uninterrupted coverage, a second sample three ticks later must hold
+    // the same image. The end of a ruling overrides that clock immediately.
+    if (strcmp(name, "balk") == 0 && tick >= 3402 && tick <= 3495 && b->last_upload) {
+        int expected = tick - b->last_upload < SC_BOARD_INTERVAL ? b->last_upload : tick;
+        if (a.board_tick != expected) {
+            fprintf(stderr, "FAIL %s %d Jumbotron updated at %d, expected %d\n", name, tick, a.board_tick, expected);
+            ++*failures;
+        }
+    }
+    if (strcmp(name, "balk") == 0 && tick == 3519 && a.board_tick != tick) {
+        fprintf(stderr, "FAIL Jumbotron retained the expired split screen\n");
+        ++*failures;
+    }
+    b->last_upload = a.board_tick;
+    if (b->count++ == 0 || a.commands > b->peak.commands) {
+        b->peak = a;
+        b->tick = tick;
+    }
+}
+
+static void sample(sc_frontend *f, sc_session *s, budget *b, const char *name, int tick, int *failures) {
+    if (tick % 3 != 0) {
+        bool checkpoint = false;
+        for (size_t i = 0; i < sizeof frames / sizeof frames[0]; ++i) {
+            if (tick == frames[i].tick && strcmp(name, frames[i].story) == 0) checkpoint = true;
+        }
+        if (!checkpoint) return;
+    }
+    sc_frontend_options o = sc_frontend_options_default();
+    sc_frontend_prepare(f, s, &o);
+    BeginDrawing();
+    sc_frontend_draw(f, s, &o);
+    EndDrawing();
+    check_budget(f, b, name, tick, failures);
+    // While Whaley is played, the board does not wait for its next picture.
+    if (s->snapshot.ride.jumbo.has_zoom && sc_frontend_stats(f).active && sc_frontend_stats(f).board_tick != tick) {
+        fprintf(stderr, "FAIL %s %d Whaley is played on the picture of tick %d\n", name, tick, sc_frontend_stats(f).board_tick);
+        ++*failures;
+    }
+}
+
+static int run_story(const char *name, sc_frontend *f, const char *out_dir, const char *golden, const char *package, bool audit, int *failures) {
     sc_stadium_parameters base, p;
     sc_stadium_parameters_default(&base);
     int count = 0;
     sc_input *inputs;
     bool rules = strcmp(name, "rules") == 0;
-    if (strcmp(name, "ride") == 0) {
+    // Two have no inputs of their own: a hand that the session scripts does them.
+    bool lift = strcmp(name, "whaley") == 0, poster = strcmp(name, "poster") == 0, billboard = poster || strcmp(name, "billboard") == 0;
+    if (lift || billboard) {
+        sc_session_base(390, 844, 1, &p);
+        inputs = NULL;
+    } else if (strcmp(name, "ride") == 0) {
         p = base;
         inputs = sc_script_inputs(SC_HAND_RIDE, &p, -1, &count);
     } else if (strcmp(name, "mustard") == 0) {
@@ -193,7 +274,18 @@ static int run_story(const char *name, sc_frontend *f, const char *out_dir, cons
     }
     sc_session s;
     sc_session_init(&s, &p);
+    if (lift) sc_session_accessible_whaley(&s);
+    if (billboard) {
+        s.billboard.leads = true;
+        sc_session_accessible_billboard(&s);
+        s.billboard.leads = !poster;
+    }
     int written = 0, touched = -1;
+    budget b = {0};
+    if (audit) {
+        s.view_w = (float)GetScreenWidth();
+        s.view_h = (float)GetScreenHeight();
+    }
     if (rules) {
         for (int t = 1; t <= 3760; t++) {
             sc_session_advance_with(&s, &inputs[t]);
@@ -213,25 +305,35 @@ static int run_story(const char *name, sc_frontend *f, const char *out_dir, cons
         if (rules) {
             while (s.reader.tick < frames[i].tick) {
                 sc_session_advance(&s);
+                if (audit) sample(f, &s, &b, name, s.reader.tick, failures);
             }
             if (frames[i].tick > p.ride.interlude.turn_ticks) {
                 sc_rule_scroll(&s, sc_rule_scroll_limit(&s));
             }
         }
-        while (!rules && s.snapshot.tick < frames[i].tick && s.snapshot.tick + 1 < count) {
+        while (!rules && s.snapshot.tick < frames[i].tick && (!inputs || s.snapshot.tick + 1 < count)) {
             touch_phone(&s, name, &touched);
-            sc_session_advance_with(&s, &inputs[s.snapshot.tick + 1]);
+            if (!inputs) sc_session_advance(&s);
+            else sc_session_advance_with(&s, &inputs[s.snapshot.tick + 1]);
+            if (audit) sample(f, &s, &b, name, s.snapshot.tick, failures);
         }
         touch_phone(&s, name, &touched);
+        if (audit) continue;
         sc_frontend_options o = sc_frontend_options_default();
         o.show_tally = o.show_captions = frames[i].overlays;
         sc_frontend_prepare(f, &s, &o);
         Image shot;
         if (frames[i].face) {
             shot = sc_frontend_face(f);
+            if (sc_frontend_constructed(f) && (shot.width != 160 || shot.height != 90)) {
+                fprintf(stderr, "FAIL %s %d Field board is %d by %d\n", name, frames[i].tick, shot.width, shot.height);
+                ++*failures;
+            }
         } else {
             BeginDrawing();
             sc_frontend_draw(f, &s, &o);
+            check_budget(f, &b, name, frames[i].tick, failures);
+            if (s.billboard.chosen) sc_frontend_draw_billboard(f, &s, 0.5f);
             shot = sc_frontend_capture();
             EndDrawing();
         }
@@ -242,9 +344,17 @@ static int run_story(const char *name, sc_frontend *f, const char *out_dir, cons
         written++;
         UnloadImage(shot);
     }
+    if (b.count) {
+        sc_draw_stats a = b.peak;
+        printf("budget %s: %d frames, peak %d/%d at %d, %d triangles (park %d, cast %d, car %d, Whaley %d, wear %d, board %d)\n",
+               name, b.count, a.commands, SC_DRAW_LIMIT, b.tick, a.triangles, a.park, a.cast, a.car, a.whaley, a.wear, a.board);
+    } else if (audit) {
+        fprintf(stderr, "FAIL no budget samples in %s\n", name);
+        ++*failures;
+    }
     sc_session_free(&s);
     sc_inputs_free(inputs, count);
-    return written;
+    return audit ? b.count : written;
 }
 
 /// The package showing, loaded.
@@ -269,7 +379,7 @@ static void report(const sc_appearance_staging *staging) {
 
 int main(int argc, char **argv) {
     const char *assets = NULL, *out_dir = NULL, *golden = NULL, *package = "field", *from = NULL;
-    bool recovery = false;
+    bool recovery = false, audit = false;
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--check") == 0 && i + 1 < argc) {
             golden = argv[++i];
@@ -277,6 +387,8 @@ int main(int argc, char **argv) {
             package = argv[++i];
         } else if (strcmp(argv[i], "--from") == 0 && i + 1 < argc) {
             from = argv[++i];
+        } else if (strcmp(argv[i], "--audit") == 0) {
+            audit = true;
         } else if (strcmp(argv[i], "--recovery") == 0) {
             recovery = true;
         } else if (!assets) {
@@ -288,14 +400,14 @@ int main(int argc, char **argv) {
             break;
         }
     }
-    if (!assets || !out_dir) {
-        fprintf(stderr, "usage: stadium-frames ASSETS OUT_DIR [--package field|shapes] [--from field|shapes] [--recovery] [--check GOLDEN_DIR]\n");
+    if (!assets || !out_dir || (audit && (golden || from || recovery || strcmp(package, "field") != 0))) {
+        fprintf(stderr, "usage: stadium-frames ASSETS OUT_DIR [--package field|shapes] [--from field|shapes] [--recovery] [--check GOLDEN_DIR | --audit]\n");
         return 2;
     }
     char mascots_dir[1024];
     snprintf(mascots_dir, sizeof mascots_dir, "%s/mascots", assets);
     SetTraceLogLevel(LOG_WARNING);
-    InitWindow(390, 844, "Stadium frames");
+    InitWindow(audit ? 320 : 390, audit ? 224 : 844, "Stadium frames");
     sc_appearance a;
     sc_appearance_init(&a, assets, from ? from : package, "");
     int failures = 0;
@@ -350,6 +462,8 @@ int main(int argc, char **argv) {
         sc_frontend_prepare(f, &s, &o);
         BeginDrawing();
         sc_frontend_draw(f, &s, &o);
+        budget b = {0};
+        check_budget(f, &b, from, 0, &failures);
         Image shot = sc_frontend_capture();
         EndDrawing();
         char file[256];
@@ -382,11 +496,13 @@ int main(int argc, char **argv) {
         CloseWindow();
         return 1;
     }
-    int written = (from ? 1 : 0) + run_story("ride", f, out_dir, golden, package, &failures) + run_story("balk", f, out_dir, golden, package, &failures) +
-                  run_story("wild", f, out_dir, golden, package, &failures) + run_story("interlude", f, out_dir, golden, package, &failures);
-    written += run_story("mustard", f, out_dir, golden, package, &failures);
-    written += run_story("rules", f, out_dir, golden, package, &failures);
-    printf("%s %s%s%s: %d pictures, %d failed\n", failures ? "FAIL" : "ok", package, from ? " after " : "", from ? from : "", written, failures);
+    int written = from ? 1 : 0;
+    const char *stories[] = {"ride", "whaley", "balk", "wild", "interlude", "mustard", "rules", "billboard", "poster"};
+    for (size_t i = 0; i < sizeof stories / sizeof stories[0]; ++i) {
+        written += run_story(stories[i], f, out_dir, golden, package, audit, &failures);
+    }
+    printf("%s %s%s%s: %d %s, %d failed\n", failures ? "FAIL" : "ok", package, from ? " after " : "", from ? from : "", written,
+           audit ? "budget samples" : "pictures", failures);
     sc_frontend_unload(f);
     sc_appearance_free(&a);
     CloseWindow();

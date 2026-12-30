@@ -1,0 +1,19 @@
+{
+  "title": "BeOS",
+  "description": "The desks after BeOS R5: a tab on every window, and grey bevels. A trial, which make whaley-ada LOOK=beos shows.",
+  "x-ui": {
+    "version": 1,
+    "kind": "look",
+    "theme": {
+      "surface": "tabs",
+      "tab": "#FFCB00",
+      "backdrop": "#336698",
+      "paper": "#FFFFFF",
+      "ink": "#000000",
+      "faint": "#989898",
+      "accent": "#0000E5",
+      "pattern": "plain",
+      "lettering": "sans"
+    }
+  }
+}

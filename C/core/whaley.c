@@ -7,9 +7,10 @@
 #include <string.h>
 
 /* AppDelegate.m, -application:didFinishLaunchingWithOptions: */
-whaley *whaley_create(const whaley_config *cfg)
+static whaley *create_game(const whaley_config *cfg, bool embedded)
 {
 	whaley *g = wy_alloc(sizeof *g);
+	g->embedded = embedded;
 	if (cfg) g->cfg = *cfg;
 	if (g->cfg.screen_width <= 0 || g->cfg.screen_height <= 0) {
 		g->cfg.screen_width = 320;
@@ -29,6 +30,7 @@ whaley *whaley_create(const whaley_config *cfg)
 	g->cfg.save_size = 0;
 
 	int level = g->cfg.start_level;
+	if (embedded && (level < 1 || level > WY_NUM_LEVELS)) level = 1;
 	if (level >= 1 && level <= WY_NUM_LEVELS) {
 		/* not the app's own start: straight into a level */
 		wy_run_with_scene(g, wy_game_scene(g, &g->gs.levels[level - 1], g->cfg.start_mode));
@@ -43,15 +45,43 @@ whaley *whaley_create(const whaley_config *cfg)
 	return g;
 }
 
+whaley *whaley_create(const whaley_config *cfg) { return create_game(cfg, false); }
+whaley *whaley_create_embedded(const whaley_config *cfg) { return create_game(cfg, true); }
+
+void whaley_start_level(whaley *g, int number)
+{
+	if (!g->embedded || number < 1 || number > WY_NUM_LEVELS) return;
+	wy_level *level = &g->gs.levels[number - 1];
+	level->checkpointIndex = -1;
+	level->ncaptured = 0;
+	level->bubblesUsed = 0;
+	level->totalTime = 0;
+	wy_replace_scene(g, wy_transition_new(g, 0.5f, wy_game_scene(g, level, level->gameMode)));
+	wy_pool_drain(g);
+}
+
+void whaley_set_external_bubbles(whaley *g, const whaley_external_bubble *bubbles, int count)
+{
+	g->nexternal = 0;
+	if (!g->embedded || !bubbles || count <= 0) return;
+	if (count > g->capexternal) {
+		g->external = wy_resize(g->external, sizeof *g->external * (size_t)count);
+		g->capexternal = count;
+	}
+	memcpy(g->external, bubbles, sizeof *g->external * (size_t)count);
+	g->nexternal = count;
+}
+
 void whaley_destroy(whaley *g)
 {
 	if (!g) return;
 	wy_engine_destroy(g);
-	for (int i = 0; i < g->ngridFlags; i++) free(g->gridFlags[i]);
-	free(g->gridFlags);
-	free(g->draws);
-	free(g->saveData);
-	free(g);
+	for (int i = 0; i < g->ngridFlags; i++) wy_free(g->gridFlags[i]);
+	wy_free(g->gridFlags);
+	wy_free(g->external);
+	wy_free(g->draws);
+	wy_free(g->saveData);
+	wy_free(g);
 }
 
 void whaley_set_invincible(whaley *g, int on) { g->invincible = on != 0; }

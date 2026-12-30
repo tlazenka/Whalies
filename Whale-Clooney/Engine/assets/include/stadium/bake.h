@@ -78,7 +78,7 @@ bool sc_bake_shapes(const sc_package *p, sc_bake *out, char *error, size_t size)
 bool sc_bake_package(const sc_package *p, sc_bake *out, char *error, size_t size);
 
 /// Bakes the cart's occupants, which no package restyles, into their own folder (Whale-Clooney/Assets/mascots): the
-/// flame driver and Whaley as StadiumKit builds them (stadium/mascots.h), as stadium-glb-6.
+/// flame driver and faceted Whaley (stadium/mascots.h), as stadium-glb-6.
 bool sc_bake_mascots(sc_bake *out, char *error, size_t size);
 void sc_bake_free(sc_bake *b);
 

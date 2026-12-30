@@ -1,0 +1,42 @@
+# On a phone, by touch: the first screen, the desktop with its icons, and a lesson whose words are there to be tapped
+size 360 780
+wait 20
+see Aaron Douglas
+shot phone_first
+tap Close
+wait 20
+see Select an icon.
+shot phone_desktop
+tap Notes
+wait 20
+see 0 of 50 questions answered.
+tap Note A
+wait 40
+tap Run
+wait 20
+tap Next
+wait 40
+see Select every column of `painting`.
+tap SELECT
+wait 5
+tap *
+wait 5
+tap FROM
+wait 5
+see painting
+tap painting
+wait 10
+shot phone_keys
+tap Run
+wait 40
+see 10 paintings. Select a row to
+shot phone_answer
+sql SELECT count(*) = 1 FROM analytics WHERE event = 'question_answered'
+# After the last of the notes is who teaches here.
+tap Close
+wait 20
+see 1 of 50 questions answered.
+wheel 0 -40
+wait 20
+see Margaret Carpenter, 1836
+shot phone_folder

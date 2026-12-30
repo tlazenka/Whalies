@@ -2,13 +2,19 @@ name: Gray Whale in Idris
 
 # What is proven about the 2010 game: building the program checks the proofs. Then the model in them has to go the way of the
 # recordings, and of games that are made up, the original game plays the lessons again that the program has found, Idris plays
-# the original from start to goal, and it moves the whale in the C version. Linux only.
+# the original from start to goal, and it moves the whale in the C version. And Ada's machine, which is there in Idris and in C, has to
+# do the same in both. Linux only.
 on:
   push:
     branches: [develop]
     paths:
       - "Makefile"
       - "Idris/**"
+      - "POTSLOP/WHALEY-BUCKS.md"
+      - "POTSLOP/COUNTEE-CULLEN.md"
+      - "POTSLOP/ADA-TEACHES-ADA.md"
+      - "Ada/engine/**"
+      - "Ada/whaley/**"
       - "Assets/**"
       - "Recordings/**"
       - "C/core/**"
@@ -21,6 +27,11 @@ on:
     paths:
       - "Makefile"
       - "Idris/**"
+      - "POTSLOP/WHALEY-BUCKS.md"
+      - "POTSLOP/COUNTEE-CULLEN.md"
+      - "POTSLOP/ADA-TEACHES-ADA.md"
+      - "Ada/engine/**"
+      - "Ada/whaley/**"
       - "Assets/**"
       - "Recordings/**"
       - "C/core/**"

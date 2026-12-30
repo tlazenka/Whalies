@@ -1,7 +1,6 @@
 ||| Where the whale is, across or up, and the first proofs.
 |||
-||| IDRIS.MD, at the top of the repository, tells the story of these modules for everybody. They build on each other in this
-||| order: Place, Level, Falling, Floors, Moves, Bubbles, World, Guide, Safe.
+||| These modules build on each other in this order: Place, Level, Falling, Floors, Moves, Bubbles, World, Guide, Safe.
 module Whale.Place
 
 import public Data.Fin

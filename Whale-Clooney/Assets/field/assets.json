@@ -17,76 +17,76 @@
       "vertices": 40
     },
     "cart-barrel": {
-      "bytes": 30568,
+      "bytes": 8520,
       "file": "cart-barrel.glb",
       "frame": "barrel",
-      "sha256": "1bea30362aae19fe409d89f3814aedf8cf86cb697840ed3e5b9cc27d1203e867",
-      "triangles": 804,
-      "vertices": 865
+      "sha256": "27f206d6946d3496014631383792c70b8ac51f5d1c058f7fc9f5be3d2cf2ce79",
+      "triangles": 68,
+      "vertices": 132
     },
     "cart-body": {
-      "bytes": 776568,
+      "bytes": 41016,
       "file": "cart-body.glb",
       "frame": "car",
-      "sha256": "d368948a953b0af005d24ac1a8a5a05f0bf1e73b6dfd4a6e9920f8d92b8a44de",
-      "triangles": 26426,
-      "vertices": 25204
+      "sha256": "6c63bf49ca5b5295d495559179588ce8b8a03a650c4a14d746fd98893509b02e",
+      "triangles": 564,
+      "vertices": 1060
     },
     "cart-detail": {
-      "bytes": 8320,
+      "bytes": 3116,
       "file": "cart-detail.glb",
       "frame": "car",
-      "sha256": "6cc99f10756e0a419744a5293db9e856eb2edbf126265ee710af46c8fd119b3c",
-      "triangles": 144,
-      "vertices": 166
+      "sha256": "ab27e3fabded8d7dca202c75514a93049f50bb7ea93b17ab46f6e75f7fade5e2",
+      "triangles": 8,
+      "vertices": 16
     },
     "cart-strut-lower": {
-      "bytes": 13352,
+      "bytes": 4924,
       "file": "cart-strut-lower.glb",
       "frame": "strut",
-      "sha256": "4431d77a05ab106dc8a7ab5c8d41d394bfe829032986404169ce540e4aa3df70",
-      "triangles": 288,
-      "vertices": 304
+      "sha256": "1aa10ab442c6c5875019b264b67075fcb8f2cdfe2865af54ba4f43ef43881ea0",
+      "triangles": 26,
+      "vertices": 52
     },
     "cart-strut-middle": {
-      "bytes": 13356,
+      "bytes": 4932,
       "file": "cart-strut-middle.glb",
       "frame": "strut",
-      "sha256": "62b04f44d500253e48ac40c389e0df16abdee5f3c2dbe11e3948952692f1247c",
-      "triangles": 288,
-      "vertices": 304
+      "sha256": "ee25b0e38ac2386259e81aaf02d4bf66cf8a9eeddb649f70500bcddae4c3172b",
+      "triangles": 26,
+      "vertices": 52
     },
     "cart-strut-upper": {
-      "bytes": 16120,
+      "bytes": 4904,
       "file": "cart-strut-upper.glb",
       "frame": "strut",
-      "sha256": "480bd5bd6ca862f33f89eb643b88a00d723c7b90c9140add7b813203695b7539",
-      "triangles": 430,
-      "vertices": 384
+      "sha256": "c92a48da550b38fb697ce3772578e106341483df562747be7f01627877d62131",
+      "triangles": 26,
+      "vertices": 52
     },
     "cart-turntable": {
-      "bytes": 21832,
+      "bytes": 4932,
       "file": "cart-turntable.glb",
       "frame": "deck",
-      "sha256": "a7c21d79c1a8726959a8b5376161920f5c65508ed9e42235374827c5a058dbd3",
-      "triangles": 574,
-      "vertices": 552
+      "sha256": "af865a02b1cb348d03da632215d597fd8ca553071ee19714dca223b6c55b7e5c",
+      "triangles": 26,
+      "vertices": 52
     },
     "cart-turret": {
-      "bytes": 67192,
+      "bytes": 11700,
       "file": "cart-turret.glb",
       "frame": "turret",
-      "sha256": "889d5f36787bb52fce4162e11dcfd2ce72cd2a2698ad3144611ddc492cfc8da0",
-      "triangles": 2580,
-      "vertices": 1913
+      "sha256": "4ff42400deeb710906a0e55b77f1ecc570521d6aa73b3218e42d9626f54d8124",
+      "triangles": 130,
+      "vertices": 248
     },
     "cart-wheel": {
-      "bytes": 77536,
+      "bytes": 8432,
       "file": "cart-wheel.glb",
       "frame": "wheel",
-      "sha256": "88fae1d20f2971bba8e86904d5e4b546a94e69a6d2e13877bcc94f364cd74d79",
-      "triangles": 2136,
-      "vertices": 2387
+      "sha256": "5eb935b5e0965b261e1e869dc5386180b218e86baf3594c4890e9d4d4174a9c6",
+      "triangles": 58,
+      "vertices": 96
     },
     "clouds": {
       "bytes": 124520,

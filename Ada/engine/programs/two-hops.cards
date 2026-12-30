@@ -1,0 +1,45 @@
+-- Two hops that stay when the subprogram that has made them is over. Each has a side of its own to remember, and so many ticks to wait.
+-- Ada doesn't let anybody write this, so what is beside the cards is Standard ML. See Note H of POTSLOP/ADA-TEACHES-ADA.md.
+
+        LOAD_LITERAL 60           -- untilHigh (newHop 60, newHop 36)
+        MAKE_CLOSURE new_hop
+        CALL_CLOSURE
+        LOAD_LITERAL 36
+        MAKE_CLOSURE new_hop
+        CALL_CLOSURE
+        MAKE_CLOSURE until_high
+        CALL_CLOSURE
+
+new_hop: SUBPROGRAM N -> (->)     -- fun newHop ticks =
+        LOAD_LITERAL 0            --    let val next = ref left
+        ALLOCATE_REFERENCE
+        LOAD_VALUE 0              --    in fn () => hop
+        MAKE_CLOSURE hop
+        RETURN                    --    end
+
+hop:    SUBPROGRAM [^N N] ->
+        LOAD_CAPTURED 0           -- tap (!next)
+        LOAD_INDIRECT_VALUE
+        TAP
+        LOAD_CAPTURED 1           -- wait ticks
+        WAIT
+        LOAD_LITERAL 1            -- next := 1 - !next
+        LOAD_CAPTURED 0
+        LOAD_INDIRECT_VALUE
+        SUBTRACT_INTEGER
+        LOAD_CAPTURED 0
+        STORE_INDIRECT_VALUE
+        RETURN
+
+until_high: SUBPROGRAM (->) (->) ->    -- fun untilHigh (one, two) =
+        HEIGHT                    --    if height () >= 10 then ()
+        LOAD_LITERAL 10
+        GREATER_THAN_OR_EQUALS_INTEGER
+        BRANCH_IF_TRUE high
+        LOAD_VALUE 0              --    else (one ();
+        CALL_CLOSURE
+        LOAD_VALUE 1              --          untilHigh (two, one))
+        LOAD_VALUE 0
+        LOAD_SELF
+        CALL_CLOSURE
+high:   RETURN

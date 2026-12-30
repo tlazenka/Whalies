@@ -17,6 +17,7 @@ option(STADIUM_BUILD_TOOLS "Build the stadium, whalekart and stadium-bake comman
 option(STADIUM_RAYLIB "Check the .glb assets with the vendored raylib 6.2's cgltf" ON)
 option(STADIUM_PREVIEW "Build raylib (software renderer, no window) and stadium-preview, which renders the assets" OFF)
 option(STADIUM_FRONTEND "Build raylib, the raylib front end, whale-clooney and (on PLATFORM Memory) stadium-frames" OFF)
+option(STADIUM_DESKS "Let the billboard lead to the desks of Ada Lovelace and Countee Cullen, if there is SQLite" ON)
 
 if(MSVC)
     set(stadium_warnings /W4)
@@ -64,14 +65,28 @@ if(NOT MSVC)
     target_link_libraries(field_construction PUBLIC m)
 endif()
 
+# Share the standalone game's portable libraries without building a second app or raylib. The desks behind the billboard need its
+# event log, too, which is in an SQLite file. A browser has none.
+set(whaley_dir "${CMAKE_CURRENT_SOURCE_DIR}/../../C")
+set(whaley_assets "${CMAKE_CURRENT_SOURCE_DIR}/../../Assets")
+if(STADIUM_DESKS AND STADIUM_FRONTEND AND STADIUM_BUILD_TOOLS AND NOT EMSCRIPTEN AND NOT MSVC)
+    set(WHALEY_EMBEDDED_ONLY OFF)
+    set(WHALEY_FRONTEND OFF)
+else()
+    set(WHALEY_EMBEDDED_ONLY ON)
+endif()
+set(BUILD_TESTING OFF)                             # Its tests are its own.
+add_subdirectory("${whaley_dir}" whaley EXCLUDE_FROM_ALL)
+unset(BUILD_TESTING)
+
 # The presentation the ride needs (milestone 3a), ported from StadiumKit with no renderer: the cameras, the picture
 # map, the bubbles as drawn, the cart's pose and pieces, the mascots and their motion, and the play session.
-add_library(stadium_presentation STATIC presentation/src/scene.c presentation/src/ride.c presentation/src/cart.c
-    presentation/src/mascots.c presentation/src/ride_scene.c presentation/src/session.c presentation/src/variation.c
+add_library(stadium_presentation STATIC presentation/src/scene.c presentation/src/ride.c presentation/src/cart.c presentation/src/billboard.c
+    presentation/src/mascots.c presentation/src/ride_scene.c presentation/src/session.c presentation/src/jumbotron.c presentation/src/variation.c
     presentation/src/deliveries.c presentation/src/thought.c presentation/src/canvas.c presentation/src/wear.c
     presentation/src/access.c presentation/src/view.c presentation/src/phone.c presentation/src/rulebook.c presentation/src/audio.c)
 target_include_directories(stadium_presentation PUBLIC presentation/include)
-target_link_libraries(stadium_presentation PUBLIC stadium_core field_construction)
+target_link_libraries(stadium_presentation PUBLIC stadium_core field_construction whaley_look)
 target_compile_options(stadium_presentation PRIVATE ${stadium_warnings})
 
 # The .glb writer (no dependencies beyond the core's JSON) and the bake of a package's static art.
@@ -99,7 +114,7 @@ set(stadium_shapes_package "${CMAKE_CURRENT_SOURCE_DIR}/../Sources/StadiumKit/Re
 set(stadium_shapes_assets "${CMAKE_CURRENT_SOURCE_DIR}/../Assets/shapes")
 set(stadium_mascots_assets "${CMAKE_CURRENT_SOURCE_DIR}/../Assets/mascots")
 
-# raylib 6.2, vendored in vendor/raylib and checked against its record and pinned digest (cmake/raylib.cmake).
+# raylib 6.2, vendored in Vendor/raylib and checked against its record and pinned digest (cmake/raylib.cmake).
 if(STADIUM_RAYLIB OR STADIUM_PREVIEW OR STADIUM_FRONTEND)
     include(cmake/raylib.cmake)
     if(STADIUM_PREVIEW OR STADIUM_FRONTEND)
@@ -111,16 +126,35 @@ endif()
 
 # The raylib front end (milestone 3a): the ride drawn on the C core with the .glb art.
 if(STADIUM_FRONTEND)
+    # Gray Whale's painter, for the Jumbotron and for the desks
+    add_library(whaley_painter STATIC "${whaley_dir}/frontends/raylib/painter.c")
+    target_include_directories(whaley_painter PUBLIC "${whaley_dir}/frontends/raylib")
+    target_link_libraries(whaley_painter PUBLIC whaley_look raylib)
+    target_compile_options(whaley_painter PRIVATE ${stadium_warnings})
     add_library(stadium_frontend STATIC frontend/src/frontend.c frontend/src/people.c frontend/src/stands.c frontend/src/wear.c frontend/src/overlays.c
-        frontend/src/sound.c frontend/src/music.c frontend/src/lighting.c)
+        frontend/src/billboard.c frontend/src/sound.c frontend/src/music.c frontend/src/lighting.c
+        frontend/src/saturn.c frontend/src/saturn_car.c frontend/src/saturn_park.c frontend/src/saturn_cast.c
+        frontend/src/saturn_board.c frontend/src/saturn_chyron.c frontend/src/saturn_mound.c)
     target_include_directories(stadium_frontend PUBLIC frontend/include)
-    target_link_libraries(stadium_frontend PUBLIC raylib stadium_cast stadium_presentation stadium_assets)
+    if(NOT PLATFORM STREQUAL "Web")
+        target_compile_definitions(stadium_frontend PRIVATE SC_WHALEY_ASSETS="${whaley_assets}")
+    endif()
+    target_link_libraries(stadium_frontend PUBLIC raylib stadium_cast stadium_presentation stadium_assets PRIVATE whaley_painter)
     if(NOT PLATFORM STREQUAL "Web")
         # The sound's lock (frontend/src/sound.c); on the web the one thread needs none, and Emscripten's stubs serve.
         find_package(Threads REQUIRED)
         target_link_libraries(stadium_frontend PUBLIC Threads::Threads)
     endif()
     target_compile_options(stadium_frontend PRIVATE ${stadium_warnings})
+endif()
+
+# Ada Lovelace teaches SQL, and Counter and Countee: the desks behind the billboard (tools/desks.c)
+if(TARGET whaley_log)
+    set(BUILD_TESTING OFF)
+    add_subdirectory(../../Ada ada EXCLUDE_FROM_ALL)
+    unset(BUILD_TESTING)
+elseif(STADIUM_DESKS AND STADIUM_FRONTEND)
+    message(STATUS "The billboard leads nowhere, as there is no SQLite for the desks behind it.")
 endif()
 
 # A committed bake is checked byte for byte on Linux, whose maths library baked it, and within 1e-5 elsewhere.
@@ -144,11 +178,26 @@ if(STADIUM_BUILD_TOOLS)
         add_executable(whale-clooney tools/play.c)
         target_link_libraries(whale-clooney PRIVATE stadium_frontend)
         target_compile_options(whale-clooney PRIVATE ${stadium_warnings})
+        if(TARGET ada)
+            target_sources(whale-clooney PRIVATE tools/desks.c)
+            target_link_libraries(whale-clooney PRIVATE ada)
+            target_compile_definitions(whale-clooney PRIVATE STADIUM_DESKS)
+        endif()
         if(PLATFORM STREQUAL "Web")
             # Emscripten builds the preloaded .data at link time. Track edits to each file
             # and changes to the file list, including removals and additions with old timestamps.
             set(stadium_shell "${CMAKE_CURRENT_SOURCE_DIR}/frontend/shell.html")
             file(GLOB_RECURSE stadium_web_files CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../Assets/*")
+            # Only the in-level artwork and effects. Keep the standalone menu and music out of the ride.
+            set(whaley_files level1.png level2.png level3.png level4.png level5.png level6.png
+                bubble01.png goal01.png coin.png scanlines.png whaley-expressions.png
+                whaleland-tileset.png whaleland-tileset2.png whaleland-tileset3.png
+                whaleland-flame01.png whaleland-flame02.png whaleland-spout.png
+                bounce01.wav jump01.wav coin01.wav flame01.wav goal01.wav)
+            foreach(name IN LISTS whaley_files)
+                list(APPEND stadium_web_files "${whaley_assets}/${name}")
+                target_link_options(whale-clooney PRIVATE "SHELL:--preload-file \"${whaley_assets}/${name}@/assets/whaley/${name}\"")
+            endforeach()
             set(stadium_web_list "${CMAKE_CURRENT_BINARY_DIR}/whale-clooney-assets.txt")
             file(CONFIGURE OUTPUT "${stadium_web_list}" CONTENT "@stadium_web_files@" @ONLY)
             set_target_properties(whale-clooney PROPERTIES SUFFIX ".html"
@@ -252,12 +301,13 @@ if(BUILD_TESTING)
     endforeach()
 
     # The presentation the ride needs (milestone 3a), held to the core and to StadiumKit's own tests, and pinned.
-    add_executable(stadium_presentation_tests tests/presentation_main.c tests/swift_source.c tests/test_presentation.c tests/test_play.c)
+    add_executable(stadium_presentation_tests tests/presentation_main.c tests/swift_source.c tests/test_presentation.c tests/test_play.c
+        tests/test_billboard.c)
     target_include_directories(stadium_presentation_tests PRIVATE tests)
     target_link_libraries(stadium_presentation_tests PRIVATE stadium_presentation stadium_assets)
     target_compile_options(stadium_presentation_tests PRIVATE ${stadium_warnings})
     target_compile_definitions(stadium_presentation_tests PRIVATE STADIUM_ROOT_DIR="${CMAKE_CURRENT_SOURCE_DIR}/..")
-    foreach(suite cameras rig cart mascots session pins turf footprints assists menus captions views touches sources)
+    foreach(suite cameras rig cart mascots session pins turf footprints assists menus captions views touches sources billboard)
         add_test(NAME presentation.${suite} COMMAND stadium_presentation_tests "${CMAKE_CURRENT_SOURCE_DIR}/.." ${suite})
     endforeach()
     if(STADIUM_RAYLIB OR STADIUM_PREVIEW)
@@ -293,6 +343,7 @@ if(BUILD_TESTING)
                 COMMAND stadium-frames "${CMAKE_CURRENT_SOURCE_DIR}/../Assets" "${CMAKE_CURRENT_BINARY_DIR}/frames" --package ${package}
                         --check "${CMAKE_CURRENT_SOURCE_DIR}/tests/frames")
         endforeach()
+        add_test(NAME frontend.budget COMMAND stadium-frames "${CMAKE_CURRENT_SOURCE_DIR}/../Assets" "${CMAKE_CURRENT_BINARY_DIR}/frames" --audit)
         # A switch of package at a new game (milestone 6a): the ride starts on Field, chooses Shapes for the next game
         # and plays again, and the package it loads draws every one of Shapes' golden frames.
         add_test(NAME frontend.frames-switch COMMAND stadium-frames "${CMAKE_CURRENT_SOURCE_DIR}/../Assets" "${CMAKE_CURRENT_BINARY_DIR}/frames-switch"
@@ -303,8 +354,21 @@ if(BUILD_TESTING)
         add_test(NAME frontend.recovery COMMAND stadium-frames "${CMAKE_CURRENT_BINARY_DIR}/no-packages" "${CMAKE_CURRENT_BINARY_DIR}/frames"
                  --recovery --package shapes --check "${CMAKE_CURRENT_SOURCE_DIR}/tests/frames")
         # With the sound off: a test plays nothing aloud, and opens no device; and it neither reads nor writes the
-        # remembered choice of appearance.
-        add_test(NAME frontend.play COMMAND whale-clooney --assets "${CMAKE_CURRENT_SOURCE_DIR}/../Assets" --frames 240 --sound off --preferences none)
+        # remembered choice of appearance. Xcode adds the last two when it starts the app.
+        add_test(NAME frontend.play COMMAND whale-clooney --assets "${CMAKE_CURRENT_SOURCE_DIR}/../Assets" --frames 240 --sound off --preferences none
+                 -NSDocumentRevisionsDebugMode YES)
+        # From the billboard to the desks and back, by the mouse and by a key.
+        if(TARGET ada)
+            add_executable(stadium_desks_test tests/test_desks.c tools/desks.c)
+            target_include_directories(stadium_desks_test PRIVATE tools)
+            target_link_libraries(stadium_desks_test PRIVATE stadium_frontend ada)
+            target_compile_options(stadium_desks_test PRIVATE ${stadium_warnings})
+            target_compile_definitions(stadium_desks_test PRIVATE STADIUM_DESKS)
+            add_test(NAME frontend.desks COMMAND stadium_desks_test "${CMAKE_CURRENT_SOURCE_DIR}/../Assets")
+            add_test(NAME frontend.desks-wide COMMAND stadium_desks_test "${CMAKE_CURRENT_SOURCE_DIR}/../Assets" --wide)
+            set_tests_properties(frontend.desks frontend.desks-wide PROPERTIES ENVIRONMENT "WHALEY_LOG=none")
+            add_dependencies(stadium-frames stadium_desks_test)
+        endif()
         # With no package that passes, the recovery screen shows and the ride never starts.
         add_test(NAME frontend.play-recovery COMMAND whale-clooney --assets "${CMAKE_CURRENT_BINARY_DIR}/no-packages" --frames 30 --sound off --preferences none)
         set_tests_properties(frontend.play-recovery PROPERTIES PASS_REGULAR_EXPRESSION "30 frames, tick 0, no package \\(the recovery screen for 30 frames\\), silent")

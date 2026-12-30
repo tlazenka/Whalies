@@ -9,15 +9,15 @@
       "vertices": 1584
     },
     "whaley": {
-      "bytes": 386972,
+      "bytes": 18272,
       "file": "whaley.glb",
       "frame": "whaley",
-      "sha256": "92d0c3793dbd4e57b5279899020b975fc82c25502beb1eed4340b64419de81a3",
-      "triangles": 20155,
-      "vertices": 10617
+      "sha256": "f0c8423d17bb764c29597cccfefc59cdc0086356b208f5bb83e14fa03f634fb7",
+      "triangles": 128,
+      "vertices": 264
     }
   },
-  "construction": "StadiumKit's FlameMascot and WhaleyMascot, ported to C (stadium/mascots.h)",
+  "construction": "StadiumKit's FlameMascot and faceted Whaley (stadium/mascots.h)",
   "generator": "Stadium engine stadium-bake (stadium-glb-6)",
   "profile": "stadium-glb-6"
 }
