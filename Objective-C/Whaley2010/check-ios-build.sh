@@ -9,16 +9,8 @@ if [[ "$(uname -s)" != "Darwin" ]] || ! command -v xcodebuild >/dev/null; then
   echo "Xcode and the iOS SDK are required to build Whaley2010 (run on macOS)." >&2
   exit 2
 fi
-if command -v xcodegen >/dev/null; then
-  (cd Apps && xcodegen generate)
-elif command -v mint >/dev/null; then
-  (cd Apps && mint run xcodegen generate)
-else
-  echo "Install XcodeGen (or Mint) before continuing." >&2
-  exit 2
-fi
 xcodebuild \
-  -project Apps/Whaley.xcodeproj \
+  -project Whaley.xcodeproj \
   -scheme Whaley2010 \
   -configuration Debug \
   -destination 'generic/platform=iOS Simulator' \

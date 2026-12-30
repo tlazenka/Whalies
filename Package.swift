@@ -29,8 +29,6 @@ let package = Package(
         .library(name: "CBLinearHierarchy", targets: ["CBLinearHierarchy"]),
         .library(name: "JSONViewKit", targets: ["JSONViewKit"]),
         .library(name: "WhaleyCore", targets: ["WhaleyCore"]),
-        .executable(name: "whaley", targets: ["WhaleyCLI"]),
-        .executable(name: "whaley-relay", targets: ["WhaleyRelay"]),
     ],
     dependencies: [
         .package(url: "https://github.com/swiftlang/swift-syntax.git", from: "604.0.0-latest")
@@ -289,18 +287,6 @@ let package = Package(
             name: "WhaleyCore",
             dependencies: ["SemanticCore", "CSQLite", "QueryBlaster", "MuttniksStateMachines"]
         ),
-
-        .executableTarget(
-            name: "WhaleyCLI",
-            dependencies: ["WhaleyCore", "SQLiteJSONBlaster", "MuttniksParsers"],
-            path: "Apps/WhaleyCLI",
-        ),
-        .executableTarget(
-            name: "WhaleyRelay",
-            dependencies: ["WhaleyCore"],
-            path: "Apps/WhaleyRelay",
-        ),
-
 
         .testTarget(name: "SemanticCoreTests", dependencies: ["SemanticCore"]),
         .testTarget(

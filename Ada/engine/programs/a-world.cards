@@ -1,0 +1,227 @@
+-- "I'll make me a world", says God in the poem that the painting of level 2 is after. Here a world is a function, which says what is
+-- somewhere: 0 is nothing, 1 rock, 2 a flame, 3 a coin and 4 the whale. Whatever comes into it is a new function around the old one, so
+-- the old one is still there. It is the beginning of level 1. Beside the cards is Standard ML. See Note I of POTSLOP/ADA-TEACHES-ADA.md.
+
+        MAKE_CLOSURE rock             -- val level = put (Coin, 1, 13) (... (dig (1, 3, 1, 7) rock))
+        LOAD_LITERAL 1                --                   dig (1, 3, 1, 7)
+        LOAD_LITERAL 3
+        LOAD_LITERAL 1
+        LOAD_LITERAL 7
+        MAKE_CLOSURE dig
+        CALL_CLOSURE
+        LOAD_LITERAL 1                --                   dig (1, 6, 8, 10)
+        LOAD_LITERAL 6
+        LOAD_LITERAL 8
+        LOAD_LITERAL 10
+        MAKE_CLOSURE dig
+        CALL_CLOSURE
+        LOAD_LITERAL 1                --                   dig (1, 8, 11, 15)
+        LOAD_LITERAL 8
+        LOAD_LITERAL 11
+        LOAD_LITERAL 15
+        MAKE_CLOSURE dig
+        CALL_CLOSURE
+        LOAD_LITERAL 2                --                   put (Flame, 1, 10)
+        LOAD_LITERAL 1
+        LOAD_LITERAL 10
+        MAKE_CLOSURE put
+        CALL_CLOSURE
+        LOAD_LITERAL 2                --                   put (Flame, 1, 14)
+        LOAD_LITERAL 1
+        LOAD_LITERAL 14
+        MAKE_CLOSURE put
+        CALL_CLOSURE
+        LOAD_LITERAL 2                --                   put (Flame, 2, 14)
+        LOAD_LITERAL 2
+        LOAD_LITERAL 14
+        MAKE_CLOSURE put
+        CALL_CLOSURE
+        LOAD_LITERAL 2                --                   put (Flame, 3, 14)
+        LOAD_LITERAL 3
+        LOAD_LITERAL 14
+        MAKE_CLOSURE put
+        CALL_CLOSURE
+        LOAD_LITERAL 3                --                   put (Coin, 3, 10)
+        LOAD_LITERAL 3
+        LOAD_LITERAL 10
+        MAKE_CLOSURE put
+        CALL_CLOSURE
+        LOAD_LITERAL 3                --                   put (Coin, 1, 13)
+        LOAD_LITERAL 1
+        LOAD_LITERAL 13
+        MAKE_CLOSURE put
+        CALL_CLOSURE
+
+        LOAD_VALUE 0                  -- val before = put (Whale, across (), height ()) level
+        LOAD_LITERAL 4
+        ACROSS
+        HEIGHT
+        MAKE_CLOSURE put
+        CALL_CLOSURE
+
+again:  HEIGHT                        -- while height () < 10 do (tap left; wait 30)
+        LOAD_LITERAL 10
+        LESS_THAN_INTEGER
+        BRANCH_IF_FALSE high
+        LOAD_LITERAL 0
+        TAP
+        LOAD_LITERAL 30
+        WAIT
+        BRANCH again
+
+high:   LOAD_VALUE 0                  -- val after = put (Whale, across (), height ()) (put (Nothing, 3, 10) level)
+        LOAD_LITERAL 0
+        LOAD_LITERAL 3
+        LOAD_LITERAL 10
+        MAKE_CLOSURE put
+        CALL_CLOSURE
+        LOAD_LITERAL 4
+        ACROSS
+        HEIGHT
+        MAKE_CLOSURE put
+        CALL_CLOSURE
+
+        LOAD_VALUE 1                  -- draw (beside (before, after), 22, 15)
+        LOAD_VALUE 2
+        MAKE_CLOSURE beside
+        LOAD_LITERAL 22
+        LOAD_LITERAL 15
+        MAKE_CLOSURE draw
+        CALL_CLOSURE
+
+rock:   SUBPROGRAM N N -> N           -- fun rock _ = Rock
+        LOAD_LITERAL 1
+        RETURN
+
+put:    SUBPROGRAM (N N -> N) N N N -> (N N -> N)
+        LOAD_VALUE 0                  -- fun put (thing, x, y) world =
+        LOAD_VALUE 1
+        LOAD_VALUE 2
+        LOAD_VALUE 3
+        MAKE_CLOSURE with_it
+        RETURN
+
+with_it: SUBPROGRAM [(N N -> N) N N N] N N -> N
+        LOAD_VALUE 0                  --   fn (across, up) => if across = x andalso up = y then thing
+        LOAD_CAPTURED 2
+        EQUALS_INTEGER
+        LOAD_VALUE 1
+        LOAD_CAPTURED 3
+        EQUALS_INTEGER
+        AND
+        BRANCH_IF_FALSE elsewhere
+        LOAD_CAPTURED 1
+        RETURN
+elsewhere: LOAD_VALUE 0               --                         else world (across, up)
+        LOAD_VALUE 1
+        LOAD_CAPTURED 0
+        CALL_CLOSURE
+        RETURN
+
+dig:    SUBPROGRAM (N N -> N) N N N N -> (N N -> N)
+        LOAD_VALUE 0                  -- fun dig (left, right, low, high) world =
+        LOAD_VALUE 1
+        LOAD_VALUE 2
+        LOAD_VALUE 3
+        LOAD_VALUE 4
+        MAKE_CLOSURE dug
+        RETURN
+
+dug:    SUBPROGRAM [(N N -> N) N N N N] N N -> N
+        LOAD_VALUE 0                  --   fn (across, up) => if across >= left
+        LOAD_CAPTURED 1
+        GREATER_THAN_OR_EQUALS_INTEGER
+        LOAD_VALUE 0                  --                         andalso across <= right
+        LOAD_CAPTURED 2
+        LESS_THAN_OR_EQUALS_INTEGER
+        AND
+        LOAD_VALUE 1                  --                         andalso up >= low
+        LOAD_CAPTURED 3
+        GREATER_THAN_OR_EQUALS_INTEGER
+        AND
+        LOAD_VALUE 1                  --                         andalso up <= high then Nothing
+        LOAD_CAPTURED 4
+        LESS_THAN_OR_EQUALS_INTEGER
+        AND
+        BRANCH_IF_FALSE outside
+        LOAD_LITERAL 0
+        RETURN
+outside: LOAD_VALUE 0                 --                         else world (across, up)
+        LOAD_VALUE 1
+        LOAD_CAPTURED 0
+        CALL_CLOSURE
+        RETURN
+
+beside: SUBPROGRAM [(N N -> N) (N N -> N)] N N -> N
+        LOAD_VALUE 0                  -- fun beside (one, two) =
+        LOAD_LITERAL 10               --   fn (across, up) => if across < 10 then one (across, up)
+        LESS_THAN_INTEGER
+        BRANCH_IF_FALSE right_of_it
+        LOAD_VALUE 0
+        LOAD_VALUE 1
+        LOAD_CAPTURED 0
+        CALL_CLOSURE
+        RETURN
+right_of_it: LOAD_VALUE 0             --                         else if across < 13 then Nothing
+        LOAD_LITERAL 13
+        LESS_THAN_INTEGER
+        BRANCH_IF_FALSE the_other
+        LOAD_LITERAL 0
+        RETURN
+the_other: LOAD_VALUE 0               --                         else two (across - 13, up)
+        LOAD_LITERAL 13
+        SUBTRACT_INTEGER
+        LOAD_VALUE 1
+        LOAD_CAPTURED 1
+        CALL_CLOSURE
+        RETURN
+
+draw:   SUBPROGRAM (N N -> N) N N ->  -- fun draw (world, right, top) =
+        LOAD_LITERAL 0                --   for up = top downto 0
+        LOAD_VALUE 2
+line:   BRANCH_LESS_THAN drawn
+        LOAD_VALUE 1                  --     (for across = 0 to right
+        LOAD_LITERAL 0
+place:  BRANCH_GREATER_THAN full
+        LOAD_VALUE 6                  --        show (world (across, up));
+        LOAD_VALUE 4
+        LOAD_VALUE 0
+        CALL_CLOSURE
+        MAKE_CLOSURE show
+        CALL_CLOSURE
+        INCREMENT
+        BRANCH place
+full:   POP_STACK
+        POP_STACK
+        NEW_LINE                      --      print "\n")
+        DECREMENT
+        BRANCH line
+drawn:  RETURN
+
+show:   SUBPROGRAM N ->               -- fun show Nothing = print " "
+        LOAD_VALUE 0
+        LOAD_LITERAL 0
+        EQUALS_INTEGER
+        BRANCH_IF_FALSE something
+        PUT_TEXT " "
+        RETURN
+something: LOAD_VALUE 0               --   | show Rock = print "#"
+        LOAD_LITERAL 1
+        EQUALS_INTEGER
+        BRANCH_IF_FALSE softer
+        PUT_TEXT "#"
+        RETURN
+softer: LOAD_VALUE 0                  --   | show Flame = print "^"
+        LOAD_LITERAL 2
+        EQUALS_INTEGER
+        BRANCH_IF_FALSE cooler
+        PUT_TEXT "^"
+        RETURN
+cooler: LOAD_VALUE 0                  --   | show Coin = print "$"
+        LOAD_LITERAL 3
+        EQUALS_INTEGER
+        BRANCH_IF_FALSE alive
+        PUT_TEXT "$"
+        RETURN
+alive:  PUT_TEXT "W"                  --   | show Whale = print "W"
+        RETURN

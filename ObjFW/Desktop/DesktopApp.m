@@ -37,7 +37,7 @@ static BOOL hasResources(OFString *folder)
 	return [[OFFileManager defaultManager] fileExistsAtPath:[folder stringByAppendingPathComponent:@"game_font.fnt"]];
 }
 
-/** Beside the program, where an installed game has them, or in this repository */
+/** Beside the program, where an installed game has them, in the app for a Mac around it, or in this repository */
 -(OFString *) findResources
 {
 	OFMutableArray *places = [OFMutableArray arrayWithObjects:@"Assets", @"../Assets", nil];
@@ -45,6 +45,7 @@ static BOOL hasResources(OFString *folder)
 
 	if( folder != nil ) {
 		[places insertObject:[folder stringByAppendingPathComponent:@"resources"] atIndex:0];
+		[places insertObject:[folder stringByAppendingPathComponent:@"../Resources"] atIndex:1];
 		[places addObject:[folder stringByAppendingPathComponent:@"../../Assets"]];
 		[places addObject:[folder stringByAppendingPathComponent:@"../../../Assets"]];
 	}
@@ -52,6 +53,15 @@ static BOOL hasResources(OFString *folder)
 		if( hasResources(place) )
 			return place;
 	return nil;
+}
+
+/** Xcode and macOS can start an app with settings for Cocoa, such as -NSDocumentRevisionsDebugMode YES. The parser would take them for options. */
+-(bool) hasSettingsForCocoa
+{
+	for( OFString *argument in [OFApplication arguments] )
+		if( [argument hasPrefix:@"-NS"] || [argument hasPrefix:@"-Apple"] )
+			return true;
+	return false;
 }
 
 -(void) readOptions
@@ -67,7 +77,7 @@ static BOOL hasResources(OFString *folder)
 	OFOptionsParser *parser = [OFOptionsParser parserWithOptions:options];
 	OFUnichar option;
 
-	while( (option = [parser nextOption]) != '\0' )
+	while( ![self hasSettingsForCocoa] && (option = [parser nextOption]) != '\0' )
 		if( option == '?' || option == ':' || option == '=' ) {
 			[OFStdErr writeFormat:@"usage: %@ [--resources=DIR] [--documents=DIR] [--small-screen]\n", [OFApplication programName]];
 			[OFApplication terminateWithStatus:2];

@@ -1,0 +1,291 @@
+# Every window has a ? at the right of its header, which opens the help about it. That is in the log.
+tap 1st ?
+wait 2
+see Runs any statement on the tables
+see Shift Enter
+not Shows the statement for Postgres.
+sql SELECT json_extract(properties, '$.topic') = 'Engine' FROM analytics WHERE event = 'help_opened' ORDER BY id DESC
+shot help_engine
+# It stays, and somebody can work beside it.
+tap 1st Clear
+type SELECT 6 * 7
+key enter
+wait 40
+see 42
+see Runs any statement on the tables
+# From topic to topic, and back
+tap Undo, Redo
+wait 2
+see Goes back one step.
+tap Previous
+wait 2
+see Runs any statement on the tables
+# The contents have what there is at this desk. The arrows go through them, from where somebody was.
+tap Contents
+wait 2
+see Notes and Engine
+see Scrubapped
+not Postgres
+not Proof sheet
+key down
+key enter
+wait 2
+see What the statement has returned.
+sql SELECT json_extract(properties, '$.topic') = 'Result' FROM analytics WHERE event = 'help_opened' ORDER BY id DESC
+# Then the keys are for the page again.
+key backspace
+type 8
+key enter
+wait 40
+see 48
+see What the statement has returned.
+# Escape closes the help first, and nothing else.
+key escape
+wait 2
+not What the statement has returned.
+see Clear
+# With the keys: the contents, and there the topic of this page
+key control+slash
+wait 2
+see Notes and Engine
+key enter
+wait 2
+see Runs any statement on the tables
+key control+slash
+wait 2
+not Runs any statement on the tables
+# With keys on the screen there is less room for it, and it scrolls. What is under its header then isn't touched there.
+click Clear
+wait 40
+key control+slash
+wait 2
+mark Notes and Engine
+key pagedown
+wait 2
+away 0 -180
+click 2nd Close
+wait 2
+not Notes and Engine
+tap 2nd ?
+wait 2
+see The tables, each with a description
+key escape
+type SELECT * FROM note WHERE bar = 1
+key enter
+wait 40
+tap 3rd ?
+wait 2
+see The bars that a row is about.
+key escape
+wait 2
+tap 1st Clear
+wait 2
+# A ? is a letter where somebody writes, and elsewhere it opens the contents.
+type SELECT 'why?'
+wait 2
+see 'why?'
+not Notes and Engine
+key f3
+wait 40
+type ?
+wait 2
+see Notes and Engine
+type ?
+wait 2
+not Notes and Engine
+# Every window has its own topic.
+tap 1st ?
+wait 2
+see The events of the log as sentences
+tap 2nd ?
+wait 2
+see Properties of an event
+sql SELECT json_extract(properties, '$.topic') = 'Event' FROM analytics WHERE event = 'help_opened' ORDER BY id DESC
+# On another page it is where it was, and shows the same.
+mark Properties of an event
+key f4
+wait 40
+away 0 0
+tap 1st ?
+wait 2
+see The statistics of the log
+key f5
+wait 40
+tap 1st ?
+wait 2
+see New table
+tap 2nd ?
+wait 2
+see What is being changed
+tap 3rd ?
+wait 2
+see Properties of a part
+# Somebody can put it somewhere else, and there it stays, whatever it is about. Twice on its header, and it is back.
+mark Help
+grab Help
+move 60 40
+release
+away 60 40
+tap 1st ?
+wait 2
+see New table
+away 60 40
+key f1
+wait 40
+away 60 40
+click Help
+click Help
+away 0 0
+key escape
+wait 2
+see Note B
+tap 1st ?
+wait 2
+see The lessons, in order.
+tap 2nd ?
+wait 2
+see What an author has written
+key escape
+wait 2
+key enter
+wait 40
+tap 2nd ?
+wait 2
+see Circles
+tap 3rd ?
+wait 2
+see The statement for a question.
+key escape
+wait 2
+key enter
+wait 40
+tap 4th ?
+wait 2
+see What the statement has returned.
+key escape
+wait 2
+tap 1st ?
+wait 2
+see The painting that a row is about
+key escape
+wait 2
+# A row lies on everything, and the help about it lies on that. The row can still be used, and Escape closes one after the other.
+click Las Meninas
+wait 20
+see Row 5 of 10
+tap 5th ?
+wait 2
+see All values of one row of the result.
+shot help_row
+tap All values of one row of the result.
+wait 2
+see Row 5 of 10
+tap 1st →
+wait 2
+see Row 6 of 10
+key escape
+wait 2
+not All values of one row of the result.
+see Row 6 of 10
+key escape
+wait 2
+not Row 6 of 10
+# So does the list to filter by.
+key f3
+wait 40
+key f
+wait 20
+tap 3rd ?
+wait 2
+see Select a field, and then
+key escape
+wait 2
+not Select a field, and then
+see Select the field to filter by.
+key escape
+wait 2
+# At his desk there are other things. The help is closed when somebody goes there.
+tap 1st ?
+wait 2
+see The events of the log as sentences
+key f6
+wait 40
+not The events of the log as sentences
+key f2
+wait 40
+tap 1st ?
+wait 2
+see Runs any statement on the tables
+see Shows the statement for
+tap Contents
+wait 2
+see Proof sheet
+not Scrubapped
+key escape
+key f10
+wait 20
+tap 2nd ?
+wait 2
+see The statement as it would be
+key f3
+wait 40
+tap 1st ?
+wait 2
+see The books, and a search
+tap 2nd ?
+wait 2
+see Ways to search
+key escape
+wait 2
+click 1st nightingale
+wait 20
+tap 2nd ?
+wait 2
+see A poem or an essay from the shelf.
+key f4
+wait 40
+tap 1st ?
+wait 2
+see A text with the mistakes
+tap 2nd ?
+wait 2
+see The table in the room, seen
+see Removes that reader.
+tap 3rd ?
+wait 2
+see The selected line
+key escape
+wait 2
+# On a phone it is a sheet, and there is nothing else to be touched. The ? in the line at the top is on the desktop.
+size 390 760
+key f2
+wait 40
+tap 1st ?
+wait 20
+see Runs any statement on the tables
+see Select Contents for all topics, or Close.
+shot help_phone
+key f1
+wait 20
+see Runs any statement on the tables
+tap Contents
+wait 20
+see Select a topic, or Close.
+tap Proof sheet
+wait 2
+see A text with the mistakes
+tap 2nd Close
+wait 20
+see A text with the mistakes
+tap 3rd Close
+wait 20
+not A text with the mistakes
+see Edit the statement
+key escape
+wait 20
+tap ?
+wait 20
+see Notes and Engine
+shot help_contents
+# That was the help about every window there is, besides the contents, and the topic Undo, Redo.
+sql SELECT count(DISTINCT json_extract(properties, '$.topic')) = 24 + 2 FROM analytics WHERE event = 'help_opened'

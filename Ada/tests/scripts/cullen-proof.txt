@@ -1,0 +1,56 @@
+# The last two lessons, where something is changed, and what all of it would be in Postgres
+key f6
+wait 40
+key f1
+wait 20
+key up
+key up
+key enter
+wait 20
+see Note 13: Corrections
+see Up to here the statements have only
+key enter
+wait 20
+# Beside rows of the sheet is the sheet itself.
+see Proof sheet
+shot cullen_proof
+key enter
+wait 20
+type UPDATE proof SET text = 'Down in a cypress swamp.' WHERE line = 8
+key enter
+wait 40
+see Everybody who reads the line from now
+sql SELECT count(*) = 1 FROM proof WHERE line = 8 AND text = 'Down in a cypress swamp.'
+sql SELECT text LIKE '%make me a word.%' FROM proof WHERE line = 4
+# The shelf itself stays as it is.
+key f2
+wait 10
+key control+a
+type UPDATE line SET text = 'x' WHERE id = 1
+key enter
+wait 10
+see Only proof, reading and answer can be changed here
+sql SELECT count(*) = 0 FROM line WHERE text = 'x'
+# In Postgres an index of words has other words. The window stays until it is closed, and goes along with what is written.
+key control+a
+type SELECT who, title FROM word WHERE word MATCH 'copper sun' ORDER BY rank
+key f10
+wait 10
+see Postgres
+see to_tsquery
+see ts_rank
+shot cullen_postgres
+key control+a
+type SELECT count(*) FROM shelf
+wait 5
+see The statement is the same in Postgres.
+type  WHERE
+wait 5
+see The statement for Postgres is shown here
+key f1
+wait 20
+see If two do this at once in Postgres
+click Close
+wait 10
+not If two do this at once in Postgres
+sql SELECT count(*) = 0 FROM misfit

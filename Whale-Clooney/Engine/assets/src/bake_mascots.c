@@ -1,7 +1,5 @@
-// The cart's occupants use stadium-glb-6. The flame driver and Whaley are built as StadiumKit
-// builds them (stadium/mascots.h) and as StadiumScene puts them together: each of Whaley's ellipsoids is the rounded
-// unit sphere scaled by its radii about its centre, his cap and grin are their own meshes, and the parts that move,
-// the fins, the tail and each eye's pupil with its glint, are on their own nodes.
+// Bake both occupants into stadium-glb-6. The five moving nodes of the low-poly
+// Whaley keep the original hinges and gaze controls (stadium/mascots.h).
 
 #include <math.h>
 #include <stdarg.h>
@@ -109,24 +107,6 @@ static void append_mesh(batch *b, const sc_mascot_mesh *m, sc_v3f offset) {
     }
     for (int i = 0; i < m->index_count; i++) {
         push_index(b, first + m->indices[i]);
-    }
-}
-
-/// An ellipsoid: the rounded unit sphere scaled by its radii about its centre, as RealityKit's entity scale draws it,
-/// its normals by the inverse transpose and made unit. `hinge` is its node's translation.
-static void append_ellipsoid(batch *b, const sc_mascot_mesh *sphere, const sc_whaley_part *part, sc_v3f hinge) {
-    uint32_t first = b->vertex_count;
-    sc_v3f at = sc_v3f_make(part->centre.x - hinge.x, part->centre.y - hinge.y, part->centre.z - hinge.z);
-    sc_v3f r = part->radii;
-    for (int v = 0; v < sphere->vertex_count; v++) {
-        const float *p = sphere->positions + 3 * v, *n = sphere->normals + 3 * v;
-        sc_v3f q = sc_v3f_make(at.x + r.x * p[0], at.y + r.y * p[1], at.z + r.z * p[2]);
-        sc_v3f d = sc_v3f_make(n[0] / r.x, n[1] / r.y, n[2] / r.z);
-        float l = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
-        push(b, q, sc_v3f_make(d.x / l, d.y / l, d.z / l));
-    }
-    for (int i = 0; i < sphere->index_count; i++) {
-        push_index(b, first + sphere->indices[i]);
     }
 }
 
@@ -272,8 +252,7 @@ static bool bake_whaley(sc_bake *b, char *error, size_t size) {
     memset(&f, 0, sizeof f);
     sc_whaley_part parts[SC_WHALEY_PARTS];
     sc_whaley_parts(parts);
-    sc_mascot_mesh sphere, hat[SC_WHALEY_HAT_PARTS], grin;
-    sc_whaley_unit_sphere(&sphere);
+    sc_mascot_mesh hat[SC_WHALEY_HAT_PARTS], grin;
     sc_whaley_hat_parts(hat);
     sc_whaley_mouth(&grin);
     node *body = &f.nodes[f.node_count++];
@@ -294,9 +273,10 @@ static bool bake_whaley(sc_bake *b, char *error, size_t size) {
     int fin = 0, pupil = 0, glint = 0;
     for (int i = 0; i < SC_WHALEY_PARTS; i++) {
         const sc_whaley_part *q = &parts[i];
-        int mat = material_of(&f, paint_name(q->paint), q->paint, false);
+        node *n = body;
+        sc_v3f offset = sc_v3f_make(0, 0, 0);
         if (strcmp(q->name, "fin") == 0) {
-            node *n = fins[fin++];
+            n = fins[fin++];
             sc_v3f root = sc_whaley_fin_root(q);
             n->translation[0] = root.x, n->translation[1] = root.y, n->translation[2] = root.z;
             n->translated = true;
@@ -305,7 +285,7 @@ static bool bake_whaley(sc_bake *b, char *error, size_t size) {
             sc_json_set(n->extras, "side", sc_json_int(q->centre.x < 0 ? -1 : 1));
             sc_json_set(n->extras, "pivot", vector_json(root));
             sc_json_set(n->extras, "axis", vector_json(sc_v3f_make(0, 0, 1)));
-            append_ellipsoid(batch_of(n, mat), &sphere, q, root);
+            offset = root;
         } else if (strcmp(q->name, "tail") == 0) {
             if (!tail->translated) {
                 tail->translation[0] = sc_whaley_tail_root.x, tail->translation[1] = sc_whaley_tail_root.y, tail->translation[2] = sc_whaley_tail_root.z;
@@ -315,29 +295,33 @@ static bool bake_whaley(sc_bake *b, char *error, size_t size) {
                 sc_json_set(tail->extras, "pivot", vector_json(sc_whaley_tail_root));
                 sc_json_set(tail->extras, "axis", vector_json(sc_v3f_make(1, 0, 0)));
             }
-            append_ellipsoid(batch_of(tail, mat), &sphere, q, sc_whaley_tail_root);
+            n = tail;
+            offset = sc_whaley_tail_root;
         } else if (strcmp(q->name, "pupil") == 0 || strcmp(q->name, "eye-glint") == 0) {
             int side = strcmp(q->name, "pupil") == 0 ? pupil++ : glint++;
-            node *n = eyes[side];
+            n = eyes[side];
             if (!n->extras) {
-                n->extras = node_extras("whaley-eyes", "An eye's pupil and glint in Whaley's frame; they move together along the eye toward the gaze "
+                n->extras = node_extras("whaley-eyes", "An eye's pupil and glint in Whaley's frame; they move together across the eye toward the gaze "
                                                        "(sc_whaley_gaze_offset).");
                 sc_json_set(n->extras, "motion", sc_json_string("gaze"));
                 sc_json_set(n->extras, "side", sc_json_int(side == 0 ? -1 : 1));
             }
-            append_ellipsoid(batch_of(n, mat), &sphere, q, sc_v3f_make(0, 0, 0));
-        } else {
-            append_ellipsoid(batch_of(body, mat), &sphere, q, sc_v3f_make(0, 0, 0));
         }
+        sc_mascot_mesh mesh;
+        sc_whaley_part_mesh(q, &mesh);
+        // Keep the sprite colours legible as Whaley turns away from the sun.
+        const char *paint = paint_name(q->paint);
+        bool unlit = strcmp(paint, "whaley.pale") == 0 || strcmp(paint, "whaley.black") == 0;
+        append_mesh(batch_of(n, material_of(&f, paint, q->paint, unlit)), &mesh, offset);
+        sc_mascot_mesh_free(&mesh);
     }
     for (int i = 0; i < SC_WHALEY_HAT_PARTS; i++) {
         append_mesh(batch_of(body, material_of(&f, paint_name(hat[i].paint), hat[i].paint, false)), &hat[i], sc_v3f_make(0, 0, 0));
         sc_mascot_mesh_free(&hat[i]);
     }
-    append_mesh(batch_of(body, material_of(&f, paint_name(grin.paint), grin.paint, false)), &grin, sc_v3f_make(0, 0, 0));
+    append_mesh(batch_of(body, material_of(&f, paint_name(grin.paint), grin.paint, true)), &grin, sc_v3f_make(0, 0, 0));
     sc_mascot_mesh_free(&grin);
-    sc_mascot_mesh_free(&sphere);
-    bool ok = write_mascot(b, &f, "whaley", "whaley", "StadiumKit's WhaleyMascot, ported to C (stadium/mascots.h)", error, size);
+    bool ok = write_mascot(b, &f, "whaley", "whaley", "Faceted Whaley with the original pixel grin (stadium/mascots.h)", error, size);
     for (int i = 0; i < f.node_count; i++) {
         node_free(&f.nodes[i]);
     }
@@ -353,7 +337,7 @@ bool sc_bake_mascots(sc_bake *b, char *error, size_t size) {
     sc_json *m = sc_json_object();
     sc_json_set(m, "profile", sc_json_string(SC_GLB_PROFILE_MASCOTS));
     sc_json_set(m, "generator", sc_json_string(GENERATOR));
-    sc_json_set(m, "construction", sc_json_string("StadiumKit's FlameMascot and WhaleyMascot, ported to C (stadium/mascots.h)"));
+    sc_json_set(m, "construction", sc_json_string("StadiumKit's FlameMascot and faceted Whaley (stadium/mascots.h)"));
     sc_json *list = sc_json_object();
     for (int i = 0; i < b->count; i++) {
         sc_json *e = sc_json_object();

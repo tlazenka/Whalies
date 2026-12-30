@@ -1,4 +1,4 @@
-# Gray Whale in Objective-C on ObjFW, with SDL 3 or raylib for the window and the sound: INSTRUCTIONS.MD says what it needs.
+# Gray Whale in Objective-C on ObjFW, with SDL 3 or raylib for the window and the sound.
 #
 #     make                   builds it with SDL: build/gray-whale-objfw-sdl
 #     make raylib            builds it with raylib: build/raylib/gray-whale-objfw-raylib

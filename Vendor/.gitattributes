@@ -1,0 +1,4 @@
+# raylib is unchanged: it is stored and checked out byte for byte, as its record and the digest in Whale-Clooney/Engine/cmake/raylib.cmake
+# expect. Two of its files end their lines with CRLF.
+raylib/** -text -whitespace linguist-vendored
+S2D/** whitespace=-trailing-space

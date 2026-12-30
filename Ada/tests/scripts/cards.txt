@@ -1,0 +1,51 @@
+# The desk is a look like any other, and somebody changes it to cards that are laced to each other, as Ada has them elsewhere.
+click Clear
+wait 30
+see Tables
+type UPDATE ui SET document = json_set(document, '$."x-ui".theme', (SELECT json_extract(document, '$."x-ui".theme') FROM ui WHERE id = 'whaley10')) WHERE id = 'star'
+key enter
+wait 60
+see 1 document changed
+shot cards_engine
+click Notes
+wait 60
+see Note A
+see Columns
+shot cards_notes
+key enter
+wait 30
+key enter
+wait 20
+key enter
+wait 20
+type SELECT * FROM painting
+key enter
+wait 60
+see 10 paintings. Select a row to see everything
+shot cards_answer
+click Explorer
+wait 60
+see The explorer screen opens.
+key down
+key down
+wait 30
+shot cards_explorer
+click Scrubapped
+wait 60
+see Bubbles and jumps
+see Jumps by direction
+shot cards_scrubapped
+click Builder
+wait 60
+see Tables and charts
+shot cards_builder
+# There the desktop is a list of what is on it.
+key escape
+wait 30
+key escape
+wait 30
+see Statistics of the log, as tables and charts.
+shot cards_desktop
+click Statistics of the log, as tables and charts.
+wait 30
+see Bubbles and jumps

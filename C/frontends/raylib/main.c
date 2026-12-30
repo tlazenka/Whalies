@@ -10,7 +10,7 @@
  *                         [--look 2010|2026] [--reduced-motion] [--invincible]
  *                         [--save FILE] [--fresh] [--small-screen]
  *                         [--still N] [--script FILE | --trace FILE] [--shots DIR] [--shot-every N]
- *                         [--live] [--words] [--record FILE [--player NAME]] [--replay FILE RUN]
+ *                         [--live] [--words] [--log FILE] [--record FILE [--player NAME]] [--replay FILE RUN]
  *
  * --look 2010 draws exactly what the original drew.  --invincible, or the
  * key I or F1 while playing, takes the flames their sting, which the original
@@ -18,8 +18,9 @@
  *
  * The game starts where the app does, at its menu; --level N starts inside
  * a level instead.  Progress is kept in a file (whaley.sav in the current
- * directory unless --save names another; the browser build uses the page's
- * local storage); --fresh starts as a fresh install without reading it.
+ * directory unless --save names another; the app for a Mac has it in the
+ * Library, and the browser build uses the page's local storage); --fresh
+ * starts as a fresh install without reading it.
  * --small-screen is the 3.5-inch iPhone (320 x 480 points) instead of the
  * 4-inch one (320 x 568).
  *
@@ -44,8 +45,12 @@
  * --live shows a script in the window at the game's own speed, with sound.
  * Closing the window ends the script.
  *
- * --record puts all that happens into an SQLite file, and --replay plays a run
- * from there: see runs/.
+ * What happens in a game that somebody plays goes to Ada's event log, a row for
+ * each thing: see Ada/whaley/whaley_log.h, which says where that is. --log names
+ * another, or "none", and logs a script, a trace or a replay as well.
+ *
+ * --record puts everything into an SQLite file, so that --replay can play the run
+ * again from there: see runs/.
  *
  * --words writes down what happens, a line each, on standard output, or on
  * standard error while that belongs to the program at the controls.
@@ -58,13 +63,17 @@
 #include "raylib.h"
 #include "rlgl.h"
 
+#include "painter.h"
 #include "session.h"
 #if defined(WHALEY_RUNS)
+#include "whaley_log.h"
 #include "whaley_runs.h"
 #endif
 
 #if defined(PLATFORM_WEB)
 #include <emscripten/emscripten.h>
+#elif defined(PLATFORM_UIKIT)
+#include "uikit.h"
 #endif
 
 /* ---------------------------------------------------------------------- */
@@ -73,8 +82,13 @@ static session playing;
 static whaley *game;                    /* the session's */
 static int game_w, game_h;
 static char resources[512];
+static whaley_painter *painter;
 static RenderTexture2D target;
 static bool muted;
+#if defined(WHALEY_RUNS)
+static whaley_runs *runs;
+static eventlog *event_log;
+#endif
 
 static const char *resource_path(const char *file)
 {
@@ -85,206 +99,15 @@ static const char *resource_path(const char *file)
 
 static bool find_resources(const char *given)
 {
-	const char *app = GetApplicationDirectory();
-	const char *candidates[] = {
-		"resources", "Assets", "../Assets",
-		"%sresources", "%s../Resources", "%s../../Assets", "%s../../../Assets",
-	};
-	if (given) {
-		snprintf(resources, sizeof resources, "%s", given);
-		return FileExists(resource_path("game_font.png"));
-	}
-	for (size_t i = 0; i < sizeof candidates / sizeof candidates[0]; i++) {
-		if (strstr(candidates[i], "%s")) snprintf(resources, sizeof resources, candidates[i], app);
-		else snprintf(resources, sizeof resources, "%s", candidates[i]);
-		if (FileExists(resource_path("game_font.png"))) return true;
-	}
-	return false;
+	const char *found = whaley_painter_images(given);
+	if (found) snprintf(resources, sizeof resources, "%s", found);
+	return found != NULL;
 }
 
-/* ---- textures ----------------------------------------------------------
- * The original loads its images with premultiplied alpha and blends with
- * (ONE, ONE_MINUS_SRC_ALPHA); so does this.  raylib's software renderer
- * only knows (SRC_ALPHA, ONE_MINUS_SRC_ALPHA), which gives the same picture
- * from images and colours that are not premultiplied. */
-
-#if defined(GRAPHICS_API_OPENGL_SOFTWARE)
-#define PREMULTIPLIED 0
-#else
-#define PREMULTIPLIED 1
-#endif
-
-static Texture2D *textures;
-static bool *texture_loaded;
-
-static Texture2D get_texture(int index)
-{
-	if (!texture_loaded[index]) {
-		const char *file = whaley_look_texture_file(index);
-		Image img = LoadImage(resource_path(file));
-		if (img.data) {
-			ImageFormat(&img, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
-			if (PREMULTIPLIED) ImageAlphaPremultiply(&img);
-			textures[index] = LoadTextureFromImage(img);
-			UnloadImage(img);
-			/* cocos2d filters sprite textures linearly and tile sets not at all */
-			SetTextureFilter(textures[index], whaley_look_texture_unsmoothed(index) ? TEXTURE_FILTER_POINT : TEXTURE_FILTER_BILINEAR);
-			SetTextureWrap(textures[index], TEXTURE_WRAP_CLAMP);
-		} else {
-			TraceLog(LOG_WARNING, "WHALEY: missing image %s", file);
-		}
-		texture_loaded[index] = true;
-	}
-	return textures[index];
-}
-
-/* ---- painting the draw list -------------------------------------------- */
-
-static void vertex(const whaley_draw *d, float x, float y, float u, float v)
-{
-	/* node space -> screen points, origin bottom-left -> raylib's top-left */
-	float X = (float)(d->a * x + d->c * y + d->tx);
-	float Y = (float)(d->b * x + d->d * y + d->ty);
-	rlTexCoord2f(u, v);
-	rlVertex2f(X, (float)game_h - Y);
-}
-
-static void quad(const whaley_draw *d, Texture2D tex, float x, float y, float w, float h,
-                 float u0, float v0, float u1, float v1)
-{
-	unsigned char a = d->alpha, r = d->red, g = d->green, b = d->blue;
-	if (PREMULTIPLIED) {                  /* as cocos2d computes the colour of its quads */
-		r = (unsigned char)(r * a / 255);
-		g = (unsigned char)(g * a / 255);
-		b = (unsigned char)(b * a / 255);
-	}
-	rlSetTexture(tex.id);
-	rlBegin(RL_QUADS);
-	rlColor4ub(r, g, b, a);
-	rlNormal3f(0.0f, 0.0f, 1.0f);
-	vertex(d, x, y + h, u0, v0);          /* top left */
-	vertex(d, x, y, u0, v1);              /* bottom left */
-	vertex(d, x + w, y, u1, v1);          /* bottom right */
-	vertex(d, x + w, y + h, u1, v0);      /* top right */
-	rlEnd();
-	rlSetTexture(0);
-}
-
-static void draw_tilemap(const whaley_draw *d)
-{
-	whaley_tilemap tm;
-	whaley_level_tilemap(d->level, &tm);
-	if (!tm.tiles) return;
-	Texture2D tex = get_texture(d->texture);
-	if (!tex.id) return;
-	int per_row = (tex.width - tm.margin * 2 + tm.spacing) / (tm.tile_w + tm.spacing);
-	if (per_row < 1) return;
-	for (int row = 0; row < tm.map_h; row++) {
-		for (int col = 0; col < tm.map_w; col++) {
-			int gid = tm.tiles[row * tm.map_w + col];
-			if (!gid) continue;
-			int id = gid - tm.first_gid;
-			float sx = (float)((id % per_row) * (tm.tile_w + tm.spacing) + tm.margin);
-			float sy = (float)((id / per_row) * (tm.tile_h + tm.spacing) + tm.margin);
-			quad(d, tex, (float)(col * tm.tile_w), (float)((tm.map_h - row - 1) * tm.tile_h), (float)tm.tile_w, (float)tm.tile_h,
-			     sx / tex.width, sy / tex.height, (sx + tm.tile_w) / tex.width, (sy + tm.tile_h) / tex.height);
-		}
-	}
-}
-
-static void draw_one(const whaley_draw *d)
-{
-	switch (d->type) {
-	case WHALEY_DRAW_QUAD: {
-		if (d->texture < 0) break;
-		Texture2D tex = get_texture(d->texture);
-		if (!tex.id) break;
-		float u0 = d->src_x / tex.width, u1 = (d->src_x + d->src_w) / tex.width;
-		float v0 = d->src_y / tex.height, v1 = (d->src_y + d->src_h) / tex.height;
-		if (d->flip_x) { float t = u0; u0 = u1; u1 = t; }
-		if (d->flip_y) { float t = v0; v0 = v1; v1 = t; }
-		/* Dust: the original's (SRC_ALPHA, ONE) on its premultiplied colours.
-		 * (The software renderer cannot add; there dust is blended like
-		 * everything else.) */
-		if (d->additive) { rlDrawRenderBatchActive(); rlSetBlendMode(BLEND_ADDITIVE); }
-		quad(d, tex, d->x, d->y, d->w, d->h, u0, v0, u1, v1);
-		if (d->additive) { rlDrawRenderBatchActive(); rlSetBlendMode(PREMULTIPLIED ? BLEND_ALPHA_PREMULTIPLY : BLEND_ALPHA); }
-		break;
-	}
-	case WHALEY_DRAW_RECT: {
-		Texture2D tex = GetShapesTexture();
-		Rectangle s = GetShapesTextureRectangle();
-		quad(d, tex, d->x, d->y, d->w, d->h, s.x / tex.width, s.y / tex.height,
-		     (s.x + s.width) / tex.width, (s.y + s.height) / tex.height);
-		break;
-	}
-	case WHALEY_DRAW_TILEMAP:
-		draw_tilemap(d);
-		break;
-	default:
-		break;
-	}
-}
-
-/* A pixel belongs to a tile when its centre does, as a GPU rasterises the
- * tile's quad. */
-static int edge(double v) { return (int)ceil(v - 0.5); }
-
-static void draw_range(const whaley_draw *d, int from, int to);
-
-static void draw_grid(const whaley_draw *d, int begin, int end)
-{
-	const whaley_draw *gd = &d[begin];
-	double step_x = (double)game_w / gd->grid_cols, step_y = (double)game_h / gd->grid_rows;
-	for (int col = 0; col < gd->grid_cols; col++) {
-		/* neighbouring tiles of a column that still show are painted in one go */
-		for (int row = 0; row < gd->grid_rows;) {
-			if (!gd->grid_on[col * gd->grid_rows + row]) { row++; continue; }
-			int last = row;
-			while (last + 1 < gd->grid_rows && gd->grid_on[col * gd->grid_rows + last + 1]) last++;
-			int x0 = edge(col * step_x), x1 = edge((col + 1) * step_x);
-			int y0 = edge(row * step_y), y1 = edge((last + 1) * step_y);     /* from the bottom */
-			if (x1 > x0 && y1 > y0) {
-				BeginScissorMode(x0, game_h - y1, x1 - x0, y1 - y0);
-				draw_range(d, begin + 1, end);
-				EndScissorMode();
-			}
-			row = last + 1;
-		}
-	}
-}
-
-static void draw_range(const whaley_draw *d, int from, int to)
-{
-	for (int i = from; i < to; i++) {
-		if (d[i].type == WHALEY_DRAW_GRID_BEGIN) {
-			int depth = 1, j = i + 1;
-			for (; j < to; j++) {
-				if (d[j].type == WHALEY_DRAW_GRID_BEGIN) depth++;
-				else if (d[j].type == WHALEY_DRAW_GRID_END && --depth == 0) break;
-			}
-			draw_grid(d, i, j);
-			i = j;
-		} else {
-			draw_one(&d[i]);
-		}
-	}
-}
-
-/* The game is painted at its own resolution, like the original (which ran
- * at one pixel per point), and that picture is scaled to the window. */
+/* Render at one pixel per point, then scale that picture to the window. */
 static void render_game(void)
 {
-	int n;
-	const whaley_draw *d = playing.look ? whaley_look_draw_list(playing.look, game, &n) : whaley_draw_list(game, &n);
-	BeginTextureMode(target);
-	ClearBackground(BLACK);
-	rlDisableBackfaceCulling();
-	BeginBlendMode(PREMULTIPLIED ? BLEND_ALPHA_PREMULTIPLY : BLEND_ALPHA);
-	draw_range(d, 0, n);
-	EndBlendMode();
-	rlEnableBackfaceCulling();
-	EndTextureMode();
+	whaley_painter_render(painter, target, game, playing.look);
 }
 
 static Rectangle game_rect(void)
@@ -314,8 +137,21 @@ static void present(void)
  * The core says when the original writes its save file and hands over the
  * bytes; where they are kept is the platform's business. */
 
-static const char *save_path = "whaley.sav";
+static const char *save_path;
 static bool save_enabled = true;
+
+/* An app can't write where it is started: at the top of the disk, or on a
+ * phone in the app itself. So those of Whaley.xcodeproj have a folder in the
+ * Library, which on a phone is the app's own. */
+static const char *default_save_path(void)
+{
+	static char path[1024];
+	const char *home = getenv("HOME");
+	if (!home || !strstr(GetApplicationDirectory(), ".app/")) return "whaley.sav";
+	MakeDirectory(TextFormat("%s/Library/Application Support/whaley", home));
+	snprintf(path, sizeof path, "%s/Library/Application Support/whaley/whaley.sav", home);
+	return path;
+}
 
 #if defined(PLATFORM_WEB)
 EM_JS_DEPS(whaley_save_deps, "$UTF8ToString,$stringToUTF8,$lengthBytesUTF8");
@@ -595,9 +431,10 @@ static void fit_canvas_to_page(void)
 
 /* ---- the app's life ---------------------------------------------------------
  * The game was written for a phone, where an app can be made inactive (a
- * call comes in) and be sent to the background (the home button).  Here a
- * desktop window that loses the keyboard focus is the first, and a
- * minimised window or a hidden browser tab the second.  What the game does
+ * call comes in) and be sent to the background (the home button).  A
+ * desktop window that loses the keyboard focus is the first here, and a
+ * minimised window or a hidden browser tab the second.  On a phone it is
+ * both again: Apps/UIKit/uikit.h.  What the game does
  * then is the core's business; this only tells it, and does to the sound
  * what iOS and the original's audio manager do. */
 
@@ -631,6 +468,9 @@ static void app_background(void)
 	app_in_background = true;
 	session_app(&playing, "background");
 	handle_events();                      /* the original saves the game here */
+#if defined(WHALEY_RUNS)
+	if (event_log) eventlog_keep(event_log);     /* nobody may ever come back */
+#endif
 	if (audio_ready) SetMasterVolume(0);
 }
 
@@ -687,7 +527,7 @@ static void frame(void)
 		/* no display refresh reaches an app in the background: no time passes
 		 * and nothing new is drawn */
 		present();
-#if !defined(PLATFORM_WEB)
+#if !defined(PLATFORM_WEB) && !defined(PLATFORM_UIKIT)
 		WaitTime(0.05);
 #endif
 		return;
@@ -765,11 +605,44 @@ static void write_words(session *s, const char *line)
 	fflush(f);
 }
 
+/* What is left to do at the end. Returns false if a run could not be recorded. */
+static bool leave(void)
+{
+	bool good = true;
+	if (audio_ready) CloseAudioDevice();
+	whaley_painter_destroy(painter);
+	UnloadRenderTexture(target);
+	CloseWindow();
+#if defined(WHALEY_RUNS)
+	good = !runs || whaley_runs_close(runs);
+	eventlog_close(event_log);
+#endif
+	session_end(&playing);
+	return good;
+}
+
+#if !defined(PLATFORM_MEMORY) && !defined(PLATFORM_WEB)
+/* Closing the window is pressing the home button for the last time: the game
+ * is saved as it stands. */
+static void close_window(void)
+{
+	if (still_at < 0) app_background();
+}
+#endif
+
+#if defined(PLATFORM_UIKIT)
+static void end_app(void)
+{
+	close_window();
+	leave();
+}
+#endif
+
 /* ---------------------------------------------------------------------- */
 
 int main(int argc, char **argv)
 {
-	const char *res = NULL, *script = NULL, *trace = NULL, *record = NULL, *replay = NULL, *player = NULL;
+	const char *res = NULL, *script = NULL, *trace = NULL, *record = NULL, *replay = NULL, *player = NULL, *log_path = NULL;
 	long long run = 0;
 	double scale = 0;
 	bool fresh = false, save_given = false, look_of_2010 = false, reduced_motion = false, invincible = false, words = false;
@@ -794,6 +667,7 @@ int main(int argc, char **argv)
 		else if (!strcmp(argv[i], "--shot-every") && i + 1 < argc) shot_every = atoi(argv[++i]);
 		else if (!strcmp(argv[i], "--live")) playing.live = true;
 		else if (!strcmp(argv[i], "--words")) words = true;
+		else if (!strcmp(argv[i], "--log") && i + 1 < argc) log_path = argv[++i];
 		else if (!strcmp(argv[i], "--record") && i + 1 < argc) record = argv[++i];
 		else if (!strcmp(argv[i], "--player") && i + 1 < argc) player = argv[++i];
 		else if (!strcmp(argv[i], "--replay") && i + 2 < argc) { replay = argv[++i]; run = atoll(argv[++i]); playing.live = true; }
@@ -802,12 +676,13 @@ int main(int argc, char **argv)
 			look_of_2010 = !strcmp(argv[++i], "2010");
 		else if (!strcmp(argv[i], "--reduced-motion")) reduced_motion = true;
 		else if (!strcmp(argv[i], "--invincible")) invincible = true;
+		else if (!strncmp(argv[i], "-NS", 3) || !strncmp(argv[i], "-Apple", 6)) i++;   /* Xcode's and macOS's: a setting for Cocoa, and its value */
 		else {
 			fprintf(stderr, "usage: %s [--resources DIR] [--level 1-6] [--mode 0|1|2] [--scale S] [--mute]\n"
 			                "          [--look 2010|2026] [--reduced-motion] [--invincible]\n"
 			                "          [--save FILE] [--fresh] [--small-screen]\n"
 			                "          [--still N] [--script FILE | --trace FILE] [--shots DIR] [--shot-every N]\n"
-			                "          [--live] [--words] [--record FILE [--player NAME]] [--replay FILE RUN]\n", argv[0]);
+			                "          [--live] [--words] [--log FILE] [--record FILE [--player NAME]] [--replay FILE RUN]\n", argv[0]);
 			return 2;
 		}
 	}
@@ -818,6 +693,7 @@ int main(int argc, char **argv)
 	char *saved_game = NULL;
 	/* a scripted run is its own world unless it is told where the save file is */
 	if (trace || replay || (script && !save_given)) save_enabled = false;
+	if (save_enabled && !save_given) save_path = default_save_path();
 	if (script && !session_open_script(&playing, script, &cfg)) return 1;
 	if (trace && !session_open_recording(&playing, trace, &cfg)) return 1;
 	if (save_enabled && !fresh) {
@@ -832,7 +708,7 @@ int main(int argc, char **argv)
 	}
 
 #if defined(WHALEY_RUNS)
-	whaley_runs *runs = record || replay ? whaley_runs_open(record ? record : replay) : NULL;
+	runs = record || replay ? whaley_runs_open(record ? record : replay) : NULL;
 	if ((record || replay) && !runs) return 1;
 	if (replay && !whaley_runs_start(runs, run, &cfg)) { fprintf(stderr, "%s: there is no run %lld\n", replay, run); return 1; }
 #else
@@ -840,7 +716,7 @@ int main(int argc, char **argv)
 		fprintf(stderr, "%s was built without SQLite, so there is no --record and no --replay: \"make gray-whale-c-runs\" says why\n", argv[0]);
 		return 1;
 	}
-	(void)player; (void)run;
+	(void)player; (void)run; (void)log_path;
 #endif
 	playing.refreshed = show_refresh;
 	playing.asked = play_sounds;
@@ -853,10 +729,15 @@ int main(int argc, char **argv)
 #if defined(WHALEY_RUNS)
 	if (!player) player = trace ? "recording" : script && !*playing.guard ? "script" : "person";
 	if (record && !whaley_runs_record(runs, &playing, &cfg, player)) return 1;
+	bool somebody_plays = !script && !trace && !replay && still_at < 0;
+	event_log = log_path || somebody_plays ? whaley_log_play(log_path, &playing, &cfg) : NULL;
+	const bool log = event_log != NULL;
+#else
+	const bool log = false;
 #endif
 	free(saved_game);
 	if (!words) playing.told = NULL;
-	if (words || record) session_tell(&playing);
+	if (words || record || log) session_tell(&playing);
 
 	SetTraceLogLevel(LOG_WARNING);
 #if defined(PLATFORM_MEMORY)
@@ -893,8 +774,12 @@ int main(int argc, char **argv)
 	}
 
 	if (invincible) set_invincible(true);
-	textures = calloc((size_t)whaley_look_texture_count(), sizeof *textures);
-	texture_loaded = calloc((size_t)whaley_look_texture_count(), sizeof *texture_loaded);
+	painter = whaley_painter_create(resources);
+	if (!painter) {
+		fprintf(stderr, "%s: no memory for Whaley's textures\n", argv[0]);
+		CloseWindow();
+		return 1;
+	}
 	target = LoadRenderTexture(game_w, game_h);
 	SetTextureFilter(target.texture, TEXTURE_FILTER_BILINEAR);
 
@@ -935,20 +820,13 @@ int main(int argc, char **argv)
 		present();
 #elif defined(PLATFORM_WEB)
 		emscripten_set_main_loop(frame, 0, 1);
+#elif defined(PLATFORM_UIKIT)
+		uikit_main_loop(frame, end_app);
+		return 0;
 #else
 		while (!WindowShouldClose()) frame();
-		/* Closing the window is pressing the home button for the last time:
-		 * the game is saved as it stands. */
-		if (still_at < 0) app_background();
+		close_window();
 #endif
 	}
-
-	if (audio_ready) CloseAudioDevice();
-	UnloadRenderTexture(target);
-	CloseWindow();
-#if defined(WHALEY_RUNS)
-	if (runs && !whaley_runs_close(runs)) status = 1;
-#endif
-	session_end(&playing);
-	return status;
+	return leave() ? status : 1;
 }

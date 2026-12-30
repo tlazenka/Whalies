@@ -20,7 +20,7 @@ import Testing
     #expect(model.numericValues(at: "$.properties.points") == [0, 20, 30])
 }
 
-@Test func sharedExplorerKeepsWhaleyDocumentAndCommandSemantics() throws {
+@Test func sharedExplorerKeepsWhaleyDocumentSemantics() throws {
     let root = JSONNode.feed(items: [
         ["id": "run-1", "type": "recorded-run", "properties": ["level": 1]],
         ["id": "live-world", "type": "live-world", "properties": ["level": 2]],
@@ -28,7 +28,6 @@ import Testing
     let filter = FieldFilter.minimum(path: "$.properties.level", value: 2, values: [1, 2])
     let shown = try #require(root.filtering(filter))
     #expect(JSONNode.itemIDs(in: shown, from: root) == ["live-world"])
-    #expect(dockerCommand(for: filter) == "swift run whaley query --file whaley-data.json '$.properties.level >= 2.0'")
     #expect(JSONNodeViewModel(root: root).featureNodes().count == 2)
 }
 

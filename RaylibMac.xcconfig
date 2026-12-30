@@ -1,0 +1,20 @@
+// Gray Whale on ObjFW, as an app for a Mac, and raylib for that: with raylib's own platform, which is GLFW and OpenGL.
+//
+// ObjFW comes from Homebrew, which has it for macOS only. So this app is neither for an iPhone nor for Catalyst: Whaley2010 is the same game there.
+// Its flags in the project are those that objfw-config gives, but for the ones that clang has by itself on a Mac. It is built for Apple silicon only,
+// because Homebrew's libraries are.
+
+#include "Raylib.xcconfig"
+
+SDKROOT = macosx
+SUPPORTED_PLATFORMS = macosx
+
+// What raylib takes of macOS: its own Makefile has the list.
+HEADER_SEARCH_PATHS = $(inherited) "$(RAYLIB)"
+GCC_PREPROCESSOR_DEFINITIONS = $(inherited) PLATFORM_DESKTOP GRAPHICS_API_OPENGL_33 GL_SILENCE_DEPRECATION $(NDEBUG_IN_$(CONFIGURATION))
+OTHER_LDFLAGS = $(inherited) -framework OpenGL -framework Cocoa -framework IOKit -framework CoreAudio -framework CoreVideo -framework QuartzCore
+
+// GLFW, which raylib brings along, and the game on ObjFW count their references themselves.
+CLANG_ENABLE_OBJC_ARC = NO
+
+INFOPLIST_KEY_NSPrincipalClass = NSApplication

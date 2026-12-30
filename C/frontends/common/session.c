@@ -285,8 +285,15 @@ int session_play_script(session *s, const char *path)
  * from one.) */
 bool session_open_script(session *s, const char *path, whaley_config *cfg)
 {
-	s->script = strcmp(path, "-") ? fopen(path, "r") : stdin;
-	if (!s->script) { perror(path); return false; }
+	FILE *script = strcmp(path, "-") ? fopen(path, "r") : stdin;
+	if (!script) perror(path);
+	return session_read_script(s, script, cfg);
+}
+
+bool session_read_script(session *s, FILE *script, whaley_config *cfg)
+{
+	s->script = script;
+	if (!script) return false;
 	while (fgets(line, sizeof line, s->script)) {
 		char cmd[32];
 		int level, mode, w, h;
@@ -368,6 +375,17 @@ int session_play_recording(session *s, const char *path)
 		s->asked(s);
 	}
 	return 0;
+}
+
+bool session_again(session *s, const char *kind, double x, double y)
+{
+	if (!strcmp(kind, "began")) session_touch(s, 'b', x, y);
+	else if (!strcmp(kind, "moved")) session_touch(s, 'm', x, y);
+	else if (!strcmp(kind, "ended")) session_touch(s, 'e', 0, 0);
+	else if (!strcmp(kind, "cancelled")) session_touch(s, 'c', 0, 0);
+	else if (!strcmp(kind, "invincible") || !strcmp(kind, "mortal")) session_set_invincible(s, *kind == 'i');
+	else return session_app(s, kind);
+	return true;
 }
 
 /* ---- the saved game --------------------------------------------------------

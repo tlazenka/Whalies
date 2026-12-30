@@ -1,0 +1,115 @@
+# Two streams of the same game, and a third that goes on from the second
+key f3
+wait 20
+key t
+wait 60
+key up
+key up
+key up
+key up
+key up
+key up
+key up
+key up
+wait 60
+moment 29.9 of 25
+down 640 300
+wait 6
+release
+wait 120
+key p
+wait 40
+moment 2.1 of 27
+# Only the events of this stream: its own, and those of the other session before that
+click Events
+wait 60
+see Filter: Stream of session 27.
+sql SELECT json_extract(properties, '$.description') = 'Stream of session 27' FROM analytics WHERE event = 'filter_finished' ORDER BY id DESC LIMIT 1
+moment 2.1 of 27
+not The explorer screen opens.
+shot streams_events
+# So the game goes back through the parting without a step, and forward again.
+key home
+wait 90
+moment 0.0 of 25
+other none
+key end
+wait 90
+key up
+key up
+wait 60
+see after 29.9 seconds.
+moment 0.0 of 27
+key up
+key up
+key up
+key up
+wait 60
+moment 29.2 of 25
+other none
+key p
+wait 75
+see Stop
+moment 0.6 of 27
+other 30.5 of 25
+key p
+# The statement that this is
+key s
+wait 20
+sql SELECT json_extract(properties, '$.sql') LIKE '%WHERE session = 27%OR session = 25 AND tick <= 1792%' FROM analytics WHERE event = 'query_run' ORDER BY id DESC LIMIT 1
+# What both have come to since then, as POTSLOP/LOOKS.md asks for it
+sql SELECT count(*) = 2 AND sum(coins) >= 2 FROM (SELECT analytics.session, sum(event = 'coinCollected') AS coins FROM divergence JOIN analytics ON analytics.session = divergence.session OR analytics.session = parent AND analytics.tick > divergence.tick WHERE divergence.session = 27 GROUP BY analytics.session)
+# On another page it ends.
+sql SELECT count(*) = 0 FROM session WHERE ended_at IS NULL AND game LIKE 'whaley%'
+key f3
+wait 40
+# From the middle of the second a third one. The stream of that is all three of them, one after the other.
+key end
+wait 60
+see Session 27
+see Session 25
+# That of 25 was there alone, and stays at the left.
+down 640 250
+wait 3
+release
+wait 100
+see Session 28 diverges from session 27. Stop ends it.
+key p
+wait 40
+see Filter: Stream of session 28.
+sql SELECT count(*) = 1 FROM divergence WHERE session = 28 AND parent = 27 AND began = tick + 1792
+key s
+wait 20
+sql SELECT json_extract(properties, '$.sql') LIKE '%WHERE session = 28%OR session = 27 AND tick <= %OR session = 25 AND tick <= 1792%' FROM analytics WHERE event = 'query_run' ORDER BY id DESC LIMIT 1
+key f3
+wait 40
+key end
+wait 60
+shot streams_three
+# A line of the map goes to that stream, and to that moment of it. The filter goes along.
+down 480 401
+wait 2
+see Session 25, after
+release
+wait 60
+see Filter: Stream of session 25.
+other none
+moment 7.5 of 25
+down 480 401
+move 100 0
+wait 2
+moment 21.1 of 25
+release
+wait 60
+key c
+wait 60
+see events. Press in the game to play on from there.
+shot streams_line
+# On a phone the picture on a document opens the game, as large as the page.
+size 360 780
+wait 30
+at 250 530
+wait 30
+see Close
+moment 21.1 of 25
+shot streams_phone

@@ -1,0 +1,25 @@
+#:schema ../Hub/project.schema.json
+
+title     = "Gray Whale in Scala"
+says      = "The game of 2010 on the desktop by S2D, and in the browser by Scala.js, with a server that can send the page."
+owns      = ["Scala", "python", "scripts", "Dockerfile.server", ".scalafmt.conf"]
+languages = ["Scala", "Scala 3.3", "JavaScript", "Python", "SQL", "C"]
+platforms = ["macOS", "Ubuntu", "Web", "Alpine"]
+libraries = [
+    "S2D", "SDL 2", "GLEW", "Scala Native", "Scala.js", "scalajs-dom", "MUnit", "Play", "PostgreSQL JDBC", "Cats Effect", "Skunk",
+]
+tools     = ["sbt", "JDK", "Node", "pkgconf", "Playwright", "Docker Compose", "PostgreSQL"]
+
+[configuration]
+sbt     = ["Scala/build.sbt"]
+docker  = ["Dockerfile.server"]
+compose = ["docker-compose.yml"]
+
+[game.WhaleyScalaNative]
+says = "Scala, S2D"
+make = "gray-whale-scala-s2d"
+
+[game.WhaleyScalaJS]
+says = "Scala.js, Canvas"
+make = "gray-whale-scala-web"
+web  = "https://tlazenka.github.io/Whaley26/"

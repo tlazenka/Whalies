@@ -1,4 +1,4 @@
-||| Solutions to the exercises in IDRIS.MD. There are other ways to do each of them, and if Idris takes yours, it is right.
+||| Small proofs to try by yourself, with a solution for each. There are other ways to do them, and if Idris takes yours, it is right.
 module Whale.Solutions
 
 import Whale.Floors

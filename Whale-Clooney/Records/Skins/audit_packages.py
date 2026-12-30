@@ -2,8 +2,8 @@
 """Audit the distributable skin packages against the provenance registers (chapter 11) and the app's checks.
 
 Every file a package ships must be its manifest, its catalog or a catalogued resource; must match the
-size and SHA-256 recorded in Records/exports.csv; and must belong to a contribution listed in
-Records/contributions.csv. Each package must also pass the checks the app runs before it starts a
+size and SHA-256 recorded in POTSLOP/STADIUM-EXPORTS.csv; and must belong to a contribution listed in
+POTSLOP/STADIUM-CONTRIBUTIONS.csv. Each package must also pass the checks the app runs before it starts a
 session (SkinValidator), mirrored here because no Swift toolchain runs where packages are authored: a
 package the app would reject stops the ride at its recovery screen. Anything else blocks the
 affected package. With --archive the same audit runs on the packages found inside a built app or
@@ -28,16 +28,16 @@ STADIUM = os.path.normpath(os.path.join(HERE, "..", ".."))
 SKINS = os.path.join(STADIUM, "Sources", "StadiumKit", "Resources", "Skins")
 PINS = os.path.join(STADIUM, "Sources", "StadiumKit", "Skin", "SkinPins.swift")
 KIT = os.path.join(STADIUM, "Sources", "StadiumKit")
-RECORDS = os.path.join(STADIUM, "Records")
+TOP = os.path.normpath(os.path.join(STADIUM, ".."))          # the records are there
 APPROVED = ("field", "shapes")
-AUTHORING = {"make_skins.py", "audit_packages.py", "measure_view.py", "make_controls.py", "exports.csv",
-             "contributions.csv", "roles.csv"}
+AUTHORING = {"make_skins.py", "audit_packages.py", "measure_view.py", "make_controls.py", "STADIUM-EXPORTS.csv",
+             "STADIUM-CONTRIBUTIONS.csv", "STADIUM-ROLES.csv", "STADIUM-SEATS.csv"}
 
 
 def registers():
-    with open(os.path.join(RECORDS, "exports.csv"), newline="", encoding="utf-8") as f:
+    with open(os.path.join(TOP, "POTSLOP", "STADIUM-EXPORTS.csv"), newline="", encoding="utf-8") as f:
         exports = {(r["package_id"], r["resource_id"]): r for r in csv.DictReader(f)}
-    with open(os.path.join(RECORDS, "contributions.csv"), newline="", encoding="utf-8") as f:
+    with open(os.path.join(TOP, "POTSLOP", "STADIUM-CONTRIBUTIONS.csv"), newline="", encoding="utf-8") as f:
         contributions = {r["contribution_id"] for r in csv.DictReader(f)}
     return exports, contributions
 

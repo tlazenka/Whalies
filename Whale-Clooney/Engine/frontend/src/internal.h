@@ -12,6 +12,9 @@
 #include "stadium/cast.h"
 #include "stadium/glb.h"
 
+/// Borrowed raylib path. Copy before the next TextFormat call.
+const char *fe_whaley_resources(const char *assets);
+
 /// The visible portion of a fan's rulebook, including the fixed toolbar. Caller unloads the image.
 Image fe_rule_screen(const sc_session *s, const sc_phone_overlay *overlay);
 
@@ -158,7 +161,7 @@ void fe_people_update(fe_people *p, const sc_session *s, const sc_pinhole *camer
 /// Draws the seating, the spectators and neighbours, the athletes, the ball, the collectible and the phone.
 void fe_people_draw(fe_people *p, sc_v3f sun, Material material);
 /// The people cast for the session's game (recast first for a new game), for the board's close-ups.
-const sc_people *fe_people_cast_for(fe_people *p, const sc_session *s, sc_v3f sun);
+const sc_people *fe_people_cast_for(fe_people *p, const sc_session *s);
 /// The package's cast and looks.
 const sc_cast_package *fe_people_package(const fe_people *p);
 /// The athletes cast for the current game (NULL before the first), which field coverage draws.

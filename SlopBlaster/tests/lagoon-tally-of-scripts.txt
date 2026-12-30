@@ -1,0 +1,7 @@
+ticks | 6 | 418 | 0 | 221 | Ticks that the game has been played for
+strokes | 6 | 130 | 0 | 64 | Strokes that the calf has swum
+krill | 6 | 7 | 0 | 5 | Krill that the calf has eaten
+nips | 6 | 4 | 0 | 2 | Times that a crab has nipped the calf
+crabs | 6 | 1 | 0 | 1 | Crabs that the calf has chased off
+stings | 6 | 0 | 0 | 0 | Times that a jellyfish has stung the calf
+back | 6 | 0 | 0 | 0 | Times that the game was gone back to, and played on from there

@@ -1,0 +1,20 @@
+-- Up, until the whale is ten tiles high. Beside the cards is the Ada that they do.
+
+          LOAD_LITERAL       0            -- Taps : Natural := 0;
+again:    HEIGHT                          -- while Height < 10 loop
+          LOAD_LITERAL       10
+          LESS_THAN_INTEGER
+          BRANCH_IF_FALSE    enough
+          LOAD_LITERAL       0            --    Tap (Left);
+          TAP
+          LOAD_LITERAL       30           --    Wait (30);
+          WAIT
+          LOAD_VALUE         0            --    Taps := Taps + 1;
+          LOAD_LITERAL       1
+          ADD_INTEGER
+          CHECK_RANGE        0 2147483647
+          STORE_VALUE        0
+          BRANCH             again        -- end loop;
+enough:   LOAD_VALUE         0            -- Put_Line (Taps'Image);
+          PUT_INTEGER
+          NEW_LINE

@@ -1,0 +1,145 @@
+#:schema ../Hub/project.schema.json
+
+title     = "The Swift packages"
+says      = "StateBlaster, which declares state machines and their screens, and tools for SQLite and JSON."
+owns      = [
+    "Sources", "Tests", "Package.swift", "Package.resolved", ".swiftpm", ".swift-format", "POTSLOP/WHALEY-BUCKS.md", "POTSLOP/STATE-MACHINES.md",
+    "Apps/WhaleyLaunch", "Apps/.swiftpm",
+]
+languages = ["Swift", "Objective-C"]
+platforms = ["macOS", "iOS", "Ubuntu"]
+libraries = ["SQLite", "swift-syntax"]
+tools     = ["Xcode", "Docker Compose"]
+
+[configuration]
+swift   = ["Package.swift"]
+compose = ["docker-compose.yml"]
+
+[resource.linear-hierarchy]
+kind    = "library"
+title   = "CBLinearHierarchy"
+author  = "Chris Benoit"
+year    = 2013
+url     = "https://github.com/autodesk-acg/CBLinearHierarchy"
+archive = "https://web.archive.org/web/20221226105515/https://github.com/autodesk-acg/CBLinearHierarchy"
+licence = "MIT"
+says    = "Sources/CBLinearHierarchy is after it, and so far rewritten that it is not a copy of it any more."
+
+# ---- what the state machines and the Exchange go by, or could ----
+
+[resource.typestate]
+kind   = "paper"
+title  = "Typestate: A programming language concept for enhancing software reliability"
+author = "Robert E. Strom and Shaula Yemini"
+year   = 1986
+url    = "https://doi.org/10.1109/TSE.1986.6312929"
+says   = "The state that a value is in decides what can be done with it, and the compiler checks that. StateBlaster does this with witnesses."
+
+[resource.departed-proofs]
+kind   = "paper"
+title  = "Ghosts of departed proofs (functional pearl)"
+author = "Matt Noonan"
+year   = 2018
+url    = "https://doi.org/10.1145/3242744.3242755"
+says   = "The type of a witness says which value it is about, so the compiler refuses it for any other."
+
+[resource.noncopyable-types]
+kind    = "documentation"
+title   = "SE-0390: Noncopyable structs and enums"
+author  = "Joe Groff, Michael Gottesman, Andrew Trick, Kavon Farvardin"
+url     = "https://github.com/swiftlang/swift-evolution/blob/main/proposals/0390-noncopyable-structs-and-enums.md"
+archive = "https://web.archive.org/web/20261212165434/https://github.com/swiftlang/swift-evolution/blob/main/proposals/0390-noncopyable-structs-and-enums.md"
+basis   = "free"
+licence = "Apache-2.0 WITH Swift-exception"
+files   = ["0390-noncopyable-structs-and-enums.md"]
+says    = "Why there is only one of an authority, and why it is gone after its transition."
+
+[resource.noncopyable-switch]
+kind    = "documentation"
+title   = "SE-0432: Borrowing and consuming pattern matching for noncopyable types"
+author  = "Joe Groff"
+url     = "https://github.com/swiftlang/swift-evolution/blob/main/proposals/0432-noncopyable-switch.md"
+archive = "https://web.archive.org/web/20261212165434/https://github.com/swiftlang/swift-evolution/blob/main/proposals/0432-noncopyable-switch.md"
+basis   = "free"
+licence = "Apache-2.0 WITH Swift-exception"
+files   = ["0432-noncopyable-switch.md"]
+says    = "guard case borrows a state that can't be copied, if it is a variable or a stored property. What a getter returns is consumed."
+
+[resource.borrow-accessors]
+kind    = "documentation"
+title   = "SE-0507: Borrow and Mutate Accessors"
+author  = "Meghana Gupta, Tim Kientzle"
+url     = "https://github.com/swiftlang/swift-evolution/blob/main/proposals/0507-borrow-accessors.md"
+archive = "https://web.archive.org/web/20261212150337/https://github.com/swiftlang/swift-evolution/blob/main/proposals/0507-borrow-accessors.md"
+basis   = "free"
+licence = "Apache-2.0 WITH Swift-exception"
+files   = ["0507-borrow-accessors.md"]
+says    = "A property can lend what is stored without copying it, from Swift 6.4 on. That is the version which Package.swift asks for."
+
+[resource.consume-noncopyable]
+kind    = "sample code"
+title   = "Consume noncopyable types in Swift (WWDC24, session 10170)"
+author  = "Apple"
+year    = 2024
+url     = "https://developer.apple.com/videos/play/wwdc2024/10170/"
+archive = "https://web.archive.org/web/20260916233508/https://developer.apple.com/videos/play/wwdc2024/10170/"
+says    = "Its bank transfer is cancelled by its deinit unless it has been run. The points on hold in the Exchange have the same design."
+
+# ---- what a flow, a control and an idiom of input are, for POTSLOP/STATE-MACHINES.md ----
+
+[resource.statecharts]
+kind   = "paper"
+title  = "Statecharts: a visual formalism for complex systems"
+author = "David Harel"
+year   = 1987
+url    = "https://doi.org/10.1016/0167-6423(87)90035-9"
+says   = "A state in a state, several at the same time, and events that others hear. StateBlaster has none of the three."
+
+[resource.interface-automata]
+kind   = "paper"
+title  = "Interface automata"
+author = "Luca de Alfaro and Thomas A. Henzinger"
+year   = 2001
+url    = "https://doi.org/10.1145/503209.503226"
+says   = "A contract for what goes in and out, as a machine: two parts fit together if neither gives what the other doesn't take in the state that it is in."
+
+[resource.interactors]
+kind   = "paper"
+title  = "A new model for handling input"
+author = "Brad A. Myers"
+year   = 1990
+url    = "https://doi.org/10.1145/98188.98204"
+says   = "A few kinds of interactors, apart from the graphics and from the application, are enough for the controls of a toolkit. The controls and the idioms in POTSLOP/STATE-MACHINES.md are after it."
+
+[resource.three-state-model]
+kind    = "paper"
+title   = "A Three-State Model of Graphical Input"
+author  = "Bill Buxton"
+year    = 1990
+url     = "https://www.billbuxton.com/3state.html"
+archive = "https://web.archive.org/web/20261030163649/https://www.billbuxton.com/3state.html"
+says    = "What a mouse and a finger have in common, and what a finger lacks: it can't point without touching."
+
+[resource.swing-states]
+kind   = "paper"
+title  = "SwingStates: adding state machines to Java and the Swing toolkit"
+author = "Caroline Appert and Michel Beaudouin-Lafon"
+year   = 2008
+url    = "https://doi.org/10.1002/spe.867"
+says   = "Controls and their input as state machines, written in the language of the program itself."
+
+[resource.gesture-states]
+kind    = "documentation"
+title   = "UIGestureRecognizer.State"
+author  = "Apple"
+url     = "https://developer.apple.com/documentation/uikit/uigesturerecognizer/state-swift.enum"
+archive = "https://web.archive.org/web/20260917195120/https://developer.apple.com/documentation/uikit/uigesturerecognizer/state-swift.enum"
+says    = "The states of a gesture: possible, began, changed, ended, cancelled and failed."
+
+[resource.composing-gestures]
+kind    = "documentation"
+title   = "Composing SwiftUI gestures"
+author  = "Apple"
+url     = "https://developer.apple.com/documentation/swiftui/composing-swiftui-gestures"
+archive = "https://web.archive.org/web/20260917110911/https://developer.apple.com/documentation/swiftui/composing-swiftui-gestures"
+says    = "Several gestures on one view: at the same time, one after the other, or one of them."

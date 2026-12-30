@@ -1,0 +1,100 @@
+#:schema ../Hub/project.schema.json
+
+title     = "Ms Gray Whale-Clooney"
+says      = "A ride in a cart through a ballpark, with a Jumbotron and a billboard."
+owns      = [
+    "Whale-Clooney", "POTSLOP/SATURN.md",
+    "POTSLOP/STADIUM-CONTRIBUTIONS.csv", "POTSLOP/STADIUM-EXPORTS.csv", "POTSLOP/STADIUM-ROLES.csv", "POTSLOP/STADIUM-SEATS.csv",
+]
+languages = ["C", "Swift", "Python"]
+platforms = ["macOS", "Ubuntu", "Web", "iOS"]
+libraries = ["raylib", "SQLite"]
+tools     = ["CMake", "Emscripten", "Xcode"]
+
+[configuration]
+cmake = ["Whale-Clooney/Engine/CMakeLists.txt"]
+swift = ["Whale-Clooney/Package.swift"]
+xcode = ["Whaley.xcodeproj"]
+
+[game.WhaleyClooney]
+says  = "C, raylib"
+make  = "whale-clooney"
+xcode = "WhaleyClooney"
+web   = "https://tlazenka.github.io/MsGrayWhale-Clooney"
+holds = ["WhaleyRaylib", "WhaleyAda"]
+
+[resource.models]
+kind   = "asset"
+medium = "model"
+title  = "The ballpark, the cart, the people, Whaley and the flames"
+basis  = "agent"
+paths  = ["Whale-Clooney/Assets/field", "Whale-Clooney/Assets/shapes"]
+files  = ["Whale-Clooney/Assets/mascots/whaley.glb", "Whale-Clooney/Assets/mascots/flame.glb"]
+says   = "Records/Skins/make_skins.py has the recipes, and tools/bake.c makes the models of them. POTSLOP/STADIUM-CONTRIBUTIONS.csv has who made what."
+
+[resource.drawings]
+kind   = "asset"
+medium = "art"
+title  = "The hood of the cart, and the clubhouse"
+basis  = "agent"
+files  = ["Whale-Clooney/Records/hood.svg", "Whale-Clooney/Records/clubhouse.svg"]
+says   = "Drawings that the models are after."
+
+[resource.phone-screen]
+kind   = "asset"
+medium = "art"
+title  = "The construction sign on the phone of a fan"
+basis  = "agent"
+files  = ["Whale-Clooney/Assets/phone/screen.png", "Whale-Clooney/Records/phone-screen.txt"]
+says   = "Records/phone-screen.txt has the prompt that it was made with."
+
+[resource.billboard]
+kind   = "asset"
+medium = "art"
+title  = "The billboard with Ada Lovelace and Countee Cullen"
+basis  = "agent"
+paths  = ["Whale-Clooney/Assets/billboard"]
+says   = "Records/billboard.py makes it of the two portraits, which are in the logs of Ada and Cullen, and of the font Xerox Star."
+
+[resource.funk-sessions]
+kind    = "asset"
+medium  = "music"
+title   = "Analog Funk Sessions"
+author  = "Samplestar"
+basis   = "developer"
+url     = "https://www.loopmasters.com/genres/59-Funk/products/9666-Analog-Funk-Sessions"
+archive = "https://web.archive.org/web/20260412165655/https://www.loopmasters.com/genres/59-Funk/products/9666-Analog-Funk-Sessions"
+paths   = ["Whale-Clooney/Engine/frontend/src/music_notes.h"]
+says    = "Seven MIDI files, which tools/music_notes.py has turned into the notes in this header. The files are not in the repository."
+
+[resource.marlins-2026]
+kind    = "asset"
+medium  = "data"
+title   = "The Marlins' season of 2026: games, innings and errors"
+year    = 2026
+basis   = "free"
+licence = "public domain"
+because = "They are facts, which copyright doesn't protect in the United States: Feist v. Rural, 499 U.S. 340 (1991)."
+url     = "https://www.mlb.com/marlins/scores"
+archive = "https://web.archive.org/web/20261203131634/https://www.mlb.com/marlins/scores"
+paths   = ["Whale-Clooney/Data/marlins-2026"]
+says    = "What the scoreboards show. An agent has read it from box scores, and written it down in tables."
+
+[resource.balks]
+kind    = "asset"
+medium  = "data"
+title   = "Balks, by the rule that they break"
+basis   = "free"
+licence = "public domain"
+because = "They are facts, which copyright doesn't protect in the United States: Feist v. Rural, 499 U.S. 340 (1991)."
+url     = "https://www.closecallsports.com"
+archive = "https://web.archive.org/web/20261101190406/https://www.closecallsports.com/"
+paths   = ["Whale-Clooney/Data/balks-obr"]
+says    = "Which game shows which kind of balk, with the address of each."
+
+[resource.folk-costumes]
+kind    = "influence"
+title   = "Eesti rahvarõivad: the men of Mihkli and Tori"
+url     = "https://rahvaroivad.ee/regioonid/laane-eesti/mihkli/mihkli-mees"
+archive = "https://web.archive.org/web/20260314081434/https://rahvaroivad.ee/regioonid/laane-eesti/mihkli/mihkli-mees"
+says    = "What Whaley wears in the Swift version is after these Estonian costumes."

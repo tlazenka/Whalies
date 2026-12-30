@@ -1,4 +1,4 @@
-||| Lessons for the first level: in words, for the players who read IDRIS.MD, and as taps, for the original game
+||| Lessons for the first level: in words, for players, and as taps, for the original game
 module HowToPlay
 
 import Data.String
@@ -63,8 +63,9 @@ seenFrom whale w x y =
         side   = if across > 0 then "to the right" else "to the left"
     in if abs across < 16 then height else if abs up < 16 then side ++ " of " ++ whale else height ++ " " ++ side
 
-describe : Tap -> String
-describe (cue, w, side) = time cue ++ ", tap on its upper " ++ (case side of { Left => "left"; Right => "right" }) ++ "."
+||| What a tap waits for
+whenever : Tap -> String
+whenever (cue, w, _) = time cue
   where
     distance : Flame -> Integer
     distance f = abs (f.x - w.whale.across - 16) + abs (f.y - w.whale.up - 16)
@@ -77,7 +78,15 @@ describe (cue, w, side) = time cue ++ ", tap on its upper " ++ (case side of { L
           nearest = head' (sortBy (comparing distance) flames)
       in "When the whale lies still and the flames " ++ maybe "" (\f => seenFrom "it" w f.x f.y) nearest ++ " go out"
 
-||| The lessons as they are in IDRIS.MD
+||| On which side of the whale it is
+sideOf : Tap -> String
+sideOf (_, _, Left)  = "left"
+sideOf (_, _, Right) = "right"
+
+describe : Tap -> String
+describe tap = whenever tap ++ ", tap on its upper " ++ sideOf tap ++ "."
+
+||| The lessons in words
 export
 howToPlay : String
 howToPlay = fromMaybe "The whale never comes to rest.\n" $ do
@@ -110,7 +119,7 @@ scenario : (late : List Nat) -> String
 scenario late = fromMaybe "" $ do
     w           <- opening
     (taps, end) <- play late (concatMap (\p => p.lesson.steps) (lessons howMany w)) w
-    Just (unlines ([ "# The lessons in IDRIS.MD, which leave " ++ show (length end.coins) ++ " coins.", "level 1 0" ]
+    Just (unlines ([ "# The lessons of HowToPlay.idr, which leave " ++ show (length end.coins) ++ " coins.", "level 1 0" ]
                    ++ go end.frame 0 taps))
   where
     go : (end, from : Integer) -> List Tap -> List String
@@ -120,3 +129,82 @@ scenario late = fromMaybe "" $ do
       in ("wait " ++ show (w.frame - from))
          :: ("tap " ++ show (cast {to = Integer} (x + 0.5)) ++ " " ++ show (cast {to = Integer} (y + 0.5)) ++ " " ++ show stays)
          :: go end (w.frame + cast stays) taps
+
+||| The same as rows of the table `step`, which Ada's log has: Ada/whaley/steps.sql. A tap is for a coin. It waits for something, and so
+||| many ticks since the one before. And as many ticks later as it says it still does what it is for.
+export
+steps : String
+steps = fromMaybe "" $ do
+    w <- opening
+    let taps = go 0 (number 2 (lessons howMany w))
+    Just (unlines ([ "-- The taps for the first coins of level 1. Idris has written this, and proven that they bring them: make -C Idris gen"
+                   , "INSERT INTO step (id, coin, cue, side, waits, late) VALUES" ] ++ zipWith (row (length taps)) [1 .. length taps] taps))
+  where
+    ||| Each tap, with the coin that it is for, and how late it can be
+    number : Nat -> List Played -> List (Nat, Nat, Tap)
+    number _    []        = []
+    number coin (p :: ps) = map (\tap => (coin, p.lesson.slack, tap)) p.taps ++ number (S coin) ps
+
+    ||| The first waits since the level began
+    go : (from : Integer) -> List (Nat, Nat, Tap) -> List (Nat, Nat, Integer, Tap)
+    go _    []                                       = []
+    go from ((coin, late, tap@(_, w, _)) :: others) = (coin, late, w.frame - from, tap) :: go (w.frame + cast stays) others
+
+    row : (all, n : Nat) -> (Nat, Nat, Integer, Tap) -> String
+    row all n (coin, late, waits, tap) =
+      "(" ++ show n ++ ", " ++ show coin ++ ", '" ++ whenever tap ++ "', '" ++ sideOf tap ++ "', " ++ show waits ++ ", " ++ show late ++ ")"
+      ++ (if n == all then ";" else ",")
+
+||| What a program does: the taps, each so many ticks after the one before, and so many ticks after the last one until the coin is there.
+||| It knows by itself where to tap, so what it has to be told is only how long to wait, and on which side.
+score : Maybe (Nat, List (Integer, Tap), Integer)
+score = do
+    w           <- opening
+    (taps, end) <- play [] (concatMap (\p => p.lesson.steps) (lessons howMany w)) w
+    let (waits, last) = go end.frame 0 taps
+    Just (length course1.coins `minus` length end.coins, waits, last)
+  where
+    go : (end, from : Integer) -> List Tap -> (List (Integer, Tap), Integer)
+    go end from []                      = ([], end - from)
+    go end from (tap@(_, w, _) :: taps) =
+      let (others, last) = go end (w.frame + cast stays) taps in ((w.frame - from, tap) :: others, last)
+
+introduction : Nat -> List String
+introduction coins =
+  [ "The first " ++ show coins ++ " coins of level 1. Idris has found out how to get them, and has proven that it works, with a tenth of a second"
+  , "to spare for every tap. `gray-whale-idris lessons` says the same to players. Idris has written this, too: make -C Idris gen" ]
+
+||| The same as cards for Ada's machine: see Ada/engine/programs/four-coins.cards
+export
+cards : String
+cards = fromMaybe "" $ do
+    (coins, taps, last) <- score
+    Just (unlines (map ("-- " ++) (introduction coins) ++ concatMap tapped taps ++ "" :: waits last))
+  where
+    statement : (name, value, ada : String) -> List String
+    statement name value ada = [ padRight 24 ' ' ("LOAD_LITERAL " ++ value) ++ "-- " ++ ada, name ]
+
+    waits : Integer -> List String
+    waits ticks = statement "WAIT" (show ticks) ("Wait (" ++ show ticks ++ ");")
+
+    tapped : (Integer, Tap) -> List String
+    tapped (ticks, tap@(_, _, side)) =
+      [ "", "-- " ++ describe tap ] ++ waits ticks
+      ++ (case side of { Left => statement "TAP" "0" "Tap (Left);"; Right => statement "TAP" "1" "Tap (Right);" })
+
+||| And as a program in Ada: see Ada/engine/programs/four_coins.adb. The translator has to make the cards above of it.
+export
+inAda : String
+inAda = fromMaybe "" $ do
+    (coins, taps, last) <- score
+    Just (unlines (map ("--  " ++) (introduction coins)
+                   ++ [ "", "with Whaley; use Whaley;", "", "procedure Four_Coins is", "begin" ]
+                   ++ concatMap tapped taps
+                   ++ [ waits last, "end Four_Coins;" ]))
+  where
+    waits : Integer -> String
+    waits ticks = "   Wait (" ++ show ticks ++ ");"
+
+    tapped : (Integer, Tap) -> List String
+    tapped (ticks, tap@(_, _, side)) =
+      [ "   --  " ++ describe tap, waits ticks, (case side of { Left => "   Tap (Left);"; Right => "   Tap (Right);" }), "" ]

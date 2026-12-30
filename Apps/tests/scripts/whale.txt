@@ -1,0 +1,24 @@
+# Gray Whale on an iPhone of 393 x 852 points with 3 pixels each. A finger opens the first painting, and the whale goes where the finger is. Then
+# the app goes to the background, where it saves the game, and comes back.
+frames 60
+shot whale-menu
+pixel 200 650 ab7d60           # the wall
+touch began 1 83 315
+frames 3
+touch ended 1 83 315
+frames 90
+shot whale-level
+pixel 300 600 f0d898           # what the level is built of
+touch began 1 196 500
+frames 30
+touch moved 1 200 480
+frames 20
+touch ended 1 200 480
+frames 40
+active no
+hidden yes
+hidden no
+active yes
+frames 10
+shot whale-back
+pixel 300 600 f0d898

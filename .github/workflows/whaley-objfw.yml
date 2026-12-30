@@ -12,7 +12,7 @@ on:
       - "Recordings/**"
       - "C/**"
       - "Whale-Clooney/Engine/cmake/**"
-      - "Whale-Clooney/Engine/vendor/raylib/**"
+      - "Vendor/raylib/**"
       - ".github/workflows/whaley-objfw.yml"
   pull_request:
     paths:
@@ -22,7 +22,7 @@ on:
       - "Recordings/**"
       - "C/**"
       - "Whale-Clooney/Engine/cmake/**"
-      - "Whale-Clooney/Engine/vendor/raylib/**"
+      - "Vendor/raylib/**"
       - ".github/workflows/whaley-objfw.yml"
 
 permissions:

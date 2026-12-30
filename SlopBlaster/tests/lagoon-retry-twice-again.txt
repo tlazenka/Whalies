@@ -1,0 +1,81 @@
+ticks | 14 | Ticks that the game has been played for
+strokes | 14 | Strokes that the calf has swum
+krill | 0 | Krill that the calf has eaten
+nips | 0 | Times that a crab has nipped the calf
+crabs | 0 | Crabs that the calf has chased off
+stings | 0 | Times that a jellyfish has stung the calf
+back | 1 | Times that the game was gone back to, and played on from there
+sink_every | 12 | 0 | 12
+breath | 600 | 0 | 600
+drift_every | 8 | 0 | 8
+hunger | 5 | 0 | 5
+snap_every | 100 | 0 | 100
+fright | 200 | 0 | 200
+ease | 100 | 0 | 100
+calm | 50 | 0 | 50
+0:01 A calf has more air for each time that the game was gone back to: the game adds 100 to breath now, and added 0 before.
+sink_every | 12 | 0 | 12
+breath | 600 | 100 | 700
+drift_every | 8 | 0 | 8
+hunger | 5 | 0 | 5
+snap_every | 100 | 0 | 100
+fright | 200 | 0 | 200
+ease | 100 | 0 | 100
+calm | 50 | 0 | 50
+tick 21
+#~~~~~~~~~~~~~~~~~~~~~~#
+#                  #####
+#      j####     cY*####
+####       #   #########
+#  *       #           #
+#          #    j      #
+#    #######           #
+#                 #    #
+#  *              # *  #
+#      ####       #    #
+#  M      #  j*        #
+########################
+air 33  krill 0
+0:01 breath is 400 now, and was 600.
+0:01 ease is 250 now, and was 100.
+0:02 A calf has more air for each time that the game was gone back to: the game adds 250 to breath now, and added 100 before.
+sink_every | 12 | 0 | 12
+breath | 400 | 250 | 650
+drift_every | 8 | 0 | 8
+hunger | 5 | 0 | 5
+snap_every | 100 | 0 | 100
+fright | 200 | 0 | 200
+ease | 250 | 0 | 250
+calm | 50 | 0 | 50
+breath | 250 | 250 | 650
+fright | 0 | 0 | 200
+0:02 ease is 0 now, and was 250.
+0:03 A calf has more air for each time that the game was gone back to: the game adds 0 to breath now, and added 250 before.
+sink_every | 12 | 0 | 12
+breath | 400 | 0 | 400
+drift_every | 8 | 0 | 8
+hunger | 5 | 0 | 5
+snap_every | 100 | 0 | 100
+fright | 200 | 0 | 200
+ease | 0 | 0 | 0
+calm | 50 | 0 | 50
+tick 61
+#~~~~~~~~~~~~~~~~~~~~~~#
+#                  #####
+#       ####     cY*####
+####       #   #########
+#  *   j   #           #
+#          # j         #
+#    #######           #
+#                 #    #
+#  *              # *  #
+#      ####       #    #
+#  M      #   * j      #
+########################
+air 16  krill 0
+21 | adjust:breath | 100 | 0 | the game
+22 | tune:breath | 400 | 600 | tests
+22 | tune:ease | 250 | 100 | tests
+41 | adjust:breath | 250 | 100 | the game
+42 | tune:ease | 0 | 250 | tests
+61 | adjust:breath | 0 | 250 | the game

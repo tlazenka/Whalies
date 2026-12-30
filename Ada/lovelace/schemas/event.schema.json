@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:adalove:event:1",
+  "title": "Event",
+  "description": "A row of analytics: something that has happened in a game.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "occurred_at", "event", "properties", "game", "session", "tick"],
+  "properties": {
+    "event": {
+      "type": "string",
+      "description": "What happened. The game's own document has the list.",
+      "x-ui": { "version": 1, "control": "picker", "label": "Event" }
+    },
+    "game": {
+      "type": "string",
+      "description": "The game that it happened in.",
+      "x-ui": { "version": 1, "control": "picker", "label": "Game" }
+    },
+    "properties": {
+      "type": "object",
+      "description": "What the event carries, which depends on the event: $defs of the game's document has a schema for each.",
+      "x-ui": { "version": 1, "control": "group", "label": "Properties" }
+    },
+    "occurred_at": {
+      "type": "number",
+      "description": "Seconds since 1970, UTC.",
+      "x-ui": { "version": 1, "control": "slider", "label": "When", "format": "time" }
+    },
+    "tick": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How far into the session, with 60 to a second.",
+      "x-ui": { "version": 1, "control": "slider", "label": "Into the session", "format": "clock" }
+    },
+    "session": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The session that it happened in: a row of the table session.",
+      "x-ui": { "version": 1, "control": "picker", "label": "Session" }
+    },
+    "id": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The number of the row. They count upward as things happen.",
+      "x-ui": { "version": 1, "control": "hidden", "label": "Number" }
+    }
+  },
+  "x-ui": {
+    "version": 1,
+    "kind": "log",
+    "rules": [
+      { "name": "told", "sql": "(SELECT line FROM story WHERE story.id = analytics.id)" },
+      { "name": "played", "sql": "(SELECT title FROM game WHERE game.name = analytics.game)" },
+      { "name": "when", "sql": "strftime('%Y-%m-%d %H:%M:%S', occurred_at, 'unixepoch', 'localtime')" }
+    ],
+    "screens": [
+      {
+        "id": "explorer",
+        "title": "Explorer",
+        "presentation": "list",
+        "entity": "analytics",
+        "order": "id DESC",
+        "limit": 300,
+        "row": {
+          "title": { "rule": "told", "fallback": { "field": "event" } },
+          "subtitle": { "rule": "played" },
+          "caption": { "rule": "when" }
+        },
+        "help": "Drag a value sideways to filter by it.",
+        "empty": "No events match the filter.",
+        "markers": [
+          "WITH completed AS (",
+          "  SELECT id, occurred_at, json_extract(properties, '$.path') AS path FROM analytics",
+          "  WHERE event = 'filter_finished' AND json_extract(properties, '$.path') IS NOT NULL),",
+          "bounds AS (SELECT min(occurred_at) AS first_at, max(occurred_at) AS last_at FROM completed),",
+          "stats AS (",
+          "  SELECT path, count(*) AS uses, min(occurred_at) AS first_use,",
+          "    sum(CASE WHEN occurred_at >= (SELECT first_at + (last_at - first_at) / 2.0 FROM bounds) THEN 1 ELSE 0 END) AS recent_uses,",
+          "    sum(CASE WHEN occurred_at < (SELECT first_at + (last_at - first_at) / 2.0 FROM bounds) THEN 1 ELSE 0 END) AS older_uses",
+          "  FROM completed GROUP BY path),",
+          "ranked AS (SELECT *, dense_rank() OVER (ORDER BY uses DESC) AS popularity_rank FROM stats)",
+          "SELECT path, CASE",
+          "    WHEN popularity_rank <= 3 THEN 'Popular'",
+          "    WHEN recent_uses >= 2 AND recent_uses >= max(1, older_uses * 2) THEN 'Trending'",
+          "    WHEN uses >= 3 THEN 'Frequent'",
+          "    WHEN first_use >= (SELECT first_at + (last_at - first_at) / 2.0 FROM bounds) THEN 'New' END AS marker",
+          "FROM ranked WHERE marker IS NOT NULL"
+        ],
+        "suggestions": [
+          "WITH completed AS (",
+          "  SELECT id, occurred_at, json_extract(properties, '$.path') AS path FROM analytics",
+          "  WHERE event = 'filter_finished' AND json_extract(properties, '$.path') IS NOT NULL),",
+          "ranked AS (",
+          "  SELECT path, count(*) AS uses,",
+          "    dense_rank() OVER (ORDER BY count(*) DESC) AS frequency_rank,",
+          "    dense_rank() OVER (ORDER BY max(occurred_at) DESC) AS recency_rank",
+          "  FROM completed GROUP BY path)",
+          "SELECT path, (1000 - frequency_rank * 50) + (500 - recency_rank * 20) + min(uses, 20) * 10 AS score FROM ranked"
+        ]
+      },
+      {
+        "id": "scrubapped",
+        "title": "Scrubapped",
+        "items": [
+          "SELECT ui.id AS game, card.value AS card",
+          "FROM ui, json_each(ui.document, '$.\"x-ui\".cards') AS card",
+          "ORDER BY coalesce(json_extract(card.value, '$.order'), 100), ui.id, card.key"
+        ],
+        "empty": "Statistics are shown here as soon as the log has events for them. Run a statement in the Engine, or filter the events in the Explorer."
+      }
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+ticks | 14 | Ticks that the game has been played for
+strokes | 14 | Strokes that the calf has swum
+krill | 0 | Krill that the calf has eaten
+nips | 0 | Times that a crab has nipped the calf
+crabs | 0 | Crabs that the calf has chased off
+stings | 0 | Times that a jellyfish has stung the calf
+back | 0 | Times that the game was gone back to, and played on from there
+16 | tests | right | 0 | 0 | 0 | 0
+17 |  | nip | 1 | 0 | 0 | 0
+18 |  | nipped | 1 | 0 | 0 | 0
+19 |  | crab.nipping | 1 | 0 | 0 | 18
+ticks | 14 | Ticks that the game has been played for
+strokes | 15 | Strokes that the calf has swum
+krill | 0 | Krill that the calf has eaten
+nips | 1 | Times that a crab has nipped the calf
+crabs | 0 | Crabs that the calf has chased off
+stings | 0 | Times that a jellyfish has stung the calf
+back | 0 | Times that the game was gone back to, and played on from there
+0:00 A crab nips the calf.
+0:00 Krill 1 is eaten.
+sink_every | 12 | 0 | 12
+breath | 600 | 0 | 600
+drift_every | 8 | 0 | 8
+hunger | 5 | 0 | 5
+snap_every | 100 | 0 | 100
+fright | 200 | 0 | 200
+ease | 100 | 0 | 100
+calm | 50 | 0 | 50
+0:01 A nip costs a calf less for each nip of the last minute: the game adds -50 to fright now, and added 0 before.
+25 |  | adjust:fright | 0 | -50 | 0 | 0
+sink_every | 12 | 0 | 12
+breath | 600 | 0 | 600
+drift_every | 8 | 0 | 8
+hunger | 5 | 0 | 5
+snap_every | 100 | 0 | 100
+fright | 200 | -50 | 150
+ease | 100 | 0 | 100
+calm | 50 | 0 | 50
+0:10 A crab nips the calf.
+tick 202
+#~~~~~~~~~~~~~~~~~~~~~~#
+#                  #####
+#      j####      c ####
+####       #   #########
+#  *       #           #
+#          #           #
+#    #######           #
+#            j  j #    #
+#  *              # *  #
+#      ####       #    #
+#  M      #   *        #
+########################
+air 2  krill 1
+sink_every | 12 | 0 | 12
+breath | 600 | 0 | 600
+drift_every | 8 | 0 | 8
+hunger | 5 | 0 | 5
+snap_every | 100 | 0 | 100
+fright | 200 | -50 | 150
+ease | 100 | 0 | 100
+calm | 50 | 0 | 50
+ticks | 202 | Ticks that the game has been played for
+strokes | 21 | Strokes that the calf has swum
+krill | 1 | Krill that the calf has eaten
+nips | 2 | Times that a crab has nipped the calf
+crabs | 0 | Crabs that the calf has chased off
+stings | 0 | Times that a jellyfish has stung the calf
+back | 0 | Times that the game was gone back to, and played on from there
+ticks | 221
+nips | 2
+twice-again.sqlite: the game as it was after tick 14, to be played on.

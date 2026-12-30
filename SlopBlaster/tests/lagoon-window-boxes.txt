@@ -1,0 +1,33 @@
+0:00 The x of box 12 is 6 now, and was 4.
+0:00 The y of box 12 is 6 now, and was 4.
+0:00 The w of box 12 is 4 now, and was 8.
+0:00 The h of box 12 is 4 now, and was 8.
+no: a box has to stay generous: inside what is seen, with 2 to spare, and no more than one part in 4 of it each way where the player can be hurt, or one in 2 where others hit; and around what is seen where the player hits and where others can be hurt
+tick 2
+#~~~~~~~~~~~~~~~~~~~~~~#
+#  c               #####
+#       ####      Y*####
+####       #   #########
+#  *   j   #    j      #
+#          #           #
+#    #######           #
+#                 #    #
+#  *              # *  #
+#      ####  j    #    #
+#  M      #   *        #
+########################
+air 29  krill 0
+tick 4
+#~~~~~~~~~~~~~~~~~~~~~~#
+#   c              #####
+#       ####      Y*####
+####       #   #########
+#  *   j   #    j      #
+#          #           #
+#    #######           #
+#                 #    #
+#  *              # *  #
+#      ####  j    #    #
+#  M      #   *        #
+########################
+air 29  krill 0

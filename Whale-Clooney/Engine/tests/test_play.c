@@ -10,6 +10,8 @@
 #include "FieldConstruction.h"
 #include "check.h"
 #include "stadium/access.h"
+#include "stadium/audio.h"
+#include "stadium/jumbotron.h"
 #include "stadium/places.h"
 #include "stadium/presentation.h"
 #include "stadium/script.h"
@@ -1161,6 +1163,9 @@ static void check_whaley_lift(void) {
     sc_session_accessible_whaley(s);
     CHECK(!s->game.whaley_shown && sc_session_accepts_stroke(s) && !s->has_whaley_assist, "no Whaley on the board at tick %d, no lift",
           s->snapshot.tick);
+    int stopped = s->jumbotron->tick;
+    ticks(s, 10);
+    CHECK(s->jumbotron->tick == stopped && !s->inputs[s->input_count - 1].frame_count, "Whaley waits off the board");
     sc_session_set_repeat(s, SC_REPEAT_WHALEY);
     sc_session_set_parked(s, true);
     for (int t = 0; t < 400 && !s->game.whaley_shown; t++) {
@@ -1172,21 +1177,106 @@ static void check_whaley_lift(void) {
     CHECK(!sc_session_accepts_stroke(s) && !sc_session_finger_began(s, 10, 10), "the lift runs, and no finger meanwhile");
     CHECK(s->has_whaley_assist && s->whaley_assist.until == from + 600 && s->whaley_assist.hand.kind == SC_WHALEY_ONCE,
           "WhaleyHand(.once), until ten seconds on");
-    int began = 0, released = 0, last = from;
+    int began = 0, released = 0, jumps = 0;
+    bool zoomed = false;
     while (s->has_whaley_assist && s->game.tick < from + 700) {
         sc_session_advance(s);
         int phase = s->inputs[s->input_count - 1].finger.phase;
         began += phase == SC_TOUCH_BEGAN;
         released += phase == SC_TOUCH_ENDED || phase == SC_TOUCH_CANCELLED;
-        last = s->game.tick;
+        zoomed |= s->game.has_jumbo && s->game.whaley_engaged && s->game.whaley_over_count > 0;
+        const sc_whaley_snapshot *w = &s->snapshot.ride.whaley;
+        for (int i = 0; i < w->event_count; i++) {
+            jumps += w->events[i].kind == SC_WHALEY_BUBBLE_CONTACT && w->events[i].bounced;
+        }
     }
-    // The script waits for the native game's readiness (StadiumScript.WhaleyHand), which only the app's native game
-    // reports: here it waits without a touch until its ten seconds are up or another programme takes the board, and
-    // strokes are accepted again.
-    CHECK(!s->has_whaley_assist && last <= from + 600 && (last == from + 600 || (!s->game.whaley_shown && !s->game.has_jumbo)) &&
-              sc_session_accepts_stroke(s),
-          "done after %d ticks, Whaley %s", last - from, s->game.whaley_shown ? "still on the board" : "off the board");
-    CHECK(began == 0 && released == 0 && !s->game.whaley.ready, "no touch without the native game (%d, %d)", began, released);
+    CHECK(!s->has_whaley_assist && s->game.tick < from + 600 && sc_session_accepts_stroke(s),
+          "lift finished in %d ticks", s->game.tick - from);
+    CHECK(began == 2 && released == 2 && s->game.whaley.ready && zoomed && jumps > 0,
+          "tap, carry and lift (%d presses, %d releases, %d jumps)", began, released, jumps);
+    ticks(s, s->parameters.ride.whaley.zoom_ticks + 1);
+    CHECK(!s->game.has_jumbo, "releasing the bubble returns to the ride");
+
+    sc_session *replay = new_session();
+    for (int i = 1; i < s->input_count; i++) sc_session_advance_with(replay, &s->inputs[i]);
+    CHECK(replay->game.digest.value == s->game.digest.value && replay->jumbotron->tick == s->jumbotron->tick &&
+              replay->jumbotron->frame.observation.x == s->jumbotron->frame.observation.x &&
+              replay->jumbotron->frame.observation.y == s->jumbotron->frame.observation.y,
+          "replay keeps the game and picture in step");
+    sc_session_play_again(replay, 1);
+    CHECK(replay->jumbotron->tick == 1 && !replay->jumbotron->frame.sequence && !replay->game.whaley.ready,
+          "a fresh ride clears the board game");
+    end_session(replay);
+    end_session(s);
+}
+
+/// How many fans' beepers the mixer plays, and whether a bubble is aimed at a fan.
+static int beepers(const sc_session *s) {
+    sc_audio a;
+    sc_audio_init(&a);
+    sc_audio_voices(&a, s);
+    int playing = 0;
+    for (int i = 0; i < SC_AUDIO_BEEPERS; i++) {
+        playing += a.beepers[i].voice.playing;
+    }
+    sc_audio_free(&a);
+    return playing;
+}
+
+static bool aiming(const sc_session *s) {
+    sc_picture_map map = sc_session_map(s);
+    sc_bubble_mark marks[16];
+    int n = sc_ride_bubbles(&s->snapshot, &s->parameters, &map, marks, 16);
+    bool aimed = false;
+    for (int i = 0; i < n; i++) {
+        aimed |= marks[i].has_aim;
+    }
+    return aimed;
+}
+
+static void check_whaley_play(void) {
+    // One finger plays Whaley: it presses on the board and holds. The bubble under it lasts until it lifts.
+    sc_session *s = new_session();
+    sc_session_set_repeat(s, SC_REPEAT_WHALEY);
+    sc_session_set_parked(s, true);
+    ticks(s, 30);
+    sc_turret_camera cam = sc_game_camera(&s->game);
+    sc_vec3 corners[4];
+    sc_screen_corners(&s->game.screen, corners);
+    sc_picture_point top, bottom;
+    bool seen = sc_turret_point(&cam, corners[1], &top) && sc_turret_point(&cam, corners[2], &bottom);
+    CHECK(seen && sc_session_finger_began(s, sc_fixed_to_double(bottom.x) - 60, sc_fixed_to_double(top.y + bottom.y) / 2), "a press on the board");
+    ticks(s, 40);
+    const sc_bubble *held = sc_game_held_bubble(&s->game);
+    CHECK(held && s->game.has_jumbo && s->game.jumbo.bubble == held->id && s->game.jumbo.k == s->parameters.ride.whaley.zoom_ticks,
+          "the camera goes to the board, with a bubble under the finger");
+    int id = held ? held->id : -1, uses = held ? held->uses_left : 0, jumps = 0, popped = 0, side = -1;
+    whaley_set_invincible(s->jumbotron->game, true);
+    for (int t = 0; t < 1200; t++) {
+        // Under Whaley, now on one side of him and now on the other.
+        cam = sc_game_camera(&s->game);
+        const sc_whaley_observation *w = &s->game.whaley;
+        sc_picture_point q;
+        if (sc_game_screen_point(&s->game, &cam, sc_whaley_centre_x(w) + sc_fixed_from_double(36 * side), sc_whaley_centre_y(w) - sc_fixed_from_double(70), &q)) {
+            sc_session_finger_moved(s, sc_fixed_to_double(q.x), sc_fixed_to_double(q.y));
+        }
+        sc_session_advance(s);
+        const sc_whaley_snapshot *o = &s->snapshot.ride.whaley;
+        for (int i = 0; i < o->event_count; i++) {
+            if (o->events[i].kind == SC_WHALEY_BUBBLE_CONTACT) {
+                popped += o->events[i].popped;
+                jumps += o->events[i].bounced;
+                side = o->events[i].bounced ? -side : side;
+            }
+        }
+    }
+    held = sc_game_held_bubble(&s->game);
+    CHECK(jumps > 20 && !popped && held && held->id == id && held->uses_left == uses && s->game.has_jumbo, "%d jumps off one bubble, which lasts", jumps);
+    // A fan has called meanwhile, and waits.
+    CHECK(sc_ride_live(&s->snapshot) && !aiming(s) && s->film_phase == 0 && !beepers(s), "a request keeps quiet, and the bubble is not aimed at it");
+    sc_session_finger_ended(s, s->finger_x, s->finger_y);
+    ticks(s, s->parameters.ride.whaley.zoom_ticks + 1);
+    CHECK(!s->game.has_jumbo && sc_ride_live(&s->snapshot) && beepers(s) == 1, "and is heard once the camera is back on the ride");
     end_session(s);
 }
 
@@ -1254,7 +1344,7 @@ static void check_captions(void) {
     char said[128];
     // The ride starts in the Whaley quadrant.
     CHECK(s->snapshot.ride.whaley.shown && sc_access_refresh(&a, &s->snapshot, true, said, sizeof said) &&
-              strcmp(a.label, "Bullpen Car on the track. Under construction") == 0 && !said[0],
+              strcmp(a.label, "Bullpen Car on the track. Whaley on the Jumbotron") == 0 && !said[0],
           "the ride: %s", a.label);
     CHECK(a.action_count == 3 && a.actions[0] == SC_ACTION_WHALEY && a.actions[1] == SC_ACTION_BOUNCE_LEFT && a.actions[2] == SC_ACTION_BOUNCE_RIGHT,
           "the lift and two bounces offered");
@@ -1318,12 +1408,12 @@ static void check_captions(void) {
     for (int symbol = SC_SYMBOL_HOT_DOG; symbol <= SC_SYMBOL_MUSTARD; symbol++) {
         s->snapshot.ride.incident.symbol = symbol;
         sc_access_init(&a);
-        snprintf(expected, sizeof expected, "Bullpen Car on the track. Under construction. Fan %d. %s", request.figure, words[symbol]);
+        snprintf(expected, sizeof expected, "Bullpen Car on the track. Whaley on the Jumbotron. Fan %d. %s", request.figure, words[symbol]);
         CHECK(sc_access_refresh(&a, &s->snapshot, true, said, sizeof said) && !strcmp(a.label, expected) && !strcmp(said, words[symbol]),
               "garden reveal %d: %s, announced %s", symbol, a.label, said);
     }
     end_session(s);
-    // The board placeholder is described, and the underlying lift remains available.
+    // The board announces Whaley and offers the lift.
     sc_session *w = new_session();
     sc_session_set_repeat(w, SC_REPEAT_WHALEY);
     sc_session_set_parked(w, true);
@@ -1332,7 +1422,7 @@ static void check_captions(void) {
     }
     sc_access_init(&a);
     sc_access_refresh(&a, &w->snapshot, true, said, sizeof said);
-    CHECK(strcmp(a.label, "Bullpen Car on the track. Under construction") == 0 && a.action_count == 3 && a.actions[0] == SC_ACTION_WHALEY,
+    CHECK(strcmp(a.label, "Bullpen Car on the track. Whaley on the Jumbotron") == 0 && a.action_count == 3 && a.actions[0] == SC_ACTION_WHALEY,
           "%s", a.label);
     sc_access_perform(w, a.actions[0]);
     CHECK(w->has_whaley_assist, "the action starts the lift");
@@ -1871,6 +1961,7 @@ void test_play_assists(void) {
     check_assisted_shot_beside_the_balk_feed();
     check_assisted_script();
     check_whaley_lift();
+    check_whaley_play();
 }
 
 void test_play_menus(void) { check_menu(); }

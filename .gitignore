@@ -131,6 +131,7 @@ build/
 # Gray Whale keeps its saved game where it is started, and its runs in a file that somebody names
 whaley.sav
 *.sqlite
+!/*/potslop.sqlite
 *.sqlite-shm
 *.sqlite-wal
 !**/test/**/build
@@ -191,6 +192,5 @@ __pycache__
 *.egg-info/
 .venv/
 
-# XcodeGen writes these from Apps/project.yml.
-Apps/Whaley.xcodeproj
-Objective-C/Whaley2010/Info.plist
+# Whose team signs the apps on this machine: see Signing.xcconfig
+Local.xcconfig

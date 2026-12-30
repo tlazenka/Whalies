@@ -276,8 +276,8 @@ static void particles_free(wn *self)
 {
 	wy_particles *ps = self->data;
 	if (!ps) return;
-	free(ps->particles);
-	free(ps->quads);
+	wy_free(ps->particles);
+	wy_free(ps->quads);
 }
 
 /* +[ParticleDust node] */

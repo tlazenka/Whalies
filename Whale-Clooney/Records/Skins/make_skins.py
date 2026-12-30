@@ -9,8 +9,8 @@ Run from the repository root:
     python3 -I Whale-Clooney/Records/Skins/make_skins.py
 
 It writes Sources/StadiumKit/Resources/Skins/{field,shapes}/, the package pins in
-Sources/StadiumKit/Skin/SkinPins.swift, the export rows in Records/exports.csv, the contribution
-rows in Records/contributions.csv and both packages' bindings in Records/roles.csv, and prints the
+Sources/StadiumKit/Skin/SkinPins.swift, the export rows in POTSLOP/STADIUM-EXPORTS.csv, the contribution
+rows in POTSLOP/STADIUM-CONTRIBUTIONS.csv and both packages' bindings in POTSLOP/STADIUM-ROLES.csv, and prints the
 seat-fit report. Output is byte-for-byte deterministic.
 """
 
@@ -26,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 STADIUM = os.path.normpath(os.path.join(HERE, "..", ".."))
 SKINS = os.path.join(STADIUM, "Sources", "StadiumKit", "Resources", "Skins")
 PINS = os.path.join(STADIUM, "Sources", "StadiumKit", "Skin", "SkinPins.swift")
-RECORDS = os.path.join(STADIUM, "Records")
+TOP = os.path.normpath(os.path.join(STADIUM, ".."))          # the records are there
 AUTHOR = "Claude Opus 5.5"
 DATE = "2026-12-11"
 TOOL = "Records/Skins/make_skins.py (Python 3, json.dumps indent=2 sort_keys)"
@@ -712,8 +712,8 @@ def records(packages):
             for cid, date, roles, origin, inputs, working, what, evidence in R2_CONTRIBUTIONS + (R3_CONTRIBUTIONS if pkg.revision >= 3 else []):
                 w.writerow([cid, AUTHOR, date, roles, origin, inputs, working, what, "Stadium app bundle (iOS, iPadOS, Mac Catalyst)",
                             "None known", "None required", evidence, "Draft"])
-    write(os.path.join(RECORDS, "contributions.csv"), out.getvalue().encode("utf-8"))
-    path = os.path.join(RECORDS, "roles.csv")
+    write(os.path.join(TOP, "POTSLOP", "STADIUM-CONTRIBUTIONS.csv"), out.getvalue().encode("utf-8"))
+    path = os.path.join(TOP, "POTSLOP", "STADIUM-ROLES.csv")
     with open(path, newline="", encoding="utf-8") as f:
         rows = list(csv.reader(f))
     header = rows[0]
@@ -788,7 +788,7 @@ def main():
                 "sha256", "reviewer", "decision", "date"])
     for r in rows:
         w.writerow(r)
-    write(os.path.join(RECORDS, "exports.csv"), out.getvalue().encode("utf-8"))
+    write(os.path.join(TOP, "POTSLOP", "STADIUM-EXPORTS.csv"), out.getvalue().encode("utf-8"))
     for line in fit_report():
         print(line)
 

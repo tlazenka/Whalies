@@ -1,0 +1,140 @@
+# Real keys, those on the screen, a mouse and fingers, all in one session and in one text
+see 'The Creation'
+not 1 *
+click Clear
+wait 40
+# Something is to be written here, so there are keys on the screen, whatever somebody has come with.
+see 1 *
+type s
+tap e
+click l
+shot hands_screen
+key tab
+type count(*)
+wait 5
+tap FROM
+type paint
+click painting
+see 1 *
+key enter
+wait 40
+see 1 row
+see 10
+# The answer needs their room, and real keys don't bring them back.
+not 1 *
+type  WHERE year < 1900
+wait 40
+not 1 *
+see 10
+key enter
+wait 20
+see 8
+# But they are there again for whoever goes into the text. What the real ones do there, they do as well.
+click 1900
+wait 40
+see 1 *
+key end
+tap 1 *
+wait 3
+key backspace
+key backspace
+tap 5
+click 0
+tap Run
+wait 40
+see 5
+not 1 *
+sql SELECT json_extract(properties, '$.sql') = 'SELECT count(*) FROM painting WHERE year < 1950' FROM analytics WHERE event = 'query_run' ORDER BY id DESC
+# Their sign puts them away, with a finger or a mouse, and gets them back.
+at 695 11
+wait 40
+see 1 *
+at 695 11
+wait 40
+not 1 *
+sql SELECT json_extract(properties, '$.on') = 0 FROM analytics WHERE event = 'keys_switched' ORDER BY id DESC
+click 1950
+key escape
+wait 20
+click Notes
+wait 20
+click Columns
+wait 40
+key enter
+wait 20
+key enter
+wait 40
+see Enter a statement.
+not 1 *
+# On another day that is still so.
+again
+click Clear
+wait 40
+not 1 *
+type SELECT 7
+key enter
+wait 40
+see 7
+at 695 11
+wait 40
+see 1 *
+sql SELECT json_extract(properties, '$.on') = 1 FROM analytics WHERE event = 'keys_switched' ORDER BY id DESC
+# Where there is nothing to write, there is no sign for it either.
+key escape
+wait 20
+at 695 11
+wait 40
+not 1 *
+sql SELECT count(*) = 2 FROM analytics WHERE event = 'keys_switched'
+# What the keys are at is marked as long as somebody uses them, or the mouse.
+click Notes
+wait 20
+key down
+key down
+click Note C
+wait 20
+see Note C
+key escape
+wait 20
+tap Note D
+wait 40
+see Note D
+# A finger that comes down a little beside something means it, too, but not if that is far away.
+key escape
+key escape
+wait 20
+see Lessons on SQL, with questions.
+at 714 140
+wait 20
+see Select an icon.
+at 724 140
+wait 20
+see Run
+# On a scroll bar it is just that, also at its edge, right beside the rows.
+click Clear
+type SELECT id, line FROM story ORDER BY id
+key enter
+wait 40
+see A game that the original was recorded with
+at 702 480
+wait 20
+not Row
+not A game that the original was recorded with
+# And the same on a phone
+size 390 760
+wait 20
+click Clear
+wait 40
+see 1 *
+type SELECT 6 
+see 1 *
+tap 1 *
+wait 3
+tap *
+type  7
+tap Run
+wait 40
+see 42
+sql SELECT count(*) = 0 FROM analytics WHERE event = 'input_changed'
+sql SELECT count(*) = 0 FROM analytics WHERE game = 'adalove' AND json_extract(properties, '$.input') IS NOT NULL
+sql SELECT count(*) = 0 FROM misfit

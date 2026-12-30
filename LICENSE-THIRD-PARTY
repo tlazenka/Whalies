@@ -55,7 +55,7 @@ https://creativecommons.org/licenses/by-nc/4.0/
 
 * cocos2d for iPhone 2.2 - http://www.cocos2d-iphone.org
 
-Objective-C/WhaleyCocos2D has it, with the changes that IMPLEMENTATION.MD lists. Parts of it are ported in C/core,
+Vendor/cocos2d has it, and hub.toml lists the files that were changed. Parts of it are ported in C/core,
 Scala/shared/src/main/scala/whaley/cocos and ObjFW/cocos2d.
 
 Copyright (c) 2008-2011 - Ricardo Quesada and contributors
@@ -84,7 +84,7 @@ THE SOFTWARE.
 * The libraries inside cocos2d
 
 kazmath - https://github.com/Kazade/kazmath
-It is in Objective-C/WhaleyCocos2D.
+It is in Vendor/cocos2d.
 
 Copyright (c) 2008, Luke Benstead.
 All rights reserved.
@@ -110,7 +110,7 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 uthash.h and utlist.h - http://uthash.sourceforge.net
-They are in Objective-C/WhaleyCocos2D and in ObjFW/cocos2d.
+They are in Vendor/cocos2d and in ObjFW/cocos2d.
 
 Copyright (c) 2003-2013, Troy D. Hanson
 All rights reserved.
@@ -135,7 +135,8 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 * raylib - https://github.com/raysan5/raylib/blob/master/LICENSE
 
-Whale-Clooney/Engine/vendor/raylib has raylib 6.2, unchanged.
+Vendor/raylib has raylib 6.2, unchanged, with this licence beside it in its file LICENSE.
+SlopBlaster builds its window from that source as well.
 
 Copyright (c) 2013-2026 Ramon Santamaria (@raysan5)
 
@@ -156,7 +157,7 @@ applications, and to alter it and redistribute it freely, subject to the followi
 
 * The libraries inside raylib - https://github.com/raysan5/raylib/tree/6.2/src/external
 
-raylib comes with them, in Whale-Clooney/Engine/vendor/raylib/src/external. Each file has its own notice, too.
+raylib comes with them, in Vendor/raylib/src/external. Each file has its own notice, too.
 
 1. Under the zlib licence:
 
@@ -270,7 +271,7 @@ This software is supplied "as is" without express or implied warranty.
 
 * S2D - https://github.com/FinochioM/S2D
 
-Scala/vendor/S2D has S2D 0.4.0, with the changes that IMPLEMENTATION.MD lists.
+Vendor/S2D has S2D 0.4.0, and hub.toml lists the files that were changed.
 
 Copyright (c) 2025-2026 Matias Finochio (@FinochioM)
 
@@ -291,7 +292,7 @@ applications, and to alter it and redistribute it freely, subject to the followi
 
 * stb_image and stb_truetype - https://github.com/nothings/stb
 
-S2D needs them. They are in Scala/vendor/S2D/src/main/resources/scala-native/stb, unchanged.
+S2D needs them. They are in Vendor/S2D/src/main/resources/scala-native/stb, unchanged.
 
 This software is available under 2 licenses -- choose whichever you prefer.
 ------------------------------------------------------------------------------
@@ -330,6 +331,32 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
 ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+* tomlc17 - https://github.com/cktan/tomlc17
+
+The hub's tool reads toml files with it. Vendor/tomlc17 has R261116, unchanged.
+
+MIT License
+
+Copyright (c) 2024-2026, CK Tan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 * Play Framework - https://github.com/playframework/playframework
 
@@ -1785,3 +1812,39 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+* Fonts, portraits and music in Ada/lovelace and Cullen, which are in whaley-ada and whale-clooney
+
+The FontStruction "Xerox Star" (https://fontstruct.com/fontstructions/show/2789609) by "Saphina" is licensed under a Creative
+Commons Attribution license (http://creativecommons.org/licenses/by/3.0/). It is in Ada/lovelace/assets/fonts/xerox-star, unchanged
+and with the files that came with it. The characters that it doesn't have, such as those of SQL, are drawn in the same dots in
+Ada/lovelace/frontend/raylib/star.c.
+
+Latin Modern, by B. Jackowski and J. M. Nowacki on behalf of TeX users groups: the GUST Font License, in
+Ada/lovelace/assets/fonts/GUST-FONT-LICENSE.txt. The files are unchanged, and only called something else here: text.otf is
+lmroman8-regular.otf, bold.otf is lmroman10-bold.otf, code.otf is lmmonolt10-bold.otf, and label.otf is lmsans10-bold.otf.
+
+Cardo, Anton, Crimson Text, Fira Sans, Archivo Black and Noto Serif CJK JP: the SIL Open Font License 1.1, in
+Ada/lovelace/assets/fonts/OFL.txt, which says whose each is. The files have only the characters that Ada needs.
+
+Ada Lovelace is seen as Margaret Sarah Carpenter painted her in 1836: Government Art Collection, London, no. 2172. The painting is in
+the public domain. Ada/lovelace/assets/art/ada-lovelace.png has it half as large and in greys, and the desk makes black dots of these.
+
+Countee Cullen in Central Park, June 20, 1941. Photograph by Carl Van Vechten: Library of Congress, Prints & Photographs Division,
+Carl Van Vechten Collection. The Library believes that the photographs of that collection are in the public domain, and that privacy
+and publicity rights may apply. It passes on the wish that they are neither cropped nor colorized, and that he is named. So
+Cullen/countee-cullen.png is the picture as it was found, all of it is shown whatever the size, without a color, in black dots like
+everything on that desk, and with his name.
+
+Both portraits, and words in "Xerox Star", are also on the billboard of Ms Gray Whale-Clooney: Whale-Clooney/Assets/billboard, made by
+Whale-Clooney/Records/billboard.py. There they are in greys, a little lighter, and the photograph is whole. Whose they are is on the
+larger of its two pictures, and below the ride while a bubble is held over the billboard.
+
+The Nocturne in E flat major, op. 9 no. 2, by Frédéric Chopin (1832) is in the public domain. The notes, in
+Ada/lovelace/assets/nocturne.mid, are from https://musescore.com/user/6662591/scores/4383881. What is quoted from Ada Lovelace's
+Notes (1843) is in the public domain, too.
+
+"Mood Indigo": words by Irving Mills, music by Duke Ellington and Albany (Barney) Bigard, first published in 1931 by Gotham Music
+Service, New York. The notes, in Cullen/mood-indigo.mid, are JJ Pebbles' arrangement for trombones, from
+https://musescore.com/user/29625051/scores/6934996. That page names no license for it. The song itself is in the public domain in
+the United States from January 1, 2027, and later in countries that count from the death of the last of its authors, which was in 1985.

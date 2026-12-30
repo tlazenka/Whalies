@@ -1,0 +1,17 @@
+-- Counts down, and then the whale jumps. This is the for loop of Groves and Rogers (5.3): on the stack is where it ends, and on top of
+-- that is what changes.
+
+          LOAD_LITERAL       1            -- for I in reverse 1 .. 3 loop
+          LOAD_LITERAL       3
+again:    BRANCH_LESS_THAN   go
+          LOAD_VALUE         1            --    Put_Line (I'Image);
+          PUT_INTEGER
+          NEW_LINE
+          LOAD_LITERAL       60           --    Wait (60);
+          WAIT
+          DECREMENT                       -- end loop;
+          BRANCH             again
+go:       POP_STACK
+          POP_STACK
+          LOAD_LITERAL       0            -- Tap (Left);
+          TAP

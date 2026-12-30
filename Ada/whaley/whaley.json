@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:whaley:game:1",
+  "$defs": {
+    "menuShown": {
+      "title": "The menu is shown",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {},
+      "x-ui": { "version": 1, "story": "The menu is shown." }
+    },
+    "levelStarted": {
+      "title": "A level begins",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "title", "coins"],
+      "properties": {
+        "level": { "type": "integer", "minimum": 1, "maximum": 6, "x-ui": { "version": 1, "control": "picker", "label": "Level" } },
+        "title": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Title" } },
+        "coins": { "type": "integer", "minimum": 0, "description": "How many there are in the level when it begins.", "x-ui": { "version": 1, "control": "slider", "label": "Coins" } }
+      },
+      "x-ui": { "version": 1, "story": "Level {level} begins: {title}, with {coins} coins." }
+    },
+    "bubbleCreated": {
+      "title": "A bubble",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "side", "below"],
+      "properties": {
+        "level": { "type": "integer", "minimum": 1, "maximum": 6, "x-ui": { "version": 1, "control": "picker", "label": "Level" } },
+        "side": {
+          "type": "string",
+          "enum": ["left end", "middle", "right end"],
+          "description": "Which part of the whale it is under. This decides the direction of the jump.",
+          "x-ui": { "version": 1, "control": "picker", "label": "Under the whale's", "optionLabels": { "left end": "Left end", "middle": "Middle", "right end": "Right end" } }
+        },
+        "below": { "type": "integer", "description": "The distance. A tile has 32 points.", "x-ui": { "version": 1, "control": "slider", "label": "Below it", "unit": "points" } }
+      },
+      "x-ui": { "version": 1, "story": "A bubble under the whale's {side}. Points below it: {below}." }
+    },
+    "bubbleExpanded": {
+      "title": "A bubble grows",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level"],
+      "properties": {
+        "level": { "type": "integer", "minimum": 1, "maximum": 6, "x-ui": { "version": 1, "control": "picker", "label": "Level" } }
+      },
+      "x-ui": { "version": 1, "story": "A bubble is held, and grows." }
+    },
+    "bubbleReleased": {
+      "title": "A bubble is released",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level"],
+      "properties": {
+        "level": { "type": "integer", "minimum": 1, "maximum": 6, "x-ui": { "version": 1, "control": "picker", "label": "Level" } }
+      },
+      "x-ui": { "version": 1, "story": "The bubble is released." }
+    },
+    "bubbleBounce": {
+      "title": "A jump",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "way", "jumpsLeft", "across", "up"],
+      "properties": {
+        "level": { "type": "integer", "minimum": 1, "maximum": 6, "x-ui": { "version": 1, "control": "picker", "label": "Level" } },
+        "way": {
+          "type": "string",
+          "enum": ["to the left", "straight up", "to the right"],
+          "x-ui": { "version": 1, "control": "picker", "label": "Direction", "optionLabels": { "to the left": "To the left", "straight up": "Straight up", "to the right": "To the right" } }
+        },
+        "jumpsLeft": { "type": "integer", "minimum": 0, "description": "How often the whale can still jump off this bubble.", "x-ui": { "version": 1, "control": "stepper", "label": "Jumps left" } },
+        "across": { "type": "integer", "description": "In tiles from the left of the level.", "x-ui": { "version": 1, "control": "slider", "label": "Across", "unit": "tiles" } },
+        "up": { "type": "integer", "description": "In tiles from the bottom of the level.", "x-ui": { "version": 1, "control": "slider", "label": "Up", "unit": "tiles" } }
+      },
+      "x-ui": { "version": 1, "story": "The whale jumps {way}, {up} tiles up." }
+    },
+    "bubbleCollision": {
+      "title": "A push",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "way"],
+      "properties": {
+        "level": { "type": "integer", "minimum": 1, "maximum": 6, "x-ui": { "version": 1, "control": "picker", "label": "Level" } },
+        "way": {
+          "type": "string",
+          "enum": ["to the left", "to the right"],
+          "x-ui": { "version": 1, "control": "segmented", "label": "Direction", "optionLabels": { "to the left": "To the left", "to the right": "To the right" } }
+        }
+      },
+      "x-ui": { "version": 1, "story": "A bubble pushes the whale {way}." }
+    },
+    "bubbleBurst": {
+      "title": "A bubble bursts",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level"],
+      "properties": {
+        "level": { "type": "integer", "minimum": 1, "maximum": 6, "x-ui": { "version": 1, "control": "picker", "label": "Level" } }
+      },
+      "x-ui": { "version": 1, "story": "A bubble bursts." }
+    },
+    "landed": {
+      "title": "A landing",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "across", "up"],
+      "properties": {
+        "level": { "type": "integer", "minimum": 1, "maximum": 6, "x-ui": { "version": 1, "control": "picker", "label": "Level" } },
+        "across": { "type": "integer", "description": "In tiles from the left of the level.", "x-ui": { "version": 1, "control": "slider", "label": "Across", "unit": "tiles" } },
+        "up": { "type": "integer", "description": "In tiles from the bottom of the level.", "x-ui": { "version": 1, "control": "slider", "label": "Up", "unit": "tiles" } }
+      },
+      "x-ui": { "version": 1, "story": "The whale lands, {up} tiles up." }
+    },
+    "fell": {
+      "title": "A fall",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "across", "up"],
+      "properties": {
+        "level": { "type": "integer", "minimum": 1, "maximum": 6, "x-ui": { "version": 1, "control": "picker", "label": "Level" } },
+        "across": { "type": "integer", "description": "In tiles from the left of the level.", "x-ui": { "version": 1, "control": "slider", "label": "Across", "unit": "tiles" } },
+        "up": { "type": "integer", "description": "In tiles from the bottom of the level.", "x-ui": { "version": 1, "control": "slider", "label": "Up", "unit": "tiles" } }
+      },
+      "x-ui": { "version": 1, "story": "The whale falls, from {up} tiles up." }
+    },
+    "coinCollected": {
+      "title": "A coin",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "coinsLeft", "across", "up"],
+      "properties": {
+        "level": { "type": "integer", "minimum": 1, "maximum": 6, "x-ui": { "version": 1, "control": "picker", "label": "Level" } },
+        "coinsLeft": { "type": "integer", "minimum": 0, "x-ui": { "version": 1, "control": "slider", "label": "Coins left" } },
+        "across": { "type": "integer", "description": "In tiles from the left of the level.", "x-ui": { "version": 1, "control": "slider", "label": "Across", "unit": "tiles" } },
+        "up": { "type": "integer", "description": "In tiles from the bottom of the level.", "x-ui": { "version": 1, "control": "slider", "label": "Up", "unit": "tiles" } }
+      },
+      "x-ui": { "version": 1, "story": "A coin. Coins left: {coinsLeft}." }
+    },
+    "died": {
+      "title": "The whale dies",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "flame", "across", "up"],
+      "properties": {
+        "level": { "type": "integer", "minimum": 1, "maximum": 6, "x-ui": { "version": 1, "control": "picker", "label": "Level" } },
+        "flame": { "type": "integer", "minimum": 0, "description": "The id of the flame in the table thing.", "x-ui": { "version": 1, "control": "picker", "label": "Flame" } },
+        "across": { "type": "integer", "description": "In tiles from the left of the level.", "x-ui": { "version": 1, "control": "slider", "label": "Across", "unit": "tiles" } },
+        "up": { "type": "integer", "description": "In tiles from the bottom of the level.", "x-ui": { "version": 1, "control": "slider", "label": "Up", "unit": "tiles" } }
+      },
+      "x-ui": { "version": 1, "story": "The whale touches a flame, {up} tiles up, and dies." }
+    },
+    "levelCompleted": {
+      "title": "The goal is reached",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "seconds"],
+      "properties": {
+        "level": { "type": "integer", "minimum": 1, "maximum": 6, "x-ui": { "version": 1, "control": "picker", "label": "Level" } },
+        "seconds": { "type": "number", "minimum": 0, "description": "By the clock of the level, which stops in a pause.", "x-ui": { "version": 1, "control": "slider", "label": "Time", "unit": "s" } }
+      },
+      "x-ui": { "version": 1, "story": "The whale reaches the goal after {seconds} seconds." }
+    },
+    "pointsScored": {
+      "title": "The score",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "coins", "bubbles", "seconds", "points"],
+      "properties": {
+        "level": { "type": "integer", "minimum": 1, "maximum": 6, "x-ui": { "version": 1, "control": "picker", "label": "Level" } },
+        "coins": { "type": "integer", "minimum": 0, "description": "100 points for each.", "x-ui": { "version": 1, "control": "slider", "label": "Coins" } },
+        "bubbles": { "type": "integer", "minimum": 0, "description": "5000 points are divided by this number and one.", "x-ui": { "version": 1, "control": "slider", "label": "Bubbles" } },
+        "seconds": { "type": "integer", "minimum": 0, "description": "30000 points are divided by the time.", "x-ui": { "version": 1, "control": "slider", "label": "Time", "unit": "s" } },
+        "points": { "type": "integer", "minimum": 0, "x-ui": { "version": 1, "control": "slider", "label": "Points" } }
+      },
+      "x-ui": { "version": 1, "story": "Points: {points}, for {coins} coins, {bubbles} bubbles and {seconds} seconds." }
+    },
+    "paused": {
+      "title": "The game is paused",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {},
+      "x-ui": { "version": 1, "story": "The game is paused." }
+    },
+    "resumed": {
+      "title": "The game is resumed",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {},
+      "x-ui": { "version": 1, "story": "The game is resumed." }
+    },
+    "streamDiverged": {
+      "title": "A stream diverges",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "seconds"],
+      "properties": {
+        "from": { "type": "integer", "minimum": 1, "description": "The session that it leaves, which stays as it was.", "x-ui": { "version": 1, "control": "picker", "label": "From session" } },
+        "seconds": { "type": "number", "minimum": 0, "description": "How far into that session.", "x-ui": { "version": 1, "control": "slider", "label": "After", "unit": "s" } }
+      },
+      "x-ui": { "version": 1, "story": "The stream diverges from session {from} after {seconds} seconds." }
+    }
+  },
+  "x-ui": { "version": 1, "kind": "game" }
+}

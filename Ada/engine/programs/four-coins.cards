@@ -1,0 +1,59 @@
+-- The first 4 coins of level 1. Idris has found out how to get them, and has proven that it works, with a tenth of a second
+-- to spare for every tap. `gray-whale-idris lessons` says the same to players. Idris has written this, too: make -C Idris gen
+
+-- When the whale lies still and the flames above it go out, tap on its upper left.
+LOAD_LITERAL 242        -- Wait (242);
+WAIT
+LOAD_LITERAL 0          -- Tap (Left);
+TAP
+
+-- When the whale lies still and the flames above it to the left go out, tap on its upper right.
+LOAD_LITERAL 234        -- Wait (234);
+WAIT
+LOAD_LITERAL 1          -- Tap (Right);
+TAP
+
+-- At the top of its second jump, tap on its upper right.
+LOAD_LITERAL 226        -- Wait (226);
+WAIT
+LOAD_LITERAL 1          -- Tap (Right);
+TAP
+
+-- When the whale lies still and the flames above it go out, tap on its upper left.
+LOAD_LITERAL 242        -- Wait (242);
+WAIT
+LOAD_LITERAL 0          -- Tap (Left);
+TAP
+
+-- At the top of its jump, tap on its upper left.
+LOAD_LITERAL 35         -- Wait (35);
+WAIT
+LOAD_LITERAL 0          -- Tap (Left);
+TAP
+
+-- When the whale lies still and the flames above it to the left go out, tap on its upper left.
+LOAD_LITERAL 433        -- Wait (433);
+WAIT
+LOAD_LITERAL 0          -- Tap (Left);
+TAP
+
+-- At the top of its jump, tap on its upper left.
+LOAD_LITERAL 35         -- Wait (35);
+WAIT
+LOAD_LITERAL 0          -- Tap (Left);
+TAP
+
+-- At the top of its second jump, tap on its upper right.
+LOAD_LITERAL 108        -- Wait (108);
+WAIT
+LOAD_LITERAL 1          -- Tap (Right);
+TAP
+
+-- At the top of its jump, tap on its upper left.
+LOAD_LITERAL 36         -- Wait (36);
+WAIT
+LOAD_LITERAL 0          -- Tap (Left);
+TAP
+
+LOAD_LITERAL 598        -- Wait (598);
+WAIT

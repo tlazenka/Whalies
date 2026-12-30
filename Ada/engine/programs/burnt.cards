@@ -1,0 +1,12 @@
+-- The same as climb.cards, but with its taps on the right. There is a flame that way, and so far nobody can handle an exception.
+
+again:    HEIGHT                          -- while Height < 10 loop
+          LOAD_LITERAL       10
+          LESS_THAN_INTEGER
+          BRANCH_IF_FALSE    enough
+          LOAD_LITERAL       1            --    Tap (Right);
+          TAP
+          LOAD_LITERAL       30           --    Wait (30);
+          WAIT
+          BRANCH             again        -- end loop;
+enough:

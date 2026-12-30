@@ -1,0 +1,44 @@
+# Scrubapped is a document of tables and bar charts. The answer of a statement can be added to it, and is a part of it like the others.
+click Scrubapped
+wait 40
+see Select a table or a chart. SQL shows its statement. Edit changes it.
+see Bubbles and jumps
+see Jumps by direction
+see to the right
+see 406
+shot scrubapped
+click SQL
+wait 40
+see 1 row
+key control+a
+type SELECT city, count(*) FROM painting GROUP BY city ORDER BY 2 DESC
+key enter
+wait 40
+click Add to Scrubapped
+wait 60
+see Properties
+see Table or chart of Scrubapped
+sql SELECT count(*) = 1 FROM analytics WHERE event = 'card_added'
+click Bar chart
+wait 40
+sql SELECT count(*) = 1 FROM ui, json_each(document, '$."x-ui".cards') AS card WHERE ui.id = 'adalove' AND json_extract(card.value, '$.presentation') = 'chart' AND json_extract(card.value, '$.sql') LIKE 'SELECT city, count%'
+shot scrubapped_builder
+click Scrubapped
+wait 40
+wheel 0 -60
+wait 20
+see Washington
+shot scrubapped_added
+# Whoever takes it out is asked first, and can still go back.
+click Edit
+wait 40
+click Remove
+wait 5
+see Remove this from Scrubapped?
+click Yes
+wait 40
+sql SELECT count(*) = 0 FROM ui WHERE document <> shipped
+click Undo
+wait 20
+sql SELECT count(*) = 1 FROM ui WHERE document <> shipped
+sql SELECT count(*) = 0 FROM misfit

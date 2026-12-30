@@ -1,0 +1,197 @@
+#:schema ../Hub/project.schema.json
+
+title     = "Gray Whale in C"
+says      = "The game of 2010, frame for frame, in a window and in a terminal. The other versions are held to the same recordings."
+owns      = ["C", "Assets"]
+languages = ["C", "SQL", "Python", "JavaScript"]
+platforms = ["macOS", "Ubuntu", "Web", "iOS"]
+libraries = ["raylib", "SQLite"]
+tools     = ["CMake", "Emscripten", "Xcode"]
+
+[configuration]
+cmake = ["C/CMakeLists.txt"]
+xcode = ["Whaley.xcodeproj"]
+
+[game.WhaleyRaylib]
+says   = "C, raylib"
+make   = "gray-whale-c-raylib"
+xcode  = "WhaleyRaylib"
+header = "C/core/whaley.h"
+
+[game.WhaleyTerminal]
+says = "C"
+make = "gray-whale-c-text"
+
+# ---- Assets, which all versions share ----
+
+[resource.whaley]
+kind    = "asset"
+medium  = "art"
+title   = "Whaley: the sprites, tiles, levels, fonts and sounds of the game of 2010, and its look of 2026"
+author  = "Tony Lazenka, Jonathan Lansey, and Aleeza Howitt"
+basis   = "developer"
+licence = "MIT"
+paths   = ["Assets"]
+says    = "Everything in Assets that is not named below."
+
+[resource.clarinet-trio]
+kind    = "asset"
+medium  = "music"
+title   = "Clarinet Trio, op. 114"
+author  = "Johannes Brahms. The score is robinius pulchra's"
+year    = 1891
+basis   = "developer"
+licence = "CC-BY-NC-4.0"
+url     = "https://musescore.com/user/13221506"
+archive = "https://web.archive.org/web/20260827100530/https://musescore.com/user/13221506"
+paths   = ["Assets/A.mp3", "Assets/B.mp3"]
+says    = "The music of the levels. The licence of the score allows it as long as nothing is sold."
+
+[resource.soundjay]
+kind    = "asset"
+medium  = "sound"
+title   = "Knocking"
+author  = "SoundJay"
+basis   = "developer"
+licence = "LicenseRef-SoundJay"
+url     = "https://www.soundjay.com/tos.html"
+archive = "https://web.archive.org/web/20261224140638/https://www.soundjay.com/tos.html"
+files   = ["Assets/knock.mp3"]
+says    = "Knocking on a frame in the menu. Games may have the sounds for free, and nobody may pass them on by themselves."
+
+[resource.freesound]
+kind    = "asset"
+medium  = "sound"
+title   = "Anvil sounds"
+author  = "l0calh05t"
+year    = 2006
+basis   = "developer"
+licence = "LicenseRef-CC-Sampling-Plus-1.0"
+url     = "https://freesound.org/people/l0calh05t/"
+archive = "https://web.archive.org/web/20250801223213/https://freesound.org/people/l0calh05t/"
+files   = ["Objective-C/Whaley2010/Resources/__details_and_attribution.txt", "Objective-C/Whaley2010/Resources/__license.txt"]
+says    = "The licence came with the game of 2010. Which of its sounds they are in is not recorded."
+
+[resource.press-start]
+kind    = "asset"
+medium  = "font"
+title   = "Press Start K"
+author  = "codeman38"
+basis   = "developer"
+licence = "LicenseRef-codeman38"
+url     = "https://www.zone38.net/font/"
+archive = "https://web.archive.org/web/20261219045228/https://www.zone38.net/font/"
+files   = ["Assets/game_font.fnt"]
+paths   = ["Assets/game_font.png"]
+says    = "The letters of the game. Its licence is Objective-C/Whaley2010/Resources/license.txt."
+
+[resource.dazzle-ships]
+kind    = "asset"
+medium  = "art"
+title   = "Dazzle-ships in Drydock at Liverpool"
+author  = "Edward Wadsworth"
+year    = 1919
+basis   = "free"
+licence = "public domain"
+url     = "https://en.wikipedia.org/wiki/Dazzle-ships_in_Drydock_at_Liverpool"
+archive = "https://web.archive.org/web/20250521230342/https://en.wikipedia.org/wiki/Dazzle-ships_in_Drydock_at_Liverpool"
+files   = ["Assets/level1.png", "Assets/level1-568h.png"]
+says    = "Level 1."
+
+[resource.the-creation]
+kind    = "asset"
+medium  = "art"
+title   = "The Creation"
+author  = "Aaron Douglas"
+year    = 1935
+basis   = "developer"
+url     = "https://en.wikipedia.org/wiki/Aaron_Douglas_(artist)"
+archive = "https://web.archive.org/web/20261208232155/https://en.wikipedia.org/wiki/Aaron_Douglas_(artist)"
+files   = ["Assets/level2.png", "Assets/level2-568h.png"]
+says    = "Level 2, and the first thing at Ada's desk. It is not free by its age before 2031."
+
+[resource.in-the-omnibus]
+kind    = "asset"
+medium  = "art"
+title   = "In the Omnibus"
+author  = "Mary Cassatt"
+year    = 1891
+basis   = "free"
+licence = "public domain"
+url     = "https://www.metmuseum.org/art/collection/search/337069"
+archive = "https://web.archive.org/web/20260313211052/https://www.metmuseum.org/art/collection/search/337069"
+files   = ["Assets/level3.png", "Assets/level3-568h.png"]
+says    = "Level 3."
+
+[resource.las-meninas]
+kind    = "asset"
+medium  = "art"
+title   = "Las Meninas"
+author  = "Diego Velázquez"
+year    = 1656
+basis   = "free"
+licence = "public domain"
+url     = "https://en.wikipedia.org/wiki/Las_Meninas"
+archive = "https://web.archive.org/web/20261217151845/https://en.wikipedia.org/wiki/Las_Meninas"
+files   = ["Assets/level4.png", "Assets/level4-568h.png"]
+says    = "Level 4."
+
+[resource.the-scapegoat]
+kind    = "asset"
+medium  = "art"
+title   = "The Scapegoat"
+author  = "William Holman Hunt"
+year    = 1855
+basis   = "free"
+licence = "public domain"
+url     = "https://en.wikipedia.org/wiki/The_Scapegoat_(painting)"
+archive = "https://web.archive.org/web/20260712011031/https://en.wikipedia.org/wiki/The_Scapegoat_(painting)"
+files   = ["Assets/level5.png", "Assets/level5-568h.png"]
+says    = "Level 5."
+
+[resource.the-lacemaker]
+kind    = "asset"
+medium  = "art"
+title   = "The Lacemaker"
+author  = "Johannes Vermeer"
+year    = 1670
+basis   = "free"
+licence = "public domain"
+url     = "https://en.wikipedia.org/wiki/The_Lacemaker_(Vermeer)"
+archive = "https://web.archive.org/web/20261024184428/https://en.wikipedia.org/wiki/The_Lacemaker_(Vermeer)"
+files   = ["Assets/level6.png", "Assets/level6-568h.png"]
+says    = "Level 6."
+
+# ---- what the work goes by ----
+
+[resource.platformer]
+kind    = "genre"
+title   = "Platform game"
+url     = "https://en.wikipedia.org/wiki/Platformer"
+archive = "https://web.archive.org/web/20261118074841/https://en.wikipedia.org/wiki/Platformer"
+says    = "A whale that jumps from ledge to ledge, collects coins, and reaches a goal."
+
+[resource.the-tap]
+kind   = "mechanic"
+title  = "A tap beside the whale"
+author = "Tony Lazenka"
+year   = 2010
+says   = "Nobody steers the whale. A tap makes a bubble, and where it is under the whale decides which way and how high he jumps."
+
+# ---- a game played again ----
+
+[resource.regions]
+kind   = "paper"
+title  = "Region-Based Memory Management"
+author = "Mads Tofte and Jean-Pierre Talpin"
+year   = 1997
+url    = "https://doi.org/10.1006/inco.1996.2613"
+says   = "Memory in regions, each of which is given back as a whole, as the ML Kit has it for Standard ML. wy_memory.c has one region for a game, and nothing of how a compiler finds them."
+
+[resource.revolve]
+kind   = "paper"
+title  = "Algorithm 799: revolve: An Implementation of Checkpointing for the Reverse or Adjoint Mode of Computational Differentiation"
+author = "Andreas Griewank and Andrea Walther"
+year   = 2000
+url    = "https://doi.org/10.1145/347837.347846"
+says   = "Which moments of a computation to keep, to go back through all of it with the fewest steps done twice. The number of steps has to be known for it."

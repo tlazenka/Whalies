@@ -1,16 +1,17 @@
-"""raylib, S2D and the stb headers come with the repository. They are all there, and what was changed in them is known."""
+"""The libraries in Vendor are all there, and what was changed in them is known. `make hub-check` holds the rest of that folder to its records."""
 import hashlib
 from pathlib import Path
 import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-RAYLIB = ROOT / "Whale-Clooney/Engine/vendor/raylib"
-S2D = ROOT / "Scala/vendor/S2D"
+RAYLIB = ROOT / "Vendor/raylib"
+S2D = ROOT / "Vendor/S2D"
+TOMLC17 = ROOT / "Vendor/tomlc17"
 NATIVE = S2D / "src/main/resources/scala-native"
 RECORD = "UPSTREAM.sha256"
 
-# What differs from S2D 0.4.0. IMPLEMENTATION.MD says how.
+# What differs from S2D 0.4.0, as in hub.toml.
 CHANGED = {
     "Readme.md",
     "src/main/resources/scala-native/stb_impl.c",
@@ -59,18 +60,18 @@ class VendoredTests(unittest.TestCase):
             self.assertEqual(hashlib.sha1(b"blob %d\0" % len(content) + content).hexdigest(), blob, name)
 
     def test_the_scala_ports_c_code_has_its_headers_beside_it(self):
-        for source in (ROOT / "Scala").glob("**/src/main/resources/scala-native/*.c"):
+        for source in [*(ROOT / "Scala").glob("**/src/main/resources/scala-native/*.c"), *NATIVE.glob("*.c")]:
             for header in re.findall(r'^\s*#\s*include\s+"([^"]+)"', source.read_text(encoding="utf-8"), re.M):
                 self.assertTrue((source.parent / header).is_file(), f"{source.name} includes {header}")
 
     def test_their_licences_are_listed(self):
         listed = words(ROOT / "LICENSE-THIRD-PARTY")
-        for licence in (RAYLIB / "LICENSE", RAYLIB / "src/external/glfw/LICENSE.md", S2D / "LICENSE", NATIVE / "stb/LICENSE"):
+        for licence in (RAYLIB / "LICENSE", RAYLIB / "src/external/glfw/LICENSE.md", S2D / "LICENSE", NATIVE / "stb/LICENSE", TOMLC17 / "LICENSE"):
             for paragraph in re.split(r"\n\s*\n", licence.read_text(encoding="utf-8")):
-                self.assertIn(" ".join(paragraph.split()), listed, licence)
+                self.assertTrue(" ".join(paragraph.split()) in listed, f"{licence} is not listed: {paragraph[:60]}")
         for library in (RAYLIB / "src/external").iterdir():
             if library.name != ".DS_Store":
-                self.assertIn(library.name, listed)
+                self.assertTrue(library.name in listed, f"{library.name} is not listed")
 
 
 if __name__ == "__main__":

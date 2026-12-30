@@ -1,0 +1,178 @@
+# The music, note by note: every note is a document, and the one that the piano strikes comes in front.
+key escape
+wait 20
+click Music
+wait 40
+see Nocturne
+see Chopin, 1832, in E flat major. 1299 notes in 37 bars.
+see Piano roll
+sql SELECT json_extract(properties, '$.screen') = 'music' FROM analytics ORDER BY id DESC LIMIT 1
+see Stop
+wait 60
+see 0:01
+plays 0 2
+shot music
+# Without the piano, somebody goes from note to note, and hears each of them.
+key p
+wait 10
+see Play
+sql SELECT json_extract(properties, '$.on') = 0 FROM analytics WHERE event = 'music_switched' ORDER BY id DESC LIMIT 1
+key home
+wait 60
+see Bb4, 466 Hz
+see 0, beat 1
+see the first of its voice
+key down
+wait 40
+see Eb2, 78 Hz
+see left hand
+key down
+wait 40
+see G5, 784 Hz
+see up 9, major sixth
+see Eb, I
+see major third
+# Left and Right stay in the voice.
+key right
+wait 40
+see 2.5, bar 1
+see F5, 698 Hz
+see down 2, major second
+heard F5
+key left
+wait 40
+heard G5
+shot music_note
+# A value shows only the notes that have it, and a second one narrows that down.
+click right hand
+wait 40
+see 524 of 1299 notes. Filter: Voice is right hand.
+not left hand
+click G5, 784 Hz
+wait 40
+see Filter: Voice is right hand, Note is G5.
+key s
+wait 40
+see SELECT
+see voice
+sql SELECT count(*) > 0 FROM analytics WHERE event = 'query_run' AND json_extract(properties, '$.sql') = 'SELECT * FROM note WHERE tune = ''Nocturne'' AND voice = ''right hand'' AND name = ''G5'' ORDER BY id'
+key escape
+wait 30
+click Music
+wait 40
+see Filter: Voice is right hand, Note is G5.
+key c
+wait 40
+see 1299 notes in 37 bars
+# The piano goes on where somebody has scrolled to.
+key p
+wait 30
+key end
+wait 60
+see bar 37
+key home
+wait 60
+plays 0 1
+wait 60
+plays 0 2
+key p
+wait 20
+# The line at the top has the name of the key that the mouse is on.
+mouse 244 427
+wait 3
+see Key: C5.
+mouse 283 405
+wait 3
+see Key: Bb5.
+mouse 700 300
+wait 3
+see 1299 notes in 37 bars
+# A melody that is struck on the keys is looked for from five notes on, and one of them can be wrong.
+at 244 427
+wait 3
+at 279 427
+wait 3
+at 272 427
+wait 3
+at 276 405
+wait 3
+see Melody: C5 A5 G5 Ab5. It is looked for from 5 notes on.
+at 272 427
+wait 3
+wait 20
+see Melody: C5 A5 G5 Ab5 G5.
+at 265 427
+wait 3
+at 244 427
+wait 3
+at 279 427
+wait 3
+wait 40
+see Melody: C5 A5 G5 Ab5 G5 F5 C5 A5. 1 place, with one mistake at most.
+see Bb4, 466 Hz
+heard A5
+shot music_melody
+at 195 427
+wait 3
+at 195 427
+wait 3
+at 195 427
+wait 3
+wait 20
+see It isn't in this piece, not even with one mistake.
+key backspace
+key backspace
+key backspace
+wait 20
+see 1 place
+key c
+wait 20
+see 1299 notes in 37 bars
+# From an answer about a place it opens there, and Escape leads back.
+key f2
+wait 30
+click Clear
+wait 10
+type SELECT tune, voice, bar, beat FROM melody WHERE steps MATCH '^up2 + down2 + down2'
+key enter
+wait 40
+see Open
+key f8
+wait 60
+see Piano roll
+see bar 1
+key escape
+wait 30
+see Open
+# On a phone there is no roll, and all the rest is there.
+size 360 780
+key escape
+wait 20
+click Music
+wait 40
+see Play
+not Piano roll
+see F5, 698 Hz
+shot music_phone
+at 150 662
+wait 5
+see Melody:
+key backspace
+wait 5
+see 1299 notes in 37 bars
+# His desk has two pieces.
+size 805 536
+key escape
+wait 20
+key f6
+wait 90
+click Music
+wait 40
+see Mood Indigo
+click Piece
+wait 40
+see Nocturne
+see 1299 notes in 37 bars
+key n
+wait 40
+see Mood Indigo

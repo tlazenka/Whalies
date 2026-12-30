@@ -1,0 +1,20 @@
+# Lagoon from the start to the mother, with all five krill on the way and no tick to spare.
+#
+#     make lagoon-text ARGS="--script games/lagoon/scripts/walk.txt --words"
+#
+# It works because of where the jellyfish are in each tick, so it is the walk of somebody who knows. It goes through the
+# crab while it snaps, and is nipped: that is air, which this walk has to spare, and waiting for the crab to rest would
+# be ticks, which it has not.
+
+right 16     # along under the surface, sinking by a cell on the way, through the crab, and to the first krill
+             # behind it
+left 5
+down 2       # through the gap in the rock
+right 6      # behind the jellyfish that has just gone down
+down 6       # the second krill on the way, and on to the bottom
+left 6       # under that jellyfish: the third
+up 2
+left 11      # under the next one, to the fourth
+up 4         # the fifth
+down 6       # and the mother
+look

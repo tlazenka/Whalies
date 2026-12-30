@@ -28,9 +28,11 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Install XcodeGen and CMake
-        run: brew install xcodegen cmake
+      - name: Install CMake and ObjFW
+        run: brew install cmake objfw
       - name: Test the Stadium package, and archive Whaley2010 for iOS
         run: make test-swift-stadium test-ios
       - name: Test Ms Gray Whale-Clooney in C, and build her game for macOS
         run: make test-clooney build/bin/whale-clooney
+      - name: Build the raylib games as apps for an iPhone and for a Mac
+        run: make test-xcode
