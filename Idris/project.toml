@@ -1,0 +1,57 @@
+#:schema ../Hub/project.schema.json
+
+title     = "Gray Whale in Idris"
+says      = "What can be proven about Gray Whale. You play, and Idris steps in before the whale dies. It has also written the cards of Ada's machine."
+owns      = ["Idris"]
+languages = ["Idris", "C", "Python"]
+platforms = ["macOS", "Ubuntu"]
+libraries = ["raylib"]
+tools     = ["CMake"]
+
+[configuration]
+idris = ["Idris/whale.ipkg", "Idris/inside.ipkg", "Idris/engine.ipkg"]
+cmake = ["Idris/inside/CMakeLists.txt"]
+make  = ["Idris/Makefile"]
+
+[game.WhaleyIdris]
+says = "Idris, C, raylib"
+make = "gray-whale-idris"
+
+[game.WhaleyIdrisTerminal]
+says = "Idris, C"
+make = "gray-whale-idris TEXT=1"
+
+# ---- what the machine and its translator go by, or could ----
+
+[resource.typed-compiler]
+kind    = "paper"
+title   = "A type-correct, stack-safe, provably correct, expression compiler in Epigram"
+author  = "James McKinna and Joel Wright"
+year    = 2006
+url     = "https://www.cs.tufts.edu/~nr/cs257/archive/conor-mcbride/epigram-pearl.pdf"
+archive = "https://web.archive.org/web/20260112192413/https://www.cs.tufts.edu/~nr/cs257/archive/conor-mcbride/epigram-pearl.pdf"
+says    = "A compiler whose type says that its code finds on the stack what it takes. There is a version in Idris 1 with variables and exceptions, under the MIT licence: https://github.com/JnxF/safe-epigram."
+
+[resource.stack-typed-assembly]
+kind   = "paper"
+title  = "Stack-based typed assembly language"
+author = "Greg Morrisett, Karl Crary, Neal Glew, and David Walker"
+year   = 2002
+url    = "https://doi.org/10.1017/S0956796801004178"
+says   = "A machine language in which every place has in its type what is on the stack there, so that whoever goes there has to bring that. The places in Places.idr are like this."
+
+[resource.calculated-compilers]
+kind   = "paper"
+title  = "Calculating dependently-typed compilers (functional pearl)"
+author = "Mitchell Pickard and Graham Hutton"
+year   = 2021
+url    = "https://doi.org/10.1145/3473587"
+says   = "How such a compiler follows from what it has to do, instead of being proven right afterwards."
+
+[resource.verified-compiler]
+kind   = "paper"
+title  = "Formal verification of a realistic compiler"
+author = "Xavier Leroy"
+year   = 2009
+url    = "https://doi.org/10.1145/1538788.1538814"
+says   = "CompCert, a compiler for C with a proof that what it makes does the same as the program. Here only what is on the stack is proven, and the meaning is tested."

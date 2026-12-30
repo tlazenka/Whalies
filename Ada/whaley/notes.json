@@ -1,0 +1,694 @@
+[
+  {
+    "id": "Note A",
+    "title": "Columns",
+    "look": "star",
+    "says": [
+      "The first lessons are about the paintings in the game Gray Whale. One hangs in each level, and some of them have been changed since 2010. The table `painting` has a row for each painting, and each column has one fact about it.",
+      "SELECT names the columns, and FROM the table that they are in. A star stands for all columns."
+    ],
+    "quote": {
+      "words": "“That portion of the Analytical Engine here alluded to is called the storehouse. It contains an indefinite number of the columns of discs described by M. Menabrea.”",
+      "from": "Ada Lovelace, Note B, 1843"
+    },
+    "example": "SELECT title FROM painting",
+    "questions": [
+      {
+        "asks": "Select every column of `painting`.",
+        "answer": "SELECT * FROM painting",
+        "hints": [
+          "The statement has four words, and one of them is a star.",
+          "SELECT * FROM painting"
+        ],
+        "then": "{rows} paintings. Select a row to see everything that is recorded about a painting. `high` and `wide` are in centimetres. NULL means that a value isn't known, or that there is none."
+      },
+      {
+        "asks": "Select only who painted them. The column is called `artist`.",
+        "answer": "SELECT artist FROM painting",
+        "hints": [
+          "Write the name of this column in place of the star.",
+          "SELECT artist FROM painting"
+        ],
+        "then": "One column, and still a row for each painting. Vermeer is there twice."
+      },
+      {
+        "asks": "Select two columns, `year` and then `title`, with a comma between them.",
+        "answer": "SELECT year, title FROM painting",
+        "hints": [
+          "The columns are returned in the order in which you name them.",
+          "SELECT year, title FROM painting"
+        ],
+        "then": "The columns are in the order in which you named them. The table itself hasn't changed."
+      },
+      {
+        "asks": "In which cities are the paintings? Select each `city` once. DISTINCT goes right after SELECT.",
+        "answer": "SELECT DISTINCT city FROM painting",
+        "hints": [
+          "DISTINCT leaves out a row that is the same as an earlier one.",
+          "SELECT DISTINCT city FROM painting"
+        ],
+        "then": "{rows} rows. Two of the paintings are in Washington, and it is listed once. NULL is one of the rows as well, because it isn't known for every painting where it is."
+      }
+    ]
+  },
+  {
+    "id": "Note B",
+    "title": "Conditions",
+    "says": [
+      "WHERE keeps the rows for which a condition is true. Text is written in single quotes, and a number without them.",
+      "With AND both conditions have to be true. With OR one of them is enough."
+    ],
+    "quote": {
+      "words": "“The Analytical Engine has no pretensions whatever to originate anything. It can do whatever we know how to order it to perform.”",
+      "from": "Ada Lovelace, Note G, 1843"
+    },
+    "example": "SELECT * FROM painting WHERE year < 1700",
+    "questions": [
+      {
+        "asks": "Which of them are by Johannes Vermeer? Select every column, but only the rows whose `artist` is that name.",
+        "answer": "SELECT * FROM painting WHERE artist = 'Johannes Vermeer'",
+        "hints": [
+          "WHERE comes after the table: `artist =` and then the name in single quotes.",
+          "SELECT * FROM painting WHERE artist = 'Johannes Vermeer'"
+        ],
+        "then": "WHERE checks each row by itself, and keeps it or leaves it out. The Lacemaker hangs in level 6 today. The game calls that level Pearl Earring, after the other painting."
+      },
+      {
+        "asks": "Which are from 1870 or later? Select the `title` and the `year`.",
+        "answer": "SELECT title, year FROM painting WHERE year >= 1870",
+        "hints": [
+          "Numbers are compared with `<`, `>`, `<=` and `>=`.",
+          "SELECT title, year FROM painting WHERE year >= 1870"
+        ],
+        "then": "1870 itself would be included. With `>` it would not."
+      },
+      {
+        "asks": "Select the `title` of the paintings that are from 1870 or later and also wider than they are high.",
+        "answer": "SELECT title FROM painting WHERE year >= 1870 AND wide > high",
+        "hints": [
+          "There are two conditions, with AND between them. A column can be compared with another one: `wide > high`.",
+          "SELECT title FROM painting WHERE year >= 1870 AND wide > high"
+        ],
+        "then": "Both of them hung in the game in 2010, and don't any more. If a condition has both AND and OR, use brackets. Without them AND is evaluated first."
+      },
+      {
+        "asks": "LIKE compares a text with a pattern, in which `%` stands for any characters, and NOT LIKE keeps the texts that don't match. Select the `title` and the `medium` of those whose medium doesn't begin with `oil`.",
+        "answer": "SELECT title, medium FROM painting WHERE medium NOT LIKE 'oil%'",
+        "hints": [
+          "The pattern is a text, so it is written in quotes, with the `%` inside.",
+          "SELECT title, medium FROM painting WHERE medium NOT LIKE 'oil%'"
+        ],
+        "then": "Neither of them is a painting. In the Omnibus is a print, so there are several copies, and La Belle Dame is a drawing, so there is one. `LIKE '%paper'` would have found them as well."
+      },
+      {
+        "asks": "Now select what isn't known. Nothing is equal to NULL, not even NULL, so the condition is `IS NULL` and not `=`. Select the `title` of those that have no `city`.",
+        "answer": "SELECT title FROM painting WHERE city IS NULL",
+        "hints": [
+          "`IS NULL` comes after the column, where `= 'Johannes Vermeer'` was.",
+          "SELECT title FROM painting WHERE city IS NULL"
+        ],
+        "then": "Rossetti gave this drawing to a friend. The last record of it says that the friend's family had it. `city <> 'London'` doesn't find it either, because a value that isn't known is neither equal nor different."
+      }
+    ]
+  },
+  {
+    "id": "Note C",
+    "title": "Order",
+    "says": [
+      "A table has no order of its own. ORDER BY sorts the rows, and DESC reverses that, so that the largest value comes first. LIMIT ends the result after a number of rows.",
+      "A statement can calculate as well, with `+`, `-`, `*` and `/`. AS gives the result a name."
+    ],
+    "quote": {
+      "words": "“The order in which the operations shall be performed in every particular case is a very interesting and curious question, on which our space does not permit us fully to enter.”",
+      "from": "Ada Lovelace, Note D, 1843"
+    },
+    "example": "SELECT title, high / 100 AS metres FROM painting ORDER BY metres DESC",
+    "questions": [
+      {
+        "asks": "Select every column of the paintings again, with the oldest first.",
+        "answer": "SELECT * FROM painting ORDER BY year",
+        "order": 3,
+        "hints": [
+          "The oldest has the smallest `year`. ORDER BY begins with the smallest, unless you write DESC.",
+          "SELECT * FROM painting ORDER BY year"
+        ],
+        "then": "The oldest is Las Meninas. It hangs in level 4, which is under water. A row without a year would come before it, because NULL is sorted before all numbers."
+      },
+      {
+        "asks": "Select only the `title` of the three latest, with the latest first.",
+        "answer": "SELECT title FROM painting ORDER BY year DESC LIMIT 3",
+        "order": 1,
+        "hints": [
+          "The latest has the largest `year`, and DESC puts the largest first. LIMIT comes after that.",
+          "SELECT title FROM painting ORDER BY year DESC LIMIT 3"
+        ],
+        "then": "LIMIT is the last part of the statement, and the last that is applied. Rows can also be sorted by a column that isn't selected."
+      },
+      {
+        "asks": "How large are they? Select the `title` and the area in square metres, `high * wide / 10000`, with the largest first.",
+        "answer": "SELECT title, high * wide / 10000 FROM painting ORDER BY high * wide DESC",
+        "order": 2,
+        "hints": [
+          "If the second column has a name, given with AS, the rows can be sorted by that name.",
+          "SELECT title, high * wide / 10000 AS area FROM painting ORDER BY area DESC"
+        ],
+        "then": "In the game each of them is as large as the screen. If rows are sorted with DESC, the largest value is in the first row."
+      }
+    ]
+  },
+  {
+    "id": "Note D",
+    "title": "Counts and groups",
+    "says": [
+      "`count(*)` counts rows, and `count` of a column counts those that have a value in it. `sum`, `avg`, `min` and `max` are for a column as well. Each of them makes one row out of many.",
+      "GROUP BY puts the rows with the same value into one group, and then each group is counted by itself. HAVING selects groups, as WHERE selects rows."
+    ],
+    "quote": {
+      "words": "“All calculations do not admit, like this one, of the operations of the same nature being performed in groups together.”",
+      "from": "Ada Lovelace, Note D, 1843"
+    },
+    "example": "SELECT min(year) AS first, max(year) AS last FROM painting",
+    "questions": [
+      {
+        "asks": "How many paintings are there?",
+        "answer": "SELECT count(*) FROM painting",
+        "hints": [
+          "`count(*)` counts the rows.",
+          "SELECT count(*) FROM painting"
+        ],
+        "then": "{value}. `count(*)` doesn't depend on what is in a row."
+      },
+      {
+        "asks": "For how many of them is it known in which `city` they are?",
+        "answer": "SELECT count(city) FROM painting",
+        "hints": [
+          "Write the column `city` in place of the star.",
+          "SELECT count(city) FROM painting"
+        ],
+        "then": "{value}. `count` of a column leaves out NULL."
+      },
+      {
+        "asks": "How many different artists are there?",
+        "answer": "SELECT count(DISTINCT artist) FROM painting",
+        "hints": [
+          "DISTINCT goes inside the brackets, before the column.",
+          "SELECT count(DISTINCT artist) FROM painting"
+        ],
+        "then": "{value}, because Vermeer is counted once."
+      },
+      {
+        "asks": "From which `year` are they on average?",
+        "answer": "SELECT avg(year) FROM painting",
+        "hints": [
+          "`avg` returns the average of a column.",
+          "SELECT avg(year) FROM painting"
+        ],
+        "then": "{value}. None of them was painted in that year. An average doesn't have to be one of the values."
+      },
+      {
+        "asks": "How many are in each `city`? Select the city and then the count, with the largest count first.",
+        "answer": "SELECT city, count(*) FROM painting GROUP BY city ORDER BY count(*) DESC",
+        "order": 2,
+        "hints": [
+          "Rows can be sorted by `count(*)` as by a column. ORDER BY comes after GROUP BY.",
+          "SELECT city, count(*) FROM painting GROUP BY city ORDER BY count(*) DESC"
+        ],
+        "then": "NULL is a group as well. Select only the columns that form the group, and what is counted in it. The value of any other column would come from one row of the group, and it isn't defined from which."
+      },
+      {
+        "asks": "Select only the artists with more than one painting here: the `artist`, and how many.",
+        "answer": "SELECT artist, count(*) FROM painting GROUP BY artist HAVING count(*) > 1",
+        "hints": [
+          "WHERE can't do this, because the rows haven't been counted yet. HAVING comes after GROUP BY.",
+          "SELECT artist, count(*) FROM painting GROUP BY artist HAVING count(*) > 1"
+        ],
+        "then": "WHERE is applied before the groups are formed, and HAVING after that. A statement can have both."
+      }
+    ]
+  },
+  {
+    "id": "Note E",
+    "title": "Joins",
+    "says": [
+      "In the game a whale jumps up in front of the paintings. The table `hangs` says which of them is in which level: once for `whaley10`, which is Gray Whale with the look of 2010, and once for `whaley26`, as it is today.",
+      "JOIN puts the rows of two tables side by side, and USING says which column has to be the same in both."
+    ],
+    "quote": {
+      "words": "“It may be desirable to explain, that by the word operation, we mean any process which alters the mutual relation of two or more things, be this relation of what kind it may.”",
+      "from": "Ada Lovelace, Note A, 1843"
+    },
+    "example": "SELECT level, title, artist FROM hangs JOIN painting USING (title) WHERE game = 'whaley26'",
+    "questions": [
+      {
+        "asks": "What has hung in level 5? Select the `game` and the `title` from `hangs`.",
+        "answer": "SELECT game, title FROM hangs WHERE level = 5",
+        "hints": [
+          "This needs only one table, and `WHERE level =` with the number.",
+          "SELECT game, title FROM hangs WHERE level = 5"
+        ],
+        "then": "{rows} rows, one for each game. The painting has been changed, and the level has stayed as it was."
+      },
+      {
+        "asks": "In which cities are the paintings that hung in the levels in 2010? Select the `level` and the `city` for the game `whaley10`.",
+        "answer": "SELECT level, city FROM hangs JOIN painting USING (title) WHERE game = 'whaley10'",
+        "hints": [
+          "Join as in the example. The `level` is in one table, and the `city` in the other.",
+          "SELECT level, city FROM hangs JOIN painting USING (title) WHERE game = 'whaley10'"
+        ],
+        "then": "Level 5 has NULL. JOIN has found the painting, and it isn't known where that is."
+      },
+      {
+        "asks": "The table `thing` has what is in a level when it begins. How many flames are in front of each painting today? Select the `title` and then the count, where the `kind` is `flame`.",
+        "answer": "SELECT title, count(*) FROM hangs JOIN thing USING (level) WHERE game = 'whaley26' AND kind = 'flame' GROUP BY title",
+        "hints": [
+          "`hangs` and `thing` both have a `level`. Join by that, and form a group for each title.",
+          "SELECT title, count(*) FROM hangs JOIN thing USING (level) WHERE game = 'whaley26' AND kind = 'flame' GROUP BY title"
+        ],
+        "then": "Each number is there twice. Levels 4 to 6 are the first three again, under water."
+      },
+      {
+        "asks": "How high can the whale go in front of each? The table `tile` has what the levels are built of. Select the `title` and the largest `up`, for today.",
+        "answer": "SELECT title, max(up) FROM hangs JOIN tile USING (level) WHERE game = 'whaley26' GROUP BY title",
+        "hints": [
+          "As with the flames, but with the table `tile`, and `max(up)` instead of the count.",
+          "SELECT title, max(up) FROM hangs JOIN tile USING (level) WHERE game = 'whaley26' GROUP BY title"
+        ],
+        "then": "A tile is as high as the whale, so this is the height of so many whales. Two of the levels are low, because they lead to the side. `max(across)` says how far."
+      },
+      {
+        "asks": "Which of the paintings hang in no level today? LEFT JOIN keeps a row of the first table even if there is no match in the second, with NULL for the missing values. Select the `title`.",
+        "answer": "SELECT painting.title FROM painting LEFT JOIN hangs ON hangs.title = painting.title AND game = 'whaley26' WHERE level IS NULL",
+        "hints": [
+          "Both conditions go into ON, with AND between them: that the titles are the same, and that the `game` is `whaley26`. A row without a match has no `level`.",
+          "SELECT painting.title FROM painting LEFT JOIN hangs ON hangs.title = painting.title AND game = 'whaley26' WHERE level IS NULL"
+        ],
+        "then": "{rows} rows. In WHERE, `game = 'whaley26'` would have left out exactly these rows, and LEFT would have had no effect."
+      }
+    ]
+  },
+  {
+    "id": "Note F",
+    "title": "Events",
+    "says": [
+      "What happens in the game is recorded as well: every jump, every coin and every flame that a whale touches is a row of the table `analytics`. The games that the original was recorded with are there from the beginning.",
+      "The kind of the event is in the column `event`. Each kind has other properties, so they are JSON in one column, `properties`, and `json_extract` returns one of them: `'$.level'` is the property with the name level.",
+      "The Explorer writes such statements for you. Filter by a field there, and select SQL to open the statement in the Engine."
+    ],
+    "quote": {
+      "words": "“The engine can arrange and combine its numerical quantities exactly as if they were letters or any other general symbols; and in fact it might bring out its results in algebraical notation, were provisions made accordingly.”",
+      "from": "Ada Lovelace, Note E, 1843"
+    },
+    "example": "SELECT event, json_extract(properties, '$.level') FROM analytics ORDER BY id DESC LIMIT 5",
+    "questions": [
+      {
+        "asks": "Which kinds of `event` are there? Select each of them once.",
+        "answer": "SELECT DISTINCT event FROM analytics",
+        "hints": [
+          "As with the cities: DISTINCT, and then the column.",
+          "SELECT DISTINCT event FROM analytics"
+        ],
+        "then": "{rows} kinds. These are all that have occurred in this log. Your statements are among them, because the Engine records what is run."
+      },
+      {
+        "asks": "In which direction does the whale jump? Select each `way` of a `bubbleBounce`, and how often it occurred.",
+        "answer": "SELECT json_extract(properties, '$.way'), count(*) FROM analytics WHERE event = 'bubbleBounce' GROUP BY json_extract(properties, '$.way')",
+        "hints": [
+          "Form a group for each `way`. `GROUP BY 1` is short for the first column.",
+          "SELECT json_extract(properties, '$.way'), count(*) FROM analytics WHERE event = 'bubbleBounce' GROUP BY 1"
+        ],
+        "then": "A bubble under the left end of the whale makes it jump to the right, and one under the right end to the left."
+      },
+      {
+        "asks": "`json_each` returns an object as a table, with a row for each property, and with the columns `key` and `value`. Which keys does `bubbleCreated` have? Select each of them once.",
+        "answer": "SELECT DISTINCT key FROM analytics, json_each(properties) WHERE event = 'bubbleCreated'",
+        "hints": [
+          "It is written beside the table that it reads: `FROM analytics, json_each(properties)`.",
+          "SELECT DISTINCT key FROM analytics, json_each(properties) WHERE event = 'bubbleCreated'"
+        ],
+        "then": "`json_each` is a table, so it can be used like any other table."
+      },
+      {
+        "asks": "In front of which paintings have whales died? Select the `title` for every `died`. The painting is the one with the same `level` and the same `game`.",
+        "answer": "SELECT title FROM analytics JOIN hangs ON hangs.game = analytics.game AND hangs.level = json_extract(properties, '$.level') WHERE event = 'died'",
+        "hints": [
+          "ON can have any condition. Here there are two, with AND between them. Both tables have a `game`, so say which one you mean: `hangs.game = analytics.game`.",
+          "SELECT title FROM analytics JOIN hangs ON hangs.game = analytics.game AND hangs.level = json_extract(properties, '$.level') WHERE event = 'died'"
+        ],
+        "then": "{rows?One whale|{rows} whales}. Without the `game`, each of them would have been found twice, for 2010 and for today."
+      },
+      {
+        "asks": "How many whales have died in front of each painting that hung there in 2010, with 0 where none has? Select the `title` and `count(analytics.id)`.",
+        "answer": "SELECT title, count(analytics.id) FROM hangs LEFT JOIN analytics ON analytics.game = hangs.game AND hangs.level = json_extract(properties, '$.level') AND event = 'died' WHERE hangs.game = 'whaley10' GROUP BY title",
+        "hints": [
+          "Begin with `hangs`, which has every painting, and LEFT JOIN the other table. All conditions for the event go into ON, and only the game of `hangs` into WHERE.",
+          "SELECT title, count(analytics.id) FROM hangs LEFT JOIN analytics ON analytics.game = hangs.game AND hangs.level = json_extract(properties, '$.level') AND event = 'died' WHERE hangs.game = 'whaley10' GROUP BY title"
+        ],
+        "then": "`count(*)` would have returned 1 where there is none, because it counts the row that LEFT JOIN has kept. `count(analytics.id)` leaves out its NULL."
+      },
+      {
+        "asks": "WITH RECURSIVE defines a table that uses itself. This one writes level 1 line by line, letter by letter. `#` is a wall, `^` a flame, `$` a coin, `+` a coin that was taken, `*` a jump, and `X` a place where a whale died. The result is shown with the tiles of the game in place of the letters. The statement is complete. Run it.",
+        "answer": [
+          "WITH RECURSIVE",
+          "here (level) AS (VALUES (1)),",
+          "mark AS MATERIALIZED (",
+          "  SELECT across, up, '1#' AS sign",
+          "  FROM tile JOIN here USING (level)",
+          "  UNION ALL SELECT across, up,",
+          "    iif(kind = 'coin', '3$', '2^')",
+          "  FROM thing JOIN here USING (level)",
+          "  WHERE kind IN ('coin', 'flame')",
+          "  UNION ALL SELECT",
+          "    json_extract(properties, '$.across'),",
+          "    json_extract(properties, '$.up'),",
+          "    CASE event WHEN 'died' THEN '6X'",
+          "      WHEN 'coinCollected' THEN '5+'",
+          "      ELSE '4*' END",
+          "  FROM analytics JOIN here",
+          "  ON json_extract(properties, '$.level') = level",
+          "  WHERE event IN ('bubbleBounce',",
+          "    'coinCollected', 'died')),",
+          "line (up, across, map) AS (",
+          "  SELECT DISTINCT up, 0, '' FROM mark",
+          "  UNION ALL SELECT up, across + 1, map ||",
+          "    coalesce((SELECT substr(max(sign), 2)",
+          "      FROM mark WHERE mark.up = line.up",
+          "      AND mark.across = line.across), ' ')",
+          "  FROM line WHERE across <=",
+          "    (SELECT max(across) FROM mark))",
+          "SELECT up, map FROM line WHERE across >",
+          "  (SELECT max(across) FROM mark)",
+          "ORDER BY up DESC"
+        ],
+        "written": true,
+        "hints": [
+          "There is nothing to write. Run it as it is."
+        ],
+        "then": "The whale begins at the bottom. To see level 3, write 3 in place of 1 in the second line."
+      }
+    ]
+  },
+  {
+    "id": "Note G",
+    "title": "A plan",
+    "says": [
+      "The whale can also follow a plan. Idris is a language in which one can prove what a program does, and a program in it has found a way to the first four coins of level 1. Its plan is the table `step`: after a number of ticks, of which sixty make a second, there is a tap on the left or the right of the whale.",
+      "A window function looks from one row at others. `OVER (ORDER BY id)` includes every row up to this one."
+    ],
+    "quote": {
+      "words": "“It is desirable to guard against the possibility of exaggerated ideas that might arise as to the powers of the Analytical Engine.”",
+      "from": "Ada Lovelace, Note G, 1843"
+    },
+    "example": "SELECT id, waits, side, cue FROM step",
+    "questions": [
+      {
+        "asks": "How many taps are there for each coin? Select the `coin` and the count. The first coin isn't there, because no tap is needed for it.",
+        "answer": "SELECT coin, count(*) FROM step GROUP BY coin",
+        "hints": [
+          "Form a group for each `coin`.",
+          "SELECT coin, count(*) FROM step GROUP BY coin"
+        ],
+        "then": "{rows} rows. The table also has a column `cue`, which says in words what to wait for before a tap. It is for people, who don't count ticks while they play."
+      },
+      {
+        "asks": "The plan says how long to wait, and not when a tap comes. A tap itself takes 6 ticks, so `sum(waits + 6) OVER (ORDER BY id)` is the tick at which it is over. Select the `id` and this sum.",
+        "answer": "SELECT id, sum(waits + 6) OVER (ORDER BY id) FROM step",
+        "hints": [
+          "GROUP BY would leave one row. With OVER every row stays, and has the sum of all rows up to it.",
+          "SELECT id, sum(waits + 6) OVER (ORDER BY id) FROM step"
+        ],
+        "then": "Without OVER there would be one row, the last. It says that the plan takes 27 seconds."
+      },
+      {
+        "asks": "Did the whale follow the plan? A game was played by it, and is in the log as well. A game that is played from a script has the property `recording`, and for this one it is `four-coins`. Which `session` was it?",
+        "answer": "SELECT session FROM analytics WHERE json_extract(properties, '$.recording') = 'four-coins'",
+        "hints": [
+          "`recording` is one of the `properties`, so WHERE needs `json_extract` for it.",
+          "SELECT session FROM analytics WHERE json_extract(properties, '$.recording') = 'four-coins'"
+        ],
+        "then": "Session {value}. In another log it would have another number, so it is better to query it than to write it down."
+      },
+      {
+        "asks": "A query in brackets stands for its result. So `session = (SELECT ...)`, with the last statement in the brackets, finds this game in any log. Select the `tick` and `coinsLeft` for each `coinCollected` in it.",
+        "answer": "SELECT tick, json_extract(properties, '$.coinsLeft') FROM analytics WHERE event = 'coinCollected' AND session = (SELECT session FROM analytics WHERE json_extract(properties, '$.recording') = 'four-coins')",
+        "hints": [
+          "WHERE has two conditions, with AND between them: the `event`, and the `session`, with the query in brackets.",
+          "SELECT tick, json_extract(properties, '$.coinsLeft') FROM analytics WHERE event = 'coinCollected' AND session = (SELECT session FROM analytics WHERE json_extract(properties, '$.recording') = 'four-coins')"
+        ],
+        "then": "{rows} coins, as planned."
+      },
+      {
+        "asks": "A query that is needed often can be given a name. `guided` is a VIEW, which is a query that can be used like a table, and it returns the events of that game. The plan also guarantees that no flame touches the whale. How often has one `died` in `guided`?",
+        "answer": "SELECT count(*) FROM guided WHERE event = 'died'",
+        "hints": [
+          "`guided` has the same columns as `analytics`.",
+          "SELECT count(*) FROM guided WHERE event = 'died'"
+        ],
+        "then": "{value}. A guarantee can be checked with a query that has to find nothing. The log only has what has happened, once. Idris has checked everything that can happen on the way to each coin, if no tap comes later than the column `late` allows."
+      },
+      {
+        "asks": "SQL can search for a way as well. This statement begins where the whale is, and goes on from every place to the places beside it, as long as there is no wall and no flame. Each place gets the number of steps to it: 0 to 9, and then a, b, c. The statement is complete. Run it.",
+        "answer": [
+          "WITH RECURSIVE",
+          "slice AS MATERIALIZED (",
+          "  SELECT across, up FROM",
+          "    (SELECT DISTINCT across FROM tile WHERE level = 1),",
+          "    (SELECT DISTINCT up FROM tile WHERE up < 21)),",
+          "free AS MATERIALIZED (",
+          "  SELECT across, up FROM slice",
+          "  EXCEPT SELECT across, up FROM tile",
+          "  WHERE level = 1 AND kind = 'wall'",
+          "  EXCEPT SELECT across, up FROM thing",
+          "  WHERE level = 1 AND kind = 'flame'),",
+          "way (across, up, steps) AS (",
+          "  SELECT across, up, 0 FROM thing",
+          "  WHERE level = 1 AND kind = 'whale'",
+          "  UNION SELECT free.across, free.up, steps + 1",
+          "  FROM way JOIN free",
+          "  ON abs(free.across - way.across)",
+          "    + abs(free.up - way.up) = 1",
+          "  WHERE steps < 35),",
+          "sign (across, up, letter) AS (",
+          "  SELECT across, up, CASE max(kind)",
+          "    WHEN 'flame' THEN '^' WHEN 'coin' THEN '$'",
+          "    ELSE coalesce(substr('0123456789abcdefghijklmnopqrstuvwxyz',",
+          "      min(steps) + 1, 1), '#') END",
+          "  FROM slice LEFT JOIN way USING (across, up)",
+          "  LEFT JOIN (SELECT * FROM thing WHERE level = 1",
+          "    AND kind IN ('flame', 'coin')) USING (across, up)",
+          "  GROUP BY across, up)",
+          "SELECT DISTINCT up, group_concat(letter, '') OVER (",
+          "  PARTITION BY up ORDER BY across",
+          "  ROWS BETWEEN UNBOUNDED PRECEDING",
+          "    AND UNBOUNDED FOLLOWING) AS map",
+          "FROM sign ORDER BY up DESC"
+        ],
+        "written": true,
+        "hints": [
+          "There is nothing to write. Run it as it is."
+        ],
+        "then": "The way to a coin leads back from it, always to a smaller number. It doesn't take into account that a whale falls, and has to jump. The plan of Idris does."
+      }
+    ]
+  },
+  {
+    "id": "Note H",
+    "title": "Sessions",
+    "says": [
+      "The lessons so far were about the whale, and this one is about the player. In this log there is one: first the person who recorded the original, and since then you. Each time that a game is played is a row of the table `session`, with its `ticks`.",
+      "PARTITION BY does for windows what GROUP BY does for groups: a row sees only the rows with the same value."
+    ],
+    "quote": {
+      "words": "“We will terminate these Notes by following up in detail the steps through which the engine could compute the Numbers of Bernoulli, this being (in the form in which we shall deduce it) a rather complicated example of its powers.”",
+      "from": "Ada Lovelace, Note G, 1843"
+    },
+    "example": "SELECT game, count(*), sum(ticks) FROM session GROUP BY game",
+    "questions": [
+      {
+        "asks": "How many ticks have been played in all sessions together?",
+        "answer": "SELECT sum(ticks) FROM session",
+        "hints": [
+          "It is the table `session`, and its column `ticks`.",
+          "SELECT sum(ticks) FROM session"
+        ],
+        "then": "{value} ticks. Divided by 3600, these are minutes."
+      },
+      {
+        "asks": "How long is a session on average, in seconds? Sixty ticks are one second. For whole numbers `7 / 2` is 3, and `7 / 2.0` is 3.5.",
+        "answer": "SELECT avg(ticks) / 60.0 FROM session",
+        "hints": [
+          "`avg` returns the average of a column. Divide it.",
+          "SELECT avg(ticks) / 60.0 FROM session"
+        ],
+        "then": "{value} seconds. `avg` returns a fraction already, so `60` would have had the same result here as `60.0`."
+      },
+      {
+        "asks": "Which session was the longest? Select every column of the one with the most ticks.",
+        "answer": "SELECT * FROM session ORDER BY ticks DESC LIMIT 1",
+        "hints": [
+          "Sort by the ticks, with the largest first, and keep one row.",
+          "SELECT * FROM session ORDER BY ticks DESC LIMIT 1"
+        ],
+        "then": "`started_at` is in seconds since 1970. `datetime(started_at, 'unixepoch', 'localtime')` returns the date."
+      },
+      {
+        "asks": "What is the highest score so far? Select the largest `points` of any `pointsScored`.",
+        "answer": "SELECT max(json_extract(properties, '$.points')) FROM analytics WHERE event = 'pointsScored'",
+        "hints": [
+          "Write all of `json_extract`, with its brackets, inside `max`.",
+          "SELECT max(json_extract(properties, '$.points')) FROM analytics WHERE event = 'pointsScored'"
+        ],
+        "then": "{value}. A function can be written inside another one, to any depth."
+      },
+      {
+        "asks": "How many ticks are there from one jump to the next? `lag(tick) OVER (PARTITION BY session ORDER BY id)` is the tick of the row before, in the same session. For every `bubbleBounce`, select the `id` and then the difference.",
+        "answer": "SELECT id, tick - lag(tick) OVER (PARTITION BY session ORDER BY id) FROM analytics WHERE event = 'bubbleBounce'",
+        "hints": [
+          "Subtract what `lag` returns from `tick`. WHERE is written at the end, and is applied first.",
+          "SELECT id, tick - lag(tick) OVER (PARTITION BY session ORDER BY id) FROM analytics WHERE event = 'bubbleBounce'"
+        ],
+        "then": "The first jump of a session has none before it, so its difference is NULL."
+      },
+      {
+        "asks": "Do the times get shorter? For every `levelCompleted`, select the `id`, the `seconds` that it took, and the shortest time up to then in the same `level`: `min(...) OVER (PARTITION BY ... ORDER BY id)`.",
+        "answer": "SELECT id, json_extract(properties, '$.seconds'), min(json_extract(properties, '$.seconds')) OVER (PARTITION BY json_extract(properties, '$.level') ORDER BY id) FROM analytics WHERE event = 'levelCompleted'",
+        "hints": [
+          "There are three columns. In the third, `min` has the seconds in it, and the window has the level after PARTITION BY.",
+          "SELECT id, json_extract(properties, '$.seconds'), min(json_extract(properties, '$.seconds')) OVER (PARTITION BY json_extract(properties, '$.level') ORDER BY id) FROM analytics WHERE event = 'levelCompleted'"
+        ],
+        "then": "Where both are the same, it was the shortest time in that level up to then."
+      },
+      {
+        "asks": "Ada Lovelace's Note G ends with a table of operations for the Numbers of Bernoulli. This statement computes them in SQL. It is complete. Run it.",
+        "answer": [
+          "WITH RECURSIVE",
+          "number (n) AS (SELECT 0 UNION ALL",
+          "  SELECT n + 1 FROM number WHERE n < 8),",
+          "choose (k, v, ways) AS (",
+          "  SELECT n, 0, 1 FROM number UNION ALL",
+          "  SELECT k, v + 1, ways * (k - v) / (v + 1)",
+          "  FROM choose WHERE v < k),",
+          "power (v, n, p) AS (",
+          "  SELECT n, 0, 1 FROM number UNION ALL",
+          "  SELECT v, n + 1, p * v FROM power WHERE n < 8)",
+          "SELECT n, round(sum((1 - 2 * (v % 2))",
+          "  * ways * p / (k + 1.0)), 6) AS bernoulli",
+          "FROM choose JOIN power USING (v)",
+          "WHERE k <= n GROUP BY n"
+        ],
+        "written": true,
+        "hints": [
+          "There is nothing to write. Run it as it is."
+        ],
+        "then": "The last of them, -1/30, is the one that the table in her Note computes. She called it B7."
+      }
+    ]
+  },
+  {
+    "id": "Note I",
+    "title": "Players",
+    "says": [
+      "One player only provides data about one player. Here are fifty, who are made up, so that nobody had to be asked for permission. Each of them has followed the plan of Idris five times, as exactly as they can. The players are in the table `player`, and their results in `attempt`.",
+      "A query about many people should return something about all of them, and not about one."
+    ],
+    "quote": {
+      "words": "“There is in existence a beautiful woven portrait of Jacquard, in the fabrication of which 24,000 cards were required.”",
+      "from": "Ada Lovelace, Note F, 1843"
+    },
+    "example": "SELECT player, count(*), sum(coins) FROM attempt GROUP BY player",
+    "questions": [
+      {
+        "asks": "How many of them have collected all four coins at least once? Count each of them once.",
+        "answer": "SELECT count(DISTINCT player) FROM attempt WHERE coins = 4",
+        "hints": [
+          "`count(DISTINCT player)`, and WHERE says which rows.",
+          "SELECT count(DISTINCT player) FROM attempt WHERE coins = 4"
+        ],
+        "then": "{value} of fifty. `count(*)` would have counted the attempts, and not the players."
+      },
+      {
+        "asks": "Do they get better? For each `try`, select the average of the `coins`, from the first try to the fifth.",
+        "answer": "SELECT try, avg(coins) FROM attempt GROUP BY try ORDER BY try",
+        "order": 1,
+        "hints": [
+          "Form a group for each `try`, and then ORDER BY the same.",
+          "SELECT try, avg(coins) FROM attempt GROUP BY try ORDER BY try"
+        ],
+        "then": "A little, and not with every try. With one player this couldn't be told from chance, and with fifty it hardly can."
+      },
+      {
+        "asks": "Who is first? `rank() OVER (ORDER BY sum(coins) DESC)` gives each player a rank, and the same one to those with the same sum. Select the `player`, the sum of the `coins`, and the rank.",
+        "answer": "SELECT player, sum(coins), rank() OVER (ORDER BY sum(coins) DESC) FROM attempt GROUP BY player",
+        "hints": [
+          "Form a group for each player. The window is applied after that, so it can use the sum.",
+          "SELECT player, sum(coins), rank() OVER (ORDER BY sum(coins) DESC) FROM attempt GROUP BY player"
+        ],
+        "then": "If several share a rank, as many of the next ranks are left out. `dense_rank()` would leave out none."
+      },
+      {
+        "asks": "Does it help to play something else as well? The table `player` says what that is. Select each `plays` and the average of the `coins`, with the largest first.",
+        "answer": "SELECT plays, avg(coins) FROM attempt JOIN player ON player.name = attempt.player GROUP BY plays ORDER BY avg(coins) DESC",
+        "order": 2,
+        "hints": [
+          "Join them where `player.name = attempt.player`, and form a group for each `plays`.",
+          "SELECT plays, avg(coins) FROM attempt JOIN player ON player.name = attempt.player GROUP BY plays ORDER BY avg(coins) DESC"
+        ],
+        "then": "The harp comes first. The result doesn't say how many of them play it."
+      },
+      {
+        "asks": "Only one of them plays the harp. So that row is about one person, and anybody who knows her can now tell how she did. Select the same again, but only what at least five of them play.",
+        "answer": "SELECT plays, avg(coins) FROM attempt JOIN player ON player.name = attempt.player GROUP BY plays HAVING count(DISTINCT player) >= 5 ORDER BY avg(coins) DESC",
+        "order": 2,
+        "hints": [
+          "HAVING selects groups. `count(*)` would count tries, and there have to be five players.",
+          "SELECT plays, avg(coins) FROM attempt JOIN player ON player.name = attempt.player GROUP BY plays HAVING count(DISTINCT player) >= 5 ORDER BY avg(coins) DESC"
+        ],
+        "then": "An average of one value is that value. A log about people should have a HAVING like this from the beginning."
+      },
+      {
+        "asks": "Which of the paintings are after a poem? Select the `title` and the `poet`.",
+        "answer": "SELECT title, poet FROM painting WHERE poet IS NOT NULL",
+        "hints": [
+          "`IS NOT NULL` is the opposite of `IS NULL`.",
+          "SELECT title, poet FROM painting WHERE poet IS NOT NULL"
+        ],
+        "then": "Both have the title of their poem. In The Creation, by James Weldon Johnson, God says: “I’ll make me a world.” The words of a poem are in no column of this table. Countee Cullen teaches how to search for them."
+      }
+    ]
+  },
+  {
+    "id": "Note J",
+    "title": "Changes",
+    "says": [
+      "What has happened can't be changed, so the log can only be read. The interface can be changed. It is kept as JSON in the table `ui`, with a row for each game and one for this desk, and UPDATE changes a row.",
+      "`json_set` writes a value into JSON, as `json_extract` reads one."
+    ],
+    "quote": {
+      "words": "“The upper indices, however, are of a different nature. Their office is to indicate any alteration in the value which a Variable represents; and they are of course liable to changes during the processes of a calculation.”",
+      "from": "Ada Lovelace, Note D, 1843"
+    },
+    "example": "SELECT id, json_extract(document, '$.\"x-ui\".theme') FROM ui",
+    "questions": [
+      {
+        "asks": "The words of SQL on this desk have the colour `{accent}`. Give them another one: SET `document` to `json_set(document, '$.\"x-ui\".theme.accent', ...)`, with a colour in place of the dots, where the `id` is `star`.",
+        "with": "SELECT json_extract(document, '$.\"x-ui\".theme.accent') AS accent FROM ui WHERE id = 'star'",
+        "answer": "UPDATE ui SET document = json_set(document, '$.\"x-ui\".theme.accent', '#0B5FA5') WHERE id = 'star'",
+        "check": "SELECT json_extract(document, '$.\"x-ui\".theme.accent') <> json_extract(shipped, '$.\"x-ui\".theme.accent') FROM ui WHERE id = 'star'",
+        "hints": [
+          "`UPDATE ui SET document = json_set(...) WHERE id = 'star'`. A colour is a text, such as `'#0B5FA5'`.",
+          "UPDATE ui SET document = json_set(document, '$.\"x-ui\".theme.accent', '#0B5FA5') WHERE id = 'star'"
+        ],
+        "then": "The document has changed, and the desk with it. Each game has its own look, in its own row."
+      },
+      {
+        "asks": "Every row of `ui` also has the original document, in the column `shipped`. Restore the whole interface. This includes what was changed in the Builder.",
+        "answer": "UPDATE ui SET document = shipped",
+        "check": "SELECT count(*) = 0 FROM ui WHERE document <> shipped",
+        "hints": [
+          "Without WHERE this time, because it is for every row.",
+          "UPDATE ui SET document = shipped"
+        ],
+        "then": "The interface is as it was at first. Each look has a row there, and you can change all of them. The Builder does this with the mouse or by touch, and writes the UPDATE."
+      }
+    ]
+  }
+]

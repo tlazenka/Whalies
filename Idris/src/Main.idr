@@ -14,10 +14,13 @@ usage = """
 
     check RECORDING.trace.gz ...   does the whale go the way that is on record, frame by frame?
     replay RECORDING.trace.gz ...  does the model, when it is told no more than what fingers do?
-    lessons                        the lessons for players that IDRIS.MD has
+    lessons                        the lessons for players, in words
     scenario [LATE ...]            the lessons as taps for the original game, each so many frames late
+    cards                          the lessons as cards for Ada's machine
+    ada                            ... as a program in Ada
+    steps                          ... and as rows of a table in Ada's log
 
-  At the controls of a game that COMMAND starts, on levels 1 to 6: see IMPLEMENTATION.MD.
+  At the controls of a game that COMMAND starts, on levels 1 to 6.
 
     pilot LEVEL COMMAND            finds a way to the goal, proves that the whale survives it, and goes it
     guard LEVEL COMMAND            lets somebody play in the game's window, and sees to it that the whale survives
@@ -34,6 +37,9 @@ main = getArgs >>= \case
   _ :: "replay" :: paths                          => replay paths
   [_, "lessons"]                                  => putStr howToPlay
   _ :: "scenario" :: late                         => putStr (scenario (map stringToNatOrZ late))
+  [_, "cards"]                                    => putStr cards
+  [_, "ada"]                                      => putStr inAda
+  [_, "steps"]                                    => putStr steps
   [_, "pilot", level, command]                    => pilot level command
   [_, "guard", level, command]                    => guard level command
   [_, "monkeys", level, howMany, frames, command] => monkeys level howMany frames command

@@ -1,0 +1,97 @@
+# The events as a stream: the latest is in front, what was before it is behind, and what is still to come is after it
+key f3
+wait 20
+click Stream
+wait 60
+see The events are shown as a stream.
+sql SELECT json_extract(properties, '$.view') = 'stream' FROM analytics ORDER BY id DESC LIMIT 1
+see Summary
+see The explorer screen opens.
+shot stream
+# Back in time, with a key, a click on one that is behind, and the wheel
+key up
+wait 40
+see The explorer screen opens.
+not Shown as
+click The whale lands, 8 tiles up.
+wait 60
+see 0:37
+shot stream_back
+# The list has the same event selected, and so has the stream after that.
+key l
+wait 20
+see Properties
+see 0:37
+not Shown as
+key t
+wait 60
+see 0:37
+mouse The whale lands, 8 tiles up.
+wheel 0 1
+wait 60
+not 0:37
+key end
+wait 60
+see Shown as
+# What is in one that is behind is seen while the mouse is on it.
+mouse The engine screen opens.
+wait 5
+see Preview
+see Screen
+shot stream_preview
+key home
+wait 90
+shot stream_first
+key end
+wait 60
+# A value makes it a stream of those that have it, too, and the summary goes by that.
+key up
+key up
+key up
+key up
+key up
+wait 60
+see 0:37
+click Whaley10
+wait 60
+see Filter: Game is Whaley10.
+not The explorer screen opens.
+not Note A, question 1
+shot stream_filtered
+click 1st Summary
+wait 40
+see GROUP
+sql SELECT count(*) > 0 FROM analytics WHERE event = 'query_run' AND json_extract(properties, '$.sql') LIKE '%GROUP BY kind.title%'
+shot stream_summary
+key f3
+wait 40
+click Clear
+wait 40
+see The explorer screen opens.
+# After the present come the questions without an answer.
+key down
+wait 40
+see Note A, question 1
+see Question 1 of 4. No answer yet.
+shot stream_future
+key enter
+wait 20
+see Note A: Columns
+key f3
+wait 40
+click List
+wait 20
+see The events are shown as a list.
+key t
+wait 60
+see Stream
+# An arrow of the scroll bar is one step.
+at 22 519
+wait 40
+not Stream
+at 704 519
+wait 40
+see Stream
+size 360 780
+wait 30
+shot stream_phone

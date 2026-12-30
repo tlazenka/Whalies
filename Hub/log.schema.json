@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:whalies:log:1",
+  "title": "The log of a project",
+  "description": "What has been added to a game, and by whom.",
+  "$defs": {
+    "response": {
+      "title": "The agent responds",
+      "description": "What an agent has answered. The request itself is not recorded, and not quoted.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "says"],
+      "properties": {
+        "source": { "type": "string", "const": "agent", "x-ui": { "version": 1, "control": "picker", "label": "Source" } },
+        "says": { "type": "string", "description": "The response, in Markdown.", "x-ui": { "version": 1, "control": "text", "label": "Text" } }
+      },
+      "x-ui": { "version": 1, "story": "{says}" }
+    },
+    "addition": {
+      "title": "Something is added to the game",
+      "description": "Only the developer adds these. Without a name it is a general line, because the developer has not confirmed that the log should say more.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "kind", "says"],
+      "properties": {
+        "source": { "type": "string", "const": "developer", "x-ui": { "version": 1, "control": "picker", "label": "Source" } },
+        "kind": {
+          "type": "string",
+          "enum": ["character", "object", "environment", "behavior", "music", "art"],
+          "x-ui": { "version": 1, "control": "picker", "label": "Kind" }
+        },
+        "name": { "type": "string", "x-ui": { "version": 1, "control": "text", "label": "Name" } },
+        "says": { "type": "string", "description": "What it is.", "x-ui": { "version": 1, "control": "text", "label": "Description" } },
+        "resource": { "type": "string", "description": "Its source: a row of the table resource.", "x-ui": { "version": 1, "control": "picker", "label": "From" } }
+      },
+      "x-ui": { "version": 1, "story": "{says}" }
+    },
+    "dependency": {
+      "title": "A library, language, platform or tool",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "change", "kind", "name", "version"],
+      "properties": {
+        "source": { "type": "string", "enum": ["developer", "agent"], "x-ui": { "version": 1, "control": "picker", "label": "Source" } },
+        "change": { "type": "string", "enum": ["added", "changed", "removed"], "x-ui": { "version": 1, "control": "picker", "label": "Change" } },
+        "kind": { "type": "string", "enum": ["library", "language", "platform", "tool"], "x-ui": { "version": 1, "control": "picker", "label": "Kind" } },
+        "name": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Name" } },
+        "version": { "type": "string", "x-ui": { "version": 1, "control": "text", "label": "Version" } }
+      },
+      "x-ui": { "version": 1, "story": "The {kind} {name}, {version}, is {change}." }
+    },
+    "resource": {
+      "title": "A source",
+      "description": "Where an asset is from, or what the work goes by.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "change", "kind", "resource", "title"],
+      "properties": {
+        "source": { "type": "string", "enum": ["developer", "agent"], "x-ui": { "version": 1, "control": "picker", "label": "Source" } },
+        "change": { "type": "string", "enum": ["added", "changed", "removed"], "x-ui": { "version": 1, "control": "picker", "label": "Change" } },
+        "kind": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Kind" } },
+        "resource": { "type": "string", "description": "A row of the table resource.", "x-ui": { "version": 1, "control": "picker", "label": "Name" } },
+        "title": { "type": "string", "x-ui": { "version": 1, "control": "text", "label": "Title" } }
+      },
+      "x-ui": { "version": 1, "story": "The source {resource} is {change}: {title}, {kind}." }
+    },
+    "review": {
+      "title": "Changes are reviewed before a merge",
+      "description": "An agent has looked through the changes, its own included, for resources that would augment, improve, correct or replace what is there.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "from", "to", "files", "says"],
+      "properties": {
+        "source": { "type": "string", "const": "agent", "x-ui": { "version": 1, "control": "picker", "label": "Source" } },
+        "from": { "type": "string", "description": "The commit that the changes begin after.", "x-ui": { "version": 1, "control": "text", "label": "From" } },
+        "to": { "type": "string", "description": "The last commit that was looked at.", "x-ui": { "version": 1, "control": "text", "label": "To" } },
+        "files": { "type": "integer", "minimum": 0, "x-ui": { "version": 1, "control": "slider", "label": "Files" } },
+        "says": { "type": "string", "x-ui": { "version": 1, "control": "text", "label": "Text" } }
+      },
+      "x-ui": { "version": 1, "story": "Review of {files} files, {from} to {to}: {says}" }
+    },
+    "suggestion": {
+      "title": "A resource is suggested",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "resource", "effect", "about", "says"],
+      "properties": {
+        "source": { "type": "string", "const": "agent", "x-ui": { "version": 1, "control": "picker", "label": "Source" } },
+        "resource": { "type": "string", "description": "A row of the table resource.", "x-ui": { "version": 1, "control": "picker", "label": "Resource" } },
+        "effect": { "type": "string", "enum": ["augments", "improves", "corrects", "replaces"], "x-ui": { "version": 1, "control": "picker", "label": "Effect" } },
+        "about": { "type": "string", "description": "The part of the project that it is about.", "x-ui": { "version": 1, "control": "text", "label": "About" } },
+        "says": { "type": "string", "x-ui": { "version": 1, "control": "text", "label": "Text" } }
+      },
+      "x-ui": { "version": 1, "story": "Suggestion: {resource} {effect} {about}. {says}" }
+    },
+    "decision": {
+      "title": "The developer decides about a suggestion",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "resource", "taken"],
+      "properties": {
+        "source": { "type": "string", "const": "developer", "x-ui": { "version": 1, "control": "picker", "label": "Source" } },
+        "resource": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Resource" } },
+        "taken": { "type": "boolean", "x-ui": { "version": 1, "control": "toggle", "label": "Taken" } }
+      },
+      "x-ui": { "version": 1, "story": "Suggestion {resource} is taken: {taken}." }
+    }
+  },
+  "x-ui": { "version": 1, "kind": "game" }
+}

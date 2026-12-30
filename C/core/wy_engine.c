@@ -1,7 +1,7 @@
 /*
  * Whaley portable core -- the engine underneath the game.
  *
- * A port of the parts of cocos2d-iphone 2.2 (Objective-C/WhaleyCocos2D) whose
+ * A port of the parts of cocos2d-iphone 2.2 (Vendor/cocos2d) whose
  * behaviour the game's state depends on.  Each section names the original
  * file.  Evaluation order, operand types and the order in which targets are
  * visited follow the originals exactly; "cleverer" equivalents would not
@@ -12,13 +12,6 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
-
-void *wy_alloc(size_t n)
-{
-	void *p = calloc(1, n ? n : 1);
-	if (!p) abort();
-	return p;
-}
 
 char *wy_strdup(const char *s)
 {
@@ -153,8 +146,7 @@ static void pool_push(whaley *g, int type, void *p)
 {
 	if (g->npool == g->cappool) {
 		g->cappool = g->cappool ? g->cappool * 2 : 256;
-		g->pool = realloc(g->pool, sizeof(wy_pool_entry) * (size_t)g->cappool);
-		if (!g->pool) abort();
+		g->pool = wy_resize(g->pool, sizeof(wy_pool_entry) * (size_t)g->cappool);
 	}
 	g->pool[g->npool].type = (uint8_t)type;
 	g->pool[g->npool].p = p;
@@ -167,12 +159,12 @@ static void node_free(wn *n)
 	if (n->all_prev) n->all_prev->all_next = n->all_next; else g->allNodes = n->all_next;
 	if (n->all_next) n->all_next->all_prev = n->all_prev;
 	if (n->on_free) n->on_free(n);
-	free(n->kids);
-	free(n->string);
-	free(n->initialString);
-	free(n->gridOrder);
-	free(n->data);
-	free(n);
+	wy_free(n->kids);
+	wy_free(n->string);
+	wy_free(n->initialString);
+	wy_free(n->gridOrder);
+	wy_free(n->data);
+	wy_free(n);
 }
 
 void wy_pool_drain(whaley *g)
@@ -323,8 +315,7 @@ void wy_add_child(wn *parent, wn *child, long z, long tag)
 {
 	if (parent->nkids == parent->capkids) {
 		parent->capkids = parent->capkids ? parent->capkids * 2 : 4;
-		parent->kids = realloc(parent->kids, sizeof(wn *) * (size_t)parent->capkids);
-		if (!parent->kids) abort();
+		parent->kids = wy_resize(parent->kids, sizeof(wn *) * (size_t)parent->capkids);
 	}
 	/* -insertChild:z: */
 	parent->isReorderChildDirty = true;
@@ -567,8 +558,8 @@ static void tm_remove_entry(whaley *g, wy_tm_entry *e)
 	if (e->next) e->next->prev = e->prev; else g->timersTail = e->prev;
 	wn *target = e->target;
 	target->tm = NULL;
-	free(e->timers);
-	free(e);
+	wy_free(e->timers);
+	wy_free(e);
 	wy_release(target);
 }
 
@@ -595,8 +586,7 @@ void wy_schedule(wn *n, wy_tick_fn fn, double interval)
 	}
 	if (e->ntimers == e->cap) {
 		e->cap = e->cap ? e->cap * 2 : 4;
-		e->timers = realloc(e->timers, sizeof(wy_timer *) * e->cap);
-		if (!e->timers) abort();
+		e->timers = wy_resize(e->timers, sizeof(wy_timer *) * e->cap);
 	}
 	wy_timer *t = wy_alloc(sizeof *t);
 	t->fn = fn;
@@ -617,7 +607,7 @@ void wy_unschedule(wn *n, wy_tick_fn fn)
 		if (t == e->currentTimer && !e->currentTimerSalvaged)
 			e->currentTimerSalvaged = true;       /* freed by the update loop once its callback returns */
 		else
-			free(t);
+			wy_free(t);
 		memmove(e->timers + i, e->timers + i + 1, sizeof(wy_timer *) * (e->ntimers - i - 1));
 		e->ntimers--;
 		if (e->timerIndex >= i) e->timerIndex--;
@@ -635,7 +625,7 @@ static void upd_remove(whaley *g, wy_upd_entry *u)
 	if (u->next) u->next->prev = u->prev;
 	wn *target = u->target;
 	target->upd = NULL;
-	free(u);
+	wy_free(u);
 	wy_release(target);
 }
 
@@ -656,7 +646,7 @@ void wy_unschedule_all(wn *n)
 		for (unsigned i = 0; i < e->ntimers; i++) {
 			wy_timer *t = e->timers[i];
 			if (t == e->currentTimer && !e->currentTimerSalvaged) e->currentTimerSalvaged = true;
-			else free(t);
+			else wy_free(t);
 		}
 		e->ntimers = 0;
 		if (g->currentTimerTarget == e) g->currentTimerTargetSalvaged = true;
@@ -725,7 +715,7 @@ void wy_scheduler_update(whaley *g, double dt)
 						t->elapsed = 0;
 					}
 				}
-				if (elt->currentTimerSalvaged) free(t);
+				if (elt->currentTimerSalvaged) wy_free(t);
 				elt->currentTimer = NULL;
 			}
 		}
@@ -793,7 +783,7 @@ static void act_release(wact *a)
 	if (--a->refs > 0) return;
 	wact *a0 = a->a[0], *a1 = a->a[1];
 	wn *cb = a->cbTarget;
-	free(a);
+	wy_free(a);
 	act_release(a0);
 	act_release(a1);
 	wy_release(cb);                       /* -[CCCallFunc dealloc] */
@@ -806,8 +796,8 @@ static void am_delete_entry(whaley *g, wy_am_entry *e)
 	if (e->prev) e->prev->next = e->next; else g->amTargets = e->next;
 	if (e->next) e->next->prev = e->prev; else g->amTail = e->prev;
 	target->am = NULL;
-	free(e->actions);
-	free(e);
+	wy_free(e->actions);
+	wy_free(e);
 	wy_release(target);
 }
 
@@ -856,8 +846,7 @@ void wy_run_action(wn *n, wact *a)
 	}
 	if (e->nactions == e->cap) {
 		e->cap = e->cap ? e->cap * 2 : 4;
-		e->actions = realloc(e->actions, sizeof(wact *) * e->cap);
-		if (!e->actions) abort();
+		e->actions = wy_resize(e->actions, sizeof(wact *) * e->cap);
 	}
 	e->actions[e->nactions++] = a;
 	a->refs++;
@@ -1114,7 +1103,7 @@ static void act_start(wact *a, wn *target)
 		target->gridCols = a->cols;
 		target->gridRows = a->rows;
 		target->gridTilesOff = 0;
-		free(target->gridOrder);
+		wy_free(target->gridOrder);
 		target->gridOrder = wy_alloc(sizeof(int) * (size_t)(count + 1));
 		wy_srand(g, 0);
 		for (int i = 0; i < count; i++) target->gridOrder[i] = i;
@@ -1297,7 +1286,7 @@ static void handler_release(wy_handler *h)
 {
 	if (--h->rc > 0) return;
 	wn *delegate = h->delegate;
-	free(h);
+	wy_free(h);
 	wy_release(delegate);
 }
 
@@ -1866,6 +1855,7 @@ int whaley_vsync(whaley *g, double timestamp)
 			fired = 1;
 		}
 	}
+	g->nexternal = 0;
 	wy_pool_drain(g);
 	return fired;
 }
@@ -2010,10 +2000,10 @@ static void label_set_string_internal(wn *label, const char *s, bool update)
 {
 	char *copy = wy_strdup(s);
 	if (!update) {
-		free(label->string);
+		wy_free(label->string);
 		label->string = copy;
 	} else {
-		free(label->initialString);
+		wy_free(label->initialString);
 		label->initialString = copy;
 	}
 	for (int i = 0; i < label->nkids; i++) label->kids[i]->visible = false;
@@ -2051,7 +2041,7 @@ static void act_free_tree(wact *a)
 	if (!a) return;
 	act_free_tree(a->a[0]);
 	act_free_tree(a->a[1]);
-	free(a);
+	wy_free(a);
 }
 
 /* Frees everything the engine holds without running any more game code. */
@@ -2061,20 +2051,20 @@ void wy_engine_destroy(whaley *g)
 	for (wy_am_entry *e = g->amTargets, *next; e; e = next) {
 		next = e->next;
 		for (unsigned i = 0; i < e->nactions; i++) act_free_tree(e->actions[i]);
-		free(e->actions);
-		free(e);
+		wy_free(e->actions);
+		wy_free(e);
 	}
 	for (wy_tm_entry *e = g->timers, *next; e; e = next) {
 		next = e->next;
-		for (unsigned i = 0; i < e->ntimers; i++) free(e->timers[i]);
-		free(e->timers);
-		free(e);
+		for (unsigned i = 0; i < e->ntimers; i++) wy_free(e->timers[i]);
+		wy_free(e->timers);
+		wy_free(e);
 	}
 	for (wy_upd_entry *u = g->updates, *next; u; u = next) {
 		next = u->next;
-		free(u);
+		wy_free(u);
 	}
-	for (int i = 0; i < g->nhandlers; i++) free(g->handlers[i]);
+	for (int i = 0; i < g->nhandlers; i++) wy_free(g->handlers[i]);
 	while (g->allNodes) node_free(g->allNodes);
-	free(g->pool);
+	wy_free(g->pool);
 }

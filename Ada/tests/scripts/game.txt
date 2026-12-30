@@ -1,0 +1,58 @@
+# Somebody has played Gray Whale as it looks today. What came of it is there at once, with a mark in its colour.
+play
+sql SELECT count(*) = 1 FROM session WHERE game = 'whaley26'
+sql SELECT count(*) > 50 FROM analytics WHERE game = 'whaley26'
+click Clear
+wait 30
+see Enter a statement and select Run, or select a table.
+see painting
+see hangs
+see thing
+shot store
+type SELECT * FROM analytics WHERE game = 'whaley26' LIMIT 40
+key enter
+wait 60
+shot rows26
+key control+a
+type SELECT game, count(*) FROM analytics GROUP BY game
+key enter
+wait 60
+see whaley10
+see whaley26
+see adalove
+shot slips
+click Explorer
+wait 60
+see The explorer screen opens.
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+wait 60
+see Whaley26
+shot explorer
+# The statistics of each game are a part of one document, one after the other.
+click Scrubapped
+wait 60
+see Whaley10
+see Bubbles and jumps
+see Jumps by direction
+shot scrubapped10
+key right
+key right
+key right
+key right
+wait 60
+see Whaley26
+see Playing time
+shot scrubapped26
+click Builder
+wait 60
+see Scenes
+see Properties
+shot builder

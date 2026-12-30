@@ -1,0 +1,8 @@
+-- Ada's machine, whose cards are written down here for C as well: see POTSLOP/ADA-TEACHES-ADA.md.
+package engine
+
+sourcedir  = "src"
+main       = Engine.Main
+executable = "ada-engine-idris"
+modules    = Engine.Cards, Engine.Machine, Engine.Look, Engine.Places, Engine.Tree, Engine.Punch,
+             Engine.Grammar, Engine.Check, Engine.Main

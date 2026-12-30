@@ -42,6 +42,7 @@ typedef struct {                  /* Projectile */
 	wpt relativeOffset;
 	cgf sizeMode;
 	int serial;                   /* for whaley_contact: the bubbles of a level are numbered from 1 */
+	bool lasts;                   /* a host's fixed bubble: the whale does not wear it out */
 } wy_projectile;
 
 typedef struct {                  /* Hazard */

@@ -1,0 +1,441 @@
+#:schema ./Hub/hub.schema.json
+
+# The hub: the projects, and what they may be made with. Each project has a project.toml, which says what it takes of this list, and a
+# potslop.sqlite, its log. POTSLOP/SLOP.MD has the rules, and "make hub-check" holds the repository to them. All paths are from here.
+
+title    = "Gray Whale"
+projects = ["Ada", "Apps", "C", "Cullen", "Hub", "Idris", "ObjFW", "Objective-C", "Scala", "SlopBlaster", "Sources", "Whale-Clooney"]
+
+# ---- licences ----
+#
+# By their names in SPDX's list, https://spdx.org/licenses. "allowed" says whether libraries may be under them. Permissive is what the Blue Oak
+# Council has in its list, https://blueoakcouncil.org/list, with the classes Gold, Silver, Bronze and Lead, and a dedication to the public
+# domain. A library whose licence is neither needs an "allowed" of its own, and that is an exception which the developer makes. Without
+# "allowed" something is not settled yet, and "make hub-check" asks for it.
+
+[licence]
+"MIT"               = { allowed = true, says = "Silver." }
+"Apache-2.0"        = { allowed = true, says = "Silver." }
+"Zlib"              = { allowed = true, says = "Bronze." }
+"MIT-0"             = { allowed = true, says = "Bronze. It asks for nothing, not even that its notice is kept." }
+"Unlicense"         = { allowed = true, says = "A dedication to the public domain." }
+"CC0-1.0"           = { allowed = true, says = "Bronze. A dedication to the public domain." }
+"blessing"          = { allowed = true, says = "SQLite's dedication to the public domain." }
+"WTFPL"             = { allowed = true, says = "It asks for nothing." }
+"BSD-1-Clause"      = { allowed = true, says = "Silver. The notice is kept in the source. MIT asks for more." }
+"BSD-2-Clause"      = { allowed = true, says = "Silver. The notice is kept in the source, and with a program. That is what MIT asks for." }
+"BSD-3-Clause"      = { allowed = true, says = "Bronze. As BSD-2-Clause, and the names of the authors are not used to advertise." }
+"HPND"              = { allowed = true, says = "Lead. Here it is only that of dirent.h in raylib, which is for Windows and not compiled." }
+"PSF-2.0"           = { allowed = true, says = "Bronze. Python's own." }
+"LGPL-3.0-only"     = { allowed = false, says = "Not on the list. Whoever gets the program has to be able to replace the library in it. MIT asks for nothing like that." }
+"GPL-2.0-only"      = { allowed = false, says = "Not on the list. Here it is only that of tools." }
+"GPL-3.0-or-later"  = { allowed = false, says = "Not on the list. Here it is only that of GCC's runtime for Objective-C." }
+"PostgreSQL"        = { allowed = true, says = "Silver. The notice is kept. That is what MIT asks for." }
+
+# ---- languages ----
+
+[language.C]
+version = "C99"
+licence = "Apache-2.0 WITH LLVM-exception"
+allowed = true
+url     = "https://www.open-std.org/jtc1/sc22/wg14/www/projects#9899"
+macOS   = "xcode-select --install"
+Ubuntu  = "apt install clang, or gcc"
+says    = "The licence is Clang's."
+
+[language.Swift]
+version = "6.4"
+licence = "Apache-2.0 WITH Swift-exception"
+allowed = true
+url     = "https://www.swift.org"
+macOS   = "Xcode 27"
+Ubuntu  = "https://www.swift.org/install/linux, or the image swift:6.4"
+pinned  = { "Package.swift" = "swift-tools-version: {version}", "Dockerfile.tests" = "FROM swift:{version}" }
+
+[language.Scala]
+version = "3.8.3"
+licence = "Apache-2.0"
+allowed = true
+url     = "https://www.scala-lang.org"
+macOS   = "sbt fetches it"
+Ubuntu  = "sbt fetches it"
+pinned  = { "Scala/build.sbt" = 'ThisBuild / scalaVersion := "{version}"' }
+
+[language."Scala 3.3"]
+version = "3.3.6"
+licence = "Apache-2.0"
+allowed = true
+url     = "https://www.scala-lang.org"
+macOS   = "sbt fetches it"
+Ubuntu  = "sbt fetches it"
+pinned  = { "Scala/build.sbt" = '    scalaVersion := "{version}"' }
+says    = "The long-term version, which Play takes."
+
+[language."Scala 3.10"]
+version = "3.10.1"
+licence = "Apache-2.0"
+allowed = true
+url     = "https://www.scala-lang.org"
+macOS   = "brew install scala"
+Ubuntu  = "make -C SlopBlaster gen FETCH_SCALA=1 fetches it"
+pinned  = { "SlopBlaster/versions.mk" = "SCALA_VERSION  := {version}" }
+says    = "SlopBlaster writes a game's C, SQL and Idris with it."
+
+[language.Idris]
+version = "0.8.0"
+licence = "BSD-3-Clause"
+allowed = true
+url     = "https://www.idris-lang.org"
+macOS   = "brew install idris2"
+Ubuntu  = "https://github.com/idris-lang/Idris2/blob/v0.8.0/INSTALL.md"
+pinned  = { "SlopBlaster/versions.mk" = "IDRIS_VERSION  := {version}", "Dockerfile.tests" = "--branch v{version} https://github.com/idris-lang/Idris2.git" }
+
+[language.SQL]
+version = "as SQLite 3.37 has it"
+licence = "blessing"
+allowed = true
+url     = "https://sqlite.org/lang.html"
+
+[language.Ada]
+version = "2022"
+licence = "MIT"
+allowed = true
+url     = "https://ada-rapporteur-group.github.io/ARM/Ada_2022/RM-TOC.html"
+says    = "The part of it that the translator in Ada/engine takes. The licence is that of this repository."
+
+[language.Objective-C]
+version = "2.0"
+licence = "Apache-2.0 WITH LLVM-exception"
+allowed = true
+url     = "https://clang.llvm.org/docs/AutomaticReferenceCounting.html"
+macOS   = "xcode-select --install"
+Ubuntu  = "apt install clang"
+says    = "The licence is Clang's."
+
+[language.Python]
+oldest  = "3.10"
+licence = "PSF-2.0"
+allowed = true
+url     = "https://www.python.org"
+macOS   = "brew install python"
+Ubuntu  = "apt install python3"
+pinned  = { "python/pyproject.toml" = 'requires-python = ">={version}"' }
+says    = "It bakes assets and runs tests. No game takes it when it runs."
+
+[language.JavaScript]
+version = "ECMAScript 2020"
+licence = "MIT"
+allowed = true
+url     = "https://tc39.es/ecma262/2020/"
+macOS   = "every browser has it, and brew install node"
+Ubuntu  = "every browser has it, and Node's image"
+says    = "Tests of the web pages. The licence is Node's."
+
+# ---- platforms ----
+
+[platform.macOS]
+oldest  = "15.0"
+licence = "LicenseRef-macOS"
+allowed = true
+url     = "https://support.apple.com/macos"
+pinned  = { "Whaley.xcodeproj/project.xcproj" = '"MACOSX_DEPLOYMENT_TARGET": "{version}"' }
+
+[platform.Ubuntu]
+oldest  = "24.04"
+licence = "LicenseRef-Ubuntu"
+allowed = true
+url     = "https://ubuntu.com"
+pinned  = { "Dockerfile.tests" = "FROM ubuntu:{version} AS tools" }
+
+[platform.iOS]
+oldest  = "18.0"
+licence = "LicenseRef-iOS"
+allowed = true
+url     = "https://support.apple.com/ios"
+pinned  = { "Whaley.xcodeproj/project.xcproj" = '"IPHONEOS_DEPLOYMENT_TARGET": "{version}"' }
+says    = "The iPad as well, and with Catalyst the same apps are for a Mac, from the macOS above on."
+
+[platform.Web]
+version = "WebAssembly 1.0, WebGL and Canvas"
+licence = "LicenseRef-W3C"
+allowed = true
+url     = "https://www.w3.org/TR/wasm-core-1/"
+
+[platform.Alpine]
+version = "as postgres:18-alpine has it"
+licence = "LicenseRef-Alpine"
+allowed = true
+url     = "https://alpinelinux.org"
+pinned  = { "docker-compose.yml" = "image: postgres:18-alpine" }
+says    = "Only the container that Postgres runs in. It is Linux, and not compatible with Ubuntu."
+
+# ---- libraries ----
+#
+# local: in the folder Vendor, under the same name, with UPSTREAM.sha256, the record of its files as they came in.
+# platform: the tools of a platform install it, or fetch it when something is built.
+
+[library.raylib]
+from    = "local"
+version = "6.2"
+commit  = "02566453880e06bec97f5b8160fa6fe1e98397ca"
+licence = "Zlib AND MIT AND (Unlicense OR MIT-0) AND Apache-2.0 AND CC0-1.0 AND WTFPL AND HPND"
+url     = "https://github.com/raysan5/raylib/tree/6.2"
+pinned  = { "Whale-Clooney/Engine/cmake/raylib.cmake" = "set(stadium_raylib_tag {version})", "SlopBlaster/versions.mk" = "RAYLIB_VERSION := {version}" }
+says    = "A window, what is drawn in it, sound and input. All but Zlib is of the libraries inside it: LICENSE-THIRD-PARTY has them one by one."
+
+[library.S2D]
+from    = "local"
+version = "0.4.0"
+commit  = "794bed1482f92bae8b3132e3b73f2846a493d50c"
+licence = "Zlib AND (MIT OR Unlicense)"
+url     = "https://github.com/FinochioM/S2D"
+changed = [
+    "Readme.md",
+    "src/main/resources/scala-native/stb_impl.c",
+    "src/main/scala/s2d/core/Drawing.scala",
+    "src/main/scala/s2d/core/Input.scala",
+    "src/main/scala/s2d/core/Window.scala",
+    "src/main/scala/s2d/textures/TextureRenderer.scala",
+    "src/main/scala/s2d/textures/Textures.scala",
+]
+says    = "The same as raylib, for Scala Native. MIT or Unlicense is that of stb inside it."
+
+[library.cocos2d]
+from    = "local"
+version = "2.2"
+licence = "MIT AND BSD-2-Clause AND BSD-1-Clause"
+url     = "https://github.com/cocos2d/cocos2d-objc"
+changed = [
+    "Package.swift",
+    "Sources/Cocos2D/CocosDenshion/CDAudioManager.m",
+    "Sources/Cocos2D/cocos2d/CCLayer.h",
+    "Sources/Cocos2D/cocos2d/CCLayer.m",
+    "Sources/Cocos2D/cocos2d/CCProtocols.h",
+    "Sources/Cocos2D/cocos2d/Platforms/iOS/CCDirectorIOS.m",
+    "Sources/Cocos2D/cocos2d/ccDeprecated.h",
+    "Sources/Cocos2D/cocos2d/ccDeprecated.m",
+]
+says    = "What the original of 2010 is built on, with CocosDenshion, kazmath (BSD-2-Clause) and uthash (BSD-1-Clause) inside it."
+
+[library.tomlc17]
+from    = "local"
+version = "R261116"
+commit  = "bfc5b9cd953daa07d095dc7e893954b2115ee8e0"
+licence = "MIT"
+url     = "https://github.com/cktan/tomlc17/tree/R261116"
+says    = "Reads this file."
+
+[library.SQLite]
+from    = "platform"
+oldest  = "3.37"
+licence = "blessing"
+url     = "https://sqlite.org"
+macOS   = "xcode-select --install, or brew install sqlite"
+Ubuntu  = "apt install libsqlite3-dev"
+pinned  = { "C/CMakeLists.txt" = "find_package(SQLite3 {version} QUIET)" }
+says    = "Every log, and the tables that the desks teach on. SlopBlaster takes 3.25, too."
+
+[library.ObjFW]
+from    = "platform"
+version = "1.5"
+licence = "LGPL-3.0-only"
+allowed = true
+url     = "https://objfw.nil.im"
+macOS   = "brew install objfw"
+Ubuntu  = "https://github.com/ObjFW/ObjFW, at 1.5.7-release"
+pinned  = { "Dockerfile.tests" = "--branch {version}.7-release https://github.com/ObjFW/ObjFW.git" }
+says    = "An exception, as its licence is not on the list. Only the version of 2010 for ObjFW takes it."
+
+[library."SDL 3"]
+from    = "platform"
+oldest  = "3.4"
+licence = "Zlib"
+url     = "https://www.libsdl.org"
+macOS   = "brew install sdl3 sdl3_mixer"
+Ubuntu  = "https://github.com/libsdl-org/SDL"
+says    = "With SDL_mixer 3.2."
+
+[library."SDL 2"]
+from    = "platform"
+oldest  = "2.0"
+licence = "Zlib"
+url     = "https://www.libsdl.org"
+macOS   = "brew install sdl2-compat sdl2_mixer"
+Ubuntu  = "apt install libsdl2-dev libsdl2-mixer-dev"
+says    = "With SDL_mixer 2."
+
+[library.GLEW]
+from    = "platform"
+oldest  = "2.2"
+licence = "BSD-3-Clause AND MIT"
+url     = "https://github.com/nigels-com/glew"
+macOS   = "brew install glew"
+Ubuntu  = "apt install libglew-dev"
+
+[library."GCC's Objective-C runtime"]
+from    = "platform"
+oldest  = "13"
+licence = "GPL-3.0-or-later WITH GCC-exception-3.1"
+allowed = true
+url     = "https://gcc.gnu.org/onlinedocs/libstdc++/manual/license.html"
+Ubuntu  = "apt install libobjc-13-dev"
+says    = "An exception, as its licence is not on the list. Only a test takes it, which runs the original of 2010 without a display."
+
+[library.swift-syntax]
+from    = "platform"
+version = "604.0.0"
+licence = "Apache-2.0 WITH Swift-exception"
+url     = "https://github.com/swiftlang/swift-syntax"
+macOS   = "SwiftPM fetches it"
+Ubuntu  = "SwiftPM fetches it"
+pinned  = { "Package.resolved" = '"version" : "{version}"' }
+
+[library.Play]
+from    = "platform"
+version = "3.0.11"
+licence = "Apache-2.0"
+url     = "https://www.playframework.com"
+macOS   = "sbt fetches it"
+Ubuntu  = "sbt fetches it"
+pinned  = { "Scala/project/plugins.sbt" = '"sbt-plugin" % "{version}"' }
+
+[library."Scala Native"]
+from    = "platform"
+version = "0.5.12"
+licence = "Apache-2.0"
+url     = "https://scala-native.org"
+macOS   = "sbt fetches it, and brew install llvm"
+Ubuntu  = "sbt fetches it, and apt install clang lld"
+pinned  = { "Scala/project/plugins.sbt" = '"sbt-scala-native" % "{version}"' }
+
+[library."Scala.js"]
+from    = "platform"
+version = "1.22.0"
+licence = "Apache-2.0"
+url     = "https://www.scala-js.org"
+macOS   = "sbt fetches it"
+Ubuntu  = "sbt fetches it"
+pinned  = { "Scala/project/plugins.sbt" = '"sbt-scalajs" % "{version}"' }
+
+[library.scalajs-dom]
+from    = "platform"
+version = "2.8.1"
+licence = "MIT"
+url     = "https://github.com/scala-js/scala-js-dom"
+macOS   = "sbt fetches it"
+Ubuntu  = "sbt fetches it"
+pinned  = { "Scala/build.sbt" = '"scalajs-dom" % "{version}"' }
+
+[library.MUnit]
+from    = "platform"
+version = "1.2.1"
+licence = "Apache-2.0"
+url     = "https://scalameta.org/munit/"
+macOS   = "sbt fetches it"
+Ubuntu  = "sbt fetches it"
+pinned  = { "Scala/build.sbt" = '"munit" % "{version}" % Test' }
+
+[library."Cats Effect"]
+from    = "platform"
+version = "3.6.3"
+licence = "Apache-2.0"
+url     = "https://typelevel.org/cats-effect/"
+macOS   = "sbt fetches it"
+Ubuntu  = "sbt fetches it"
+pinned  = { "Scala/build.sbt" = '"cats-effect" % "{version}"' }
+
+[library.Skunk]
+from    = "platform"
+version = "0.6.5"
+licence = "MIT"
+url     = "https://typelevel.org/skunk/"
+macOS   = "sbt fetches it"
+Ubuntu  = "sbt fetches it"
+pinned  = { "Scala/build.sbt" = '"skunk-core" % "{version}"' }
+
+[library."PostgreSQL JDBC"]
+from    = "platform"
+version = "42.7.8"
+licence = "BSD-2-Clause"
+url     = "https://jdbc.postgresql.org"
+macOS   = "sbt fetches it"
+Ubuntu  = "sbt fetches it"
+pinned  = { "Scala/build.sbt" = '"postgresql" % "{version}"' }
+
+# ---- tools ----
+#
+# They build, test and serve, and none of them is in a game.
+
+[tool.Xcode]
+oldest  = "27"
+licence = "LicenseRef-Xcode"
+url     = "https://developer.apple.com/xcode/"
+macOS   = "https://developer.apple.com/xcode/"
+
+[tool.CMake]
+oldest  = "3.20"
+licence = "BSD-3-Clause"
+url     = "https://cmake.org"
+macOS   = "brew install cmake"
+Ubuntu  = "apt install cmake"
+pinned  = { "Hub/CMakeLists.txt" = "cmake_minimum_required(VERSION {version})", "C/CMakeLists.txt" = "cmake_minimum_required(VERSION {version})" }
+
+[tool.pkgconf]
+licence = "ISC"
+url     = "https://github.com/pkgconf/pkgconf"
+macOS   = "brew install pkgconf"
+Ubuntu  = "apt install pkg-config"
+says    = "It tells a compiler where a library is."
+
+[tool.Emscripten]
+oldest  = "3.1"
+licence = "MIT OR NCSA"
+url     = "https://emscripten.org"
+macOS   = "brew install emscripten"
+Ubuntu  = "https://emscripten.org/docs/getting_started/downloads.html"
+
+[tool.sbt]
+version = "1.12.4"
+licence = "Apache-2.0"
+url     = "https://www.scala-sbt.org"
+macOS   = "python/whaley.py fetches it"
+Ubuntu  = "python/whaley.py fetches it"
+pinned  = { "Scala/project/build.properties" = "sbt.version={version}" }
+
+[tool.JDK]
+oldest  = "17"
+licence = "GPL-2.0-only WITH Classpath-exception-2.0"
+url     = "https://openjdk.org"
+macOS   = "brew install openjdk@17 openjdk@25"
+Ubuntu  = "apt install openjdk-17-jdk-headless"
+says    = "SlopBlaster takes 25."
+
+[tool.Node]
+oldest  = "20"
+licence = "MIT"
+url     = "https://nodejs.org"
+macOS   = "brew install node"
+Ubuntu  = "the image node:22"
+pinned  = { "Scala/package.json" = '"node": ">={version}"' }
+
+[tool.Playwright]
+version = "1.62.1"
+licence = "Apache-2.0"
+url     = "https://playwright.dev"
+macOS   = "npm fetches it"
+Ubuntu  = "npm fetches it"
+pinned  = { "Scala/package.json" = '"playwright": "{version}"' }
+
+[tool."Docker Compose"]
+oldest  = "2"
+licence = "Apache-2.0"
+url     = "https://docs.docker.com/compose/"
+macOS   = "https://docs.docker.com/desktop/setup/install/mac-install"
+Ubuntu  = "apt install docker-compose-v2"
+
+[tool.PostgreSQL]
+oldest  = "16"
+licence = "PostgreSQL"
+url     = "https://www.postgresql.org"
+macOS   = "make web-server has it in a container, and brew install postgresql@18"
+Ubuntu  = "make web-server has it in a container, and apt install postgresql"

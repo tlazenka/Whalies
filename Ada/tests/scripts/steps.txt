@@ -1,0 +1,73 @@
+# The way back is a scrubber, with Undo at its left end and Redo at its right: below a statement, and in the Builder.
+key control+a
+type SELECT title FROM painting WHERE year > 1900
+wait 20
+see 1900
+click Undo
+wait 5
+not 1900
+click Redo
+wait 5
+see 1900
+# Taken by its handle, the text goes along: to the beginning, which is what the desk has opened with, to the middle, and to the end again.
+down 326 161
+move -270 0
+see 'The Creation'
+not 1900
+shot steps_beginning
+move 130 0
+see SELECT
+not 'The Creation'
+not 1900
+shot steps_middle
+move 150 0
+see 1900
+release
+wait 5
+see 1900
+# The keys go one step.
+key control+z
+wait 5
+not 1900
+key control+y
+wait 5
+see 1900
+# In the Builder the look goes along.
+click Builder
+wait 40
+click Windows
+wait 20
+sql SELECT json_extract(document, '$."x-ui".theme.surface') = 'windows' FROM ui WHERE id = 'adalove'
+click Cards
+wait 20
+click Windows
+wait 20
+down 641 503
+move -80 0
+move -60 0
+sql SELECT count(*) = 0 FROM ui WHERE document <> shipped
+sql SELECT count(*) = 0 FROM analytics WHERE event IN ('edit_undone', 'edit_redone')
+# It is logged once somebody has let go: three steps back, and then one forward.
+release
+wait 5
+sql SELECT count(*) = 1 AND max(json_extract(properties, '$.steps')) = 3 FROM analytics WHERE event = 'edit_undone'
+click Redo
+wait 5
+sql SELECT json_extract(document, '$."x-ui".theme.surface') = 'windows' FROM ui WHERE id = 'adalove'
+sql SELECT count(*) = 1 AND max(json_extract(properties, '$.steps')) = 1 FROM analytics WHERE event = 'edit_redone'
+shot steps_builder
+# What can't be told by looking at it is asked first.
+click 1st Restore
+wait 5
+see Restore the original of this part?
+click No
+wait 5
+not Restore the original of this part?
+sql SELECT count(*) = 1 FROM ui WHERE document <> shipped
+click 1st Restore
+wait 5
+click Yes
+wait 20
+sql SELECT count(*) = 0 FROM ui WHERE document <> shipped
+sql SELECT count(*) = 1 FROM analytics WHERE event = 'part_put_back'
+sql SELECT count(*) = 0 FROM misfit

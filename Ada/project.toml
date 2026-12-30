@@ -1,0 +1,492 @@
+#:schema ../Hub/project.schema.json
+
+title     = "Ada Lovelace teaches SQL"
+says      = "Ten lessons with fifty questions, on paintings, on what happens in front of them, and on a log of players. Under Ada/engine is the machine for Ada teaches Ada."
+owns      = ["Ada", "POTSLOP/ADA.md", "POTSLOP/ADA-TEACHES-ADA.md", "POTSLOP/LOOKS.md", "POTSLOP/MUSIC.md"]
+languages = ["Ada", "C", "SQL"]
+platforms = ["macOS", "Ubuntu", "iOS"]
+libraries = ["raylib", "SQLite"]
+tools     = ["CMake", "Xcode"]
+
+[strings]
+first = "desk"
+C     = "Ada/lovelace/core/localizable"
+
+[configuration]
+cmake = ["Ada/CMakeLists.txt", "Ada/engine/CMakeLists.txt"]
+idris = ["Idris/engine.ipkg"]
+xcode = ["Whaley.xcodeproj"]
+
+[game.WhaleyAda]
+says   = "C, raylib, SQLite"
+make   = "whaley-ada"
+xcode  = "WhaleyAda"
+header = "Ada/lovelace/frontend/raylib/visit.h"
+holds  = ["Counter and Countee"]
+
+# ---- what is seen and heard ----
+
+[resource.ada-lovelace]
+kind    = "asset"
+medium  = "art"
+title   = "Ada Lovelace"
+author  = "Margaret Sarah Carpenter"
+year    = 1836
+basis   = "free"
+licence = "public domain"
+url     = "https://artcollection.culture.gov.uk/artwork/2172/"
+archive = "https://web.archive.org/web/20230521064837/https://artcollection.culture.gov.uk/artwork/2172/"
+files   = ["Ada/lovelace/assets/art/ada-lovelace.png"]
+says    = "Her portrait, half as large and in greys. The desk makes black dots of it."
+
+[resource.ada-in-outline]
+kind   = "asset"
+medium = "art"
+title  = "Ada, in outline"
+basis  = "agent"
+files  = ["Ada/lovelace/assets/art/ada.svg", "Ada/lovelace/assets/art/ada.png"]
+says   = "Drawn for llm-adalove, for the looks that are not the Star's."
+
+[resource.nocturne]
+kind    = "asset"
+medium  = "music"
+title   = "Nocturne in E flat major, op. 9 no. 2"
+author  = "Frédéric Chopin"
+year    = 1832
+basis   = "free"
+licence = "public domain"
+url     = "https://musescore.com/user/6662591/scores/4383881"
+archive = "https://web.archive.org/web/20261214120122/https://musescore.com/user/6662591/scores/4383881"
+files   = ["Ada/lovelace/assets/nocturne.mid"]
+says    = "The music at Ada's desk. The developer has supplied the file, which is from this address."
+
+[resource.xerox-star]
+kind    = "asset"
+medium  = "font"
+title   = "Xerox Star"
+author  = "Saphina"
+year    = 2025
+basis   = "free"
+licence = "CC-BY-3.0"
+url     = "https://fontstruct.com/fontstructions/show/2789609/xerox-star"
+files   = [
+    "Ada/lovelace/assets/fonts/xerox-star/xerox-star.otf", "Ada/lovelace/assets/fonts/xerox-star/license.txt",
+    "Ada/lovelace/assets/fonts/xerox-star/readme.txt",
+]
+says    = "All letters at both desks. The characters that it doesn't have are drawn in star.c."
+
+[resource.latin-modern]
+kind    = "asset"
+medium  = "font"
+title   = "Latin Modern"
+author  = "B. Jackowski and J. M. Nowacki"
+year    = 2009
+basis   = "free"
+licence = "LicenseRef-GUST-Font-License"
+url     = "https://www.gust.org.pl/projects/e-foundry/latin-modern"
+archive = "https://web.archive.org/web/20261120085052/https://www.gust.org.pl/projects/e-foundry/latin-modern"
+files   = [
+    "Ada/lovelace/assets/fonts/text.otf", "Ada/lovelace/assets/fonts/bold.otf", "Ada/lovelace/assets/fonts/code.otf",
+    "Ada/lovelace/assets/fonts/label.otf", "Ada/lovelace/assets/fonts/GUST-FONT-LICENSE.txt",
+]
+says    = "Roman 8, Roman 10 Bold, Mono Light 10 Bold and Sans 10 Bold: the Builder's roman lettering."
+
+[resource.cardo]
+kind    = "asset"
+medium  = "font"
+title   = "Cardo Bold"
+author  = "David J. Perry"
+year    = 2011
+basis   = "free"
+licence = "OFL-1.1"
+url     = "https://fonts.google.com/specimen/Cardo"
+archive = "https://web.archive.org/web/20261213134705/https://fonts.google.com/specimen/Cardo"
+files   = ["Ada/lovelace/assets/fonts/glyphic.ttf", "Ada/lovelace/assets/fonts/OFL.txt"]
+says    = "The Builder's glyphic lettering. It has only the characters that Ada needs, as the next five have."
+
+[resource.anton]
+kind    = "asset"
+medium  = "font"
+title   = "Anton"
+author  = "The Anton Project Authors"
+year    = 2020
+basis   = "free"
+licence = "OFL-1.1"
+url     = "https://github.com/googlefonts/AntonFont"
+archive = "https://web.archive.org/web/20261106031148/https://github.com/googlefonts/AntonFont"
+files   = ["Ada/lovelace/assets/fonts/poster.ttf"]
+says    = "The Builder's poster lettering."
+
+[resource.crimson-text]
+kind    = "asset"
+medium  = "font"
+title   = "Crimson Text SemiBold"
+author  = "The Crimson Text Project Authors"
+year    = 2010
+basis   = "free"
+licence = "OFL-1.1"
+url     = "https://github.com/googlefonts/Crimson"
+archive = "https://web.archive.org/web/20260621001709/https://github.com/googlefonts/Crimson"
+files   = ["Ada/lovelace/assets/fonts/regency.ttf"]
+says    = "The Builder's Regency lettering."
+
+[resource.fira-sans]
+kind    = "asset"
+medium  = "font"
+title   = "Fira Sans ExtraBold Italic"
+author  = "The Mozilla Foundation and Telefonica S.A."
+year    = 2015
+basis   = "free"
+licence = "OFL-1.1"
+url     = "https://github.com/mozilla/Fira"
+archive = "https://web.archive.org/web/20261219232628/https://github.com/mozilla/Fira"
+files   = ["Ada/lovelace/assets/fonts/highway.ttf"]
+says    = "The Builder's highway lettering."
+
+[resource.archivo-black]
+kind    = "asset"
+medium  = "font"
+title   = "Archivo Black"
+author  = "The Archivo Black Project Authors"
+year    = 2017
+basis   = "free"
+licence = "OFL-1.1"
+url     = "https://github.com/Omnibus-Type/ArchivoBlack"
+archive = "https://web.archive.org/web/20261104071728/https://github.com/Omnibus-Type/ArchivoBlack"
+files   = ["Ada/lovelace/assets/fonts/stadium.ttf"]
+says    = "The Builder's stadium lettering."
+
+[resource.noto-serif-cjk]
+kind    = "asset"
+medium  = "font"
+title   = "Noto Serif CJK JP, Black and SemiBold"
+author  = "Adobe"
+year    = 2023
+basis   = "free"
+licence = "OFL-1.1"
+url     = "https://github.com/notofonts/noto-cjk"
+archive = "https://web.archive.org/web/20261220182130/https://github.com/notofonts/noto-cjk"
+files   = ["Ada/lovelace/assets/fonts/brush.otf", "Ada/lovelace/assets/fonts/signs.otf"]
+says    = "The Builder's brush lettering, and its signs."
+
+[resource.arimo]
+kind    = "asset"
+medium  = "font"
+title   = "Arimo"
+author  = "The Arimo Project Authors"
+year    = 2020
+basis   = "free"
+licence = "OFL-1.1"
+url     = "https://github.com/googlefonts/Arimo"
+archive = "https://web.archive.org/web/20260618124347/https://github.com/googlefonts/arimo"
+files   = ["Ada/lovelace/assets/fonts/plain.ttf", "Ada/lovelace/assets/fonts/plain-bold.ttf"]
+says    = "All letters at both desks in the look after BeOS. Statements stay in Latin Modern Mono."
+
+# ---- what the work goes by ----
+
+[resource.llm-adalove]
+kind   = "spec"
+title  = "llm-adalove: Ada Lovelace teaches SQL"
+author = "Tony Lazenka"
+year   = 2026
+basis  = "developer"
+url    = "https://github.com/tlazenka/llm-adalove"
+says   = "The game that Ada/lovelace is from, at f8b281a. POTSLOP/ADA.md lists the changes."
+
+[resource.star-overview]
+kind    = "guideline"
+title   = "The Star user interface: an overview"
+author  = "David Canfield Smith, Charles Irby, Ralph Kimball, and Eric Harslem"
+year    = 1982
+url     = "https://guidebookgallery.org/articles/thestaruserinterfaceanoverview"
+archive = "https://web.archive.org/web/20261105210744/https://guidebookgallery.org/articles/thestaruserinterfaceanoverview/"
+says    = "The desks are after the Xerox Star: windows, icons, property sheets, and the Help window of Figure 20."
+
+[resource.notes-of-1843]
+kind    = "paper"
+title   = "Sketch of the Analytical Engine invented by Charles Babbage, with Notes upon the Memoir by the Translator"
+author  = "L. F. Menabrea and Ada Lovelace"
+year    = 1843
+basis   = "free"
+licence = "public domain"
+url     = "https://www.fourmilab.ch/babbage/sketch.html"
+archive = "https://web.archive.org/web/20261220184223/https://www.fourmilab.ch/babbage/sketch.html"
+says    = "The names of the lessons, the sentences by Ada Lovelace in them, and the program of Note G."
+
+[resource.rossetti-archive]
+kind    = "documentation"
+title   = "La Belle Dame sans Merci, in the Rossetti Archive"
+author  = "Jerome McGann, editor"
+url     = "https://rossettiarchive.iath.virginia.edu/docs/s32.rap.html"
+archive = "https://web.archive.org/web/20240226144451/http://www.rossettiarchive.org/docs/s32.rap.html"
+says    = "What is known of the drawing that hung in level 5 in 2010."
+
+[resource.virtual-machine-for-ada]
+kind    = "paper"
+title   = "The Design of a Virtual Machine for Ada"
+author  = "L. J. Groves and W. J. Rogers"
+year    = 1980
+basis   = "developer"
+licence = "LicenseRef-ACM-1980"
+url     = "https://dl.acm.org/doi/10.1145/947783.948663"
+archive = "https://doi.org/10.1145/947783.948663"
+files   = ["groves-rogers-1980.pdf"]
+says    = "Ada's machine is after it, with the names that it gives the cards. Its notice allows copies without a fee, as long as they are not for direct commercial advantage."
+
+[resource.ada-reference-manual]
+kind    = "documentation"
+title   = "Ada Reference Manual, 2022 Edition"
+author  = "Ada Rapporteur Group"
+year    = 2023
+url     = "https://ada-rapporteur-group.github.io/ARM/Ada_2022/RM-TOC.html"
+archive = "https://web.archive.org/web/20261124005826/https://ada-rapporteur-group.github.io/ARM/Ada_2022/RM-TOC.html"
+says    = "What the translator in Ada/engine takes, and what it refuses. The numbers in its comments are those of the clauses."
+
+[resource.ada-conformity-tests]
+kind    = "sample code"
+title   = "Ada Conformity Assessment Test Suite"
+author  = "The U.S. Government and the Ada Conformity Assessment Authority"
+url     = "http://www.ada-auth.org/acats.html"
+archive = "https://web.archive.org/web/20261126092143/http://www.ada-auth.org/acats.html"
+says    = "Among them are programs with mistakes that a compiler has to find. The translator was tried with those about this part of Ada. They come with a grant of unlimited rights."
+
+[resource.hac]
+kind    = "sample code"
+title   = "HAC Ada Compiler"
+author  = "Gautier de Montmollin, after SmallAda"
+url     = "https://github.com/zertovitch/hac"
+archive = "https://web.archive.org/web/20260512164118/https://github.com/zertovitch/hac"
+licence = "MIT"
+says    = "A compiler for a part of Ada, with a virtual machine, written in Ada. It was read for comparison, and nothing of it is here."
+
+[resource.typing-compiler-bugs]
+kind   = "paper"
+title  = "Finding Typing Compiler Bugs"
+author = "Stefanos Chaliasos and others"
+year   = 2022
+url    = "https://doi.org/10.1145/3519939.3523427"
+says   = "The tests of the translator make programs up, and give one value in each of them another type, as it is described there. The translator has to refuse all of these."
+
+[resource.rationale-2005]
+kind    = "documentation"
+title   = "Rationale for Ada 2005, 3.4: Downward closures"
+author  = "John Barnes"
+year    = 2006
+url     = "https://www.adaic.org/resources/add_content/standards/05rat/html/Rat-3-4.html"
+archive = "https://web.archive.org/web/20250819021849/https://www.adaic.org/resources/add_content/standards/05rat/html/Rat-3-4.html"
+says    = "Why Ada lets no procedure out of the block that it is in: the lesson on closures."
+
+[resource.note-g-explained]
+kind    = "documentation"
+title   = "What Did Ada Lovelace's Program Actually Do?"
+author  = "Sinclair Target"
+year    = 2018
+url     = "https://twobithistory.org/2018/08/18/ada-lovelace-note-g.html"
+archive = "https://web.archive.org/web/20261206064155/https://twobithistory.org/2018/08/18/ada-lovelace-note-g.html"
+says    = "The program of Note G step by step, and the slip in it."
+
+[resource.haiku-guidelines]
+kind    = "guideline"
+title   = "Haiku Human Interface Guidelines"
+author  = "DarkWyrm"
+year    = 2006
+url     = "https://www.haiku-os.org/docs/HIG/index.xml"
+archive = "https://web.archive.org/web/20261215102756/https://www.haiku-os.org/docs/HIG/index.xml"
+licence = "MIT"
+says    = "What a program for Haiku should be like, which goes on with BeOS. POTSLOP/LOOKS.md goes by it. It was read in the repository of Haiku, at f107bbf."
+
+[resource.haiku-look]
+kind    = "sample code"
+title   = "BeDecorator and BeControlLook"
+author  = "Haiku, Inc."
+year    = 2001
+url     = "https://github.com/haiku/haiku"
+archive = "https://web.archive.org/web/20260729045455/https://github.com/haiku/haiku"
+licence = "MIT"
+says    = "The windows and the controls of BeOS R5, as Haiku draws them. The greys, the lines of a border and the colour of a tab in tabs.c are from there, and the drawing isn't."
+
+[resource.live-queries]
+kind    = "documentation"
+title   = "Be Newsletter, volume 3, issue 29: Live Queries"
+author  = "Stephen Beaulieu"
+year    = 1998
+url     = "https://www.haiku-os.org/legacy-docs/benewsletter/Issue3-29.html"
+archive = "https://web.archive.org/web/20260205182206/https://www.haiku-os.org/legacy-docs/benewsletter/Issue3-29.html"
+licence = "CC-BY-NC-ND-3.0"
+says    = "A question to the file system of BeOS that stays open, and says when something comes that matches. A filtered stream does the same."
+
+[resource.virtual-tables]
+kind    = "documentation"
+title   = "The Virtual Table Mechanism Of SQLite"
+author  = "The SQLite developers"
+url     = "https://sqlite.org/vtab.html"
+archive = "https://web.archive.org/web/20261221211334/https://sqlite.org/vtab.html"
+says    = "A table that isn't in the file, but is worked out when somebody asks for it. Its hidden columns can be written like the arguments of a function. A game at one moment is one: whaley_tables.c."
+
+[resource.mirror-worlds]
+kind    = "influence"
+title   = "Mirror Worlds, or: The Day Software Puts the Universe in a Shoebox"
+author  = "David Gelernter"
+year    = 1991
+url     = "https://academic.oup.com/book/40767"
+archive = "https://web.archive.org/web/20260301170246/https://academic.oup.com/book/40767"
+says    = "A model of something real, in software, that is fed by what happens there. The stream shows a game that way while it is played."
+
+[resource.lifestreams]
+kind   = "paper"
+title  = "Lifestreams: A Storage Model for Personal Data"
+author = "Eric Freeman and David Gelernter"
+year   = 1996
+url    = "https://doi.org/10.1145/381854.381893"
+says   = "All documents in one order of time, with a past, a present and a future, and what can be done with it: stream.c is after it."
+
+[resource.timewarp]
+kind   = "paper"
+title  = "Timewarp: Techniques for Autonomous Collaboration"
+author = "W. Keith Edwards and Elizabeth D. Mynatt"
+year   = 1997
+url    = "https://doi.org/10.1145/258549.258710"
+says   = "Timelines that part and go on by themselves, while it stays known how they belong together. The streams of a game do that in film.c."
+
+[resource.tastudio]
+kind    = "sample code"
+title   = "TAStudio, in BizHawk"
+author  = "The BizHawk team"
+url     = "https://github.com/TASEmulators/BizHawk"
+archive = "https://web.archive.org/web/20261220081550/https://github.com/TASEmulators/BizHawk"
+licence = "MIT"
+says    = "A game that is put together touch by touch, with branches. Each has all that was given until then, a picture of its last moment, and a text that somebody can write. Only the front end is under the MIT licence, so this is a source of ideas and not of code."
+
+[resource.undo-skip-redo]
+kind   = "paper"
+title  = "US&R: A New Framework for Redoing"
+author = "Jeffrey Scott Vitter"
+year   = 1984
+url    = "https://doi.org/10.1145/390011.808262"
+says   = "What was undone is kept as a tree, and not as a line. So it can still be redone after something else has been done."
+
+[resource.comparison-of-musical-sequences]
+kind   = "paper"
+title  = "Comparison of Musical Sequences"
+author = "Marcel Mongeau and David Sankoff"
+year   = 1990
+url    = "https://doi.org/10.1007/BF00117340"
+says   = "Two melodies are held to each other as two texts are, by what has to be changed in the one to get the other. tunes_find() does that in SQL, with a wrong note, a missing one and one too many, and without the weights of the paper."
+
+[resource.musical-invariances]
+kind   = "paper"
+title  = "Formalizing Invariances for Content-Based Music Retrieval"
+author = "Kjell Lemström and Geraint A. Wiggins"
+year   = 2009
+url    = "https://doi.org/10.5281/zenodo.1418363"
+says   = "What can be changed in a melody without making another one of it. The key is one of these things, so the search goes by the steps."
+
+# ---- what the review before a merge has found ----
+
+[resource.melody-as-text]
+kind   = "paper"
+title  = "Music Retrieval as Text Retrieval: Simple Yet Effective"
+author = "J. Stephen Downie"
+year   = 1999
+url    = "https://doi.org/10.1145/312624.312727"
+says   = "A melody as a text, whose words are the steps between its notes. A word has four to six of them, so a search can rank what it finds."
+
+[resource.error-messages]
+kind   = "paper"
+title  = "Compiler Error Messages Considered Unhelpful: The Landscape of Text-Based Programming Error Message Research"
+author = "Brett A. Becker and others"
+year   = 2019
+url    = "https://doi.org/10.1145/3344429.3372508"
+says   = "Ten guidelines for what a compiler says about a mistake, from the research on it: among them hints at what would be right, examples, and a way to ask further."
+
+[resource.time-machine-computing]
+kind   = "paper"
+title  = "Time-Machine Computing: A Time-centric Approach for the Information Environment"
+author = "Jun Rekimoto"
+year   = 1999
+url    = "https://doi.org/10.1145/320719.322582"
+says   = "A desktop that goes back in time as a whole: with the windows and the documents that were on it then."
+
+[resource.incremental-views]
+kind   = "paper"
+title  = "DBSP: Automatic Incremental View Maintenance for Rich Query Languages"
+author = "Mihai Budiu, Tej Chajed, Frank McSherry, Leonid Ryzhyk, and Val Tannen"
+year   = 2023
+url    = "https://doi.org/10.14778/3587136.3587137"
+says   = "How any question in SQL can be kept up to date from what is new alone, with a proof."
+
+[resource.osquery-logging]
+kind    = "documentation"
+title   = "osquery: Logging"
+author  = "The osquery contributors"
+url     = "https://osquery.readthedocs.io/en/stable/deployment/logging/"
+archive = "https://web.archive.org/web/20261126122720/https://osquery.readthedocs.io/en/stable/deployment/logging/"
+says    = "osquery has the state of a computer as virtual tables of SQLite. It asks a statement again and again, and writes only the rows that have come or gone since the last time."
+
+[resource.haiku-icons]
+kind    = "asset"
+medium  = "art"
+title   = "The icons of Haiku"
+author  = "Haiku, Inc."
+basis   = "free"
+licence = "MIT"
+url     = "https://github.com/haiku/haiku/tree/master/data/artwork/icons"
+archive = "https://web.archive.org/web/20260729045455/https://github.com/haiku/haiku"
+says    = "Icons in colour, among them a calculator, a chart, a text and a query. The logos of Haiku are trademarks and not among them. None of these icons is in use here."
+
+[resource.accessibility]
+kind    = "guideline"
+title   = "Human Interface Guidelines: Accessibility"
+author  = "Apple"
+url     = "https://developer.apple.com/design/human-interface-guidelines/accessibility"
+archive = "https://web.archive.org/web/20261209215719/https://developer.apple.com/design/human-interface-guidelines/accessibility"
+says    = "How large something has to be that can be touched, and how much letters have to differ from what is behind them."
+
+[resource.another-world]
+kind    = "sample code"
+title   = "Another World: Bytecode Interpreter"
+author  = "Fabien Sanglard, after Gregory Montoir's rawgl"
+url     = "https://github.com/fabiensanglard/Another-World-Bytecode-Interpreter"
+archive = "https://web.archive.org/web/20260606014010/https://github.com/fabiensanglard/Another-World-Bytecode-Interpreter"
+says    = "The machine that the game of 1991 runs on: 64 threads, each of which runs once in a frame until it pauses by itself. It is under the GPL, so it is a source of ideas and not of code."
+
+[resource.tiny-sound-font]
+kind    = "library"
+title   = "TinySoundFont and TinyMidiLoader"
+author  = "Bernhard Schelling"
+url     = "https://github.com/schellingb/TinySoundFont"
+archive = "https://web.archive.org/web/20260515012342/https://github.com/schellingb/TinySoundFont"
+licence = "MIT AND Zlib"
+says    = "Plays MIDI files with recorded instruments, from a SoundFont, in two header files of 2,610 lines. An example in it has a SoundFont of 532 KB that says it is in the public domain."
+
+[resource.chopin-first-edition]
+kind    = "asset"
+medium  = "music"
+title   = "Nocturne op. 9 no. 2, as Maurice Schlesinger printed it in Paris, as a Humdrum score"
+author  = "Frédéric Chopin. Encoded by Mateusz Mrugas, Zofia Trojan and Jędrzej Mróz for the Fryderyk Chopin Institute."
+year    = 1832
+basis   = "free"
+licence = "CC-BY-4.0"
+url     = "https://github.com/pl-wnifc/humdrum-chopin-first-editions"
+archive = "https://web.archive.org/web/20260503004004/https://github.com/pl-wnifc/humdrum-chopin-first-editions"
+says    = "What the edition says about each note, as text: how it is written, slurs, dots, fingerings, the pedal, and words such as 'dolce'. It is the file kern/009-1b-Sm-002.krn, and it is not in use here."
+
+# ---- libraries for the interface, to be looked at: POTSLOP/TODO.md ----
+
+[resource.clay]
+kind    = "library"
+title   = "Clay, a UI layout library"
+author  = "Nic Barker"
+url     = "https://github.com/nicbarker/clay"
+archive = "https://web.archive.org/web/20261220110129/https://github.com/nicbarker/clay"
+licence = "Zlib"
+says    = "It works out where everything goes, and hands out a list of what is to be drawn. It could take over the layout of the desks, whose controls and drawing would stay. Read, and not tried."
+
+[resource.raygui]
+kind    = "library"
+title   = "raygui"
+author  = "Ramon Santamaria"
+url     = "https://github.com/raysan5/raygui"
+archive = "https://web.archive.org/web/20261201232100/https://github.com/raysan5/raygui"
+licence = "Zlib"
+says    = "About 25 controls that draw themselves with raylib. The layout is left to whoever takes them. Read, and not tried."

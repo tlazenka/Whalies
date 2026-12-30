@@ -3,8 +3,7 @@
 #
 #   cmake -S C -B build/c && cmake --build build/c && ctest --test-dir build/c
 #
-# IMPLEMENTATION.MD, at the top of the repository, has the rest. The original itself is run by Objective-C/Harness, which has a
-# Makefile of its own.
+# The original itself is run by Objective-C/Harness, which has a Makefile of its own.
 
 cmake_minimum_required(VERSION 3.20)
 project(WhaleyEngine VERSION 0.1.0 LANGUAGES C)
@@ -50,6 +49,7 @@ add_library(whaley_core STATIC
     core/wy_engine.c
     core/wy_game.c
     core/wy_hud.c
+    core/wy_memory.c
     core/wy_menu.c
     core/wy_particles.c
     core/wy_render.c
@@ -68,8 +68,13 @@ if(NOT MSVC)
     target_link_libraries(whaley_core PUBLIC m)
 endif()
 
+# Stadium supplies the window, controls, clock and raylib itself.
+if(WHALEY_EMBEDDED_ONLY)
+    return()
+endif()
+
 # What the front ends have in common: touches, scripts, recordings, the save file.
-add_library(whaley_session STATIC frontends/common/session.c)
+add_library(whaley_session STATIC frontends/common/session.c frontends/common/again.c)
 target_include_directories(whaley_session PUBLIC frontends/common)
 target_link_libraries(whaley_session PUBLIC whaley_look)
 target_compile_options(whaley_session PRIVATE ${whaley_options})
@@ -118,6 +123,10 @@ if(NOT whaley_sqlite)
         COMMAND "${CMAKE_COMMAND}" -E echo "If it is in a place of its own, -DSQLite3_ROOT= tells cmake where."
         COMMAND "${CMAKE_COMMAND}" -E false VERBATIM)
 else()
+    # for whoever else needs it: Cullen/CMakeLists.txt
+    add_library(whaley_sqlite INTERFACE)
+    target_include_directories(whaley_sqlite SYSTEM INTERFACE ${whaley_sqlite_include})
+    target_link_libraries(whaley_sqlite INTERFACE ${whaley_sqlite})
     # schema.sql as a C string
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS runs/schema.sql)
     file(READ runs/schema.sql whaley_schema)
@@ -133,12 +142,14 @@ else()
     add_executable(gray-whale-c-runs runs/main.c)
     target_link_libraries(gray-whale-c-runs PRIVATE whaley_runs)
     target_compile_options(gray-whale-c-runs PRIVATE ${whaley_options})
+    # What happens, for Ada, who teaches SQL on it: POTSLOP/ADA.md
+    include("${CMAKE_CURRENT_SOURCE_DIR}/../Ada/whaley/log.cmake")
 endif()
 
 # ---- gray-whale-c-text, in a terminal ----
 
 # It needs nothing but the C library, and stb_image, which comes with raylib.
-set(whaley_stb "${whaley_clooney}/vendor/raylib/src/external")
+set(whaley_stb "${CMAKE_CURRENT_SOURCE_DIR}/../Vendor/raylib/src/external")
 if(UNIX AND NOT EMSCRIPTEN AND EXISTS "${whaley_stb}/stb_image.h")
     add_executable(gray-whale-c-text
         frontends/text/letters.c
@@ -148,7 +159,7 @@ if(UNIX AND NOT EMSCRIPTEN AND EXISTS "${whaley_stb}/stb_image.h")
     target_include_directories(gray-whale-c-text SYSTEM PRIVATE "${whaley_stb}")
     target_link_libraries(gray-whale-c-text PRIVATE whaley_session)
     if(TARGET whaley_runs)
-        target_link_libraries(gray-whale-c-text PRIVATE whaley_runs)
+        target_link_libraries(gray-whale-c-text PRIVATE whaley_runs whaley_log)
         target_compile_definitions(gray-whale-c-text PRIVATE WHALEY_RUNS)
     endif()
     target_compile_options(gray-whale-c-text PRIVATE ${whaley_options})
@@ -161,10 +172,17 @@ endif()
 if(WHALEY_FRONTEND)
     include("${whaley_clooney}/cmake/raylib.cmake")
     stadium_raylib(ON)
+    # What draws the game, for whoever has a window
+    add_library(whaley_painter STATIC frontends/raylib/painter.c)
+    target_include_directories(whaley_painter PUBLIC frontends/raylib)
+    target_link_libraries(whaley_painter PUBLIC whaley_look raylib)
+    if(NOT MSVC)
+        target_compile_options(whaley_painter PRIVATE -Wall)
+    endif()
     add_executable(gray-whale-c-raylib frontends/raylib/main.c)
-    target_link_libraries(gray-whale-c-raylib PRIVATE whaley_session raylib)
+    target_link_libraries(gray-whale-c-raylib PRIVATE whaley_session whaley_painter raylib)
     if(TARGET whaley_runs)
-        target_link_libraries(gray-whale-c-raylib PRIVATE whaley_runs)
+        target_link_libraries(gray-whale-c-raylib PRIVATE whaley_runs whaley_log)
         target_compile_definitions(gray-whale-c-raylib PRIVATE WHALEY_RUNS)
     endif()
     if(NOT MSVC)
@@ -241,6 +259,15 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME words COMMAND whaley_words ${whaley_unpacked})
 
+    # The same games once more, from what they were given, and at any moment of them.
+    add_executable(whaley_again tests/again.c)
+    target_link_libraries(whaley_again PRIVATE whaley_session)
+    target_compile_options(whaley_again PRIVATE ${whaley_options})
+    if(EMSCRIPTEN)
+        target_link_options(whaley_again PRIVATE -sNODERAWFS=1 -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1048576)
+    endif()
+    add_test(NAME again COMMAND whaley_again ${whaley_unpacked})
+
     # What today's look goes by: the whale's faces, the dance of the flames, and what trails from a jump. These tests are
     # assertions, which a release build would leave out.
     foreach(part expressions flames trails trail-width)
@@ -316,10 +343,10 @@ if(BUILD_TESTING)
     endif()
 
     if(WHALEY_FRONTEND AND PLATFORM STREQUAL "Memory")
-        # The whole front end without a window, on raylib's software renderer: a recorded game in either look.
+        # The whole front end without a window, on raylib's software renderer: a recorded game in either look. Xcode adds the last two.
         foreach(look 2010 2026)
             add_test(NAME frontend.${look} COMMAND gray-whale-c-raylib --resources "${whaley_assets}" --look ${look}
-                     --trace "${CMAKE_CURRENT_BINARY_DIR}/traces/app-life-level.trace")
+                     --trace "${CMAKE_CURRENT_BINARY_DIR}/traces/app-life-level.trace" -NSDocumentRevisionsDebugMode YES)
         endforeach()
     endif()
 endif()

@@ -1,5 +1,4 @@
-# What is proven about Gray Whale, and what is only tested. IDRIS.MD, at the top of the repository, tells about it, and
-# INSTRUCTIONS.MD how to play. Needs Idris 2 and gunzip.
+# What is proven about Gray Whale, and what is only tested. Needs Idris 2 and gunzip, and for Ada's machine a C compiler, too.
 IDRIS2 ?= idris2
 PYTHON ?= python3
 
@@ -35,17 +34,84 @@ LEVEL   ?= 1
 # So many made up games for each level in each of two modes
 GAMES ?= 2
 
-.PHONY: all check original in-text lessons fingers pilot monkeys people alone watch play window inside clean
+# Ada's machine as it is here, and the one in C, which has its list of cards from here
+ENGINE := build/exec/ada-engine-idris
+IN_C   := ../Ada/engine
+
+# So many made up programs for the two of them, and which ones
+MADE_UP ?= 1000
+SEED    ?= 1
+
+.PHONY: all check plans machine engine cards gen guide original in-text lessons fingers pilot monkeys people alone watch play window inside clean
 
 # Checks the proofs, as that is what compiling is, and makes the program.
 all:
 	$(IDRIS2) --build whale.ipkg
 
 # The rest: the levels are those of the game, and the model goes the way of the recordings, frame by frame and by itself.
-check: all
+check: all plans engine guide
 	$(PYTHON) tools/levels.py --check
 	$(WHALE) check $(TRACES)
 	$(WHALE) replay $(TRACES)
+
+# What is planned is partly in Idris, on three pages in POTSLOP. This checks it, and that the Swift on the one is what
+# Idris writes, and the cards on the other are in the list for C. That page has programs for Ada's machine.
+plans: OUT := Idris/build/plans
+plans: machine
+	cd .. && $(IDRIS2) --build-dir $(OUT) --check POTSLOP/WHALEY-BUCKS.md
+	cd .. && $(IDRIS2) --build-dir $(OUT) --check POTSLOP/COUNTEE-CULLEN.md
+	cd .. && IDRIS2_PATH=Idris/build/ttc $(IDRIS2) --build-dir $(OUT) --check POTSLOP/ADA-TEACHES-ADA.md
+	cd .. && $(IDRIS2) --build-dir $(OUT) --exec swift POTSLOP/WHALEY-BUCKS.md > $(OUT)/declaration.swift
+	cd .. && sed -n '/^@StateMachine/,/^}/p' POTSLOP/WHALEY-BUCKS.md | diff - $(OUT)/declaration.swift
+	cd .. && ! grep '^CARD (' POTSLOP/ADA-TEACHES-ADA.md | grep -vxFf Ada/engine/cards.h
+
+# Ada's machine in Idris: src/Engine
+machine:
+	$(IDRIS2) --build engine.ipkg
+
+# Both of Ada's machines get the same programs: those that come with them, and some that are made up, in cards and in Ada. They have to come
+# to the same, card by card, and to refuse the same. So do both translators, with programs in Ada: those of the tests, some that are made up,
+# and all of them with mistakes. And what C has from here is still what Idris writes.
+engine: all machine build/engine-c
+	$(ENGINE) header | diff $(IN_C)/cards.h -
+	$(WHALE) cards | diff $(IN_C)/programs/four-coins.cards -
+	$(WHALE) ada | diff $(IN_C)/programs/four_coins.adb -
+	build/engine-c files $(IN_C)/programs/*.cards $(IN_C)/programs/*.adb > build/programs.txt
+	build/engine-c made-up $(SEED) $(MADE_UP) >> build/programs.txt
+	build/engine-c ada $(SEED) $(MADE_UP) >> build/programs.txt
+	build/engine-c < build/programs.txt > build/engine-c.txt
+	$(ENGINE) programs < build/programs.txt > build/engine-idris.txt
+	diff build/engine-c.txt build/engine-idris.txt
+	@echo "Both machines have done the same with $$(grep -c '^program' build/programs.txt) programs."
+	build/engine-c sources $(SEED) $(MADE_UP) $(IN_C)/programs/*.adb > build/sources.txt
+	build/engine-c translate < build/sources.txt > build/cards-c.txt
+	$(ENGINE) translate < build/sources.txt > build/cards-idris.txt
+	diff build/cards-c.txt build/cards-idris.txt
+	@echo "Both translators agree about $$(grep -c '^program' build/cards-c.txt) programs in Ada. They refuse $$(grep -c '^refused' build/cards-c.txt), and make the same cards of the others."
+
+# The cards of one program in Ada, as Idris makes them: ADA= is one of Ada/engine/programs, or where another one is, from here.
+cards: machine
+	@$(ENGINE) translate $(if $(wildcard $(ADA)),$(ADA),$(IN_C)/programs/$(ADA))
+
+build/engine-c: $(addprefix $(IN_C)/,cards.h engine.h inside.h engine.c look.c numbers.c reader.c types.c \
+                  translator.h ada_tree.h translator.c ada_scan.c ada_parse.c ada_check.c ada_punch.c \
+                  tests/made_up.h tests/made_up.c tests/made_up_ada.h tests/made_up_ada.c tests/ada_programs.h tests/same.c)
+	mkdir -p build
+	$(CC) -std=c99 -O1 -I$(IN_C) -o $@ $(filter %.c,$^)
+
+# Writes what C has from here.
+gen: all machine
+	$(ENGINE) header > $(IN_C)/cards.h
+	$(WHALE) cards > $(IN_C)/programs/four-coins.cards
+	$(WHALE) ada > $(IN_C)/programs/four_coins.adb
+	$(WHALE) steps > $(IN_LOG)/steps.sql
+	$(WHALE) scenario > $(IN_LOG)/four-coins.txt
+
+# In Ada's log is a plan for the whale, and the game that has come of it. Both are what Idris writes.
+IN_LOG := ../Ada/whaley
+guide: all
+	$(WHALE) steps | diff $(IN_LOG)/steps.sql -
+	$(WHALE) scenario | diff $(IN_LOG)/four-coins.txt -
 
 original:
 	$(MAKE) -C .. build/bin/gray-whale-objc-headless
@@ -61,7 +127,7 @@ lessons: all original
 	$(WHALE) replay lessons.trace.gz
 
 # The original plays games in which a finger does whatever comes to its mind, and the model has to do the same. With GAMES=10 this
-# is what IMPLEMENTATION.MD tells about, and takes a quarter of an hour.
+# takes a quarter of an hour.
 fingers: all original
 	mkdir -p build/fingers
 	for level in 1 2 3 4 5 6; do for mode in 0 1; do for seed in $$(seq $(GAMES)); do \

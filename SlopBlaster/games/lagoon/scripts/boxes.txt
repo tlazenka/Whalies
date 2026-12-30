@@ -1,0 +1,27 @@
+# What the boxes of Lagoon do, and what becomes of the game when somebody changes one while it runs.
+#
+#     make lagoon-text ARGS="--script games/lagoon/scripts/boxes.txt --words"
+
+look boxes
+right 14            # beside the crab, and a cell deeper on the way
+look
+
+# A crab snaps in front of the first krill. It nips only where it is seen to be, so a calf beside it is safe. And a calf
+# bites as far as it is seen to reach, so from here the krill is not eaten. With a bite that is two cells wider it is,
+# past the crab.
+sql UPDATE box SET x = -32, w = 80 WHERE component = 'calf' AND kind = 'hit' AND state = 'swimming'
+wait 1
+look boxes
+
+# A jellyfish that stings where it is not seen to be would not be generous, and the file does not take it. Nor a crab
+# that snaps beyond what is seen of it, nor one that is harder to get than it looks.
+sql UPDATE box SET x = 0, y = 0, w = 16, h = 16 WHERE component = 'jelly' AND kind = 'hit'
+sql UPDATE box SET x = 0, y = 0, w = 16, h = 16 WHERE component = 'crab' AND kind = 'hit' AND state = 'snapping'
+sql UPDATE box SET x = 2, y = 2, w = 12, h = 12 WHERE component = 'crab' AND kind = 'hurt' AND state = 'resting'
+
+# Nor is the log for anybody to change.
+sql DELETE FROM event
+
+# What was changed, and who has been what
+sql SELECT tick, actor, kind, entity, now, was FROM change
+sql SELECT actor.name, member.role FROM member JOIN actor ON actor.id = member.actor ORDER BY member.role

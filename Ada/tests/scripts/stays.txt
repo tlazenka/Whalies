@@ -1,0 +1,31 @@
+# An app on a phone has no end of its own. So there is no Leave, neither in the line at the top nor in the help, and Escape goes no further than
+# to the desktop.
+stays
+see Edit the statement and run it.
+not Leave
+key escape
+wait 20
+key escape
+wait 2
+not Leave the program?
+tap ?
+wait 4
+tap Desktop
+wait 4
+see Opens the contents of the help.
+see Closes the window.
+not Leave
+shot stays_help
+size 390 760
+again
+stays
+key escape
+wait 20
+not Leave
+tap ?
+wait 4
+tap Desktop
+wait 4
+see Closes the window.
+not Leave
+shot stays_phone

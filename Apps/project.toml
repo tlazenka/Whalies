@@ -1,0 +1,112 @@
+#:schema ../Hub/project.schema.json
+
+title     = "The apps"
+says      = "What the games on raylib take to be apps for an iPhone, an iPad, and a Mac with Catalyst: the window, fingers, a mouse, keys and sound from UIKit, and raylib's drawing on Metal."
+owns      = ["Apps", "RaylibUIKit.xcconfig"]
+languages = ["C", "Objective-C"]
+platforms = ["iOS", "macOS", "Ubuntu"]
+libraries = ["raylib"]
+tools     = ["CMake", "Xcode"]
+
+[configuration]
+cmake = ["Apps/CMakeLists.txt"]
+xcode = ["Whaley.xcodeproj"]
+
+# ---- what raylib draws with ----
+
+[resource.opengl-es]
+kind    = "documentation"
+title   = "OpenGL ES Common Profile Specification, Version 2.0.25"
+author  = "Aaftab Munshi and Jon Leech, for the Khronos Group"
+year    = 2010
+url     = "https://registry.khronos.org/OpenGL/specs/es/2.0/es_full_spec_2.0.pdf"
+archive = "https://web.archive.org/web/20261024065127/https://registry.khronos.org/OpenGL/specs/es/2.0/es_full_spec_2.0.pdf"
+says    = "What gles.c does, as far as raylib asks for it: what counts when something is cleared or drawn, and how a pixel that comes with fewer than four values is filled up."
+
+[resource.metal-shading-language]
+kind    = "documentation"
+title   = "Metal Shading Language Specification"
+author  = "Apple"
+url     = "https://developer.apple.com/metal/Metal-Shading-Language-Specification.pdf"
+archive = "https://web.archive.org/web/20261208145012/https://developer.apple.com/metal/Metal-Shading-Language-Specification.pdf"
+says    = "The one shader in gpu_metal.m."
+
+[resource.metal-background]
+kind    = "documentation"
+title   = "Preparing your Metal app to run in the background"
+author  = "Apple"
+url     = "https://developer.apple.com/documentation/metal/preparing-your-metal-app-to-run-in-the-background"
+archive = "https://web.archive.org/web/20261025124138/https://developer.apple.com/documentation/metal/preparing-your-metal-app-to-run-in-the-background"
+says    = "An app draws its last frame, and waits until all of it is scheduled, before it goes to the background: gpu_settle()."
+
+[resource.raylib-ios]
+kind    = "sample code"
+title   = "[rcore] Initial iOS support: pull request 5881 for raylib"
+author  = "vsaint1"
+year    = 2026
+url     = "https://github.com/raysan5/raylib/pull/5881"
+archive = "https://web.archive.org/web/20261118054640/https://github.com/raysan5/raylib/pull/5881"
+licence = "Zlib"
+says    = "An open proposal for raylib itself. It draws with Apple's OpenGL ES, which Catalyst doesn't have, and has no sound and no keys yet. It was read for comparison, and nothing of it is here."
+
+[resource.raylib-ios-angle]
+kind    = "sample code"
+title   = "raylib-iOS"
+author  = "ghera, after raylib"
+url     = "https://github.com/ghera/raylib-iOS"
+archive = "https://web.archive.org/web/20260407185512/https://github.com/ghera/raylib-iOS"
+licence = "Zlib"
+says    = "raylib on ANGLE, Google's OpenGL ES on Metal, as a library that comes compiled. It was read for comparison, and nothing of it is here."
+
+# ---- the app ----
+
+[resource.mac-idiom]
+kind    = "documentation"
+title   = "Choosing a user interface idiom for your Mac app"
+author  = "Apple"
+url     = "https://developer.apple.com/documentation/uikit/choosing-a-user-interface-idiom-for-your-mac-app"
+archive = "https://web.archive.org/web/20261218013849/https://developer.apple.com/documentation/uikit/choosing-a-user-interface-idiom-for-your-mac-app"
+says    = "Why the apps have the Mac's idiom with Catalyst: with the iPad's a Mac scales all that they draw."
+
+[resource.build-settings]
+kind    = "documentation"
+title   = "Build settings reference"
+author  = "Apple"
+url     = "https://developer.apple.com/documentation/xcode/build-settings-reference"
+archive = "https://web.archive.org/web/20261210102600/https://developer.apple.com/documentation/xcode/build-settings-reference"
+says    = "The settings in the xcconfig files, such as 6 in TARGETED_DEVICE_FAMILY for the Mac's idiom."
+
+[resource.pointer-input]
+kind    = "documentation"
+title   = "Handle trackpad and mouse input. WWDC 2020, session 10094"
+author  = "Apple"
+year    = 2020
+url     = "https://developer.apple.com/videos/play/wwdc2020/10094/"
+archive = "https://web.archive.org/web/20260916224414/https://developer.apple.com/videos/play/wwdc2020/10094/"
+says    = "How a click differs from a finger, how scrolling comes in, and the key in Info.plist that both take."
+
+[resource.keyboard-input]
+kind    = "documentation"
+title   = "Support hardware keyboards in your app. WWDC 2020, session 10109"
+author  = "Apple"
+year    = 2020
+url     = "https://developer.apple.com/videos/play/wwdc2020/10109/"
+archive = "https://web.archive.org/web/20260916223615/https://developer.apple.com/videos/play/wwdc2020/10109/"
+says    = "Keys one by one, and those that the menu Edit takes for itself. It doesn't say whether a key comes both ways, so host.m counts it once."
+
+[resource.key-usages]
+kind    = "documentation"
+title   = "HID Usage Tables for Universal Serial Bus (USB), Version 1.5"
+author  = "USB Implementers Forum"
+year    = 2024
+url     = "https://usb.org/document-library/hid-usage-tables-15"
+archive = "https://web.archive.org/web/20241217211648/https://usb.org/document-library/hid-usage-tables-15"
+says    = "The numbers of the keys, on page 7. UIKey has the same, and rcore_uikit.c turns them into raylib's."
+
+[resource.playing-audio]
+kind    = "guideline"
+title   = "Human Interface Guidelines: Playing audio"
+author  = "Apple"
+url     = "https://developer.apple.com/design/human-interface-guidelines/playing-audio"
+archive = "https://web.archive.org/web/20261223173300/https://developer.apple.com/design/human-interface-guidelines/playing-audio"
+says    = "The sound of a game stops when a phone is switched to silent, doesn't stop what another app plays, and goes on by itself after a call."

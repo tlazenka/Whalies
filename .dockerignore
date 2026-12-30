@@ -6,6 +6,6 @@
 **/target
 **/node_modules
 **/__pycache__
-Apps/Whaley.xcodeproj
+**/Local.xcconfig
 *.sqlite*
 whaley.sav

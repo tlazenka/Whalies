@@ -1,0 +1,24 @@
+{
+  "title": "Ada's desk",
+  "description": "Ada's desk, after that of the Xerox Star: black and white, with windows and icons. Colour is for the paintings. The desk opens with the statement in begins.",
+  "x-ui": {
+    "version": 1,
+    "kind": "look",
+    "begins": [
+      "SELECT title, artist, year",
+      "FROM painting",
+      "WHERE title = 'The Creation'"
+    ],
+    "theme": {
+      "surface": "windows",
+      "backdrop": "#FFFFFF",
+      "paper": "#FFFFFF",
+      "ink": "#000000",
+      "faint": "#8C8C8C",
+      "accent": "#000000",
+      "pattern": "stipple",
+      "thread": "#000000",
+      "lettering": "sans"
+    }
+  }
+}

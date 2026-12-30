@@ -1,0 +1,76 @@
+{
+  "title": "Whaley10",
+  "description": "Gray Whale with the look of 2010. The games that the original was recorded with are in the log from the beginning.",
+  "$defs": {
+    "recordingPlayed": {
+      "title": "A recording",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recording"],
+      "properties": {
+        "recording": { "type": "string", "examples": ["four-coins"], "description": "Its script is in Recordings/scenarios, or in Ada/whaley if Idris has written it.", "x-ui": { "version": 1, "control": "picker", "label": "Recording" } }
+      },
+      "x-ui": { "version": 1, "story": "A game that the original was recorded with: {recording}." }
+    }
+  },
+  "x-ui": {
+    "theme": {
+      "backdrop": "#004D95",
+      "paper": "#FFF1B8",
+      "ink": "#04213F",
+      "faint": "#E5B93C",
+      "accent": "#C4007A",
+      "pattern": "tiles",
+      "thread": "#00FF00",
+      "lettering": "poster"
+    },
+    "cards": [
+      {
+        "id": "bubbles",
+        "order": 10,
+        "title": "Bubbles and jumps",
+        "presentation": "table",
+        "sql": [
+          "SELECT sum(event = 'bubbleCreated') AS \"Bubbles\",",
+          "  sum(event = 'bubbleBounce') AS \"Jumps\"",
+          "FROM analytics WHERE game = 'whaley10'",
+          "HAVING sum(event = 'bubbleCreated') > 0"
+        ]
+      },
+      {
+        "id": "way",
+        "order": 11,
+        "title": "Jumps by direction",
+        "presentation": "chart",
+        "sql": [
+          "SELECT json_extract(properties, '$.way') AS \"Direction\", count(*) AS \"Jumps\"",
+          "FROM analytics WHERE game = 'whaley10' AND event = 'bubbleBounce'",
+          "GROUP BY \"Direction\" ORDER BY \"Jumps\" DESC, \"Direction\""
+        ]
+      },
+      {
+        "id": "goal",
+        "order": 12,
+        "title": "Shortest time by level",
+        "presentation": "table",
+        "sql": [
+          "SELECT json_extract(properties, '$.level') AS \"Level\",",
+          "  round(min(json_extract(properties, '$.seconds')), 1) AS \"Seconds\"",
+          "FROM analytics WHERE game = 'whaley10' AND event = 'levelCompleted'",
+          "GROUP BY \"Level\" ORDER BY \"Level\""
+        ]
+      },
+      {
+        "id": "flames",
+        "order": 13,
+        "title": "Deaths by level",
+        "presentation": "chart",
+        "sql": [
+          "SELECT 'Level ' || json_extract(properties, '$.level') AS \"Level\", count(*) AS \"Deaths\"",
+          "FROM analytics WHERE game = 'whaley10' AND event = 'died'",
+          "GROUP BY \"Level\" ORDER BY \"Level\""
+        ]
+      }
+    ]
+  }
+}

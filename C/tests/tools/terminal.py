@@ -4,7 +4,7 @@
     terminal.py path/to/gray-whale-c-text path/to/Assets [path/to/gray-whale-c-runs]
 
 It knows only as much of a terminal as the program uses, and complains about anything else. With gray-whale-c-runs both games go
-into a file, and are played again from there.
+into a file, and are played again from there. What has happened in them is in Ada's event log then as well.
 """
 import fcntl
 import os
@@ -12,6 +12,7 @@ import pty
 import re
 import select
 import shutil
+import sqlite3
 import struct
 import subprocess
 import sys
@@ -122,6 +123,7 @@ def main():
     program, assets = [os.path.abspath(a) for a in sys.argv[1:3]]
     folder = tempfile.mkdtemp()
     save, runs = os.path.join(folder, 'whaley.sav'), os.path.join(folder, 'runs.sqlite')
+    os.environ['WHALEY_LOG'] = log = os.path.join(folder, 'events.sqlite')
     level = ['--level', '1', '--mode', '0', '--save', save, '--resources', assets]
     if len(sys.argv) > 3:
         level += ['--record', runs, '--player', 'somebody']
@@ -132,7 +134,7 @@ def main():
         assert t.modes.get(mode), 'the mode %s is not on' % mode
     assert t.modes['25'] is False, 'the cursor shows'
 
-    # one tap on its right half: it gets a coin, and comes down in the flame (IDRIS.MD)
+    # one tap on its right half: it gets a coin, and comes down in the flame
     x, y = t.whale()
     t.mouse(x + 3, y)
     time.sleep(0.1)
@@ -203,6 +205,12 @@ def main():
         assert not shell or said.split()[1:] == 'resign background foreground activate resign background'.split(), said
         said = asked('sql', 'SELECT player, how, started FROM run JOIN life ON life.run = run.id WHERE run = 1')
         assert said.split('\n')[1].split() == ['somebody', 'died', '0'], said
+        with sqlite3.connect(log) as db:
+            games = db.execute("SELECT id, ended_at IS NOT NULL FROM session WHERE game = 'whaley26'").fetchall()
+            assert [ended for _, ended in games] == [1, 1] if shell else [1], games
+            story = [line for line, in db.execute('SELECT line FROM story WHERE id IN (SELECT id FROM analytics WHERE session = ?)', games[0][:1])]
+            assert story[0] == 'Level 1 begins: Drydock at Liverpool, with 38 coins.' and 'The game is paused.' in story, story
+            assert db.execute('SELECT count(*) FROM misfit').fetchone() == (0,)
     shutil.rmtree(folder)
 
 

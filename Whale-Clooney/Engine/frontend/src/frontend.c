@@ -10,6 +10,7 @@
 #include "raymath.h"
 #include "rlgl.h"
 #include "stadium/glb.h"
+#include "stadium/jumbotron.h"
 #include "stadium/mascots.h"
 #include "stadium/ride_scene.h"
 #include "stadium/shots.h"
@@ -18,7 +19,8 @@
 #include "stadium/coverage.h"
 #include "stadium/handset.h"
 
-#include "internal.h"
+#include "billboard.h"
+#include "saturn_board.h"
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -263,20 +265,22 @@ struct sc_frontend {
     /// Toward the package's sun, in the scene.
     sc_v3f sun;
     fe_daylight *day;
+    fe_field *field;
+    sc_draw_stats stats;
     fe_art venue, board, clouds, outfield, board_trim, terrace, grounds, body, detail, wheel, turret, barrel, turntable, strut[3], flame, whaley;
     sc_cart_look look;
     /// The constructed car's longest extent, the size its fine paint is judged by.
     float cart_length;
     sc_detail_switch detail_switch;
     uint64_t detail_game;
+    fe_screen *screen;
     RenderTexture2D face;
     /// The face's picture as the canvas paints it (stadium/shots.h), its bytes and the texture they go up in.
     sc_canvas canvas, mound;
     unsigned char *canvas_bytes;
     Texture2D canvas_texture;
-    // The construction sign is static until coverage or the board overlays change.
-    bool showing_sign;
-    sc_board_overlays sign_overlays;
+    whaley_painter *painter;
+    bool showing_game, direct_board;
     sc_shot shot;
     /// The board's detail switches between frames (FeedDetail, the session's in StadiumKit).
     sc_feed_detail feed_detail;
@@ -285,6 +289,7 @@ struct sc_frontend {
     fe_people *people;
     /// The turf's wear (wear.c).
     fe_wear *wear;
+    fe_billboard billboard;
     /// The package's name as the menu shows it, and VoiceOver's caption (overlays.c).
     char package_name[32];
     fe_caption caption;
@@ -306,6 +311,8 @@ sc_frontend_options sc_frontend_options_default(void) {
 
 bool sc_frontend_constructed(const sc_frontend *f) { return f->constructed; }
 
+fe_billboard *fe_frontend_billboard(sc_frontend *f) { return &f->billboard; }
+
 const sc_cast_package *fe_frontend_cast(const sc_frontend *f) { return f->people ? fe_people_package(f->people) : NULL; }
 
 static sc_v3f sun_from(sc_v3f from) {
@@ -314,6 +321,27 @@ static sc_v3f sun_from(sc_v3f from) {
     sc_v3f d = {from.x - at.x, from.y - at.y, from.z - at.z};
     float l = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
     return sc_v3f_make(d.x / l, d.y / l, d.z / l);
+}
+
+// Only the reference and Shapes paths need the full-sized canvases and render target.
+static bool reference_face(sc_frontend *f) {
+    const int face_w = (int)SC_CREW_W, face_h = (int)SC_CREW_H;
+    f->face = LoadRenderTexture(face_w, face_h);
+    if (!f->face.id) return false;
+    SetTextureFilter(f->face.texture, TEXTURE_FILTER_BILINEAR);
+    sc_shot_init(&f->shot);
+    sc_feed_detail_init(&f->feed_detail);
+    f->canvas_bytes = malloc((size_t)face_w * (size_t)face_h * 4);
+    if (!sc_canvas_init(&f->canvas, face_w, face_h) || !sc_canvas_init(&f->mound, face_w, face_h) || !f->canvas_bytes) {
+        return false;
+    }
+    Image blank = GenImageColor(face_w, face_h, BLANK);
+    if (!blank.data) return false;
+    f->canvas_texture = LoadTextureFromImage(blank);
+    UnloadImage(blank);
+    if (!f->canvas_texture.id) return false;
+    SetTextureFilter(f->canvas_texture, TEXTURE_FILTER_POINT);
+    return true;
 }
 
 sc_frontend *sc_frontend_load(const char *package_dir, const char *mascots_dir, char *error, size_t size) {
@@ -327,6 +355,7 @@ sc_frontend *sc_frontend_load(const char *package_dir, const char *mascots_dir, 
         sc_frontend_unload(f);
         return NULL;
     }
+    fe_billboard_load(&f->billboard, TextFormat("%s/../billboard", mascots_dir));
     // Field r2 draws its venue, cart and props with the library (a stadium-glb-1 venue); Revision 1 packages do not.
     f->constructed = f->venue.double_sided;
     if (f->constructed) {
@@ -347,6 +376,12 @@ sc_frontend *sc_frontend_load(const char *package_dir, const char *mascots_dir, 
         }
         fe_art *ride[] = {&f->body, &f->detail, &f->wheel, &f->turret, &f->barrel, &f->turntable,
                           &f->strut[0], &f->strut[1], &f->strut[2], &f->flame, &f->whaley};
+        f->field = fe_field_load(ride, &f->billboard);
+        if (!f->field) {
+            snprintf(error, size, "cannot load Field's budgeted models or Whaley exceeds the triangle budget");
+            sc_frontend_unload(f);
+            return NULL;
+        }
         for (size_t i = 0; i < sizeof ride / sizeof ride[0]; i++) {
             for (int k = 0; k < ride[i]->mesh_count; k++) {
                 ride[i]->meshes[k].sky_fill = true;
@@ -383,23 +418,18 @@ sc_frontend *sc_frontend_load(const char *package_dir, const char *mascots_dir, 
     const char *base = strrchr(package_dir, '/');
     base = base && base[1] ? base + 1 : package_dir;
     snprintf(f->package_name, sizeof f->package_name, "%s", sc_skin_display_name(base));
-    const int face_w = (int)SC_CREW_W, face_h = (int)SC_CREW_H;
-    f->face = LoadRenderTexture(face_w, face_h);
-    SetTextureFilter(f->face.texture, TEXTURE_FILTER_BILINEAR);
-    sc_shot_init(&f->shot);
-    sc_feed_detail_init(&f->feed_detail);
-    f->canvas_bytes = malloc((size_t)face_w * (size_t)face_h * 4);
-    if (!sc_canvas_init(&f->canvas, face_w, face_h) || !sc_canvas_init(&f->mound, face_w, face_h) || !f->canvas_bytes) {
-        snprintf(error, size, "no memory for the board's face");
+    if (f->field) {
+        f->screen = fe_screen_load();
+        f->direct_board = true;
+    }
+    f->painter = whaley_painter_create(fe_whaley_resources(GetDirectoryPath(mascots_dir)));
+    if (!f->painter || (f->field ? !f->screen : !reference_face(f))) {
+        snprintf(error, size, "cannot allocate the board's face");
         sc_frontend_unload(f);
         return NULL;
     }
-    Image blank = GenImageColor(face_w, face_h, BLANK);
-    f->canvas_texture = LoadTextureFromImage(blank);
-    UnloadImage(blank);
-    SetTextureFilter(f->canvas_texture, TEXTURE_FILTER_POINT);
     f->material = LoadMaterialDefault();
-    // One construction sign for the phone and the board. A missing picture leaves both screens black.
+    // The phone keeps its own construction sign.
     char picture[1024];
     snprintf(picture, sizeof picture, "%s/../phone/screen.png", mascots_dir);
     if (FileExists(picture)) {
@@ -415,6 +445,9 @@ void sc_frontend_unload(sc_frontend *f) {
     if (!f) {
         return;
     }
+    whaley_painter_destroy(f->painter);
+    fe_screen_unload(f->screen);
+    fe_field_unload(f->field);
     fe_art *all[] = {&f->venue, &f->board, &f->clouds, &f->outfield, &f->board_trim, &f->terrace, &f->grounds,
                      &f->body, &f->detail, &f->wheel, &f->turret,
                      &f->barrel, &f->turntable, &f->strut[0], &f->strut[1], &f->strut[2], &f->flame, &f->whaley};
@@ -423,6 +456,7 @@ void sc_frontend_unload(sc_frontend *f) {
     }
     fe_people_unload(f->people);
     fe_wear_unload(f->wear);
+    fe_billboard_unload(&f->billboard);
     free(f->day);
     if (f->face.id) {
         UnloadRenderTexture(f->face);
@@ -518,40 +552,43 @@ static Color paint(float r, float g, float b, float a) {
     return c;
 }
 
-/// Fit the icon to the clear part of the face, retaining the black surround and the full diamond.
-static void construction_sign(sc_canvas *canvas, Image picture, const sc_board_overlays *overlays) {
-    sc_canvas_clear(canvas, sc_rgba_make(0, 0, 0, 1));
-    if (!picture.data) {
-        return;
-    }
-    float top = overlays->caption ? (float)ceil(2 * SC_BOARD_CAPTION_TOP + SC_BOARD_CAPTION_FONT * SC_LETTERING_LINE + 2 * SC_BOARD_CAPTION_PADDING_V) : 0;
-    float height = SC_CREW_H - top - (overlays->has_result ? SC_RESULT_STRIP_HEIGHT_WHALEY : 0);
-    float fit = fminf(SC_CREW_W / picture.width, height / picture.height);
-    float w = picture.width * fit, h = picture.height * fit;
-    sc_canvas_image(canvas, picture.data, picture.width, picture.height, (SC_CREW_W - w) / 2, top + (height - h) / 2, w, h);
+const char *fe_whaley_resources(const char *assets) {
+    // A distribution can stage the board next to the field and shapes packages. The web page and the app for a Mac always
+    // do, and are built with no other place to look.
+#if defined(SC_WHALEY_ASSETS)
+    if (!FileExists(TextFormat("%s/whaley/level1.png", assets))) return SC_WHALEY_ASSETS;
+#endif
+    return TextFormat("%s/whaley", assets);
 }
 
 void sc_frontend_prepare(sc_frontend *f, const sc_session *s, const sc_frontend_options *o) {
+    whaley_look_set_reduced_motion(s->jumbotron->look, o->reduced_motion);
+    if (f->field && !o->reference_geometry) {
+        f->direct_board = true;
+        fe_screen_prepare(f->screen, fe_field_roster(f->field), f->people, s, f->painter, o->reduced_motion);
+        return;
+    }
+    if (f->direct_board) {
+        // A caller may change geometry on a loaded Field package.
+        if (!f->canvas_texture.id && (f->face.id || !reference_face(f))) return;
+        f->direct_board = false;
+    }
     const sc_snapshot *snap = &s->snapshot;
     bool has_result;
     sc_alarm_result result;
     int shows = sc_ride_jumbotron(snap, &s->parameters, &has_result, &result);
-    const sc_people *people = fe_people_cast_for(f->people, s, f->sun);
+    const sc_people *people = fe_people_cast_for(f->people, s);
     sc_board_overlays overlays = sc_ride_board_overlays(snap, &s->parameters);
     const char *call = sc_board_split_call(snap, &s->parameters, shows);
     int fan = call ? sc_rule_fan(s) : -1;
-    bool sign = shows == SC_BOARD_WHALEY && !call && !s->reader.active;
-    if (sign && f->showing_sign && sc_board_overlays_equal(&f->sign_overlays, &overlays)) {
-        return;
-    }
-    f->showing_sign = sign;
+    f->showing_game = shows == SC_BOARD_WHALEY && !call && !s->reader.active;
     bool drawn = false;
     sc_coverage_context c = {{people, &s->presenter, &s->parameters, o->reduced_motion}, fe_people_field(f->people), &f->feed_detail};
     if (people && s->reader.active) {
         drawn = sc_fan_shot(&c.shot, snap, &f->shot);
     } else if (people && fan >= 0) {
         drawn = sc_question_fan_shot(&c.shot, snap, fan, &f->shot);
-    } else if (!sign && people) {
+    } else if (!f->showing_game && people) {
         switch (shows) {
         case SC_BOARD_CREW: drawn = sc_crew_shot(&c.shot, snap, &f->shot); break;
         case SC_BOARD_BALL:
@@ -567,9 +604,10 @@ void sc_frontend_prepare(sc_frontend *f, const sc_session *s, const sc_frontend_
         sc_infield_shot(&c, snap, &f->shot);
         drawn = true;
     }
-    if (sign) {
-        construction_sign(&f->canvas, f->phone_picture, &overlays);
-        f->sign_overlays = overlays;
+    if (f->showing_game) {
+        whaley_painter_render(f->painter, f->face, s->jumbotron->game, s->jumbotron->look);
+        if (!overlays.has_result && !overlays.caption && !overlays.badge) return;
+        sc_canvas_clear(&f->canvas, sc_rgba_make(0, 0, 0, 0));
     } else if (drawn) {
         sc_shot_draw(&f->shot, &f->canvas);
     } else {
@@ -590,7 +628,7 @@ void sc_frontend_prepare(sc_frontend *f, const sc_session *s, const sc_frontend_
     sc_canvas_bytes(&f->canvas, true, f->canvas_bytes);
     UpdateTexture(f->canvas_texture, f->canvas_bytes);
     BeginTextureMode(f->face);
-    ClearBackground(BLANK);
+    if (!f->showing_game) ClearBackground(BLANK);
     // The canvas's premultiplied pixels over the programme, so the face keeps its own opacity.
     BeginBlendMode(BLEND_ALPHA_PREMULTIPLY);
     DrawTexture(f->canvas_texture, 0, 0, WHITE);
@@ -843,6 +881,18 @@ static void cannon_pop(sc_frame barrel, int age, float opacity) {
     rlEnableDepthMask();
 }
 
+/// The billboard beside the baked art, with commands of its own
+static void draw_billboard(sc_frontend *f, const sc_session *s, const sc_pinhole *pin) {
+    fe_saturn r = fe_saturn_for(*pin, s, f->sun);
+    r.left = FE_BILLBOARD_COMMANDS;
+    rlDrawRenderBatchActive();
+    rlDisableBackfaceCulling();
+    fe_billboard_draw(&f->billboard, &r, s);
+    rlSetTexture(0);
+    rlDrawRenderBatchActive();
+    rlEnableBackfaceCulling();
+}
+
 void sc_frontend_draw(sc_frontend *f, const sc_session *s, const sc_frontend_options *o) {
     const sc_snapshot *snap = &s->snapshot;
     const sc_stadium_parameters *p = &s->parameters;
@@ -875,8 +925,12 @@ void sc_frontend_draw(sc_frontend *f, const sc_session *s, const sc_frontend_opt
     sc_cart_placement placed[SC_CART_PLACEMENTS];
     int n = sc_cart_scene(snap, p, &f->look, s->presenter.wheels.roll, s->game.figures, s->game.figure_count, &s->last_flight, placed);
     float opacity = (float)sc_ride_cart_opacity(snap);
-    fe_people_update(f->people, s, &pin, view_pixels, f->sun, o->reduced_motion);
-    fe_wear_update(f->wear, s, f->sun);
+    bool budgeted = f->field && !o->reference_geometry;
+    f->stats = (sc_draw_stats){0};
+    if (!budgeted) {
+        fe_people_update(f->people, s, &pin, view_pixels, f->sun, o->reduced_motion);
+        fe_wear_update(f->wear, s, f->sun);
+    }
     // The grass, clay and wheel tracks are millimetres apart. Reserve depth precision on the open
     // field, keeping the short near plane for the eyes in the stands and close passes by the cart.
     double near_plane = FE_NEAR_PLANE;
@@ -888,37 +942,43 @@ void sc_frontend_draw(sc_frontend *f, const sc_session *s, const sc_frontend_opt
     }
     rlSetClipPlanes(near_plane, FE_FAR_PLANE);
     BeginMode3D(camera);
-    if (f->constructed) {
-        draw_art(f, &f->clouds, -1, NULL, 1, 0);
-        draw_art(f, &f->outfield, -1, NULL, 1, 0);
-    }
-    for (int pass = 0; pass < 2; pass++) {
-        draw_art(f, &f->venue, -1, NULL, 1, pass);
-        draw_art(f, &f->board, -1, NULL, 1, pass);
-        if (pass == 0) {
-            if (f->constructed) {
-                draw_art(f, &f->terrace, -1, NULL, 1, 0);
-                draw_art(f, &f->grounds, -1, NULL, 1, 0);
-            }
-            fe_wear_draw(f->wear, f->material);
-            if (f->constructed) {
-                draw_art(f, &f->board_trim, -1, NULL, 1, 0);
-                rlDisableDepthMask();
-                rlBegin(RL_TRIANGLES);
-                cart_shadow(&pose, &p->ride.bullpen_cart, f->sun, opacity, f->day);
-                fe_athlete_shadows(f->people, f->sun);
-                rlEnd();
-                rlDrawRenderBatchActive();
-                rlEnableDepthMask();
-            }
-            fe_people_draw(f->people, f->sun, f->material);
+    if (budgeted) {
+        f->stats = fe_field_draw(f->field, f->people, s, placed, n, opacity, pin, f->sun, f->material, o->reduced_motion);
+        fe_screen_stats(f->screen, &f->stats);
+    } else {
+        if (f->constructed) {
+            draw_art(f, &f->clouds, -1, NULL, 1, 0);
+            draw_art(f, &f->outfield, -1, NULL, 1, 0);
         }
-        for (int i = 0; i < n; i++) {
-            int node;
-            fe_art *a = piece_art(f, placed[i].piece, &node);
-            draw_art(f, a, node, &placed[i].frame, opacity, pass);
-            if (pass == 1 && placed[i].piece == SC_PIECE_BARREL && f->constructed && !o->reduced_motion) {
-                cannon_pop(placed[i].frame, sc_cannon_pulse_age(&s->last_flight, snap->tick), opacity);
+        for (int pass = 0; pass < 2; pass++) {
+            draw_art(f, &f->venue, -1, NULL, 1, pass);
+            draw_art(f, &f->board, -1, NULL, 1, pass);
+            if (pass == 0) {
+                if (f->constructed) {
+                    draw_art(f, &f->terrace, -1, NULL, 1, 0);
+                    draw_art(f, &f->grounds, -1, NULL, 1, 0);
+                }
+                fe_wear_draw(f->wear, f->material);
+                draw_billboard(f, s, &pin);
+                if (f->constructed) {
+                    draw_art(f, &f->board_trim, -1, NULL, 1, 0);
+                    rlDisableDepthMask();
+                    rlBegin(RL_TRIANGLES);
+                    cart_shadow(&pose, &p->ride.bullpen_cart, f->sun, opacity, f->day);
+                    fe_athlete_shadows(f->people, f->sun);
+                    rlEnd();
+                    rlDrawRenderBatchActive();
+                    rlEnableDepthMask();
+                }
+                fe_people_draw(f->people, f->sun, f->material);
+            }
+            for (int i = 0; i < n; i++) {
+                int node;
+                fe_art *a = piece_art(f, placed[i].piece, &node);
+                draw_art(f, a, node, &placed[i].frame, opacity, pass);
+                if (pass == 1 && placed[i].piece == SC_PIECE_BARREL && f->constructed && !o->reduced_motion) {
+                    cannon_pop(placed[i].frame, sc_cannon_pulse_age(&s->last_flight, snap->tick), opacity);
+                }
             }
         }
     }
@@ -930,24 +990,32 @@ void sc_frontend_draw(sc_frontend *f, const sc_session *s, const sc_frontend_opt
         rlDrawRenderBatchActive();
         rlDisableDepthTest();
         rlDisableBackfaceCulling();
-        rlSetTexture(f->face.texture.id);
+        if (!f->direct_board && f->showing_game) rlDisableColorBlend();
+        rlSetTexture(f->direct_board ? fe_screen_texture(f->screen).id : f->face.texture.id);
         rlBegin(RL_QUADS);
         rlColor4ub(255, 255, 255, 255);
-        // A render texture's rows run bottom up.
-        float uv[4][2] = {{0, 1}, {1, 1}, {1, 0}, {0, 0}};
+        // A render texture's rows run bottom up. The canvas itself is top down.
         int order[4] = {0, 3, 2, 1};
         for (int k = 0; k < 4; k++) {
             int c = order[k];
-            rlTexCoord2f(uv[c][0], uv[c][1]);
+            float v = c < 2 ? 0 : 1;
+            rlTexCoord2f(c == 0 || c == 3 ? 0 : 1, f->direct_board ? v : 1 - v);
             rlVertex3f(corners[c].x, corners[c].y, corners[c].z);
+        }
+        if (budgeted) {
+            f->stats.board = 1;
+            f->stats.commands++;
+            f->stats.triangles += 2;
         }
         rlEnd();
         rlSetTexture(0);
         rlDrawRenderBatchActive();
+        if (!f->direct_board && f->showing_game) rlEnableColorBlend();
         rlEnableBackfaceCulling();
         rlEnableDepthTest();
     }
     EndMode3D();
+    fe_billboard_glow(s, o);
     draw_bubbles(s, o);
     draw_phone(f, s, o);
     if (s->reader.active) {
@@ -957,10 +1025,16 @@ void sc_frontend_draw(sc_frontend *f, const sc_session *s, const sc_frontend_opt
     fe_caption_update(&f->caption, s, o->show_captions);
     if (o->show_captions) {
         fe_caption_draw(&f->caption, s, o);
+    } else {
+        fe_billboard_caption(s, o);
     }
 }
 
+sc_draw_stats sc_frontend_stats(const sc_frontend *f) { return f->stats; }
+
 Image sc_frontend_face(const sc_frontend *f) {
+    if (f->direct_board) return fe_screen_face(f->screen);
+    if (f->showing_game) return fe_target_image(f->face);
     Image face = GenImageColor(f->canvas.w, f->canvas.h, BLANK);
     sc_canvas_bytes(&f->canvas, false, face.data);
     return face;
@@ -968,20 +1042,32 @@ Image sc_frontend_face(const sc_frontend *f) {
 
 const char *fe_package_name(const sc_frontend *f) { return f->package_name; }
 
-Image sc_frontend_capture(void) {
+static Image framebuffer(int w, int h) {
+    rlDrawRenderBatchActive();
     if (rlGetVersion() == RL_OPENGL_SOFTWARE) {
-        // raylib 6.2's software framebuffer reads back top-down in BGRA order whatever format is asked for
-        // (RLSW_FRAMEBUFFER_OUTPUT_BGRA), and LoadImageFromScreen then flips it as if it were OpenGL's.
-        int w = GetScreenWidth(), h = GetScreenHeight();
+        // The software backend reads top-down BGRA, including inside a render texture.
         unsigned char *pixels = MemAlloc((unsigned int)w * (unsigned int)h * 4);
         rlCopyFramebuffer(0, 0, w, h, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8, pixels);
         for (int i = 0; i < w * h; i++) {
             unsigned char blue = pixels[4 * i];
-            pixels[4 * i] = pixels[4 * i + 2], pixels[4 * i + 2] = blue, pixels[4 * i + 3] = 255;
+            pixels[4 * i] = pixels[4 * i + 2];
+            pixels[4 * i + 2] = blue;
+            pixels[4 * i + 3] = 255;
         }
         return (Image){pixels, w, h, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
     }
-    // Capture runs before EndDrawing. Flush queued 2D work such as the phone, HUD and reticle first.
+    return (Image){rlReadScreenPixels(w, h), w, h, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
+}
+
+Image fe_target_image(RenderTexture2D target) {
+    BeginTextureMode(target);
+    Image picture = framebuffer(target.texture.width, target.texture.height);
+    EndTextureMode();
+    return picture;
+}
+
+Image sc_frontend_capture(void) {
+    if (rlGetVersion() == RL_OPENGL_SOFTWARE) return framebuffer(GetScreenWidth(), GetScreenHeight());
     rlDrawRenderBatchActive();
     return LoadImageFromScreen();
 }

@@ -140,6 +140,22 @@ static void release(decoded *d) {
     free(d->indices);
 }
 
+// Panels can share corners within a face, but each triangle has a single normal.
+static bool flat_cart_panels(const fc_mesh *mesh) {
+    for (int slot = 0; slot < fc_slot_count(); ++slot) {
+        const float *n = fc_mesh_normals(mesh, slot);
+        const uint32_t *ix = fc_mesh_indices(mesh, slot);
+        uint32_t count = fc_mesh_index_count(mesh, slot);
+        for (uint32_t i = 0; i < count; i += 3) {
+            const float *a = n + 3 * ix[i];
+            if (memcmp(a, n + 3 * ix[i + 1], 3 * sizeof(float)) || memcmp(a, n + 3 * ix[i + 2], 3 * sizeof(float))) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 /// The paint on the moving parts stays within their original envelopes.
 static void expect_cart_trim(const fc_mesh *mesh, const char *name) {
     float lo[3], hi[3];
@@ -249,6 +265,9 @@ static void expect_library_mesh(const sc_package *p, const sc_baked *a) {
     }
     fc_mesh *mesh = fc_mesh_create();
     CHECK(sc_bake_field_mesh(p, a->name, mesh), "%s rebuilds", a->name);
+    if (!strncmp(a->name, "cart-", 5)) {
+        CHECK(flat_cart_panels(mesh), "%s uses flat panels", a->name);
+    }
     if (!strcmp(a->name, "cart-body") || !strcmp(a->name, "cart-wheel")) {
         sc_stadium_parameters params;
         sc_stadium_parameters_default(&params);
@@ -1394,6 +1413,17 @@ static void bake_and_round_trip(void) {
         return;
     }
     CHECK(b.count == 56, "twenty-seven static assets, six props drawn with the people, three supports and twenty people, %d", b.count);
+    // Budget the fully assembled car. The wheel mesh is baked once and drawn four times.
+    unsigned cart_triangles = 0;
+    int cart_files = 0;
+    for (int i = 0; i < b.count; ++i) {
+        const sc_baked *a = &b.assets[i];
+        if (!strncmp(a->name, "cart-", 5)) {
+            ++cart_files;
+            cart_triangles += a->triangles * (!strcmp(a->name, "cart-wheel") ? 4u : 1u);
+        }
+    }
+    CHECK(cart_files == 9 && cart_triangles <= 1120, "Field car with close-up trim and four wheels: %d files, %u triangles", cart_files, cart_triangles);
     static const char *const daylight[] = {"clouds", "board-trim", "grounds", "terrace", "outfield"};
     for (size_t k = 0; k < SC_COUNT(daylight); k++) {
         expect_daylight(p, &b, daylight[k]);

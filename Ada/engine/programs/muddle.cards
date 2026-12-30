@@ -1,0 +1,9 @@
+-- Adds a truth to a number. The machine looks through a program before it runs, so the whale doesn't even jump.
+
+          LOAD_LITERAL       0            -- Tap (Left);
+          TAP
+          HEIGHT                          -- (Height < 10) + 1
+          LOAD_LITERAL       10
+          LESS_THAN_INTEGER
+          LOAD_LITERAL       1
+          ADD_INTEGER

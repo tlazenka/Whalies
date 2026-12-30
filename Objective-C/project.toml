@@ -1,0 +1,28 @@
+#:schema ../Hub/project.schema.json
+
+title     = "Whaley2010"
+says      = "The original: the game of 2010 in Objective-C on cocos2d, for current iPhones. Without a display it records what the others are held to."
+owns      = ["Objective-C", "Recordings", "Whaley2010.xcconfig"]
+languages = ["Objective-C", "C", "Python"]
+platforms = ["iOS", "Ubuntu"]
+libraries = ["cocos2d", "GCC's Objective-C runtime"]
+tools     = ["Xcode"]
+
+[configuration]
+xcode = ["Whaley.xcodeproj"]
+make  = ["Objective-C/Harness/Makefile"]
+
+[game.Whaley2010]
+says  = "Objective-C, cocos2d"
+make  = "whaley2010"
+xcode = "Whaley2010"
+
+[resource.icons]
+kind    = "asset"
+medium  = "art"
+title   = "The icons and the first picture of the app"
+author  = "Tony Lazenka, Jonathan Lansey, and Aleeza Howitt"
+basis   = "developer"
+licence = "MIT"
+paths   = ["Objective-C/Whaley2010/AppIcons.xcassets", "Objective-C/Whaley2010/Resources"]
+says    = "They came with the game of 2010, and so did the pictures of cocos2d's template beside them."

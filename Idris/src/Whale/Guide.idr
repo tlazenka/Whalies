@@ -2,8 +2,7 @@
 |||
 ||| A `Lesson` is some taps, and the proof that they bring the coin, however late each of them is, up to a limit. The program
 ||| looks for lessons (`lesson`). That part can be as clever, as sloppy or as wrong as it likes, because `works` plays what
-||| it finds, late in every way that there is, and only that makes a proof. HowToPlay.idr puts the lessons into words, and
-||| they are in IDRIS.MD.
+||| it finds, late in every way that there is, and only that makes a proof. HowToPlay.idr puts the lessons into words.
 module Whale.Guide
 
 import public Whale.World

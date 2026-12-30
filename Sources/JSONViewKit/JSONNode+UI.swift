@@ -9,28 +9,6 @@ import CoreFoundation
 import Foundation
 import SemanticCore
 
-public func dockerCommand(for filter: FieldFilter) -> String {
-    let expression: String
-    switch filter {
-    case .minimum(let path, let value, _):
-        expression = "\(path) >= \(value)"
-    case .category(let path, let value, _):
-        expression = "\(path) = \"\(escapeQueryString(value))\""
-    }
-
-    return "swift run whaley query --file whaley-data.json \(shellQuote(expression))"
-}
-
-public func escapeQueryString(_ value: String) -> String {
-    value
-        .replacingOccurrences(of: "\\", with: "\\\\")
-        .replacingOccurrences(of: "\"", with: "\\\"")
-}
-
-public func shellQuote(_ value: String) -> String {
-    "'" + value.replacingOccurrences(of: "'", with: "'\"'\"'") + "'"
-}
-
 public struct JSONNodeViewModel {
     let root: JSONNode
 

@@ -1,0 +1,14 @@
+# The keys in a window are the game's own, as in the terminal, and q leaves.
+#
+#     build/bin/lagoon-window-headless --script games/lagoon/windows/keys.txt --words
+
+key right 3
+key d               # a letter that the game has for the same
+key up
+look
+
+# Who has played, and what that is: a script is a program, unless --as says what else.
+sql SELECT actor.name, actor.kind, member.role FROM member JOIN actor ON actor.id = member.actor
+
+key q               # leaves, so the script is over here
+look

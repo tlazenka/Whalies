@@ -1,0 +1,76 @@
+# Who has been at the shelf before anybody opens it. These readers are made up, but what they look for is really looked for, and what they
+# find is what is there. visits.c puts it into the log, once.
+#
+#     = Whaley              Somebody comes. Under it is what they do, one thing after the other:
+#     krill                 they look for that,
+#     > First Fig           and open this page, at the first of its lines that has what they were looking for.
+
+= Cullen
+Keats
+> To John Keats, Poet. At Spring Time
+nightingale
+> Ode: Bards of Passion and of Mirth
+jungle
+> Heritage
+urn
+> Ode on Indolence
+Harlem
+> The Negro Artist and the Racial Mountain
+Countee
+> Criteria of Negro Art
+
+= A pupil
+homework
+recess
+> Hyperion, Book I
+bored
+kiss
+> To a Brown Boy
+candle
+> First Fig
+
+= Ada
+engines
+engine
+> Travel
+algebra
+Byron
+> To Byron
+father
+> The Little Boy Lost
+
+= Idris
+proofs
+proof
+> For an Evolutionist and His Opponent
+theorem
+total
+> Endymion, Book III
+dragon
+> The Pond
+
+= Whaley
+krill
+plankton
+fish
+> A Song About Myself
+whale*
+> Endymion, Book III
+krill
+octopus
+
+= Ms Clooney
+popcorn
+stadium
+cart
+crowd
+goal
+> Ode on a Grecian Urn
+
+= Whaley
+krill
+jumping
+bubbles
+> Song: Hush, Hush! Tread Softly
+coin
+> To My Fairer Brethren

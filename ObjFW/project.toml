@@ -1,0 +1,29 @@
+#:schema ../Hub/project.schema.json
+
+title     = "Gray Whale on ObjFW"
+says      = "The original's Objective-C without Apple's frameworks: ObjFW in the place of Foundation, and a small cocos2d of its own."
+owns      = ["ObjFW", "RaylibMac.xcconfig"]
+languages = ["Objective-C", "C"]
+platforms = ["macOS", "Ubuntu"]
+libraries = ["ObjFW", "SDL 3", "raylib"]
+tools     = ["CMake", "pkgconf", "Xcode"]
+
+[configuration]
+make  = ["ObjFW/Makefile"]
+cmake = ["ObjFW/raylib/CMakeLists.txt"]
+xcode = ["Whaley.xcodeproj"]
+
+[game.Whaley2010ObjFW]
+says  = "Objective-C, ObjFW, raylib"
+make  = "gray-whale-objfw-raylib"
+xcode = "Whaley2010ObjFW"
+
+[resource.cocos2d]
+kind    = "library"
+title   = "cocos2d for iPhone 2.2"
+author  = "Ricardo Quesada, Zynga Inc., and contributors"
+year    = 2013
+url     = "https://github.com/cocos2d/cocos2d-objc"
+archive = "https://web.archive.org/web/20261222072819/https://github.com/cocos2d/cocos2d-objc"
+licence = "MIT"
+says    = "ObjFW/cocos2d has 52 of its classes, rewritten for ObjFW, with their own interfaces."

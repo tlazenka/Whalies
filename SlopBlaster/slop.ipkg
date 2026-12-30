@@ -1,0 +1,13 @@
+-- What Idris holds the games of SlopBlaster to: their boxes are generous to whoever plays, and their rules are about
+-- hits that there can be. And what it works out of them: what the boxes come to when the game runs. "make test-idris"
+-- has it checked, built and run, and POTSLOP/SLOPBLASTER.md tells about it. Slop.Hit, Slop.Unfair
+-- and Slop.Meet are written by hand; the two modules of a game are written by "make gen".
+--
+-- What is built says what Lagoon's boxes come to. A second game takes a package of its own for that, or a module
+-- that says both.
+package slop
+
+sourcedir  = "idris"
+modules    = Slop.Hit, Slop.Unfair, Slop.Meet, Lagoon.Boxes
+main       = Lagoon.Meetings
+executable = "lagoon-meetings"

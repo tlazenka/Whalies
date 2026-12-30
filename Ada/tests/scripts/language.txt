@@ -1,0 +1,40 @@
+# The language for tests: English in brackets, with every vowel twice. What has no brackets there isn't from Localizable.xcstrings.
+speak en-XA
+wait 20
+see [[Aadaa Looveelaacee teeaachees SQL]. Eediit thee staateemeent aand ruun iit.]
+see [Eengiinee]
+see [Cloosee]
+# What is filled in stays as it is, and so do the titles of works, the names of people, and whatever is in the log
+see The Creation
+see Countee
+not Close
+shot language
+# One, and any other number
+key control+a
+type SELECT title FROM painting LIMIT 1
+key enter
+wait 20
+see [1 roow]
+key control+a
+type SELECT title FROM painting LIMIT 2
+key enter
+wait 20
+see [2 roows]
+# What SQLite says about an error is in its own language, and the advice is from the catalog.
+key control+a
+type SELEC title FROM painting
+key enter
+wait 20
+see near "SELEC": syntax error
+see [Diid yoouu meeaan SELECT?]
+# On a phone the words have less room.
+size 720 1560 2
+wait 40
+see [Cloosee]
+shot language_phone
+size 805 536
+# And in English again
+speak
+wait 20
+see Close
+not [Cloosee]

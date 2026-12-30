@@ -1,0 +1,66 @@
+{
+  "title": "Whaley26",
+  "description": "Gray Whale as it looks today. Each game that is played is in the log.",
+  "x-ui": {
+    "theme": {
+      "backdrop": "#2F7A00",
+      "paper": "#F5E4B4",
+      "ink": "#2A1408",
+      "faint": "#D6AE63",
+      "accent": "#A84020",
+      "pattern": "tufts",
+      "thread": "#185800",
+      "lettering": "stadium"
+    },
+    "cards": [
+      {
+        "id": "played",
+        "order": 20,
+        "title": "Playing time",
+        "presentation": "table",
+        "sql": [
+          "SELECT count(*) AS \"Games\", CAST(round(sum(ticks) / 3600.0) AS INTEGER) AS \"Minutes\"",
+          "FROM session WHERE game = 'whaley26' HAVING count(*) > 0"
+        ]
+      },
+      {
+        "id": "painting",
+        "order": 21,
+        "title": "Visits by painting",
+        "presentation": "chart",
+        "sql": [
+          "SELECT title AS \"Painting\", count(*) AS \"Visits\" FROM analytics",
+          "JOIN hangs ON hangs.game = analytics.game",
+          "  AND hangs.level = json_extract(properties, '$.level')",
+          "WHERE analytics.game = 'whaley26' AND event = 'levelStarted'",
+          "GROUP BY title ORDER BY \"Visits\" DESC, hangs.level"
+        ]
+      },
+      {
+        "id": "coins",
+        "order": 22,
+        "title": "Coins by level",
+        "presentation": "chart",
+        "sql": [
+          "SELECT 'Level ' || json_extract(properties, '$.level') AS \"Level\", count(*) AS \"Coins\"",
+          "FROM analytics WHERE game = 'whaley26' AND event = 'coinCollected'",
+          "GROUP BY \"Level\" ORDER BY \"Level\""
+        ]
+      },
+      {
+        "id": "thenAndNow",
+        "order": 23,
+        "title": "Jumps per minute",
+        "presentation": "chart",
+        "sql": [
+          "SELECT title AS \"Game\", round(3600.0 * (SELECT count(*) FROM analytics",
+          "    WHERE event = 'bubbleBounce' AND analytics.game = session.game) / sum(ticks), 1) AS \"Jumps\"",
+          "FROM session JOIN game ON game.name = session.game",
+          "WHERE session.game IN ('whaley10', 'whaley26')",
+          "GROUP BY session.game HAVING sum(ticks) > 0 AND (SELECT count(*) FROM session WHERE game = 'whaley26' AND ticks > 0)",
+          "ORDER BY session.game"
+        ]
+      }
+    ]
+  }
+}

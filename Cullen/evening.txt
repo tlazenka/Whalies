@@ -1,0 +1,32 @@
+# One evening in the reading room, at the first of the proofs. These readers are made up, and so is what they do. Each of them has the
+# sheet as it was when they came to that line, and nobody asks whether it still is like that. So whoever writes last is right, and what
+# somebody else has put right in the meantime is gone.
+#
+#     Ada: 2, 1, sad > said    She has version 1 of line 2 before her, and that is what she changes in it.
+#     Whaley: 43, 1            He has changed nothing in line 43, and has pressed Enter.
+#
+# What a line says then is worked out from this, by proof.c.
+
+Ada: 2, 1, sad > said
+A pupil: 8, 1, swap > swamp
+Idris: 59, 1, spit > split
+Ms Clooney: 59, 1, wins > wings
+Cullen: 47, 1, rivets > rivers
+Whaley: 47, 1, rivets > rivers
+Ms Clooney: 19, 1, bell > ball
+Idris: 43, 1, lowers > flowers
+Whaley: 43, 1
+A pupil: 44, 1, finer > finger
+Idris: 19, 2, ball > bell
+Ada: 36, 1, hedge > edge
+A pupil: 19, 1, bell > ball
+Cullen: 45, 1, oat > oak
+Ada: 59, 3, spit > split
+Ms Clooney: 45, 1, his > its
+Ms Clooney: 44, 2, his > its
+Idris: 56, 1, beats > beasts
+Cullen: 4, 1, word > world
+A pupil: 44, 3, its > his
+Ada: 87, 1, lamp > lump
+Ms Clooney: 4, 1, make me > make
+Whaley: 87, 1

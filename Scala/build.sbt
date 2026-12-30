@@ -8,6 +8,8 @@ ThisBuild / version := "0.1.0-SNAPSHOT"
 ThisBuild / publish / skip := true
 
 lazy val portBase = file(".").getCanonicalFile
+// The libraries that come with the repository
+lazy val vendored = portBase.getParentFile / "Vendor"
 lazy val python = sys.env.getOrElse("PYTHON", if (sys.props("os.name").startsWith("Windows")) "python" else "python3")
 lazy val pythonCLI = (portBase.getParentFile / "python" / "whaley.py").getAbsolutePath
 // Recorded games of the original: those that all versions are held to, and a few more. Both directories have traces and pictures.txt.
@@ -102,10 +104,13 @@ lazy val coreNative = project.in(file("core/native"))
 
 // All S2D sources are retained. Upstream miniaudio bindings assume opaque struct
 // sizes and Unix-only linker flags. Whaley uses its own C-owned SDL_mixer bridge.
-lazy val s2d = project.in(file("vendor/S2D"))
+// They are in Vendor, at the top of the repository. sbt wants the folder of a project to be in this one, so this has an empty one.
+lazy val s2d = project.in(file("s2d"))
   .enablePlugins(ScalaNativePlugin)
   .settings(
     name := "whaley-vendored-s2d",
+    Compile / unmanagedSourceDirectories := Seq(vendored / "S2D" / "src" / "main" / "scala"),
+    Compile / unmanagedResourceDirectories := Seq(vendored / "S2D" / "src" / "main" / "resources"),
     Compile / unmanagedSources / excludeFilter := new SimpleFileFilter(f =>
       f.getAbsolutePath.replace('\\', '/').contains("/s2d/audio/") ||
       f.getAbsolutePath.replace('\\', '/').contains("/s2d/backend/miniaudio/")
@@ -123,7 +128,7 @@ lazy val nativeApp = project.in(file("native"))
       val windows = sys.props("os.name").startsWith("Windows")
       val macos = sys.props("os.name").startsWith("Mac")
       // Where the headers of SDL2, SDL2_mixer and GLEW are, if the compiler doesn't look there by itself. S2D and the
-      // stb headers that it needs are in vendor/S2D.
+      // stb headers that it needs are in Vendor/S2D.
       val includes = sys.env.getOrElse("WHALEY_NATIVE_INCLUDE", "").split(java.io.File.pathSeparator).toSeq
         .filter(_.nonEmpty).map(entry => file(entry))
         .map(directory => "-I" + (if (directory.isAbsolute) directory else portBase / directory.getPath).getPath)
@@ -157,8 +162,8 @@ lazy val nativeApp = project.in(file("native"))
       executable.setExecutable(true)
       IO.copyDirectory(assets, output / "assets")
       IO.copyFile(portBase.getParentFile / "LICENSE", output / "licenses" / "WhaleKart.txt")
-      IO.copyFile(portBase / "vendor" / "S2D" / "LICENSE", output / "licenses" / "S2D.txt")
-      IO.copyFile(portBase / "vendor" / "S2D" / "src" / "main" / "resources" / "scala-native" / "stb" / "LICENSE",
+      IO.copyFile(vendored / "S2D" / "LICENSE", output / "licenses" / "S2D.txt")
+      IO.copyFile(vendored / "S2D" / "src" / "main" / "resources" / "scala-native" / "stb" / "LICENSE",
         output / "licenses" / "stb.txt")
       sys.env.get("WHALEY_NATIVE_BIN").foreach { dir =>
         (file(dir) * "*.dll").get.foreach(dll => IO.copyFile(dll, output / dll.getName))

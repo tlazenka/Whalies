@@ -1,7 +1,7 @@
 // The raylib front end (milestone 3a): the ride drawn on the C core with the baked .glb art, as StadiumKit's ride view
 // composes it (RideView): the RealityKit scene from the session's camera, the board's face over it, the bubbles over
 // both, and the top bar. One package's art and the mascots are loaded; the session (stadium/session.h) supplies
-// everything else, so the same frame comes from the same snapshot whatever the renderer.
+// the game state. Field holds each Jumbotron picture between its ten updates per second.
 //
 // Lighting: raylib's software renderer has no shaders, so the front end lights on the CPU as the review previews do:
 // each vertex's colour is its material's paint (sRGB) times ambient plus the package's sun, recomputed for a moving
@@ -13,8 +13,7 @@
 // and its overlays (the result strip, the home badge and the balk's caption); 5b the fan's phone over the ride, his
 // hands and his finger, with a placeholder on its screen and its Done (stadium/phone.h takes the touches on it); 5d the
 // sound, StadiumAudio's players mixed on raylib's audio device (sc_frontend_sound). In the Whaley quadrant the face
-// shows a construction sign, as the phone does (Assets/phone). Not yet: the phone's feed and Wrapped, and the water
-// (both deferred).
+// shows the portable game's live draw list. Stadium projects and draws the shared bubbles.
 
 #ifndef STADIUM_FRONTEND_H
 #define STADIUM_FRONTEND_H
@@ -50,6 +49,8 @@ typedef struct sc_frontend_options {
     /// Shows what VoiceOver reads for the ride and the actions it offers, with their keys, and announces each settled
     /// reveal as a running screen reader would.
     bool show_captions;
+    /// Compare Field with its full baked meshes. Shapes always uses its own reference geometry.
+    bool reference_geometry;
 } sc_frontend_options;
 
 /// The defaults: one pixel a point, no safe area, full motion, no menu, no caption.
@@ -67,11 +68,39 @@ void sc_frontend_prepare(sc_frontend *f, const sc_session *s, const sc_frontend_
 /// Draws the ride into the frame being drawn (between BeginDrawing and EndDrawing), over the whole target.
 void sc_frontend_draw(sc_frontend *f, const sc_session *s, const sc_frontend_options *o);
 
+/// The billboard's picture on its way to whoever has let go of a bubble there: 0 where it hangs, and 1 where it is as large as
+/// the window lets it be, with the ground of the picture around it. It goes over what sc_frontend_draw has drawn, of which
+/// nothing is left at 1.
+void sc_frontend_draw_billboard(sc_frontend *f, const sc_session *s, float way);
+
+/// Per-frame VDP1-style drawing budget. An authored quad, sprite or individual triangle costs one.
+/// The Jumbotron uses one indexed 160 x 90 panel, with a new picture every SC_BOARD_INTERVAL ticks, or on every tick
+/// while Whaley is played on it. The sky and flat UI are separate background planes.
+enum {
+    SC_DRAW_PARK = 358, SC_DRAW_CAST = 250, SC_DRAW_CAR = 400, SC_DRAW_WHALEY = 128,
+    SC_DRAW_WEAR = 32, SC_DRAW_BOARD = 1, SC_DRAW_LIMIT = 1200,
+    SC_DRAW_VRAM = 512 * 1024,
+    SC_BOARD_WIDTH = 160, SC_BOARD_HEIGHT = 90, SC_BOARD_COLORS = 256, SC_BOARD_INTERVAL = 6
+};
+typedef struct sc_draw_stats {
+    bool active;
+    int park, cast, car, whaley, wear, board;
+    int commands, triangles, refused;
+    /// Storage projection for 8-bit indexed textures and two full command tables.
+    /// Excludes the frame buffers, 2D background layers and host RGBA allocations.
+    int indexed_bytes;
+    /// Last Jumbotron upload in game ticks (reader ticks when reading), and the palette entries in use.
+    int board_tick, board_colors;
+} sc_draw_stats;
+
+/// Last completed 3D scene. Inactive for the reference renderer and Shapes.
+sc_draw_stats sc_frontend_stats(const sc_frontend *f);
+
 /// The frame being drawn as an RGBA image (call before EndDrawing), in reading order on every renderer.
 Image sc_frontend_capture(void);
-/// The board's face as the last sc_frontend_prepare painted it on the CPU, 480 by 270 RGBA (straight alpha) in reading
-/// order: the programme's picture (the crew's close-up, or the fan's, the ball's, the pitcher's or the infield's
-/// coverage or the construction sign) with its overlays. Unload it with UnloadImage.
+/// The board's face as the last sc_frontend_prepare painted it, 160 by 90 in Field and 480 by 270 in Shapes or reference mode.
+/// RGBA (straight alpha) in reading order: the programme's picture (the crew's close-up, or the fan's, the ball's, the pitcher's or the infield's
+/// coverage or Whaley) with its overlays. Unload it with UnloadImage.
 Image sc_frontend_face(const sc_frontend *f);
 
 // MARK: The sound (milestone 5d)
@@ -87,7 +116,7 @@ sc_audio_palette sc_frontend_palette(const sc_frontend *f);
 typedef struct sc_frontend_sound sc_frontend_sound;
 
 /// Shuffle the compiled music loops for this launch. Open the device unless Sound is Off.
-sc_frontend_sound *sc_frontend_sound_open(const sc_audio_palette *palette, int output);
+sc_frontend_sound *sc_frontend_sound_open(const sc_audio_palette *palette, int output, const char *assets);
 void sc_frontend_sound_close(sc_frontend_sound *snd);
 /// Whether the device is open and the mixer plays on it.
 bool sc_frontend_sound_playing(const sc_frontend_sound *snd);

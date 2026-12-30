@@ -4,6 +4,7 @@ WORKDIR /workspace
 RUN apt-get update && apt-get install -y --no-install-recommends python3 curl \
     && rm -rf /var/lib/apt/lists/*
 COPY Scala/ ./Scala/
+COPY Vendor/S2D/ ./Vendor/S2D/
 COPY python/whaley.py python/pyproject.toml python/LICENSE ./python/
 COPY python/whaley_tools/ ./python/whaley_tools/
 # These files, and the reader, which the C core shares.

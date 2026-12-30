@@ -16,7 +16,7 @@
  *                       [--look 2010|2026] [--reduced-motion] [--invincible]
  *                       [--save FILE] [--fresh] [--small-screen]
  *                       [--script FILE | --trace FILE] [--live] [--still N]
- *                       [--record FILE [--player NAME]] [--replay FILE RUN]
+ *                       [--log FILE] [--record FILE [--player NAME]] [--replay FILE RUN]
  *                       [--words | --letters | --blocks [2|4|6]]
  *                       [--colors none|16|256|all] [--fps N] [--size COLSxROWS]
  *
@@ -24,6 +24,10 @@
  * output is not a terminal there is nothing to play on: the words go there,
  * and with --letters or --blocks the last picture, that of a --script, of a
  * --trace, or of refresh N with --still N, on 80 x 71 characters or --size.
+ *
+ * What happens in a game that somebody plays goes to Ada's event log, a row for
+ * each thing: see Ada/whaley/whaley_log.h.  --log names another, or "none", and
+ * logs what else is played as well.
  *
  * --record puts all of it into an SQLite file, and --replay plays a run from
  * there: see runs/.
@@ -48,6 +52,7 @@
 #include "screen.h"
 #include "session.h"
 #if defined(WHALEY_RUNS)
+#include "whaley_log.h"
 #include "whaley_runs.h"
 #endif
 
@@ -273,7 +278,7 @@ static void tap(double x, double y)
 	lift_in = 4;
 }
 
-/* It lands where the lessons say (IDRIS.MD): on the upper half of the whale, or with a third bounce beside it, since a
+/* It lands where the lessons say (Idris/src/HowToPlay.idr): on the upper half of the whale, or with a third bounce beside it, since a
  * finger close to its middle blows a bubble right under it then. */
 static void tap_whale(int side)
 {
@@ -452,7 +457,7 @@ static int usage(const char *name)
 	                "          [--look 2010|2026] [--reduced-motion] [--invincible]\n"
 	                "          [--save FILE] [--fresh] [--small-screen]\n"
 	                "          [--script FILE | --trace FILE] [--live] [--still N]\n"
-	                "          [--record FILE [--player NAME]] [--replay FILE RUN]\n"
+	                "          [--log FILE] [--record FILE [--player NAME]] [--replay FILE RUN]\n"
 	                "          [--words | --letters | --blocks [2|4|6]] [--colors none|16|256|all] [--fps N]\n"
 	                "          [--size COLSxROWS]\n", name);
 	return 2;
@@ -460,7 +465,7 @@ static int usage(const char *name)
 
 int main(int argc, char **argv)
 {
-	const char *res = NULL, *script = NULL, *trace = NULL, *save = "whaley.sav", *record = NULL, *replay = NULL, *player = NULL;
+	const char *res = NULL, *script = NULL, *trace = NULL, *save = "whaley.sav", *record = NULL, *replay = NULL, *player = NULL, *log_path = NULL;
 	long long run = 0;
 	bool fresh = false, save_given = false, look = true, reduced_motion = false, invincible = false;
 	long still = -1;
@@ -491,6 +496,7 @@ int main(int argc, char **argv)
 		else if (!strcmp(a, "--script")) script = argv[++i];
 		else if (!strcmp(a, "--trace")) trace = argv[++i];
 		else if (!strcmp(a, "--still")) still = atol(argv[++i]);
+		else if (!strcmp(a, "--log")) log_path = argv[++i];
 		else if (!strcmp(a, "--record")) record = argv[++i];
 		else if (!strcmp(a, "--player")) player = argv[++i];
 		else if (!strcmp(a, "--replay") && i + 2 < argc) { replay = argv[++i]; run = atoll(argv[++i]); playing.live = true; }
@@ -530,7 +536,7 @@ int main(int argc, char **argv)
 		fprintf(stderr, "%s was built without SQLite, so there is no --record and no --replay: \"make gray-whale-c-runs\" says why\n", argv[0]);
 		return 1;
 	}
-	(void)player; (void)run;
+	(void)player; (void)run; (void)log_path;
 #endif
 	playing.refreshed = refreshed;
 	playing.asked = asked;
@@ -547,6 +553,10 @@ int main(int argc, char **argv)
 
 	bool asks = script && !strcmp(script, "-");              /* standard input and output are the other program's */
 	bool on_terminal = showing != WORDS && still < 0 && (asks ? playing.live : isatty(STDOUT_FILENO) && isatty(STDIN_FILENO));
+#if defined(WHALEY_RUNS)
+	bool somebody_plays = on_terminal && !script && !trace && !replay;
+	eventlog *log = log_path || somebody_plays ? whaley_log_play(log_path, &playing, &cfg) : NULL;
+#endif
 	if (on_terminal && !open_terminal()) { fprintf(stderr, "%s: there is no terminal to play on\n", argv[0]); return 1; }
 	if (colors < 0) {
 		const char *term = getenv("TERM"), *many = getenv("COLORTERM"), *none = getenv("NO_COLOR");
@@ -585,6 +595,7 @@ int main(int argc, char **argv)
 	}
 #if defined(WHALEY_RUNS)
 	if (runs && !whaley_runs_close(runs)) status = 1;
+	eventlog_close(log);
 #endif
 	session_end(&playing);
 	picture_close();

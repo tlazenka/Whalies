@@ -1,0 +1,119 @@
+# What the game looked like is beside its events. The latest event is one of the desk, and there is no game beside that.
+key f3
+wait 20
+key t
+wait 60
+moment none
+see Summary
+key up
+key up
+key up
+wait 60
+see The whale lands, 8 tiles up.
+moment 37.4
+see Game
+shot moments
+# Between two events it goes from one to the other.
+key up
+wait 60
+see A bubble bursts.
+moment 35.8
+# The mouse on another event shows that one.
+key end
+key up
+key up
+key up
+wait 60
+mouse A coin. Coins left: 34.
+wait 5
+see Preview
+moment 30.3
+shot moments_preview
+mouse Explorer
+wait 5
+moment 37.4
+# Tick by tick, and so the event before comes in front.
+key comma
+wait 40
+moment 37.4
+see A bubble bursts.
+key comma
+key comma
+key comma
+key comma
+key comma
+key comma
+wait 40
+moment 37.3
+key period
+wait 5
+see Play
+# It plays from there, and the next event comes when it happens.
+click Play
+wait 4
+see Stop
+wait 60
+see The whale lands, 8 tiles up.
+# At the end of the last game it stops. After that it plays that game from its beginning.
+see Play
+moment 37.4
+key p
+wait 60
+see Stop
+moment 1.0
+see Level 1 begins: Drydock at Liverpool, with 38 coins.
+wait 60
+see 0:01
+moment 2.1
+shot moments_plays
+key p
+wait 30
+moment 2.1
+# Whoever scrolls is at the events again.
+key p
+key up
+wait 60
+see Play
+wait 30
+see Play
+key p
+wait 5
+see Stop
+mouse Event
+wheel 0 1
+wait 60
+see Play
+key p
+wait 5
+see Stop
+at 22 519
+wait 60
+see Play
+# The stream of the coins goes from coin to coin, and so does the game.
+key f
+wait 10
+click Event
+wait 10
+click coinCollected
+wait 60
+see Filter: Event is coinCollected.
+key end
+wait 60
+moment 30.3
+key up
+wait 60
+see Coins left: 35.
+key p
+wait 30
+see Stop
+key p
+key l
+wait 20
+moment none
+key t
+wait 60
+# On a phone the picture is on the document, and a finger on it plays the game.
+size 360 780
+wait 30
+see Coins left
+shot moments_phone

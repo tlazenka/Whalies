@@ -1,0 +1,10 @@
+# A calf swims into the crab while it snaps, and is nipped, which costs it ten seconds of air.
+#
+#     make lagoon-text ARGS="--script games/lagoon/scripts/crab.txt --words"
+#
+# watches/crab.txt goes back to before that, and retries/crab-again.txt does better from there.
+
+right 14     # beside the crab, which is in the way to the first krill, and snaps
+look
+right        # and into it
+look

@@ -1,7 +1,7 @@
 ||| A level that is being played: the whale, and all that there is around it, a finger included
 |||
 ||| `step` is one frame of it. Everything here is as in the original, down to the last digit, because a bubble that is off by
-||| a hair may miss the whale. IMPLEMENTATION.MD says how that is tested.
+||| a hair may miss the whale. "make -C Idris check fingers" tests that.
 module Whale.World
 
 import public Whale.Bubbles

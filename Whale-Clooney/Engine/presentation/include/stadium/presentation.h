@@ -170,7 +170,7 @@ typedef struct sc_bubble_mark {
 
 /// The live incident, or NULL.
 const sc_incident *sc_ride_live(const sc_snapshot *s);
-/// The reticle's bubble id: the locked one, else the frozen bubble being moved; -1 for none.
+/// The reticle's bubble id: the locked one, else the frozen bubble being moved; -1 for none, as while Whaley has it.
 int sc_ride_reticle(const sc_snapshot *s);
 /// The incident on the board (live, or its result held), or NULL.
 const sc_incident *sc_ride_crew_doll(const sc_snapshot *s);

@@ -24,5 +24,6 @@ void screen_picture(int col, int row, int cols, int rows, int division, const un
 
 size_t screen_show(int terminal, int colors);                            /* sends what has changed: so many bytes */
 void screen_print(FILE *f, int colors);                                  /* all of it, line by line */
+const char *screen_line(int row);                                        /* one line as UTF-8, without colours. It is good until the next call. */
 
 #endif

@@ -1,0 +1,25 @@
+# Ada's desk on an iPhone of 393 x 852 points with 3 pixels each. A finger opens a row of the result, a key the Explorer. The app goes to the
+# background and comes back, and then the phone is turned.
+frames 30
+shot desks-first
+pixel 30 170 ffffff            # the statement
+pixel 200 830 2a1f41           # the painting that it finds
+touch began 1 200 400
+frames 2
+touch ended 1 200 400
+frames 20
+shot desks-row
+pixel 160 115 ffffff           # the row, over the header of the Engine
+key 3C down
+key 3C up
+frames 30
+shot desks-explorer
+pixel 250 140 000000           # the event that is selected
+active no
+hidden yes
+hidden no
+active yes
+view 852 393 3
+frames 5
+shot desks-wide
+pixel 100 60 000000

@@ -1,4 +1,4 @@
--- The game with its whale moved by the function that the proof is about: see IMPLEMENTATION.MD. It needs
+-- The game with its whale moved by the function that the proof is about. It needs
 -- build/inside/libwhaley_inside, which the Makefile makes.
 package inside
 

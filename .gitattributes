@@ -1,0 +1,2 @@
+# The logs of the projects. "make hub-git" tells git how to show and merge them. Where nobody has done that, as on GitHub, they are only files.
+/*/potslop.sqlite -text diff=hub merge=hub

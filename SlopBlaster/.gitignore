@@ -1,0 +1,6 @@
+build/
+.scala-build/
+.bsp/
+# What SQLite keeps beside a saved game while it is open
+*.sqlite-wal
+*.sqlite-shm

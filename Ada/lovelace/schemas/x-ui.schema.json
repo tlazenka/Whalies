@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:adalove:x-ui:1",
+  "title": "x-ui",
+  "description": "What the documents of the table ui can say about how things look. The Builder is drawn from this one: each of the $defs is a kind of thing that can be chosen there, and its properties are what can be changed, with the control for it. `at` is where that stands in the thing.",
+  "$defs": {
+    "theme": {
+      "title": "Look",
+      "description": "The look of a game: its colours, its pattern and its lettering.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "x-ui": { "version": 1, "control": "text", "label": "Title", "at": "title" }
+        },
+        "surface": {
+          "type": "string",
+          "enum": ["cards", "windows", "tabs"],
+          "x-ui": {
+            "version": 1, "control": "segmented", "label": "Surface", "at": "\"x-ui\".theme.surface",
+            "optionLabels": { "cards": "Cards", "windows": "Windows", "tabs": "Tabs" },
+            "help": "Laced cards of paper, windows on a desk, or windows with tabs."
+          }
+        },
+        "tab": {
+          "type": "string",
+          "x-ui": { "version": 1, "control": "picker", "format": "color", "label": "Tab", "at": "\"x-ui\".theme.tab", "help": "The tab of the window in front, if the surface is Tabs." }
+        },
+        "lettering": {
+          "type": "string",
+          "enum": ["roman", "glyphic", "brush", "poster", "regency", "highway", "stadium", "sans"],
+          "x-ui": {
+            "version": 1, "control": "picker", "format": "lettering", "label": "Lettering", "at": "\"x-ui\".theme.lettering",
+            "optionLabels": { "roman": "Roman", "glyphic": "Glyphic", "brush": "Brush", "poster": "Poster", "regency": "Regency", "highway": "Highway", "stadium": "Stadium", "sans": "Sans" }
+          }
+        },
+        "backdrop": {
+          "type": "string",
+          "x-ui": { "version": 1, "control": "picker", "format": "color", "label": "Backdrop", "at": "\"x-ui\".theme.backdrop", "help": "It is behind the paper, and is seen through its holes." }
+        },
+        "pattern": {
+          "type": "string",
+          "enum": ["plain", "weave", "salt", "snow", "rain", "damask", "road", "turf", "tiles", "tufts", "stipple"],
+          "x-ui": {
+            "version": 1, "control": "picker", "format": "pattern", "label": "Pattern", "at": "\"x-ui\".theme.pattern",
+            "optionLabels": { "plain": "Plain", "weave": "Weave", "salt": "Salt", "snow": "Snow", "rain": "Rain", "damask": "Damask", "road": "Road", "turf": "Turf", "tiles": "Tiles", "tufts": "Tufts", "stipple": "Stipple" }
+          }
+        },
+        "thread": {
+          "type": "string",
+          "x-ui": { "version": 1, "control": "picker", "format": "color", "label": "Thread", "at": "\"x-ui\".theme.thread", "help": "The colour of the pattern. Without one it is derived from the backdrop." }
+        },
+        "paper": {
+          "type": "string",
+          "x-ui": { "version": 1, "control": "picker", "format": "color", "label": "Paper", "at": "\"x-ui\".theme.paper" }
+        },
+        "ink": {
+          "type": "string",
+          "x-ui": { "version": 1, "control": "picker", "format": "color", "label": "Ink", "at": "\"x-ui\".theme.ink", "help": "If it can't be read on the paper, a darker or lighter one is used." }
+        },
+        "accent": {
+          "type": "string",
+          "x-ui": { "version": 1, "control": "picker", "format": "color", "label": "Accent", "at": "\"x-ui\".theme.accent", "help": "For buttons, the cord, and the selection." }
+        },
+        "faint": {
+          "type": "string",
+          "x-ui": { "version": 1, "control": "picker", "format": "color", "label": "Lines", "at": "\"x-ui\".theme.faint", "help": "Also for empty circles." }
+        }
+      }
+    },
+    "event": {
+      "title": "Event",
+      "description": "A kind of event in a game.",
+      "type": "object",
+      "properties": {
+        "story": {
+          "type": "string",
+          "x-ui": { "version": 1, "control": "text", "format": "template", "label": "Sentence", "at": "\"x-ui\".story", "help": "A name in braces stands for the value in the event." }
+        },
+        "title": {
+          "type": "string",
+          "x-ui": { "version": 1, "control": "text", "label": "Title", "at": "title" }
+        }
+      }
+    },
+    "field": {
+      "title": "Field",
+      "description": "A property of an event, or a column of the log.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "x-ui": { "version": 1, "control": "text", "label": "Label", "at": "\"x-ui\".label" }
+        },
+        "control": {
+          "type": "string",
+          "enum": ["slider", "stepper", "toggle", "segmented", "picker", "text", "group", "hidden"],
+          "x-ui": {
+            "version": 1, "control": "picker", "format": "control", "label": "Shown as", "at": "\"x-ui\".control",
+            "help": "With a slider or a stepper the Explorer filters from the value upward, and with the others by the same value.",
+            "optionLabels": {
+              "slider": "Slider", "stepper": "Stepper", "toggle": "Toggle", "segmented": "Segmented", "picker": "Picker", "text": "Text", "group": "Group", "hidden": "Hidden"
+            },
+            "optionsFor": {
+              "integer": ["slider", "stepper", "picker", "text", "hidden"],
+              "number": ["slider", "stepper", "picker", "text", "hidden"],
+              "boolean": ["toggle", "picker", "hidden"],
+              "string": ["picker", "segmented", "text", "hidden"],
+              "object": ["group", "hidden"]
+            }
+          }
+        },
+        "unit": {
+          "type": "string",
+          "x-ui": { "version": 1, "control": "text", "label": "Unit", "at": "\"x-ui\".unit", "types": ["integer", "number"] }
+        },
+        "format": {
+          "type": "string",
+          "enum": ["time", "clock"],
+          "x-ui": {
+            "version": 1, "control": "segmented", "label": "Written as", "at": "\"x-ui\".format", "types": ["integer", "number"], "emptyLabel": "Number",
+            "help": "A date is from seconds since 1970, and a clock from ticks, of which 60 make a second.",
+            "optionLabels": { "time": "Date", "clock": "Clock" }
+          }
+        }
+      }
+    },
+    "card": {
+      "title": "Table or chart",
+      "description": "A table or a chart of Scrubapped: a title, and SQL whose rows it shows.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "x-ui": { "version": 1, "control": "text", "label": "Title", "at": "title" }
+        },
+        "presentation": {
+          "type": "string",
+          "enum": ["table", "chart"],
+          "x-ui": {
+            "version": 1, "control": "segmented", "label": "Shown as", "at": "presentation", "optionLabels": { "table": "Table", "chart": "Bar chart" },
+            "help": "A chart needs a column with labels and one with numbers."
+          }
+        },
+        "sql": {
+          "type": "string",
+          "x-ui": { "version": 1, "control": "text", "format": "sql", "label": "SQL", "at": "sql", "help": "Without a row, this isn't shown in Scrubapped." }
+        },
+        "order": {
+          "type": "integer",
+          "x-ui": { "version": 1, "control": "stepper", "label": "Order", "at": "order", "help": "All tables and charts are in the order of this number. Without one it is 100." }
+        }
+      }
+    },
+    "explorer": {
+      "title": "Screen",
+      "description": "The screen with the events.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "x-ui": { "version": 1, "control": "text", "label": "Title", "at": "title" }
+        },
+        "presentation": {
+          "type": "string",
+          "enum": ["list", "horizontalPager", "stream"],
+          "x-ui": { "version": 1, "control": "segmented", "label": "Shown as", "at": "presentation", "optionLabels": { "list": "List", "horizontalPager": "Pages", "stream": "Stream" } }
+        },
+        "help": {
+          "type": "string",
+          "x-ui": { "version": 1, "control": "text", "label": "Help", "at": "help", "help": "It is shown after the number of events." }
+        },
+        "rowTitle": {
+          "type": "string",
+          "enum": ["told", "played", "when"],
+          "x-ui": { "version": 1, "control": "segmented", "label": "First line of an event", "at": "row.title.rule", "optionLabels": { "told": "Story", "played": "Game", "when": "Time" } }
+        },
+        "rowSubtitle": {
+          "type": "string",
+          "enum": ["told", "played", "when"],
+          "x-ui": { "version": 1, "control": "segmented", "label": "Under it, left", "at": "row.subtitle.rule", "optionLabels": { "told": "Story", "played": "Game", "when": "Time" } }
+        },
+        "rowCaption": {
+          "type": "string",
+          "enum": ["told", "played", "when"],
+          "x-ui": { "version": 1, "control": "segmented", "label": "Under it, right", "at": "row.caption.rule", "optionLabels": { "told": "Story", "played": "Game", "when": "Time" } }
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "x-ui": { "version": 1, "control": "stepper", "label": "Events at most", "at": "limit", "step": 50 }
+        },
+        "empty": {
+          "type": "string",
+          "x-ui": { "version": 1, "control": "text", "label": "Without events", "at": "empty" }
+        }
+      }
+    },
+    "scrubapped": {
+      "title": "Screen",
+      "description": "The document with the statistics.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "x-ui": { "version": 1, "control": "text", "label": "Title", "at": "title" }
+        },
+        "empty": {
+          "type": "string",
+          "x-ui": { "version": 1, "control": "text", "label": "Without statistics", "at": "empty" }
+        }
+      }
+    }
+  },
+  "x-ui": { "version": 1, "kind": "vocabulary" }
+}

@@ -1,0 +1,127 @@
+# The reading room: the printer's sheet, and somebody else at the same table
+key f6
+wait 40
+key f4
+wait 40
+see The Creation
+see 12 lines aren't correct yet. Select a line.
+see You
+see Reader 2
+see This is a proof: a sheet that the
+shot room
+sql SELECT count(*) = 1 FROM story WHERE line = 'Reader 1 joins the table. The sheet is The Creation.'
+# Somebody comes, and is at line 8.
+somebody at 8
+wait 30
+see Reader 2: 8
+# A line is put right: with the mouse, and the keyboard.
+click And He looked around and sad,
+wait 10
+see Line 2, version 1. Enter the text and select Save.
+see This is version 1.
+key end
+key left
+key backspace
+type id
+key enter
+wait 10
+see And He looked around and said,
+see Line 2 is saved. It is version 2.
+# What somebody else writes is there at once. Whoever was only looking at that line has theirs before them.
+key escape
+wait 10
+see 11 lines aren't correct yet.
+see Proof
+click Down in a cypress swap.
+wait 10
+somebody 8 Down in a cypress swamp.
+wait 30
+see Reader 2 has changed line 8.
+see This is version 2.
+key escape
+wait 10
+see 10 lines aren't correct yet.
+# Both write the same.
+wait 40
+click God gathered it up in a shining bell
+wait 10
+key end
+key backspace
+key backspace
+key backspace
+type a
+somebody 19 God gathered it up in a shining ball
+wait 30
+see Reader 2 has changed this line since
+type ll
+key enter
+wait 10
+see Reader 2 has saved the same text just
+sql SELECT count(*) = 1 FROM analytics WHERE event = 'line_written' AND json_extract(properties, '$.came') = 'same'
+# And two have changed it, each in another way. An arrow doesn't lose what somebody has begun.
+click make me a word.
+wait 10
+key end
+type !
+key down
+wait 5
+see Enter saves the line, and Escape
+# Escape asks first, as it can't be got back.
+key escape
+wait 5
+see Discard the changes to this line?
+click No
+wait 5
+see make me a word.
+somebody 4 I'll make me a world.”
+wait 30
+key enter
+wait 10
+see Two readers have changed line 4. Select which version to use.
+see Before
+see Use theirs
+shot room_two
+key left
+key left
+key enter
+wait 10
+see The other version stays.
+not Before
+see make me a world.
+type  Yes.
+somebody 4 I'll make me a whirl.”
+wait 30
+key enter
+wait 10
+see Two readers have changed line 4.
+click Keep both
+wait 10
+see Both versions are kept, each with the
+see Reader 1
+shot room_both
+sql SELECT group_concat(json_extract(properties, '$.how')) = 'theirs,both' FROM analytics WHERE event = 'line_settled'
+# He reads along if somebody adds him, and sits at the same table.
+click Add Countee
+wait 60
+see Countee
+see Remove Countee
+wait 500
+see Countee: 
+shot room_countee
+click Remove Countee
+wait 60
+see Add Countee
+somebody goes
+wait 200
+not Reader 2:
+# The chair stays taken while somebody is at the shelf, and it is free when they are at the other desk.
+key f3
+wait 20
+key f4
+wait 20
+see The Creation
+see You
+key f5
+wait 40
+see Aaron Douglas
+sql SELECT count(*) = 0 FROM misfit

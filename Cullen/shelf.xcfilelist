@@ -1,0 +1,19 @@
+# What is on Countee Cullen's shelf, in this order: a file for each book. shelf.h says how they are written.
+$(SRCROOT)/Cullen/shelf/cullen-color.txt
+$(SRCROOT)/Cullen/shelf/new-negro.txt
+$(SRCROOT)/Cullen/shelf/fire.txt
+$(SRCROOT)/Cullen/shelf/keats-1817.txt
+$(SRCROOT)/Cullen/shelf/keats-endymion.txt
+$(SRCROOT)/Cullen/shelf/keats-1820.txt
+$(SRCROOT)/Cullen/shelf/keats-others.txt
+$(SRCROOT)/Cullen/shelf/blake-innocence.txt
+$(SRCROOT)/Cullen/shelf/blake-experience.txt
+$(SRCROOT)/Cullen/shelf/millay-renascence.txt
+$(SRCROOT)/Cullen/shelf/millay-second-april.txt
+$(SRCROOT)/Cullen/shelf/millay-figs.txt
+$(SRCROOT)/Cullen/shelf/millay-harp-weaver.txt
+$(SRCROOT)/Cullen/shelf/du-bois-souls.txt
+$(SRCROOT)/Cullen/shelf/du-bois-darkwater.txt
+$(SRCROOT)/Cullen/shelf/du-bois-criteria.txt
+$(SRCROOT)/Cullen/shelf/nation.txt
+$(SRCROOT)/Cullen/shelf/johnson-creation.txt
