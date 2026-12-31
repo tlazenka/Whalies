@@ -7,6 +7,7 @@
  * raudio.c leaves out of it, and gets the configuration of a game.
  */
 #import <AVFoundation/AVFoundation.h>
+#import <Foundation/Foundation.h>
 
 #include "raylib.h"
 

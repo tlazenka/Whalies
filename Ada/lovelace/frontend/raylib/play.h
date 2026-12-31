@@ -10,6 +10,7 @@
 #include <stdint.h>
 
 #include "ada.h"
+#include "help.h"
 #include "local.h"
 #include "raylib.h"
 
@@ -30,6 +31,7 @@ typedef struct {
     bool shift, control, alt;
     char letters[64];                              /* what was typed, in UTF-8 */
     float seconds;                                 /* since the last frame */
+    bool away;                                     /* The keys go to another program just now, so nobody is here. */
 } input;
 
 typedef struct play play;
@@ -50,7 +52,6 @@ void play_frame(play *p, const input *in, bool draw, bool live);
 
 ada *play_ada(play *p);
 bool play_over(const play *p);                     /* somebody wants to leave */
-void play_leads_back(play *p, const char *question);       /* what is asked before that, if it isn't "Leave the program?" */
 void play_stays(play *p);                          /* Nobody leaves from here, and there is no Leave: on a phone an app has no end of its own. */
 Color play_backdrop(const play *p);                /* for what is around the picture */
 
@@ -111,21 +112,55 @@ void play_moments(play *p, const moments *m, bool at_once);
 /* Chopin's Nocturne in E flat, op. 9 no. 2, which is hers */
 extern const tune ada_nocturne;
 
-/* Somebody else who teaches here, at a desk of his own. On Ada's is a door to it, and one leads back. */
+/* Everybody here is a user, with a desktop of their own. End Session, in the line at the top, closes it, and then Logon has the names of all of
+ * them: logon.c. It begins with Ada's. These are the others, and without them there is no End Session.
+ *
+ * A picture that a desktop can have. The books on the shelf that name whoever made it are its sources, and have icons there: hung.c. */
+typedef struct {
+    const char *title, *by, *when;                 /* "Angels Appearing before the Shepherds", "Henry Ossawa Tanner", "c. 1910" */
+    const unsigned char *jpeg;
+    int size;
+    Rectangle part;                                /* where it is in the file, which can have something around it */
+    const char *name;                              /* by which a search finds what the shelf has about them: "Tanner" */
+} desk_picture;
+
+/* Somebody else who teaches, at a desk of his own */
 typedef struct {
     teacher teaches;
     bool (*describe)(eventlog *log);               /* puts his documents into the log. In it he is a game of his own. */
-    const char *door;                              /* what that is called there: "Countee" */
-    local_phrase name, about;                      /* what his game is called, and what it is, for the line at the top */
+    local_phrase name;                             /* what his game is called */
     local_phrase notes_say, engine_says, shelf, shelf_says, room, room_says;           /* what is said there of his things, and what two of them are called */
     const char *called;                            /* he himself, by his whole name, */
     struct { const char *words, *from; } said;     /* something that he has written, and where: for beside the Notes, */
     const unsigned char *photo;                    /* and his picture, as PNG in greys, */
     int photo_size;
     const char *photo_by;                          /* and whose picture that is. It is never shown without that. */
+    const desk_picture *picture;                   /* on his desktop, or NULL, */
+    const char *book;                              /* and the book from the shelf that has an icon there from the beginning, or NULL: its title, with a
+                                                      soft hyphen where a line on the icon can end */
 } colleague;
 void play_colleague(play *p, const colleague *c, const struct music *m);       /* who stays where he is. `m` is made from the first of his tunes. */
-bool play_beside(const play *p);                   /* somebody is at his desk */
+/* and whoever plays: the game that she comes with, and others. Each is in a window on their desktop, and has an icon. */
+enum { GAMES = 2, SIGN_ROWS = 32 };
+typedef struct {
+    const char *who;                               /* "Whaley" */
+    local_phrase name;                             /* what the game is called, */
+    local_phrase icon, says;                       /* the name on its icon, and what that is for, */
+    const char *const *sign;                       /* and what is on it: SIGN_ROWS rows of as many dots, where # is black */
+    help_topic help;
+    float slim, broad;                             /* The width of its picture, divided by the height, is at least the one, and at most the other. */
+    void *(*open)(eventlog *log);                  /* begins it, or goes on from where it was saved. NULL if it can't */
+    void (*close)(void *it);                       /* It is saved, and its session ends. */
+    void (*size)(void *it, float width, float height);             /* There are so many pixels for its picture. NULL if that has a size of its own */
+    void (*touch)(void *it, char what, float x, float y);          /* as for the moments */
+    void (*key)(void *it, char letter);            /* that somebody has typed. NULL if it has no keys */
+    bool (*on)(void *it, int ticks, bool music);   /* So many more. `music`: whether somebody wants to hear its music. True if it has any */
+    void (*rest)(void *it, bool rests);            /* It stands still, or goes on again. */
+    void (*picture)(void *it, Texture2D *picture); /* draws what there is to see now. It is upside down, as above. */
+} playable;
+void play_player(play *p, const playable *g);      /* once for each. They are all of one user, and the first is in front at first. */
+bool play_log_on(play *p, const char *name);       /* as whoever's name begins like that. False if nobody's does */
+bool play_piano_plays(const play *p);              /* the music of this desk is on */
 int play_piano(const play *p);                     /* the one that is to be heard: 0 is hers, and 1 his */
 bool play_seeks(play *p, double *seconds);         /* Somebody wants to hear that one from there on. True once for each time. */
 bool play_strikes(play *p, int *pitch, int *loud, double *seconds);        /* or a single key of it. True once for each. */
@@ -144,5 +179,6 @@ void play_watch_help(void (*missing)(const char *topic, const char *command));
 /* Somebody has given a text to paste, or wants the one that is copied: NULL if there is none. */
 void play_paste(play *p, const char *text);
 const char *play_copied(play *p);
+const char *play_page(play *p);                    /* An address that is to be opened in a browser, or NULL */
 
 #endif

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { openGame, refresh, readFrame, images, whales, placeOf, close, bitmapCharacters, drawnText, click, isPaused, scene } from './test_web.mjs';
 
-const names = ['DRYDOCK AT LIVERPOOL', 'THE CREATION', 'IN THE OMNIBUS', 'LAS MENINAS', 'THE SCAPEGOAT', 'PEARL EARRING'];
+const names = ['AN AFRICAN SETTING', 'THE CREATION', 'IN THE OMNIBUS', 'LAS MENINAS', 'THE SCAPEGOAT', 'PEARL EARRING'];
 const characters = await bitmapCharacters();
 
 async function levels(look) {

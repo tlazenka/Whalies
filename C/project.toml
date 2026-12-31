@@ -85,18 +85,19 @@ files   = ["Assets/game_font.fnt"]
 paths   = ["Assets/game_font.png"]
 says    = "The letters of the game. Its licence is Objective-C/Whaley2010/Resources/license.txt."
 
-[resource.dazzle-ships]
+[resource.african-setting]
 kind    = "asset"
 medium  = "art"
-title   = "Dazzle-ships in Drydock at Liverpool"
-author  = "Edward Wadsworth"
-year    = 1919
+title   = "Aspects of Negro Life: The Negro in an African Setting"
+author  = "Aaron Douglas"
+year    = 1934
 basis   = "free"
 licence = "public domain"
-url     = "https://en.wikipedia.org/wiki/Dazzle-ships_in_Drydock_at_Liverpool"
-archive = "https://web.archive.org/web/20250521230342/https://en.wikipedia.org/wiki/Dazzle-ships_in_Drydock_at_Liverpool"
+because = "The New York Public Library, which owns the mural, believes so for the United States, and has not looked into other countries. The artist's heirs license his pictures through VAGA at ARS."
+url     = "https://digitalcollections.nypl.org/items/23d77020-c6f4-012f-e359-58d385a7bc34"
+archive = "https://web.archive.org/web/20260406121726/https://digitalcollections.nypl.org/items/23d77020-c6f4-012f-e359-58d385a7bc34?canvasIndex=0"
 files   = ["Assets/level1.png", "Assets/level1-568h.png"]
-says    = "Level 1."
+says    = "Level 1: the middle of the mural, from top to bottom. From The New York Public Library, image psnypl_scf_006."
 
 [resource.the-creation]
 kind    = "asset"

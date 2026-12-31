@@ -104,13 +104,13 @@ static void test_small(void)
 
 static void test_texts(sqlite3 *db)
 {
-    IS(db, "SELECT count(*) FROM book", 18);
+    IS(db, "SELECT count(*) FROM book", 19);
     IS(db, "SELECT count(*) FROM book WHERE title = '' OR who = '' OR printed = '' OR text = ''", 0);
     IS(db, "SELECT count(*) FROM book WHERE title NOT IN (SELECT book FROM shelf)", 0);
     SAYS(db, "SELECT title FROM book WHERE year IS NULL", "Poems that are in none of his books");
     /* Nothing is later than what may be here: POTSLOP/PLANS.md and POTSLOP/COUNTEE-CULLEN.md say why. */
     IS(db, "SELECT count(*) FROM shelf WHERE year NOT BETWEEN 1789 AND 1928", 0);
-    SAYS(db, "SELECT DISTINCT who FROM shelf ORDER BY who", "Blake/Cullen/Du Bois/Hughes/Johnson/Keats/Locke/Millay/Schuyler");
+    SAYS(db, "SELECT DISTINCT who FROM shelf ORDER BY who", "Blake/Cullen/Du Bois/Hughes/Johnson/Jung/Keats/Locke/Millay/Schuyler");
     /* All that is there is in lines, */
     IS(db, "SELECT count(*) FROM shelf WHERE lines <> (SELECT count(*) FROM line WHERE line.who = shelf.who AND line.title = shelf.title)", 0);
     IS(db, "SELECT count(*) FROM shelf WHERE lines = 0", 0);

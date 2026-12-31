@@ -15,9 +15,17 @@ TARGETED_DEVICE_FAMILY = 1,2,6
 SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO
 DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO
 
+// Each app has a catalog in Apps/Icons with its icon. Xcode makes every size for an iPhone and an iPad of it, and says in Info.plist that it is there.
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+
+// raylib reads a JPEG only if it is asked to. The picture on Countee Cullen's desktop is one.
 HEADER_SEARCH_PATHS = $(inherited) "$(RAYLIB)" "$(SRCROOT)/Apps/UIKit"
-GCC_PREPROCESSOR_DEFINITIONS = $(inherited) PLATFORM_UIKIT GRAPHICS_API_OPENGL_ES2 $(NDEBUG_IN_$(CONFIGURATION))
-OTHER_LDFLAGS = $(inherited) -framework UIKit -framework Metal -framework QuartzCore -framework CoreGraphics -framework AVFoundation -framework AudioToolbox
+GCC_PREPROCESSOR_DEFINITIONS = $(inherited) PLATFORM_UIKIT GRAPHICS_API_OPENGL_ES2 SUPPORT_FILEFORMAT_JPG=1 $(NDEBUG_IN_$(CONFIGURATION))
+
+// Foundation and CoreFoundation have to be named, too: Apps/UIKit is written with the one, and miniaudio calls the other. UIKit passes on neither of
+// them, nor Objective-C's runtime, which comes with both. Xcode adds Foundation only to a target with Objective-C of its own. Here that is in the
+// library, and the apps are C.
+OTHER_LDFLAGS = $(inherited) -framework CoreFoundation -framework Foundation -framework UIKit -framework Metal -framework QuartzCore -framework CoreGraphics -framework AVFoundation -framework AudioToolbox
 
 // The pictures stay PNG files as everybody reads them. For an iPhone Xcode would write them anew, as only UIKit reads them.
 COMPRESS_PNG_FILES = NO

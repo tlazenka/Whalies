@@ -78,9 +78,15 @@ def build_parser() -> argparse.ArgumentParser:
     feed.add_argument("--summary", action="store_true", help="Print a summary (default)")
     feed.set_defaults(module="whaley_tools.stadium.feed")
 
+    score = commands.add_parser("score", help="Make a MIDI file of a score in LilyPond's notation")
+    score.add_argument("score", type=Path, help="For example Cullen/deep-river.ly")
+    score.add_argument("midi", type=Path, nargs="?", help="The file to write (default: beside the score, with .mid)")
+    score.add_argument("--check", action="store_true", help="Only say whether the file is what the score says")
+    score.set_defaults(module="whaley_tools.score")
+
     tests = commands.add_parser("test", help="Run Python regression tests")
     tests.add_argument("suite", nargs="?", default="all",
-                       choices=("all", "assets", "web", "publish", "stadium", "cli", "vendored"))
+                       choices=("all", "assets", "web", "publish", "stadium", "cli", "vendored", "score"))
     tests.add_argument("-v", "--verbose", action="store_true")
     tests.set_defaults(module=None)
     return parser
@@ -95,6 +101,7 @@ def run_tests(args, root: Path) -> int:
         "stadium": ("test_stadium.py",),
         "cli": ("test_cli.py",),
         "vendored": ("test_vendored.py",),
+        "score": ("test_score.py",),
     }
     loader = unittest.TestLoader()
     suite = unittest.TestSuite()

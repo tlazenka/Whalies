@@ -969,8 +969,7 @@ void test_appearance_pins(void) {
               swift_occurrences(VIEWS_FILE, "            Text(\"The appearance packages did not pass their checks, so the ride has not started.\")") == 1 &&
               swift_occurrences(VIEWS_FILE, "            Button(\"Try Again\") { session.retrySkin() }") == 1,
           "the Swift recovery screen");
-    CHECK(swift_occurrences(PLAY_FILE, "#define TITLE \"Ms Gray Whale-Clooney\"") == 1 && swift_occurrences(PLAY_FILE, "InitWindow(width, height, TITLE);") == 1,
-          "the raylib window title");
+    CHECK(swift_occurrences(PLAY_FILE, "InitWindow(width, height, \"Ms Gray Whale-Clooney\");") == 1, "the raylib window title");
     CHECK(swift_occurrences(OVERLAYS_FILE, "#define RECOVERY_TITLE \"Error starting Stadium\"") == 1 &&
               swift_occurrences(OVERLAYS_FILE, "#define RECOVERY_BODY \"Error loading appearance packages\"") == 1 &&
               swift_occurrences(OVERLAYS_FILE, "#define RECOVERY_DIAGNOSTICS \"diagnostics\"") == 1 &&

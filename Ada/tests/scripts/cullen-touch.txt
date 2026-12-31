@@ -1,12 +1,15 @@
-# Countee Cullen on a phone, by touch. The way to him is on the desktop.
+# Countee Cullen on a phone, by touch. End Session is on the desktop.
 size 390 760
 wait 20
 tap Close
 wait 20
-tap Countee
+tap End Session
+wait 5
+tap Countee Cullen
+tap Start
 wait 40
-see Counter and Countee. Edit the
-see And God stepped out on space,
+see Counter and Countee. Edit and run the
+see Henry Ossawa Tanner, c. 1910
 shot cullen_phone_first
 tap Notes
 wait 20
@@ -35,7 +38,7 @@ wait 5
 shot cullen_phone_keys
 tap Shelf
 wait 20
-see 18 books
+see 19 books
 tap Enter words.
 wait 30
 tap n
@@ -90,7 +93,12 @@ see Copper sun, a scarlet sea,
 shot cullen_phone_printing
 tap Close
 wait 10
-tap Ada
+tap Close
+wait 10
+tap End Session
+wait 5
+tap 1st Ada Lovelace
+tap Start
 wait 40
 see Aaron Douglas
 sql SELECT count(*) = 0 FROM misfit

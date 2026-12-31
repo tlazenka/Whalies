@@ -296,6 +296,40 @@
         "card": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Table or chart" } }
       },
       "x-ui": { "version": 1, "story": "A table or chart is removed from Scrubapped, in the document {document}: {card}." }
+    },
+    "checkpoint_saved": {
+      "title": "A checkpoint is saved",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checkpoint", "comment"],
+      "properties": {
+        "checkpoint": { "type": "string", "description": "The first ten digits of its name in the repository of Fossil, x-ui.fossil.", "x-ui": { "version": 1, "control": "picker", "label": "Checkpoint" } },
+        "comment": { "type": "string", "description": "What has been changed.", "x-ui": { "version": 1, "control": "text", "label": "Comment" } },
+        "documents": { "type": "integer", "minimum": 0, "description": "How many documents are different from the checkpoint before it.", "x-ui": { "version": 1, "control": "stepper", "label": "Documents" } }
+      },
+      "x-ui": { "version": 1, "story": "The interface is saved as checkpoint {checkpoint}: {comment}." }
+    },
+    "checkpoint_restored": {
+      "title": "A checkpoint is restored",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checkpoint", "comment"],
+      "properties": {
+        "checkpoint": { "type": "string", "description": "The first ten digits of its name in the repository of Fossil, x-ui.fossil.", "x-ui": { "version": 1, "control": "picker", "label": "Checkpoint" } },
+        "comment": { "type": "string", "description": "What was changed in it.", "x-ui": { "version": 1, "control": "text", "label": "Comment" } },
+        "documents": { "type": "integer", "minimum": 0, "description": "How many documents it has changed. 0 if somebody went back to it with Undo.", "x-ui": { "version": 1, "control": "stepper", "label": "Documents" } }
+      },
+      "x-ui": { "version": 1, "story": "The interface is restored from checkpoint {checkpoint}: {comment}." }
+    },
+    "timeline_opened": {
+      "title": "The timeline is opened",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checkpoint"],
+      "properties": {
+        "checkpoint": { "type": "string", "description": "The one that is marked in it, by the first ten digits of its name in the repository of Fossil, x-ui.fossil. It is the one that the interface goes on from.", "x-ui": { "version": 1, "control": "picker", "label": "Checkpoint" } }
+      },
+      "x-ui": { "version": 1, "story": "The timeline of the checkpoints is opened in a browser, at {checkpoint}." }
     }
   },
   "x-ui": {

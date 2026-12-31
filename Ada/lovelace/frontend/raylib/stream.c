@@ -502,6 +502,7 @@ void draw_stream(play *p, Rectangle r)
     const pile it = {
         .scroll = SCROLL_STREAM, .n = all, .area = {r.x, r.y, r.width, r.height - bar_h - GAP}, .high = p->upright ? 300 : 222, .wide = wide, .name = name_it, .fill = fill_it
     };
+    const bool engine = has_icon(p, SCREEN_ENGINE);        /* Only there is somebody to ask a question of their own. */
     window bar;
     Rectangle beside;
     bool sql, summary, filter, clear, list, now, by_hand;
@@ -510,12 +511,12 @@ void draw_stream(play *p, Rectangle r)
 
     bar = window_open(p, WINDOW_LOG, (Rectangle){r.x, r.y + r.height - bar_h, r.width, bar_h});
     window_close(p, &bar);
-    sql = window_command(p, &bar, THING(ON_BUTTON, 10), LOCAL(COMMAND_SQL), "S");
+    sql = engine && window_command(p, &bar, THING(ON_BUTTON, 10), LOCAL(COMMAND_SQL), "S");
     list = window_command(p, &bar, THING(ON_BUTTON, 13), LOCAL(COMMAND_LIST), "L");
     filter = window_command(p, &bar, THING(ON_BUTTON, 11), LOCAL(COMMAND_FILTER), "F");
     clear = e->filtered && window_command(p, &bar, THING(ON_BUTTON, 12), LOCAL(COMMAND_CLEAR), "C");
     /* On a phone there is only room for it if nothing is filtered, or not at all. */
-    summary = window_room(&bar, a->look.explorer.title) >= window_command_width(p, &bar, LOCAL(COMMAND_SUMMARY), "M") && window_command(p, &bar, THING(ON_BUTTON, 15), LOCAL(COMMAND_SUMMARY), "M");
+    summary = engine && window_room(&bar, a->look.explorer.title) >= window_command_width(p, &bar, LOCAL(COMMAND_SUMMARY), "M") && window_command(p, &bar, THING(ON_BUTTON, 15), LOCAL(COMMAND_SUMMARY), "M");
     window_title(p, &bar, a->look.explorer.title);
     say_what(p, past);
     if (filter) ada_choose(a, true);
@@ -609,7 +610,7 @@ bool stream_keys(play *p)
         ada_show_as(a, AS_LIST);
         return true;
     }
-    if (key(p, KEY_M)) {
+    if (key(p, KEY_M) && has_icon(p, SCREEN_ENGINE)) {
         ada_summarise(a);
         return true;
     }

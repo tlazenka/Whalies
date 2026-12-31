@@ -58,6 +58,7 @@ static int half_of(const char *name)
 bool score_open(score *s, sqlite3 *db, const tune *of)
 {
     sqlite3_stmt *st;
+    bool named = false;
     score_close(s);
     st = asked(db, "SELECT key, seconds, bars FROM tunes.tune WHERE title = ?1", of->title);
     if (more(st)) {
@@ -97,7 +98,10 @@ bool score_open(score *s, sqlite3 *db, const tune *of)
         it->pitch = sqlite3_column_int(st, 5);
         it->loud = sqlite3_column_int(st, 6);
         snprintf(it->name, sizeof it->name, "%s", text(st, 7));
-        s->flats = s->flats || it->name[1] == 'b';
+        if (!named && (it->name[1] == 'b' || it->name[1] == '#')) {
+            s->flats = it->name[1] == 'b';         /* as the first black key is called */
+            named = true;
+        }
         for (int v = 0; v < TUNE_VOICES && of->voices[v].name; v++)
             if (!strcmp(of->voices[v].name, voice)) it->voice = of->voices[v].name;
         if (!it->voice) it->voice = "";

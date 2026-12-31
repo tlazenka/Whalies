@@ -15,8 +15,6 @@ typedef struct fe_saturn {
     int refused, triangles;
 } fe_saturn;
 
-/// What is drawn through this camera, with no commands yet
-fe_saturn fe_saturn_for(sc_pinhole pin, const sc_session *s, sc_v3f sun);
 bool fe_visible(const fe_saturn *r, sc_v3f center, float radius);
 bool fe_quad(fe_saturn *r, sc_v3f a, sc_v3f b, sc_v3f c, sc_v3f d, Color color);
 bool fe_tri(fe_saturn *r, sc_v3f a, sc_v3f b, sc_v3f c, Color color);
@@ -42,9 +40,7 @@ void fe_racer_unload(fe_racer *car);
 void fe_racer_draw(fe_racer *car, fe_saturn *r, const sc_cart_placement *placed, int count, float opacity, int pulse_age);
 
 typedef struct fe_field fe_field;
-struct fe_billboard;
-/// The billboard is the front end's, and stands among the park's things.
-fe_field *fe_field_load(fe_art *const ride[], const struct fe_billboard *billboard);
+fe_field *fe_field_load(fe_art *const ride[]);
 void fe_field_unload(fe_field *field);
 sc_draw_stats fe_field_draw(fe_field *field, fe_people *people, const sc_session *s, const sc_cart_placement *placed, int count,
                             float opacity, sc_pinhole pin, sc_v3f sun, Material material, bool reduced_motion);

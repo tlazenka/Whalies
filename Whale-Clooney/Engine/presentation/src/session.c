@@ -1,6 +1,6 @@
 // The play session (see stadium/session.h): StadiumSession's game, recording, finger queue, picture, the ride's
 // presentation state, VoiceOver's scripted strokes, the fan's finger on his phone and the count of the cues voiced,
-// ported from Model/StadiumSession.swift without the phone's feed, the audio engine or the skins. The billboard is only here.
+// ported from Model/StadiumSession.swift without the phone's feed, the audio engine or the skins.
 
 #include "stadium/session.h"
 
@@ -46,7 +46,7 @@ static void start(sc_session *s, const sc_stadium_parameters *p) {
     s->queue_count = 0;
     s->finger_down = false;
     s->finger_x = s->finger_y = 0;
-    s->scripted = s->has_assist = s->has_whaley_assist = s->has_billboard_assist = false;
+    s->scripted = s->has_assist = s->has_whaley_assist = false;
     s->pending_repeat = s->pending_parked = -1;
     s->pending_done = false;
     s->film_phase = 0;
@@ -57,7 +57,6 @@ static void start(sc_session *s, const sc_stadium_parameters *p) {
     memset(&s->last_flight, 0, sizeof s->last_flight);
     sc_phone_hand_init(&s->phone_hand);
     s->reader = (sc_rule_reader){0};
-    s->billboard = (sc_billboard){.leads = s->billboard.leads};
     s->cues_voiced = 0;
     consume(s);
 }
@@ -199,8 +198,7 @@ static void enqueue(sc_session *s, sc_finger_input f) {
 }
 
 bool sc_session_accepts_stroke(const sc_session *s) {
-    return !s->finger_down && !s->scripted && !s->has_assist && !s->has_whaley_assist && !s->has_billboard_assist &&
-           !s->snapshot.ride.interlude.has_on;
+    return !s->finger_down && !s->scripted && !s->has_assist && !s->has_whaley_assist && !s->snapshot.ride.interlude.has_on;
 }
 
 bool sc_session_finger_began(sc_session *s, double x, double y) {
@@ -479,102 +477,6 @@ static sc_finger_input assist_input(sc_session *s) {
     return out;
 }
 
-// MARK: The billboard
-
-bool sc_session_billboard(const sc_session *s, float x[4], float y[4]) {
-    sc_pinhole camera = sc_session_camera(s);
-    sc_v3f corners[4];
-    sc_billboard_corners(corners);
-    return sc_screen_corners_on_view(corners, &camera, s->view_w, s->view_h, x, y);
-}
-
-bool sc_session_on_billboard(const sc_session *s) {
-    const sc_ride_snapshot *ride = &s->snapshot.ride;
-    if (s->reader.active || ride->interlude.has_on || ride->jumbo.has_zoom) {
-        return false;
-    }
-    const sc_bubble *held = sc_game_held_bubble(&s->game);
-    if (!held || (ride->pitcher.ball.state == SC_BALL_CAPTURED && ride->pitcher.ball.bubble == held->id) ||
-        (ride->has_incident && sc_incident_is_locked(&ride->incident))) {
-        return false;
-    }
-    float x[4], y[4];
-    if (!sc_session_billboard(s, x, y)) {
-        return false;
-    }
-    sc_picture_map m = sc_session_map(s);
-    double at_x, at_y;
-    sc_picture_map_view(&m, held->x, held->y, &at_x, &at_y);
-    return sc_quad_distance(x, y, (float)at_x, (float)at_y) <= SC_BILLBOARD_BESIDE;
-}
-
-/// The middle of the billboard on the picture, where a finger would go for it; false when that is out of the view.
-static bool billboard_middle(const sc_session *s, sc_fixed *px, sc_fixed *py) {
-    float x[4], y[4];
-    if (!sc_session_billboard(s, x, y)) {
-        return false;
-    }
-    double at_x = (x[0] + x[1] + x[2] + x[3]) / 4, at_y = (y[0] + y[1] + y[2] + y[3]) / 4;
-    sc_picture_map m = sc_session_map(s);
-    sc_picture_map_picture(&m, at_x, at_y, px, py);
-    return at_x > 0 && at_x < s->view_w && at_y > 0 && at_y < s->view_h;
-}
-
-void sc_session_accessible_billboard(sc_session *s) {
-    if (!s->billboard.leads || s->reader.active || !sc_session_accepts_stroke(s)) {
-        return;
-    }
-    sc_fixed x, y;
-    if (!billboard_middle(s, &x, &y)) {
-        s->billboard.chosen = true;
-        return;
-    }
-    memset(&s->billboard_assist, 0, sizeof s->billboard_assist);
-    s->has_billboard_assist = true;
-}
-
-/// A tap makes a bubble below the billboard. Once it is there, the hand takes hold of it, carries it up, keeps it there until
-/// the green can be seen, and lets go.
-static sc_finger_input billboard_assist_input(sc_session *s) {
-    if (!s->has_billboard_assist) {
-        return no_finger();
-    }
-    enum { TAKES = 14, LETS_GO = 60 };
-    sc_assist a = s->billboard_assist;
-    const sc_game *g = &s->game;
-    sc_fixed x, y;
-    sc_finger_input out = no_finger();
-    if (!billboard_middle(s, &x, &y) || (a.step >= TAKES && (g->bubble_count == 0 || (a.step > TAKES && !sc_game_held_bubble(g))))) {
-        // It has gone out of the picture, or the bubble is lost. It leads in all the same.
-        s->has_billboard_assist = false;
-        s->billboard.chosen = true;
-        return a.down || (a.step > 0 && a.step <= 2) ? touch(SC_TOUCH_CANCELLED, a.x, a.y) : no_finger();
-    }
-    if (a.step == 0) {
-        a.x = x;
-        a.y = y + sc_mul(s->parameters.picture.height, sc_fixed_from_double(0.16));
-        out = touch(SC_TOUCH_BEGAN, a.x, a.y);
-    } else if (a.step == 2) {
-        out = touch(SC_TOUCH_ENDED, a.x, a.y);
-    } else if (a.step == TAKES) {
-        const sc_bubble *b = &g->bubbles[g->bubble_count - 1];
-        a.x = b->x, a.y = b->y, a.down = true;
-        out = touch(SC_TOUCH_BEGAN, a.x, a.y);
-    } else if (a.step == LETS_GO) {
-        s->has_billboard_assist = false;
-        s->billboard.chosen = true;
-        return touch(SC_TOUCH_ENDED, a.x, a.y);
-    } else if (a.step > TAKES) {
-        sc_script_toward(a.x, a.y, x, y, sc_fixed_from_double(8.0), &a.x, &a.y);
-        out = touch(SC_TOUCH_MOVED, a.x, a.y);
-    }
-    a.step += 1;
-    s->billboard_assist = a;
-    return out;
-}
-
-// MARK: The phone
-
 void sc_session_phone_touch(sc_session *s, int phase, double x, double y) {
     sc_phone_frame f = sc_phone_frame_for(s);
     sc_phone_hand_touch(&s->phone_hand, phase, sc_point_make(x, y), s->reader.active ? s->reader.tick : s->snapshot.tick,
@@ -659,7 +561,6 @@ static void step(sc_session *s, const sc_input *input) {
     if (inc && inc->locked < 0 && sc_ride_reticle(&s->snapshot) >= 0) {
         s->film_phase += sc_ride_film_rate(sc_fixed_to_double(inc->aim)) / 60;
     }
-    s->billboard.lit = sc_session_on_billboard(s) ? s->billboard.lit + (s->billboard.lit < SC_BILLBOARD_GLOW) : s->billboard.lit / 2;
     // StadiumSession.voices: the tick's cues, counted whether or not anything plays them.
     const sc_whaley_snapshot *w = &s->snapshot.ride.whaley;
     s->cues_voiced += sc_audio_cues(s->snapshot.ride.events, s->snapshot.ride.event_count, w->events, w->event_count, NULL, 0);
@@ -682,12 +583,6 @@ void sc_session_advance(sc_session *s) {
         input.finger = assist_input(s);
     } else if (s->has_whaley_assist) {
         input.finger = whaley_assist_input(s);
-    } else if (s->has_billboard_assist) {
-        input.finger = billboard_assist_input(s);
-    }
-    // The bubble is where the last tick has left it, as it was seen when somebody let go.
-    if (input.finger.phase == SC_TOUCH_ENDED && s->billboard.leads && sc_session_on_billboard(s)) {
-        s->billboard.chosen = true;
     }
     input.repeat = s->pending_repeat;
     input.parked = s->pending_parked;

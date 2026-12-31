@@ -21,7 +21,7 @@ wait 20
 type SELECT * FROM painting
 key enter
 wait 60
-see 10 paintings. Select a row to see everything
+see 11 paintings. Select a row to see everything
 shot cards_answer
 click Explorer
 wait 60

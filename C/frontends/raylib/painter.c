@@ -31,6 +31,9 @@ struct whaley_painter {
 const char *whaley_painter_images(const char *given)
 {
 	static const char *const candidates[] = {
+#if defined(PLATFORM_WEB)
+		"assets",                             /* of the desks, which have those of the stadium there as well */
+#endif
 		"resources", "Assets", "../Assets",
 		"%sresources", "%s../Resources", "%s../Resources/whaley", "%s.", "%swhaley", "%s../../Assets", "%s../../../Assets",
 	};

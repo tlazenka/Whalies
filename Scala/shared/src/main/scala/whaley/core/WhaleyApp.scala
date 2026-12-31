@@ -4,10 +4,10 @@ import scala.collection.mutable.ArrayBuffer
 import whaley.cocos.*
 import whaley.machine.Journal
 
-/** The names of the six levels. Three paintings were replaced since 2010; the recorded games have the names of then. */
+/** The names of the six levels. Four paintings were replaced since 2010; the recorded games have the names of then. */
 object LevelNames:
   val Today: Vector[String] =
-    Vector("DRYDOCK AT LIVERPOOL", "THE CREATION", "IN THE OMNIBUS", "LAS MENINAS", "THE SCAPEGOAT", "PEARL EARRING")
+    Vector("AN AFRICAN SETTING", "THE CREATION", "IN THE OMNIBUS", "LAS MENINAS", "THE SCAPEGOAT", "PEARL EARRING")
   val Of2010: Vector[String] =
     Vector("DRYDOCK AT LIVERPOOL", "LIFE LINE", "HMS CALCUTTA", "LAS MENINAS", "LA BELLE DAME", "PEARL EARRING")
 

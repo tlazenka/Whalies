@@ -60,8 +60,8 @@ static bool comes(const char *sql, const char *expected, int line)
 
 static void test_notes(void)
 {
-    COMES("SELECT title, who, year, key, bars FROM tune ORDER BY year", "Nocturne Chopin 1832 E flat major 37 | Mood Indigo Ellington, Bigard 1931 A flat major 32");
-    COMES("SELECT tune, voice, count(*) FROM note GROUP BY 1, 2", "Mood Indigo first trombone 114 | Mood Indigo piano 195 | Mood Indigo second trombone 130 | Nocturne left hand 775 | Nocturne right hand 524");
+    COMES("SELECT title, who, year, key, bars FROM tune ORDER BY year", "Nocturne Chopin 1832 E flat major 37 | Deep River Coleridge-Taylor 1905 E major 67");
+    COMES("SELECT tune, voice, count(*) FROM note GROUP BY 1, 2", "Deep River left hand 1139 | Deep River right hand 858 | Deep River second voice 126 | Nocturne left hand 775 | Nocturne right hand 524");
     for (const tune *const *t = countee_cullen.teaches.tunes; *t; t++) {
         char sql[300];
         midi m;
@@ -80,12 +80,16 @@ static void test_notes(void)
                  "WHERE at < a OR bar < b OR (bar = b AND beat < c)") == 0);
     CHECK(number("SELECT count(*) FROM note WHERE beat < 1 OR beat >= CASE tune WHEN 'Nocturne' THEN 13 ELSE 5 END") == 0);
     CHECK(number("SELECT max(abs(at - (0.5 + (bar - 1) * 6 + (beat - 1) * 0.5))) FROM note WHERE tune = 'Nocturne' AND bar BETWEEN 1 AND 31") < 0.002);
-    CHECK(number("SELECT max(abs(at - ((bar - 1) * 4 + beat - 1) * 60 / 72.0)) FROM note WHERE tune = 'Mood Indigo'") < 0.002);
+    CHECK(number("SELECT max(abs(at - ((bar - 1) * 4 + beat - 1) * 60 / 50.0)) FROM note WHERE tune = 'Deep River' AND bar <= 5") < 0.002);
     /* Chopin's begins with an upbeat, and the letters say how high a note is. */
     COMES("SELECT bar, beat, name, pitch FROM note WHERE tune = 'Nocturne' ORDER BY id LIMIT 1", "0 1.0 Bb4 70");
     COMES("SELECT group_concat(name, ' ') FROM (SELECT name FROM note WHERE tune = 'Nocturne' AND voice = 'right hand' ORDER BY id LIMIT 7)", "Bb4 G5 F5 G5 F5 Eb5 Bb4");
-    CHECK(number("SELECT count(*) FROM note WHERE pitch <> 12 * (substr(name, -1) + 1) + CASE substr(name, 1, length(name) - 1) WHEN 'C' THEN 0 WHEN 'Db' THEN 1 WHEN 'D' THEN 2 "
-                 "WHEN 'Eb' THEN 3 WHEN 'E' THEN 4 WHEN 'F' THEN 5 WHEN 'Gb' THEN 6 WHEN 'G' THEN 7 WHEN 'Ab' THEN 8 WHEN 'A' THEN 9 WHEN 'Bb' THEN 10 WHEN 'B' THEN 11 END") == 0);
+    CHECK(number("SELECT count(*) FROM note WHERE pitch <> 12 * (substr(name, -1) + 1) + CASE substr(name, 1, length(name) - 1) WHEN 'C' THEN 0 WHEN 'C#' THEN 1 WHEN 'Db' THEN 1 WHEN 'D' THEN 2 WHEN 'D#' THEN 3 "
+                 "WHEN 'Eb' THEN 3 WHEN 'E' THEN 4 WHEN 'F' THEN 5 WHEN 'F#' THEN 6 WHEN 'Gb' THEN 6 WHEN 'G' THEN 7 WHEN 'G#' THEN 8 WHEN 'Ab' THEN 8 WHEN 'A' THEN 9 WHEN 'A#' THEN 10 "
+                 "WHEN 'Bb' THEN 10 WHEN 'B' THEN 11 END") == 0);
+    /* They have the names that go with the key: four sharps, none, four flats, and four sharps again. */
+    COMES("SELECT min(bar), max(bar) FROM note WHERE name LIKE '_b%'", "0 48");
+    CHECK(number("SELECT count(*) FROM note WHERE tune = 'Deep River' AND (name LIKE '_b%') <> (bar BETWEEN 43 AND 48 AND pitch % 12 IN (1, 3, 6, 8, 10))") == 0);
 }
 
 /* ---- the chords ---- */
@@ -96,7 +100,10 @@ static void test_chords(void)
           "1 Eb ? Eb Ebmaj7 | 2 C7 C7 ? Fm | 3 Bb7 G7 Cm Adim7 | 4 Bb7sus4 Bb7 Eb Eb");
     COMES("SELECT degree FROM chord WHERE tune = 'Nocturne' AND bar = 3 ORDER BY id", "V7 | III7 | VIm | bVdim7");
     COMES("SELECT root, kind, bass FROM chord WHERE tune = 'Nocturne' AND bar = 3 AND beat = 4", "G 7 B");
-    CHECK(number("SELECT count(*) = count(name) FROM chord WHERE tune = 'Mood Indigo'") == 1);
+    COMES("SELECT tune, count(*), count(name) FROM chord GROUP BY tune", "Deep River 263 193 | Nocturne 134 120");
+    /* If the accompaniment has no third, the melody can have it. And the degree goes by the key that the piece is in there. */
+    COMES("SELECT name, bass FROM chord WHERE tune = 'Deep River' AND bar = 3 ORDER BY id", "E E | C#m C# | G#m G# | C#m C#");
+    COMES("SELECT bar, name, degree FROM chord WHERE tune = 'Deep River' AND bar IN (1, 22, 43, 67) AND beat = 1", "1 E I | 22 C I | 43 Ab I | 67 E I");
     /* A chord is made of the notes that are struck on its beat, and nothing else: its root and the bass are among them. */
     CHECK(number("SELECT count(*) FROM chord WHERE NOT EXISTS (SELECT 1 FROM note WHERE note.tune = chord.tune AND note.bar = chord.bar AND note.beat BETWEEN chord.beat AND chord.beat + 2.999 "
                  "AND substr(note.name, 1, length(note.name) - 1) = bass)") == 0);
@@ -406,18 +413,53 @@ static void test_keys(void)
     music_close(m);
 }
 
+/* ---- how it is played ---- */
+
+/* "Deep River" says itself how it is played. It begins with a chord that is rolled from the bass up, and very softly. */
+static void test_played(void)
+{
+    static int16_t samples[RATE * 6 * 2];
+    const tune *of = countee_cullen.teaches.tunes[0];
+    music *m = music_open(of->midi, of->size, RATE);
+    midi file;
+    double soft, loud;
+    if (!CHECK(m != NULL && midi_read(&file, of->midi, of->size))) return;
+    CHECK(file.key_count == 4 && file.roll_count > 60 && file.pedal_count > 200);
+    CHECK(midi_key_at(&file, 0).sharps == 4 && midi_key_at(&file, 19 * 1920 - 1).sharps == 4 && midi_key_at(&file, 19 * 1920).sharps == 0);
+    CHECK(midi_key_at(&file, 42 * 1920).sharps == -4 && midi_key_at(&file, 48 * 1920).sharps == 4 && midi_key_at(&file, 1u << 31).sharps == 4);
+    midi_free(&file);
+    /* At the beginning there is nothing before the beat, so there the lowest note is on it, and G#3 is the fourth of five. */
+    music_render(m, samples, RATE / 2);
+    CHECK(much_of(samples, RATE / 25, 82.41) > 5 * much_of(samples, RATE / 25, 123.47));
+    CHECK(much_of(samples + RATE / 5 * 2, RATE / 25, 207.65) > 5 * much_of(samples, RATE / 25, 207.65));
+    /* Later the highest note is on the beat, and the others are before it: bar 2 is after 4.8 seconds, and G#4 is the highest of six. */
+    music_close(m);
+    m = music_open(of->midi, of->size, RATE);
+    music_seek(m, 4.5);
+    music_render(m, samples, RATE / 2);
+    CHECK(loudness(samples, RATE / 20) == 0 && loudness(samples + RATE * 12 / 100 * 2, RATE / 25) > 0);
+    CHECK(much_of(samples + RATE * 32 / 100 * 2, RATE / 25, 830.61) > 4 * much_of(samples + RATE * 12 / 100 * 2, RATE / 25, 830.61));
+    music_seek(m, 0);
+    music_render(m, samples, RATE * 6);
+    soft = loudness(samples, RATE * 6);
+    music_seek(m, number("SELECT min(at) FROM note WHERE tune = 'Deep River' AND bar = 43"));
+    music_render(m, samples, RATE * 6);
+    loud = loudness(samples, RATE * 6);
+    if (!CHECK(loud > soft * 3)) printf("    %.0f, and very softly %.0f\n", loud, soft);
+    music_close(m);
+}
+
 /* ---- the page ---- */
 
 /* What POTSLOP/MUSIC.md says besides its statements */
 static void test_findings(void)
 {
-    CHECK(number("SELECT count(*) FROM note") == 1738);
+    CHECK(number("SELECT count(*) FROM note") == 3422);
     COMES("SELECT substr(steps, 1, 35) FROM melody WHERE tune = 'Nocturne' AND voice = 'right hand' LIMIT 1", "up9 down2 up2 down2 down2 down5 up9");
     COMES("SELECT tune, voice, count(*) FROM melody WHERE names MATCH '^B6 + Bb6 + C7 + A6' GROUP BY 1, 2", "Nocturne right hand 12");
-    COMES("SELECT tune, voice, bar FROM melody WHERE steps MATCH '^down1 + up1 + down3' AND voice <> 'chords'", "Mood Indigo second trombone 1 | Mood Indigo second trombone 5");
+    COMES("SELECT tune, voice, group_concat(bar, ' ') FROM melody WHERE steps MATCH '^down1 + up1 + down3' AND voice <> 'chords' GROUP BY 1, 2", "Deep River left hand 21 34 43 | Deep River right hand 21 32 34 43");
     COMES("SELECT sum(kind IN ('', 'm')) * 1.0 / count(name) > 0.5 FROM chord WHERE tune = 'Nocturne'", "1");
-    COMES("SELECT count(*) FROM chord WHERE tune = 'Mood Indigo' AND kind IN ('', 'm')", "0");
-    COMES("SELECT count(*) FROM chord WHERE tune = 'Nocturne' AND name IS NULL", "23");
+    COMES("SELECT tune, count(*) FROM chord WHERE name IS NULL GROUP BY tune", "Deep River 70 | Nocturne 14");
     COMES("WITH hand AS (SELECT bar, group_concat(name || beat, ' ') AS notes FROM (SELECT * FROM note WHERE tune = 'Nocturne' AND voice = 'right hand' ORDER BY id) GROUP BY bar) "
           "SELECT count(*) FROM hand AS a JOIN hand AS b USING (notes) WHERE a.bar < b.bar AND a.bar BETWEEN 1 AND 4", "0");
 }
@@ -469,7 +511,7 @@ static void test_page(const char *path)
         sqlite3_finalize(st);
         if (!CHECK(!strcmp(got, says))) printf("    %s\n    %s\n    %s\n", sql, got, says);
     }
-    CHECK(statements == 10);
+    CHECK(statements == 12);
 }
 
 /* ---- what else can happen ---- */
@@ -546,6 +588,7 @@ int main(int argc, char **argv)
     test_places();
     test_score();
     test_keys();
+    test_played();
     test_findings();
     if (argc > 1) test_page(argv[1]);
     test_part();

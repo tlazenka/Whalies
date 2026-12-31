@@ -66,7 +66,7 @@ static const char *const titles_2010[6] = {
 };
 
 const char *const whaley_current_titles[6] = {
-	"DRYDOCK AT LIVERPOOL", "THE CREATION", "IN THE OMNIBUS", "LAS MENINAS", "THE SCAPEGOAT", "PEARL EARRING"
+	"AN AFRICAN SETTING", "THE CREATION", "IN THE OMNIBUS", "LAS MENINAS", "THE SCAPEGOAT", "PEARL EARRING"
 };
 
 /* -[Level name] */

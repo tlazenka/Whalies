@@ -8,7 +8,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "billboard.h"
 #include "internal.h"
 #include "stadium/access.h"
 
@@ -157,44 +156,15 @@ static float wrapped(const char *text, float x, float y, float width, float size
     return line_y - y;
 }
 
-void fe_billboard_caption(const sc_session *s, const sc_frontend_options *o) {
-    static const struct {
-        const char *text;
-        float size, bright;
-    } lines[] = {{"Release to open", 20, 1},
-                 {"Ada Lovelace teaches SQL. Counter and Countee.", 10, 0.95f},
-                 {"Portraits: Margaret Carpenter, 1836. Carl Van Vechten, 1941.", 10, 0.6f}};
-    enum { LINES = sizeof lines / sizeof lines[0] };
-    int first = s->billboard.leads ? 0 : LINES - 1;
-    float shown = (float)s->billboard.lit / SC_BILLBOARD_GLOW, k = o->pixel_scale, w = s->view_w * k, pad = 10 * k;
-    if (shown <= 0) {
-        return;
-    }
-    float inner = fminf(w - 20 * k, 400 * k) - 2 * pad, h = 2 * pad;
-    for (int i = first; i < LINES; i++) {
-        h += wrapped(lines[i].text, 0, 0, inner, lines[i].size * k, lines[i].size / 10 * k, BLANK, MEASURE_TEXT);
-    }
-    float x = (w - inner) / 2, y = s->view_h * k - h - 10 * k;
-    DrawRectangleRounded((Rectangle){x - pad, y, inner + 2 * pad, h}, 0.12f, 12, shade(0, 0, 0, 0.7f * shown));
-    y += pad;
-    for (int i = first; i < LINES; i++) {
-        y += wrapped(lines[i].text, x, y, inner, lines[i].size * k, lines[i].size / 10 * k, shade(1, 1, 1, lines[i].bright * shown), DRAW_CENTRED);
-    }
-}
-
 void fe_caption_draw(const fe_caption *c, const sc_session *s, const sc_frontend_options *o) {
     float k = o->pixel_scale, w = s->view_w * k, pad = 8 * k, size = 10 * k, spacing = 1 * k;
     // The actions VoiceOver offers, with the keys that run them here.
     static const char *const keys[SC_ACTIONS] = {"F", "W", "[", "]"};
-    char actions[SC_ACTIONS + 1][96];
+    char actions[SC_ACTIONS][96];
     int shown = 0;
     for (int i = 0; i < c->access.action_count; i++) {
         int a = c->access.actions[i];
         snprintf(actions[shown++], sizeof actions[0], "%s  %s", keys[a], sc_access_action_names[a]);
-    }
-    if (s->billboard.leads && !s->snapshot.ride.interlude.has_on) {
-        // The app has no billboard.
-        snprintf(actions[shown++], sizeof actions[0], "B  Carry a bubble onto the billboard and open the desks");
     }
     bool announcing = c->announcement[0] && s->snapshot.tick - c->announced_tick < 120;
     float inner = w - 2 * pad - 20 * k;

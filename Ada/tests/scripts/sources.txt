@@ -1,0 +1,73 @@
+# The sources of the picture can be found one after the other. Then their icons are in that order, also on another day.
+user Countee Cullen
+wait 60
+click Clear
+type SELECT text FROM word WHERE word MATCH 'Tanner' AND who = 'Schuyler'
+key enter
+wait 40
+see New on the desktop: The Nation.
+see Nation
+not New Negro
+# The text beside the answer is open at that line, although its window gets its width only after the answer is there.
+see The dean of the Aframerican
+sql SELECT group_concat(json_extract(properties, '$.book'), '/') = 'The Nation' FROM analytics WHERE event = 'source_found'
+key f3
+wait 20
+type ossawa
+key enter
+wait 40
+# That is another word, and what is asked for is his name.
+not New on the desktop
+key f3
+wait 20
+key control+a
+type tanner
+key enter
+wait 40
+see New on the desktop: The New Negro.
+sql SELECT group_concat(json_extract(properties, '$.book'), '/') = 'The Nation/The New Negro' FROM analytics WHERE event = 'source_found'
+again
+user Countee Cullen
+wait 40
+key escape
+wait 20
+mouse Nation
+wait 5
+see The Nation: 1926. It names Henry Ossawa Tanner.
+click Nation
+wait 40
+see The Negro-Art Hokum
+key escape
+wait 20
+click Negro
+wait 40
+see The Legacy of the
+# When a phone is turned, the text stays where it is: at its line, and after that at the place that somebody has taken it to.
+key escape
+wait 20
+size 390 844
+wait 20
+tap Close
+wait 20
+tap Nation
+wait 40
+see The dean of the Aframerican
+size 844 390
+wait 20
+see The dean of the Aframerican
+size 390 844
+wait 20
+mouse 200 500
+wheel 0 -14
+wait 20
+see Negroes and whites from the same
+not The dean of the Aframerican
+size 844 390
+wait 20
+see Negroes and whites from the same
+not The dean of the Aframerican
+size 390 844
+wait 20
+see Negroes and whites from the same
+not The dean of the Aframerican
+sql SELECT count(*) = 0 FROM misfit

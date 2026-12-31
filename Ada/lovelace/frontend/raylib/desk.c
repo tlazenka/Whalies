@@ -14,6 +14,7 @@
 #define CODE_LINE 24.0f
 #define CELL 14.0f
 #define CELL_LINE 23.0f
+#define BESIDE 0.54f                               /* so much of the width has a text beside a statement */
 
 /* ---- the punched strip ---- */
 
@@ -205,6 +206,7 @@ void run(play *p)
         return;
     }
     ada_run(a);
+    if (c->asked && c->answer.good) sources_look(p, c->ran, &c->answer.rows);
     /* What is wrong stands under the keys where there is little room, and otherwise somebody may want to go on with them. */
     p->keys_open = p->keys_open && p->upright && !c->answer.good && c->asked;
     if (a->right && !before) p->heard_punch = true;
@@ -272,9 +274,10 @@ static void draw_text_window(play *p, Rectangle r, const char *nothing)
     if (engine) window_close(p, &w);
     go = window_command(p, &w, THING(ON_BUTTON, 0), ada_done(a) ? LOCAL(COMMAND_NEXT) : LOCAL(COMMAND_RUN), LOCAL(KEY_ENTER));
     if (!engine && a->card && !a->right && a->hints < a->question.hints) hint = window_command(p, &w, THING(ON_BUTTON, 1), a->hints ? LOCAL(COMMAND_NEXT_HINT) : LOCAL(COMMAND_HINT), "F7");
-    if (has_twin(p) && !p->twinned && window_command_width(p, &w, LOCAL(COMMAND_POSTGRES), "F10") <= window_room(&w, title)) other = window_command(p, &w, THING(ON_BUTTON, 6), LOCAL(COMMAND_POSTGRES), "F10");
-    /* Without room for both, there is Clear: Undo leads back to the statement before as well. */
+    /* Without room for all of them, there is Clear: Undo leads back to the statement before as well, and Postgres has a key, but not on a phone. */
     clears = engine && c->text.now.n ? window_command_width(p, &w, LOCAL(COMMAND_CLEAR), NULL) : 0;
+    if (clears > window_room(&w, title)) clears = 0;
+    if (has_twin(p) && !p->twinned && window_command_width(p, &w, LOCAL(COMMAND_POSTGRES), "F10") + (p->upright ? 0 : clears) <= window_room(&w, title)) other = window_command(p, &w, THING(ON_BUTTON, 6), LOCAL(COMMAND_POSTGRES), "F10");
     if (clears > window_room(&w, title)) clears = 0;
     if (engine && window_command_width(p, &w, LOCAL(COMMAND_PREVIOUS), LOCAL(KEY_CTRL_P)) + clears <= window_room(&w, title)) last = window_command(p, &w, THING(ON_BUTTON, 3), LOCAL(COMMAND_PREVIOUS), LOCAL(KEY_CTRL_P));
     if (clears > 0) clear = window_command(p, &w, THING(ON_BUTTON, 2), LOCAL(COMMAND_CLEAR), NULL);
@@ -529,7 +532,7 @@ static void say_what_is_next(play *p)
     char about[160];
     if (!c) return;
     if (engine && a->begun && c->asked) {
-        say(p, LOCAL(SAYS_EDIT_THE_STATEMENT), p->his ? local_of(p->other->name) : LOCAL(DESK_ADA));
+        say(p, LOCAL(SAYS_EDIT_THE_STATEMENT), p->user == USER_OTHER ? local_of(p->other->name) : LOCAL(DESK_ADA));
         return;
     }
     if (!c->asked) {
@@ -751,7 +754,7 @@ static void draw_note_windows(play *p, Rectangle r)
     const bool hears = which < 0 && !reads && passage_beside(p, c);        /* or in the music */
     if (!p->upright) {
         /* A verse needs more room than a picture. */
-        const float left_w = roundf(r.width * (p->his ? 0.47f : 0.42f)), right_x = r.x + left_w + gap, right_w = r.width - left_w - gap;
+        const float left_w = roundf(r.width * (p->user == USER_OTHER ? 0.47f : 0.42f)), right_x = r.x + left_w + gap, right_w = r.width - left_w - gap;
         const float asks_h = draw_question(p, (Rectangle){0, 0, left_w - window_sides(p) - 16, r.height}, false);
         const float asks_room = fminf(which >= 0 || reads || hears ? r.height * 0.56f : r.height, fmaxf(asks_h + frame_h + 4, 150));
         const float open = c->asked ? fminf(r.height * 0.52f, text_card_height(p, right_w, written ? 0 : r.height)) : fminf(r.height, text_card_height(p, right_w, r.height));
@@ -917,7 +920,7 @@ static void draw_store(play *p, Rectangle r)
     const dress *d = &p->now;
     const int own = (int)(sizeof tables / sizeof *tables), n = own + p->a.stored, across = p->upright ? 1 : 2;
     /* What a game has brought is what somebody will ask about, so it comes right after what has happened there. A shelf comes first. */
-    const int before = p->his ? 0 : 2;
+    const int before = p->user == USER_OTHER ? 0 : 2;
     const float each = 66, all = each * (float)((n + across - 1) / across) + 44, w = (r.width - 40 - (d->windows ? 14 : 0)) / (float)across;
     float top;
     if (d->windows) {
@@ -962,29 +965,65 @@ static float draw_answer_of(play *p, Rectangle under)
     return result.height;
 }
 
+/* What is shown beside an answer of one row: a painting, by its number, or one of these */
+enum { A_TEXT = -1, THE_PICTURE = -2 };
+
+static void draw_thing(play *p, Rectangle at, int which)
+{
+    if (at.height < 80) return;
+    if (which == THE_PICTURE) draw_hung(p, hung_window(p, at));
+    else if (which == A_TEXT) {
+        at.height = fminf(at.height, reading_height(p, &p->beside, at.width));
+        draw_reading(p, at, &p->beside, false);
+    } else {
+        at.height = fminf(at.height, picture_height(p, which, at.width - window_sides(p)) + window_head(p) + 1.5f);
+        draw_picture(p, at, which);
+    }
+}
+
+/* The picture of the desktop is behind the windows of the Engine, at the bottom, so that most of it can be seen, and all of it once somebody
+ * takes it up. It is as large as it was before. What is beside a statement lies on its edge. */
+static void draw_behind(play *p, Rectangle r, float y)
+{
+    Rectangle at = hung_place(p, r);
+    at.x = fmaxf(r.x + ASKEW, r.x + r.width - roundf(r.width * BESIDE) + ASKEW + 16 - at.width);
+    at.y = roundf(fminf(y, p->h - 120));
+    draw_hung(p, at);
+}
+
 /* If the answer is one row, and that is about a painting, or about something on the shelf, then this is what there is to see. It is shown as
- * large as it can be: beside the statement and the row, or on a phone under them. */
+ * large as it can be: beside the statement and the row, or on a phone under them. The first statement of a desk with a picture has that there,
+ * whatever its rows are about.
+ *
+ * A desk opens like that. Beside each other the windows are not in line, and the answer lies on the edge of what it is about, as if somebody
+ * had put them there. So it can be seen that they can be moved. A text is covered only where nothing is written. */
 static void draw_one_thing(play *p, Rectangle r, int which, const char *nothing)
 {
+    const bool reads = which == A_TEXT;
     const float gap = 11, head = window_head(p) + 1.5f, shape = which >= 0 ? 1 / picture_height(p, which, 1) : 0;
-    const float wide = which >= 0 ? fminf(r.width * 0.56f, (r.height - 4 - head) * shape + 3) : roundf(r.width * 0.54f), left = p->upright ? r.width : r.width - wide - gap;
+    const float wide = reads ? roundf(r.width * BESIDE) : which == THE_PICTURE ? hung_place(p, r).width : fminf(r.width * 0.56f, (r.height - 4 - head) * shape + 3);
+    const float left = p->upright ? r.width : r.width - wide - (which == THE_PICTURE ? 0 : gap);
     const float write_h = text_card_height(p, left, r.height * (p->upright ? 0.3f : 0.6f)), from = r.y + write_h + gap;
-    Rectangle at = {r.x + left + gap, r.y, wide, r.height - 4};
-    draw_text_card(p, (Rectangle){r.x, r.y, left, write_h}, nothing, false);
-    if (p->a.screen != SCREEN_ENGINE) return;
-    {
-        const float result_h = draw_answer_of(p, (Rectangle){r.x, from, left, p->upright ? fminf(150, r.y + r.height - 4 - from) : r.y + r.height - 4 - from});
-        if (p->upright) {
-            at = (Rectangle){r.x, from + result_h + gap, r.width, r.y + r.height - 4 - from - result_h - gap};
-            if (which >= 0) at.width = fminf(at.width, (at.height - head) * shape + 3);
-            at.x += (r.width - at.width) / 2;
-        }
+    if (p->upright) {
+        float result_h;
+        Rectangle at;
+        draw_text_card(p, (Rectangle){r.x, r.y, left, write_h}, nothing, false);
+        if (p->a.screen != SCREEN_ENGINE) return;
+        result_h = draw_answer_of(p, (Rectangle){r.x, from, left, fminf(150, r.y + r.height - 4 - from)});
+        at = (Rectangle){r.x, from + result_h + gap, r.width, r.y + r.height - 4 - from - result_h - gap};
+        if (which >= 0) at.width = fminf(at.width, (at.height - head) * shape + 3);
+        else if (!reads) at = hung_window(p, at);
+        at.x += (r.width - at.width) / 2;
+        if (p->a.screen == SCREEN_ENGINE) draw_thing(p, at, which);
+    } else {
+        /* A picture can be covered a little more than a text. */
+        const float over = reads ? 18 : which >= 0 ? 52 : 26, more = reads ? 9 : which >= 0 ? 0 : 24, lower = from + ASKEW - 2;
+        const Rectangle result = {r.x + over, lower, left + more, r.y + r.height - 4 - lower};
+        if (has_hung(p) && reads) draw_behind(p, r, lower + fmaxf(draw_result_window(p, result, false), 70) + 4);
+        draw_thing(p, which == THE_PICTURE ? hung_place(p, r) : (Rectangle){r.x + left + gap + ASKEW, r.y + ASKEW + 2, wide, r.height - 4}, which);
+        draw_text_card(p, (Rectangle){r.x, r.y, left, write_h}, nothing, false);
+        if (p->a.screen == SCREEN_ENGINE) draw_answer_of(p, result);
     }
-    if (p->a.screen != SCREEN_ENGINE || at.height < 80) return;
-    if (which >= 0) at.height = fminf(at.height, picture_height(p, which, at.width - window_sides(p)) + head);
-    else at.height = fminf(at.height, reading_height(p, &p->beside, at.width));
-    if (which >= 0) draw_picture(p, at, which);
-    else draw_reading(p, at, &p->beside, false);
 }
 
 void draw_engine(play *p, Rectangle r)
@@ -995,12 +1034,13 @@ void draw_engine(play *p, Rectangle r)
     const float gap = 11, width = r.width;
     const bool keys = p->keys_up > 0.5f, twinned = p->twinned && has_twin(p) && (!p->upright || !keys), aside = twinned && width > 560;        /* Postgres is beside it, or under it. */
     const float write_w = aside ? roundf((width - gap) / 2) : width;
-    const int which = p->now.windows ? picture_of(p, c) : -1;
-    const bool reads = p->now.windows && which < 0 && page_beside(p, c);
-    float most = r.height * (twinned && !aside ? 0.3f : 0.56f), write_h, twin_h = 0;
+    const int which = !p->now.windows ? A_TEXT : a->begun && c->asked && has_hung(p) ? THE_PICTURE : picture_of(p, c);
+    const bool reads = p->now.windows && which == A_TEXT && page_beside(p, c);
+    float most = r.height * (twinned && !aside ? 0.3f : 0.56f), write_h, twin_h = 0, beside = 0;
+    bool hears = false;
     Rectangle under;
     say_what_is_next(p);
-    if ((which >= 0 || reads) && c->answer.rows.all == 1 && !keys && !twinned) {
+    if ((which == THE_PICTURE || ((which >= 0 || reads) && c->answer.rows.all == 1)) && !keys && !twinned) {
         draw_one_thing(p, r, which, nothing);
         return;
     }
@@ -1014,14 +1054,21 @@ void draw_engine(play *p, Rectangle r)
     if (aside) write_h = fmaxf(write_h, fminf(twin_height(p, write_w), r.height * 0.5f));
     else if (twinned) twin_h = fminf(twin_height(p, width), r.height * (c->asked ? 0.32f : 0.5f)) + gap;
     under = (Rectangle){r.x, r.y + write_h + twin_h + gap, width, r.height - write_h - twin_h - gap - 4};
+    if (c->asked && p->now.windows) {
+        hears = which < 0 && !reads && passage_beside(p, c);
+        beside = width <= 480 ? 0 : which >= 0 ? roundf(width * 0.3f) : reads || hears ? roundf(width * 0.42f) : 0;
+    }
+    if (has_hung(p) && !p->upright && !keys) {
+        /* Its header is below the rows, if there are so few. */
+        const Rectangle rows = {under.x, under.y, under.width - (beside > 0 ? beside + gap : 0), under.height};
+        draw_behind(p, r, c->asked && rows.height >= 60 ? rows.y + fminf(rows.height, fmaxf(draw_result_window(p, rows, false), 70)) + 4 : r.y + r.height * 0.55f);
+    }
     draw_text_card(p, (Rectangle){r.x, r.y, write_w, write_h}, nothing, c->asked && under.height > 60);
     if (a->screen != SCREEN_ENGINE) return;
     if (aside) draw_twin(p, (Rectangle){r.x + write_w + gap, r.y, width - write_w - gap, write_h});
     else if (twinned) draw_twin(p, (Rectangle){r.x, r.y + write_h + gap, width, twin_h - gap});
     if (under.height < 60) return;
     if (c->asked && p->now.windows) {
-        const bool hears = which < 0 && !reads && passage_beside(p, c);
-        const float beside = width <= 480 ? 0 : which >= 0 ? roundf(width * 0.3f) : reads || hears ? roundf(width * 0.42f) : 0;
         const float below = hears && beside <= 0 && under.height > 260 ? fminf(passage_height(p), under.height * 0.5f) : 0;        /* On a phone it is under the rows. */
         const float result_h = draw_answer_of(p, (Rectangle){under.x, under.y, under.width - (beside > 0 ? beside + gap : 0), under.height - (below > 0 ? below + gap : 0)});
         const Rectangle side = {under.x + under.width - beside, under.y, beside, under.height};

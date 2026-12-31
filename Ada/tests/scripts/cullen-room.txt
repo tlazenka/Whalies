@@ -1,5 +1,5 @@
 # The reading room: the printer's sheet, and somebody else at the same table
-key f6
+user Countee Cullen
 wait 40
 key f4
 wait 40
@@ -121,7 +121,7 @@ key f4
 wait 20
 see The Creation
 see You
-key f5
+user Ada Lovelace
 wait 40
 see Aaron Douglas
 sql SELECT count(*) = 0 FROM misfit

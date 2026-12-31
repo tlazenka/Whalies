@@ -209,7 +209,7 @@ def main():
             games = db.execute("SELECT id, ended_at IS NOT NULL FROM session WHERE game = 'whaley26'").fetchall()
             assert [ended for _, ended in games] == [1, 1] if shell else [1], games
             story = [line for line, in db.execute('SELECT line FROM story WHERE id IN (SELECT id FROM analytics WHERE session = ?)', games[0][:1])]
-            assert story[0] == 'Level 1 begins: Drydock at Liverpool, with 38 coins.' and 'The game is paused.' in story, story
+            assert story[0] == 'Level 1 begins: An African Setting, with 38 coins.' and 'The game is paused.' in story, story
             assert db.execute('SELECT count(*) FROM misfit').fetchone() == (0,)
     shutil.rmtree(folder)
 

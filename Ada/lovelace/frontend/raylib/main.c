@@ -1,7 +1,7 @@
 /*
  * Ada Lovelace teaches SQL, in a window.
  *
- *     adalove [--log FILE] [--room] [--stream] [--music] [--look NAME] [--language CODE] [--mute] [--size WIDTH HEIGHT] [--frames N] [--shot FILE.png]
+ *     adalove [--log FILE] [--user NAME] [--room] [--stream] [--music] [--look NAME] [--language CODE] [--mute] [--size WIDTH HEIGHT] [--frames N] [--shot FILE.png]
  *     adalove [--log FILE] --ask SQL [--every SECONDS]
  *
  *     --log FILE     the event log that it looks at and writes to: an SQLite file, which is made if it isn't there.
@@ -9,6 +9,7 @@
  *                        ~/Library/Application Support/Ada Lovelace teaches SQL      on a Mac, and
  *                        ~/.local/state/adalove (or $XDG_STATE_HOME/adalove)         on Linux.
  *                    ADALOVE_LOG in the environment does the same. "none" keeps nothing.
+ *     --user NAME    begins as that user, such as "Ada Lovelace", or "ada". Without it that is Ada. End Session leads to the others: logon.c
  *     --room         begins in the reading room, if somebody teaches here who has one. Whoever has the same log is at the same table, and
  *                    READING_ROOM in the environment names another file for it.
  *     --stream       begins with the events of the log as documents in order of time. What another program adds to it comes in at once.
@@ -37,8 +38,10 @@
 #include "local.h"
 #include "tell.h"
 #include "visit.h"
-#ifdef PLATFORM_UIKIT
+#if defined(PLATFORM_UIKIT)
 #include "uikit.h"
+#elif defined(PLATFORM_WEB)
+#include "page.h"
 #endif
 
 /* Whose program it is: visit.c has more about both */
@@ -51,8 +54,8 @@
 #define ada_game_program "adalove"
 #endif
 
-#ifdef PLATFORM_UIKIT
-/* There UIKit has the loop, and calls for each frame. */
+#if defined(PLATFORM_UIKIT) || defined(PLATFORM_WEB)
+/* There UIKit or the browser has the loop, and calls for each frame. */
 static visit *open;
 static bool rests;
 
@@ -63,7 +66,9 @@ static void frame(void)
     if (hidden && !rests) visit_rest(open);
     rests = hidden;
 }
+#endif
 
+#ifdef PLATFORM_UIKIT
 static void leave(void)
 {
     visit_close(open);
@@ -74,7 +79,7 @@ static void leave(void)
 
 int main(int argc, char **argv)
 {
-    const char *path = NULL, *shot = NULL, *look = NULL, *language = NULL;
+    const char *path = NULL, *shot = NULL, *look = NULL, *language = NULL, *user = NULL;
 #ifndef ADA_HOST
     const char *sql = NULL;
     double every = 0;
@@ -88,6 +93,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--shot") && i + 1 < argc) shot = argv[++i];
         else if (!strcmp(argv[i], "--frames") && i + 1 < argc) frames = atol(argv[++i]);
         else if (!strcmp(argv[i], "--mute")) mute = true;
+        else if (!strcmp(argv[i], "--user") && i + 1 < argc) user = argv[++i];
         else if (!strcmp(argv[i], "--room")) room = true;
         else if (!strcmp(argv[i], "--stream")) stream = true;
         else if (!strcmp(argv[i], "--music")) notes = true;
@@ -103,7 +109,7 @@ int main(int argc, char **argv)
         } else if (!strncmp(argv[i], "-NS", 3) || !strncmp(argv[i], "-Apple", 6)) {
             i++;                                   /* Xcode's and macOS's: a setting for Cocoa, and its value */
         } else {
-            fprintf(stderr, "%s [--log FILE] [--room] [--stream] [--music] [--look NAME] [--language CODE] [--mute] [--size WIDTH HEIGHT] [--frames N] [--shot FILE.png]\n"
+            fprintf(stderr, "%s [--log FILE] [--user NAME] [--room] [--stream] [--music] [--look NAME] [--language CODE] [--mute] [--size WIDTH HEIGHT] [--frames N] [--shot FILE.png]\n"
                             "%s [--log FILE] --ask SQL [--every SECONDS]\n", ada_game_program, ada_game_program);
             return 2;
         }
@@ -118,7 +124,9 @@ int main(int argc, char **argv)
     }
 #endif
     SetTraceLogLevel(LOG_WARNING);
+#ifndef PLATFORM_WEB                               /* There the page has a size, and a frame its time: page.h */
     SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_WINDOW_HIGHDPI | FLAG_VSYNC_HINT);
+#endif
     InitWindow(wide, high, LOCAL(DESK_ADA));
 #ifndef ADA_HOST
     if (!IsWindowReady()) {
@@ -128,18 +136,30 @@ int main(int argc, char **argv)
     SetWindowMinSize(VISIT_LEAST_WIDE, VISIT_LEAST_HIGH);
 #endif
     SetExitKey(KEY_NULL);
+#ifndef PLATFORM_WEB
     SetTargetFPS(60);
+#endif
     if (!mute) InitAudioDevice();
     v = visit_open(path);
     if (v) {
+#ifdef ada_game_beside
+        play_player(visit_play(v), ada_game_beside);       /* another game for whoever plays */
+#endif
         if (look) play_wear(visit_play(v), look);
         if (stream) play_show_stream(visit_play(v));
         if (notes) play_show_music(visit_play(v));
         if (room) play_go_to_room(visit_play(v));
+        if (user && !play_log_on(visit_play(v), user)) fprintf(stderr, "There is no user %s.\n", user);
 #ifdef PLATFORM_UIKIT
         if (!uikit_ends()) play_stays(visit_play(v));
         open = v;
         uikit_main_loop(frame, leave);
+        return 0;
+#endif
+#ifdef PLATFORM_WEB
+        play_stays(visit_play(v));                 /* A page has no end of its own. */
+        open = v;
+        page_main_loop(frame);
         return 0;
 #endif
         while (!WindowShouldClose() && frames != 0 && visit_frame(v, frames == 1 ? shot : NULL))

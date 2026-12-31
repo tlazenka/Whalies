@@ -61,14 +61,14 @@ bool store_copy(sqlite3 *from, sqlite3 *to)
 
 bool store_vary(sqlite3 *db)
 {
-    /* Every column is taken from another row, and a number is a little smaller as well, so that none is there twice. */
+    /* Every column is taken from another row, and a number is a little smaller as well, in each row by more, so that none is there twice. */
     static const char sql[] =
         "SELECT CASE (SELECT group_concat(type) FROM pragma_table_info(brought.name) WHERE pk) WHEN 'TEXT' THEN "
         "  printf('WITH it AS MATERIALIZED (SELECT row_number() OVER () - 1 AS place, * FROM \"%w\"), many (n) AS (SELECT count(*) FROM it) "
         "INSERT INTO \"%w\" SELECT %s FROM it, many', brought.name, brought.name, "
         "  (SELECT group_concat(CASE WHEN pk THEN printf('''Another '' || it.\"%w\"', name) "
         "     ELSE printf('(SELECT \"%w\" FROM it AS b WHERE b.place = (it.place + %d) %% many.n)%s', name, cid, "
-        "       CASE WHEN type IN ('INTEGER', 'REAL') THEN ' - it.place - 1' ELSE '' END) END, ', ') "
+        "       CASE WHEN type IN ('INTEGER', 'REAL') THEN ' - it.place * 2 - 4' ELSE '' END) END, ', ') "
         "   FROM (SELECT * FROM pragma_table_info(brought.name) ORDER BY cid))) "
         "WHEN 'INTEGER' THEN (SELECT printf('DELETE FROM \"%w\" WHERE \"%w\" > (SELECT max(\"%w\") * 4 / 5 FROM \"%w\")', brought.name, name, name, "
         "  brought.name) FROM pragma_table_info(brought.name) WHERE pk) END AS vary " BROUGHT_ONLY "AND vary IS NOT NULL";

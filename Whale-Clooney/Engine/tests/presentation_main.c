@@ -27,7 +27,6 @@ void test_play_captions(void);
 void test_play_views(void);
 void test_play_touches(void);
 void test_play_sources(void);
-void test_play_billboard(void);
 
 typedef struct suite {
     const char *name;
@@ -41,7 +40,7 @@ int main(int argc, char **argv) {
                       {"mascots", test_presentation_mascots}, {"session", test_presentation_session}, {"pins", test_presentation_pins},
                       {"turf", test_play_turf},               {"footprints", test_play_footprints},   {"assists", test_play_assists},
                       {"menus", test_play_menus},             {"captions", test_play_captions},       {"views", test_play_views},
-                      {"touches", test_play_touches},         {"sources", test_play_sources},         {"billboard", test_play_billboard}};
+                      {"touches", test_play_touches},         {"sources", test_play_sources}};
     for (size_t i = 0; i < sizeof suites / sizeof suites[0]; i++) {
         if (filter && !strstr(suites[i].name, filter)) {
             continue;

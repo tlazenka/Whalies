@@ -233,6 +233,8 @@ int main(int argc, char **argv)
 	check(still.water == 0, "with reduced motion nothing trails from the whale");
 	check(still.deaths == as_ever.deaths && still.frames == as_ever.frames, "which changes nothing in the game");
 
+	check(!strcmp(level_name(1, NULL), "DRYDOCK AT LIVERPOOL"), "level 1 had its name of 2010");
+	check(!strcmp(level_name(1, whaley_current_titles), "AN AFRICAN SETTING"), "level 1 has today's name when asked");
 	check(!strcmp(level_name(2, NULL), "LIFE LINE"), "level 2 had its name of 2010");
 	check(!strcmp(level_name(2, whaley_current_titles), "THE CREATION"), "level 2 has today's name when asked");
 	embedded();

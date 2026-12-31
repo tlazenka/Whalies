@@ -185,6 +185,8 @@ macro(stadium_raylib build)
         else()
             add_subdirectory("${raylib_SOURCE_DIR}" "${raylib_BINARY_DIR}" EXCLUDE_FROM_ALL)
         endif()
+        # The picture on Countee Cullen's desktop is a JPEG, which raylib reads only if it is asked to.
+        target_compile_definitions(raylib PRIVATE SUPPORT_FILEFORMAT_JPG=1)
         if(EMSCRIPTEN)
             # The browser and audio backends use EM_ASM, which requires the GNU C dialect.
             set_property(TARGET raylib PROPERTY C_EXTENSIONS ON)

@@ -591,10 +591,18 @@ static void remember(builder *b, const char *document, char *before, char *after
     b->sql = sql;
 }
 
-/* What the statement says is done, in the way of the Engine, which may change the documents and nothing else. */
+/* Of two sets of documents, those of the first that are different in the second */
+static char *different(sqlite3 *db, const char *these, const char *others)
+{
+    static const char sql[] = "SELECT json_group_object(key, value) FROM json_each(?1) AS it WHERE value IS NOT (SELECT value FROM json_each(?2) AS other WHERE other.key = it.key)";
+    const char *const parameters[] = {these, others};
+    return ask_text(db, sql, 2, parameters);
+}
+
+/* What the statement says is done, in the way of the Engine, which may change the documents and nothing else. NULL is for all of them. */
 static bool change(builder *b, sqlite3 *db, const char *document)
 {
-    static const char whole[] = "SELECT document FROM main.ui WHERE id = ?1";
+    const char *const whole = document ? "SELECT document FROM main.ui WHERE id = ?1" : "SELECT json_group_object(id, document) FROM main.ui";
     const char *const parameters[] = {document};
     char *before, *after, *sql, *statement = b->tried;
     answer it;
@@ -602,7 +610,7 @@ static bool change(builder *b, sqlite3 *db, const char *document)
     builder_stop(b, db);
     memset(&it, 0, sizeof it);
     b->error[0] = 0;
-    before = ask_text(db, whole, 1, parameters);
+    before = ask_text(db, whole, document != NULL, parameters);
     ask(db, statement, &it);
     if (!it.good) {
         snprintf(b->error, sizeof b->error, "%s", it.error);
@@ -613,17 +621,22 @@ static bool change(builder *b, sqlite3 *db, const char *document)
     }
     answer_free(&it);
     /* If it says the same again as the one that came, it is that one, and will follow the program when that has another. */
-    sql = own(sqlite3_mprintf("UPDATE main.ui SET document = shipped WHERE id = %Q AND document <> shipped AND json(document) = json(shipped)", document));
+    sql = own(sqlite3_mprintf("UPDATE main.ui SET document = shipped WHERE id = coalesce(%Q, id) AND document <> shipped AND json(document) = json(shipped)", document));
     sqlite3_exec(db, sql, NULL, NULL, NULL);
     free(sql);
-    after = ask_text(db, whole, 1, parameters);
+    after = ask_text(db, whole, document != NULL, parameters);
     if (!before || !after || !strcmp(before, after)) {
         free(before);
         free(after);
         free(statement);
         return false;
     }
-    remember(b, document, before, after, statement);
+    if (!document) {
+        char *was = different(db, before, after), *is = different(db, after, before);
+        take(&before, was);
+        take(&after, is);
+    }
+    remember(b, document ? document : "", before, after, statement);
     return true;
 }
 
@@ -754,16 +767,31 @@ bool builder_put_all_back(builder *b, sqlite3 *db, const char *document)
     return change(b, db, document);
 }
 
-/* If somebody else has changed it since, theirs stays, and there is no way back past it. */
+bool builder_restore(builder *b, sqlite3 *db, const char *from, const char *to)
+{
+    step *s;
+    take(&b->tried, own(sqlite3_mprintf("UPDATE ui SET document = coalesce(checkpoint(%Q, id), shipped)", to)));
+    if (!change(b, db, NULL)) return false;
+    s = &b->steps[b->done - 1];
+    snprintf(s->from, sizeof s->from, "%s", from);
+    snprintf(s->to, sizeof s->to, "%s", to);
+    return true;
+}
+
+/* If somebody else has changed it since, theirs stays, and there is no way back past it. Of several documents that goes for all of them if it
+ * goes for one. */
 static bool replace(builder *b, sqlite3 *db, const char *document, const char *from, const char *to)
 {
+    static const char several[] =
+        "UPDATE main.ui SET document = (SELECT value FROM json_each(?1) AS it WHERE it.key = ui.id) WHERE id IN (SELECT key FROM json_each(?1)) "
+        "AND NOT EXISTS (SELECT 1 FROM json_each(?3) AS was WHERE was.value IS NOT (SELECT now.document FROM main.ui AS now WHERE now.id = was.key))";
     sqlite3_stmt *st = NULL;
     bool good = false;
-    if (sqlite3_prepare_v2(db, "UPDATE main.ui SET document = ?1 WHERE id = ?2 AND document = ?3", -1, &st, NULL) == SQLITE_OK) {
+    if (sqlite3_prepare_v2(db, document[0] ? "UPDATE main.ui SET document = ?1 WHERE id = ?2 AND document = ?3" : several, -1, &st, NULL) == SQLITE_OK) {
         sqlite3_bind_text(st, 1, to, -1, SQLITE_STATIC);
-        sqlite3_bind_text(st, 2, document, -1, SQLITE_STATIC);
+        if (document[0]) sqlite3_bind_text(st, 2, document, -1, SQLITE_STATIC);
         sqlite3_bind_text(st, 3, from, -1, SQLITE_STATIC);
-        good = sqlite3_step(st) == SQLITE_DONE && sqlite3_changes(db) == 1;
+        good = sqlite3_step(st) == SQLITE_DONE && sqlite3_changes(db) > 0;
     }
     sqlite3_finalize(st);
     b->error[0] = 0;

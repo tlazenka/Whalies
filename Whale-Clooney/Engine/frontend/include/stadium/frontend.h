@@ -56,6 +56,10 @@ typedef struct sc_frontend_options {
 /// The defaults: one pixel a point, no safe area, full motion, no menu, no caption.
 sc_frontend_options sc_frontend_options_default(void);
 
+/// Where the assets are: on the web page, in the app around this program (Whaley.xcodeproj), which on a phone is one folder, or in the
+/// repository.
+const char *sc_frontend_assets(void);
+
 /// Loads a package's ride art (Whale-Clooney/Assets/<package>) and the mascots (Whale-Clooney/Assets/mascots). Needs a
 /// raylib window (any platform, PLATFORM_MEMORY included). NULL with the reason on failure.
 sc_frontend *sc_frontend_load(const char *package_dir, const char *mascots_dir, char *error, size_t size);
@@ -65,19 +69,15 @@ bool sc_frontend_constructed(const sc_frontend *f);
 
 /// Renders what the frame needs off-screen (the board's face); call before BeginDrawing.
 void sc_frontend_prepare(sc_frontend *f, const sc_session *s, const sc_frontend_options *o);
-/// Draws the ride into the frame being drawn (between BeginDrawing and EndDrawing), over the whole target.
+/// Draws the ride into the frame being drawn (between BeginDrawing and EndDrawing), over the whole target: the window, or a render
+/// texture (between BeginTextureMode and EndTextureMode) that is as large as the session's view in pixels.
 void sc_frontend_draw(sc_frontend *f, const sc_session *s, const sc_frontend_options *o);
-
-/// The billboard's picture on its way to whoever has let go of a bubble there: 0 where it hangs, and 1 where it is as large as
-/// the window lets it be, with the ground of the picture around it. It goes over what sc_frontend_draw has drawn, of which
-/// nothing is left at 1.
-void sc_frontend_draw_billboard(sc_frontend *f, const sc_session *s, float way);
 
 /// Per-frame VDP1-style drawing budget. An authored quad, sprite or individual triangle costs one.
 /// The Jumbotron uses one indexed 160 x 90 panel, with a new picture every SC_BOARD_INTERVAL ticks, or on every tick
 /// while Whaley is played on it. The sky and flat UI are separate background planes.
 enum {
-    SC_DRAW_PARK = 358, SC_DRAW_CAST = 250, SC_DRAW_CAR = 400, SC_DRAW_WHALEY = 128,
+    SC_DRAW_PARK = 350, SC_DRAW_CAST = 250, SC_DRAW_CAR = 400, SC_DRAW_WHALEY = 128,
     SC_DRAW_WEAR = 32, SC_DRAW_BOARD = 1, SC_DRAW_LIMIT = 1200,
     SC_DRAW_VRAM = 512 * 1024,
     SC_BOARD_WIDTH = 160, SC_BOARD_HEIGHT = 90, SC_BOARD_COLORS = 256, SC_BOARD_INTERVAL = 6
@@ -111,7 +111,8 @@ sc_audio_palette sc_frontend_palette(const sc_frontend *f);
 
 /// The ride's sound on raylib's audio device: StadiumAudio's players (stadium/audio.h) mixed into one stereo stream at
 /// 44.1 kHz, which raylib converts to the device's rate, at unit gain. The default device opens when the Sound is first
-/// on, once the mixer has made its sounds, so the device never waits on them; without a device the ride is silent.
+/// on, once the mixer has made its sounds, so the device never waits on them; without a device the ride is silent. A device that
+/// the program has open already is used, and stays open.
 /// Every call takes NULL and does nothing. Needs no window.
 typedef struct sc_frontend_sound sc_frontend_sound;
 
@@ -122,6 +123,8 @@ void sc_frontend_sound_close(sc_frontend_sound *snd);
 bool sc_frontend_sound_playing(const sc_frontend_sound *snd);
 /// The menu's Sound (StadiumSession.audioOutput): Off silences everything; on opens the device if it is not open.
 void sc_frontend_sound_output(sc_frontend_sound *snd, int output);
+/// The music by itself: while it is off, everything else is still heard. It is on at first.
+void sc_frontend_sound_music(sc_frontend_sound *snd, bool on);
 /// StadiumSession.voices, after each tick: the listener, the beeping fan, the crowd, the music and the tick's cues.
 void sc_frontend_sound_voices(sc_frontend_sound *snd, const sc_session *s);
 /// StadiumSession.stop's silence, as a new game starts.

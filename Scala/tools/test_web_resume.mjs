@@ -101,7 +101,7 @@ try {
   await page.clock.runFor(FRAME);
   frame = await readFrame(page);
   atCoin(frame, first, null, []);
-  assert.equal(drawnText(frame, characters), 'DRYDOCKATLIVERPOOL', 'R starts the level anew');
+  assert.equal(drawnText(frame, characters), 'ANAFRICANSETTING', 'R starts the level anew');
   game = await storedGame(page);
   assert.deepEqual(game.levels[0].collectiblesCaptured, []);
   assert.equal(game.levels[0].checkpointIndex, -1);

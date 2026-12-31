@@ -36,6 +36,7 @@ void type_tight(bool on);                          /* one dot less between the l
 float type_width(face f, float em, const char *s, int n);
 float type_draw(face f, float em, const char *s, int n, float x, float y, Color c);       /* returns where it ends */
 float type_cap(face f, float em);                  /* the height of a capital */
+bool type_has(face f, int codepoint);              /* This letter is in the font that such a text is set in. */
 int type_fit(face f, float em, const char *s, int n, float width);     /* so many bytes of it fit */
 
 /* A text as lines of a width, broken between words, and at every \n */

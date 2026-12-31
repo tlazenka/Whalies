@@ -44,7 +44,7 @@
         },
         "version": { "type": "string", "description": "This version, and no other." },
         "oldest": { "type": "string", "description": "This version or a later one." },
-        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "commit": { "type": "string", "description": "A commit of Git, or a check-in of Fossil, whose name is longer", "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$" },
         "licence": { "type": "string", "description": "An SPDX expression, such as Zlib, or MIT AND (Unlicense OR MIT-0)." },
         "allowed": { "type": "boolean", "description": "What the developer has settled for this one, whatever its licence." },
         "url": { "type": "string", "pattern": "^https://" },

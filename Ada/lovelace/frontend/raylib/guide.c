@@ -43,6 +43,7 @@ static help_topic topic_of(const play *p, window_name which)
     case WINDOW_DOCUMENT: return HELP_SCRUBAPPED;
     case WINDOW_SCENES: return HELP_SCENES;
     case WINDOW_SCENE: return HELP_SCENE;
+    case WINDOW_CHECKPOINTS: return HELP_CHECKPOINTS;
     case WINDOW_SHELF: return HELP_SHELF;
     case WINDOW_WAYS: return HELP_EXAMPLES;
     case WINDOW_ROW: return HELP_ROW;
@@ -52,8 +53,10 @@ static help_topic topic_of(const play *p, window_name which)
     case WINDOW_TABLE: return HELP_READERS;
     case WINDOW_SLIP: return HELP_LINE;
     case WINDOW_PASSAGE: return HELP_TUNE;
+    case WINDOW_HUNG: return HELP_HUNG;
+    case WINDOW_LOGON: return HELP_LOGON;
     case WINDOW_HELP: return HELP_HELP;
-    default: return HELP_CONTENTS;
+    default: return which >= WINDOW_PLAYED && which <= WINDOW_PLAYED_LAST ? p->plays[which - WINDOW_PLAYED].by->help : HELP_CONTENTS;
     }
 }
 
@@ -73,23 +76,39 @@ static help_topic topic_here(const play *p)
     case SCREEN_SHELF: return HELP_SHELF;
     case SCREEN_ROOM: return HELP_SHEET;
     case SCREEN_MUSIC: return HELP_MUSIC;
+    case SCREEN_GAME: return p->plays[p->played].by->help;
+    case SCREEN_LOGON: return HELP_LOGON;
     default: return HELP_DESKTOP;
     }
+}
+
+static bool plays(const play *p, help_topic which)
+{
+    for (int i = 0; i < p->plays_n; i++)
+        if (p->user == USER_PLAYER && p->plays[i].by->help == which) return true;
+    return false;
 }
 
 static bool there_is(const play *p, help_topic which)
 {
     switch (which) {
+    case HELP_DESKTOP: return p->user != USER_NOBODY;
+    case HELP_LOGON: return users_here(p, NULL) > 1;
+    case HELP_NOTES: case HELP_NOTE: case HELP_QUOTATION: return has_icon(p, SCREEN_NOTES);
+    case HELP_KEYBOARD: case HELP_UNDO: case HELP_SQL: case HELP_ENGINE: case HELP_TABLES: case HELP_RESULT: case HELP_ROW: return has_icon(p, SCREEN_ENGINE);
+    case HELP_PLAYED: case HELP_RIDE: return plays(p, which);
     case HELP_EXPLORER: case HELP_STREAM: case HELP_EVENT: case HELP_FILTER: return has_icon(p, SCREEN_EXPLORER);
     case HELP_SCRUBAPPED: return has_icon(p, SCREEN_SCRUBAPPED);
     case HELP_SCENES: case HELP_SCENE: case HELP_PART: return has_icon(p, SCREEN_BUILDER);
+    case HELP_CHECKPOINTS: return has_icon(p, SCREEN_BUILDER) && ada_has_checkpoints(&p->a);
     case HELP_SHELF: case HELP_EXAMPLES: case HELP_TEXT: return has_icon(p, SCREEN_SHELF);
     case HELP_SHEET: case HELP_LINE: case HELP_READERS: return has_icon(p, SCREEN_ROOM);
     case HELP_GAME: return has_icon(p, SCREEN_EXPLORER) && p->film.by;
     case HELP_MUSIC: return has_icon(p, SCREEN_MUSIC);
     case HELP_POSTGRES: return has_twin(p);
-    case HELP_PAINTING: return p->picture_count > 0;
+    case HELP_PAINTING: return p->picture_count > 0 && (has_icon(p, SCREEN_ENGINE) || has_icon(p, SCREEN_EXPLORER));
     case HELP_TUNE: return p->a.teacher->tunes != NULL;
+    case HELP_HUNG: return has_hung(p);
     default: return true;
     }
 }
@@ -100,6 +119,10 @@ static bool is_there(const play *p, const help_line *l)
     case WITH_POSTGRES: return there_is(p, HELP_POSTGRES);
     case WITH_SCRUBAPPED: return there_is(p, HELP_SCRUBAPPED);
     case WITH_PAGES: return ada_view(&p->a) == AS_PAGES;
+    case WITH_FOSSIL: return ada_has_timeline(&p->a);
+    case WITH_ENGINE: return has_icon(p, SCREEN_ENGINE);
+    case WITH_BUILDER: return has_icon(p, SCREEN_BUILDER);
+    case WITH_USERS: return can_end_session(p);
     case WITH_LEAVE: return !p->stays;
     case WITHOUT_LEAVE: return p->stays;
     default: return true;

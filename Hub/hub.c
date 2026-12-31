@@ -18,6 +18,7 @@
  *     hub add PROJECT KIND NAME [--from SOURCE] [--says TEXT] --confirmed
  *     hub add PROJECT KIND --general           what the developer has added: character, object, environment, behavior, music or art. By its name
  *                                              if the developer has confirmed that it should be in the log, and otherwise in general
+ *     hub remove PROJECT KIND NAME --confirmed what the developer has taken out again, of what the log has by its name
  *     hub put PROJECT SOURCE FILE              a file of a source that is not in the repository
  *     hub review [BASE]                        what has changed since BASE, for an agent to look through before a merge
  *     hub suggest PROJECT SOURCE augments|improves|corrects|replaces ABOUT TEXT
@@ -712,7 +713,9 @@ static void find_undecided(void)
         run("INSERT INTO undecided SELECT suggestion.project, suggestion.id, '- `' || suggestion.project || ' ' || suggestion.resource || '`: ' "
             "|| '[' || replace(replace(resource.title, '[', '('), ']', ')') || ']' || coalesce('(' || coalesce(resource.url, resource.archive) || ')', '') "
             "|| ' ' || suggestion.effect || ' `' || suggestion.about || '`. ' || replace(suggestion.says, char(10), ' ') "
-            "FROM log.suggestion JOIN log.resource ON resource.project = suggestion.project AND resource.id = suggestion.resource WHERE suggestion.taken IS NULL");
+            "FROM log.suggestion JOIN log.resource ON resource.project = suggestion.project AND resource.id = suggestion.resource WHERE suggestion.taken IS NULL "
+            "AND NOT EXISTS (SELECT 1 FROM log.suggestion AS later WHERE later.id > suggestion.id AND later.resource = suggestion.resource "
+            "AND later.effect = suggestion.effect AND later.about = suggestion.about)");
         detach("log");
     }
 }
@@ -1154,6 +1157,21 @@ static int add(const char *name, const char *kind, int n, char **rest)
     return 0;
 }
 
+/* The addition stays, as every event does. */
+static int take_out(const char *name, const char *kind, const char *called, bool confirmed)
+{
+    static const char in_it[] = "SELECT count(*) FROM log.analytics AS it WHERE event = 'addition' AND json_extract(properties, '$.kind') = %Q AND json_extract(properties, '$.name') = %Q "
+                                "AND NOT EXISTS (SELECT 1 FROM log.analytics AS later WHERE later.event = 'removal' AND later.id > it.id "
+                                "AND json_extract(later.properties, '$.kind') = json_extract(it.properties, '$.kind') "
+                                "AND json_extract(later.properties, '$.name') = json_extract(it.properties, '$.name'))";
+    if (!confirmed) stop("ask the developer whether %s is to be taken out of %s. --confirmed is for yes", called, name);
+    open_log(name);
+    if (!number(in_it, kind, called)) stop("%s has no %s by the name of %s", name, kind, called);
+    add_event("removal", "json_object('source', 'developer', 'kind', %Q, 'name', %Q)", kind, called);
+    close_log();
+    return 0;
+}
+
 static int put_file(const char *name, const char *source, const char *path)
 {
     const char *slash = strrchr(path, '/'), *file = slash ? slash + 1 : path;
@@ -1333,6 +1351,7 @@ int main(int argc, char **argv)
     if (!strcmp(what, "merge") && n == 3) return merge(whole(with[1]), whole(with[2]));
     if (!strcmp(what, "respond") && n >= 1) return respond(n, with);
     if (!strcmp(what, "add") && n >= 3) return add(with[0], with[1], n - 2, with + 2);
+    if (!strcmp(what, "remove") && (n == 3 || (n == 4 && !strcmp(with[3], "--confirmed")))) return take_out(with[0], with[1], with[2], n == 4);
     if (!strcmp(what, "put") && n == 3) return put_file(with[0], with[1], whole(with[2]));
     if (!strcmp(what, "review") && n <= 1) return review(n ? with[0] : develop);
     if (!strcmp(what, "suggest") && n == 5) return suggest(with[0], with[1], with[2], with[3], with[4]);

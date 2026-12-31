@@ -20,7 +20,8 @@
 #include "cullen_notes_json.h"
 #include "cullen_schema.h"
 #include "cullen_visits_txt.h"
-#include "mood_indigo_mid.h"
+#include "deep_river_mid.h"
+#include "tanner_angels_jpg.h"
 
 /* What is done at his desk is logged as it is at hers, so his document is hers with what is different (RFC 7396). And there have been
  * others at his shelf already. If they can't be put into the log, he does without them. */
@@ -131,17 +132,23 @@ static const word_index indexes[] = {
     {NULL, NULL, {NULL}, 0, {0, NULL}, NULL}
 };
 
-/* His music, and hers, so that one can ask what they have in common. The chords are those that the arrangement has written above it. */
-static const tune mood_indigo = {"Mood Indigo", "Ellington, Bigard", 1931, mood_indigo_mid, mood_indigo_mid_size,
-                                 {{1, 3, "first trombone", false}, {2, 5, "second trombone", false}, {1, 7, "piano", true}}};
-static const tune *const tunes[] = {&mood_indigo, &ada_nocturne, NULL};
+/* His music, and hers, so that one can ask what they have in common. The melody is always in the first voice here, in whichever of the two
+ * the right hand has it in the print: see deep-river.ly. */
+static const tune deep_river = {"Deep River", "Coleridge-Taylor", 1905, deep_river_mid, deep_river_mid_size,
+                                {{0, 0, "right hand", false}, {0, 1, "second voice", true}, {1, 0, "left hand", true}}};
+static const tune *const tunes[] = {&deep_river, &ada_nocturne, NULL};
+
+/* The picture on his desktop, with all of the canvas */
+static const desk_picture angels = {
+    .title = "Angels Appearing before the Shepherds", .by = "Henry Ossawa Tanner", .when = "c. 1910",
+    .jpeg = tanner_angels_jpg, .size = (int)tanner_angels_jpg_size, .part = {0, 0, 2400, 1924},
+    .name = "Tanner"
+};
 
 const colleague countee_cullen = {
     .teaches = {.game = "cullen", .notes = cullen_notes_json, .brings = bring, .writes = writes, .takes_away = take_away, .match = shelf_match, .indexes = indexes, .room = "reading-room.sqlite", .sets = sets, .name = "Countee", .tunes = tunes},
     .describe = describe,
-    .door = "Countee",
     .name = {TEXT_DESK_CULLEN},
-    .about = {TEXT_ICON_CULLEN_SAYS},
     .notes_say = {TEXT_ICON_CULLEN_NOTES_SAYS},
     .engine_says = {TEXT_ICON_CULLEN_ENGINE_SAYS},
     .shelf = {TEXT_ICON_SHELF},
@@ -152,5 +159,7 @@ const colleague countee_cullen = {
     .said = {"Yet do I marvel at this curious thing:\nTo make a poet black, and bid him sing!", "Yet Do I Marvel, 1925"},
     .photo = countee_cullen_png,
     .photo_size = (int)countee_cullen_png_size,
-    .photo_by = "Carl Van Vechten, 1941"
+    .photo_by = "Carl Van Vechten, 1941",
+    .picture = &angels,
+    .book = "Symbols of Trans\u00adformation"
 };
