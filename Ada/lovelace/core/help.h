@@ -13,18 +13,19 @@
 /* In the order in which the contents have them */
 typedef enum {
     HELP_CONTENTS,
-    HELP_DESKTOP, HELP_WINDOWS, HELP_KEYBOARD, HELP_UNDO, HELP_HELP,
+    HELP_DESKTOP, HELP_HUNG, HELP_LOGON, HELP_WINDOWS, HELP_KEYBOARD, HELP_UNDO, HELP_HELP,
     HELP_NOTES, HELP_NOTE, HELP_SQL, HELP_ENGINE, HELP_POSTGRES, HELP_TABLES, HELP_RESULT, HELP_ROW, HELP_PAINTING, HELP_TUNE, HELP_QUOTATION,
-    HELP_EXPLORER, HELP_STREAM, HELP_GAME, HELP_EVENT, HELP_FILTER, HELP_SCRUBAPPED,
-    HELP_SCENES, HELP_SCENE, HELP_PART,
+    HELP_PLAYED, HELP_RIDE, HELP_EXPLORER, HELP_STREAM, HELP_GAME, HELP_EVENT, HELP_FILTER, HELP_SCRUBAPPED,
+    HELP_SCENES, HELP_SCENE, HELP_PART, HELP_CHECKPOINTS,
     HELP_SHELF, HELP_EXAMPLES, HELP_TEXT,
     HELP_SHEET, HELP_LINE, HELP_READERS,
     HELP_MUSIC,
     HELP_TOPICS
 } help_topic;
 
-/* Some of the commands are only there at one of the desks, or if the Explorer shows its events as pages. On a phone nobody leaves. */
-typedef enum { ALWAYS, WITH_POSTGRES, WITH_SCRUBAPPED, WITH_PAGES, WITH_LEAVE, WITHOUT_LEAVE } help_where;
+/* Some of the commands are only there at one of the desks, if the Explorer shows its events as pages, or if there is Fossil. On a phone nobody
+ * leaves. */
+typedef enum { ALWAYS, WITH_POSTGRES, WITH_SCRUBAPPED, WITH_ENGINE, WITH_BUILDER, WITH_PAGES, WITH_FOSSIL, WITH_USERS, WITH_LEAVE, WITHOUT_LEAVE } help_where;
 
 /* A command, by the name that it has in its header, or a key that has none; and what that does */
 typedef struct { local_phrase command, key, does; help_where where; } help_line;

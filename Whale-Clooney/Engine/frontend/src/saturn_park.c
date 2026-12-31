@@ -1,6 +1,6 @@
 // The Field bowl at play distance. Keep the collision diamond, seating stations and board in scene metres.
 // Repeated details (windows, chairs, fence rail, roof lattice) are paint, drawn once at package load.
-#include "billboard.h"
+#include "saturn.h"
 #include "../../assets/src/clubhouse.h"
 
 #include <math.h>
@@ -8,8 +8,8 @@
 
 enum { BAYS = 24, GRID = 6, TILE = 32, TURNS = 32, SKY_PANELS = 12, TRUSSES = 6 };
 // 27 for the infield and its chalk, 9 per bay except for 4 gaps, 6 for the frame and the sign.
-// Even if every sector passes visibility testing, the park and the billboard fit its own share of the frame.
-_Static_assert(GRID * GRID + TURNS + 27 + 9 * BAYS - 4 + SKY_PANELS + (4 * TRUSSES - 2) + 6 + FE_BILLBOARD_COMMANDS <= SC_DRAW_PARK,
+// Even if every sector passes visibility testing, the park fits its own share of the frame.
+_Static_assert(GRID * GRID + TURNS + 27 + 9 * BAYS - 4 + SKY_PANELS + (4 * TRUSSES - 2) + 6 <= SC_DRAW_PARK,
                "The complete park must fit the Field drawing list");
 #define TURN 6.28318530718f
 

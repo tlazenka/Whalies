@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RAYLIB = ROOT / "Vendor/raylib"
 S2D = ROOT / "Vendor/S2D"
 TOMLC17 = ROOT / "Vendor/tomlc17"
+FOSSIL = ROOT / "Vendor/fossil"
 NATIVE = S2D / "src/main/resources/scala-native"
 RECORD = "UPSTREAM.sha256"
 
@@ -40,6 +41,10 @@ def changed(folder: Path) -> set[str]:
             if hashlib.sha256((folder / name).read_bytes()).hexdigest() != digest}
 
 
+def present(folder: Path) -> set[str]:
+    return {path.relative_to(folder).as_posix() for path in folder.rglob("*") if path.is_file() and path.name != ".DS_Store"} - {RECORD}
+
+
 def words(path: Path) -> str:
     return " ".join(path.read_text(encoding="utf-8").split())
 
@@ -47,9 +52,7 @@ def words(path: Path) -> str:
 class VendoredTests(unittest.TestCase):
     def test_raylib_is_complete_and_unchanged(self):
         self.assertEqual(changed(RAYLIB), set())
-        present = {path.relative_to(RAYLIB).as_posix() for path in RAYLIB.rglob("*")
-                   if path.is_file() and path.name != ".DS_Store"}
-        self.assertEqual(present - {RECORD}, set(recorded(RAYLIB)))
+        self.assertEqual(present(RAYLIB), set(recorded(RAYLIB)))
 
     def test_s2d_is_complete_and_changed_only_where_it_is_said(self):
         self.assertEqual(changed(S2D), CHANGED)
@@ -59,6 +62,27 @@ class VendoredTests(unittest.TestCase):
             content = (NATIVE / "stb" / name).read_bytes()
             self.assertEqual(hashlib.sha1(b"blob %d\0" % len(content) + content).hexdigest(), blob, name)
 
+    def test_fossil_is_as_its_own_check_in_has_it(self):
+        """A check-in of Fossil is a list of its files, with a hash of each, and is called by the hash of that list. The last line is only there
+        in the file, as it says itself. What isn't needed to build Fossil is not here."""
+        self.assertEqual(changed(FOSSIL), set())
+        self.assertEqual(present(FOSSIL), set(recorded(FOSSIL)))
+        manifest = (FOSSIL / "manifest").read_bytes()
+        cards = manifest[:manifest.index(b"# Remove this line")]
+        name = hashlib.sha3_256(cards).hexdigest()
+        self.assertEqual((FOSSIL / "manifest.uuid").read_text().strip(), name)
+        with open(ROOT / "hub.toml", encoding="utf-8") as hub:
+            self.assertIn(f'commit  = "{name}"', hub.read())
+        files = {}
+        for card in cards.decode("utf-8").splitlines():
+            if card.startswith("F "):
+                file, digest = card.split(" ")[1:3]
+                files[file.replace("\\s", " ")] = digest
+        for file in present(FOSSIL) - {"manifest", "manifest.uuid"}:
+            content = (FOSSIL / file).read_bytes()
+            digest = hashlib.sha1(content) if len(files[file]) == 40 else hashlib.sha3_256(content)
+            self.assertEqual(digest.hexdigest(), files[file], file)
+
     def test_the_scala_ports_c_code_has_its_headers_beside_it(self):
         for source in [*(ROOT / "Scala").glob("**/src/main/resources/scala-native/*.c"), *NATIVE.glob("*.c")]:
             for header in re.findall(r'^\s*#\s*include\s+"([^"]+)"', source.read_text(encoding="utf-8"), re.M):
@@ -66,12 +90,15 @@ class VendoredTests(unittest.TestCase):
 
     def test_their_licences_are_listed(self):
         listed = words(ROOT / "LICENSE-THIRD-PARTY")
-        for licence in (RAYLIB / "LICENSE", RAYLIB / "src/external/glfw/LICENSE.md", S2D / "LICENSE", NATIVE / "stb/LICENSE", TOMLC17 / "LICENSE"):
+        for licence in (RAYLIB / "LICENSE", RAYLIB / "src/external/glfw/LICENSE.md", S2D / "LICENSE", NATIVE / "stb/LICENSE", TOMLC17 / "LICENSE",
+                        FOSSIL / "COPYRIGHT-BSD2.txt"):
             for paragraph in re.split(r"\n\s*\n", licence.read_text(encoding="utf-8")):
                 self.assertTrue(" ".join(paragraph.split()) in listed, f"{licence} is not listed: {paragraph[:60]}")
         for library in (RAYLIB / "src/external").iterdir():
             if library.name != ".DS_Store":
                 self.assertTrue(library.name in listed, f"{library.name} is not listed")
+        for library in ("extsrc/linenoise.c", "extsrc/cson_amalgamation.c", "extsrc/pikchr.c", "extsrc/sqlite3.c", "src/sha1hard.c", "src/md5.c"):
+            self.assertTrue((FOSSIL / library).is_file() and library in listed, f"{library} is not listed")
 
 
 if __name__ == "__main__":

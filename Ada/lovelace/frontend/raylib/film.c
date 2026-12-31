@@ -117,7 +117,7 @@ Rectangle draw_film(play *p, Rectangle r, int which)
     const float wide = (float)t->width * much, high = (float)t->height * much;
     const Rectangle at = {r.x + (r.width - wide) / 2, r.y + (r.height - high) / 2, wide, high};
     box(r.x, r.y, r.width, r.height, BLACK);
-    if (t->id) paint_picture(*t, (Rectangle){0, 0, (float)t->width, -(float)t->height}, at, WHITE);
+    if (t->id) paint_drawn(*t, at);
     return at;
 }
 

@@ -65,6 +65,7 @@
 
 #include "painter.h"
 #include "session.h"
+#include "sounds.h"
 #if defined(WHALEY_RUNS)
 #include "whaley_log.h"
 #include "whaley_runs.h"
@@ -89,13 +90,6 @@ static bool muted;
 static whaley_runs *runs;
 static eventlog *event_log;
 #endif
-
-static const char *resource_path(const char *file)
-{
-	static char path[1024];
-	snprintf(path, sizeof path, "%s/%s", resources, file);
-	return path;
-}
 
 static bool find_resources(const char *given)
 {
@@ -195,118 +189,8 @@ static void store_saved_game(void)
 
 /* ---- sound -------------------------------------------------------------- */
 
-typedef struct { int id; Sound alias; } voice;
-
 static bool audio_ready;
-static Sound samples[WHALEY_SND_COUNT];
-static bool sample_loaded[WHALEY_SND_COUNT];
-static voice *voices;
-static int nvoices, capvoices;
-
-/* The two long music tracks.  The original plays one of them once from the
- * start of the app, pauses it for a level and resumes it on the menu --
- * where "resume" starts a track over that has run out.  When the app is
- * not active its audio manager stops the music and picks it up again
- * afterwards.
- *
- * On the desktop raylib streams the files.  In a browser an audio element
- * does (web.js), so that 25 MB of music need not be downloaded before the
- * game starts. */
-static bool music_enabled;
-static bool music_wanted;               /* playing as far as the game is concerned */
-static bool music_held;                 /* silenced because the app is not active */
-
-#if defined(PLATFORM_WEB)
-static void music_start(int sound, bool loop)
-{
-	EM_ASM({ if (Module.whaleyMusic) Module.whaleyMusic.play(UTF8ToString($0), $1); }, whaley_sound_file(sound), loop ? 1 : 0);
-}
-static void music_apply(void)
-{
-	EM_ASM({ if (Module.whaleyMusic) Module.whaleyMusic.set($0); }, music_wanted && !music_held ? 1 : 0);
-}
-static void music_update(void) { }
-#else
-static Music music[2];
-static bool music_loaded[2];
-static int music_current = -1;
-
-static void music_start(int sound, bool loop)
-{
-	int m = sound == WHALEY_MUSIC_B ? 1 : 0;
-	if (music_current >= 0) StopMusicStream(music[music_current]);
-	if (!music_loaded[m]) {
-		music[m] = LoadMusicStream(resource_path(whaley_sound_file(sound)));
-		music_loaded[m] = true;
-	}
-	music_current = -1;
-	if (IsMusicValid(music[m])) {
-		music[m].looping = loop;
-		PlayMusicStream(music[m]);
-		music_current = m;
-	}
-}
-static void music_apply(void)
-{
-	if (music_current < 0) return;
-	if (music_wanted && !music_held) {
-		ResumeMusicStream(music[music_current]);
-		/* a track that has run out starts over, as AVAudioPlayer's does */
-		if (!IsMusicStreamPlaying(music[music_current])) PlayMusicStream(music[music_current]);
-	} else {
-		PauseMusicStream(music[music_current]);
-	}
-}
-static void music_update(void)
-{
-	if (music_current >= 0) UpdateMusicStream(music[music_current]);
-}
-#endif
-
-static void music_event(const whaley_event *ev)
-{
-	if (!music_enabled) return;
-	switch (ev->type) {
-	case WHALEY_EV_MUSIC_PLAY:
-		music_wanted = true;
-		music_start(ev->arg, ev->value != 0);
-		music_apply();
-		break;
-	case WHALEY_EV_MUSIC_PAUSE:
-		music_wanted = false;
-		music_apply();
-		break;
-	case WHALEY_EV_MUSIC_RESUME:
-		music_wanted = true;
-		music_apply();
-		break;
-	}
-}
-
-/* the app is (not) active */
-static void music_hold(bool hold)
-{
-	if (!music_enabled || music_held == hold) return;
-	music_held = hold;
-	music_apply();
-}
-
-static Sound *sample(int sound)
-{
-	if (sound < 0 || sound >= WHALEY_SND_COUNT) return NULL;
-	if (!sample_loaded[sound]) {
-		samples[sound] = LoadSound(resource_path(whaley_sound_file(sound)));
-		sample_loaded[sound] = true;
-	}
-	return IsSoundValid(samples[sound]) ? &samples[sound] : NULL;
-}
-
-static voice *find_voice(int id)
-{
-	for (int i = 0; i < nvoices; i++)
-		if (voices[i].id == id) return &voices[i];
-	return NULL;
-}
+static whaley_sounds *sounds;           /* NULL for none */
 
 static void handle_events(void)
 {
@@ -314,55 +198,10 @@ static void handle_events(void)
 	bool saved = false;
 	while (whaley_poll_event(game, &ev)) {
 		if (ev.type == WHALEY_EV_SAVE) saved = true;
-		if (ev.type == WHALEY_EV_MUSIC_PLAY || ev.type == WHALEY_EV_MUSIC_PAUSE || ev.type == WHALEY_EV_MUSIC_RESUME) {
-			music_event(&ev);
-			continue;
-		}
-		if (!audio_ready) continue;
-		voice *v = find_voice(ev.id);
-		switch (ev.type) {
-		case WHALEY_EV_SOURCE_NEW: {
-			Sound *s = sample(ev.arg);
-			if (!s) break;
-			if (nvoices == capvoices) {
-				capvoices = capvoices ? capvoices * 2 : 32;
-				voices = realloc(voices, sizeof(voice) * (size_t)capvoices);
-			}
-			voices[nvoices].id = ev.id;
-			voices[nvoices].alias = LoadSoundAlias(*s);
-			nvoices++;
-			break;
-		}
-		case WHALEY_EV_SOURCE_GAIN:
-			if (v) SetSoundVolume(v->alias, (float)ev.value);
-			break;
-		case WHALEY_EV_SOURCE_PLAY:
-			if (v) PlaySound(v->alias);
-			break;
-		case WHALEY_EV_SOURCE_PLAY_IF_IDLE:
-			if (v && !IsSoundPlaying(v->alias)) PlaySound(v->alias);
-			break;
-		case WHALEY_EV_SOURCE_STOP:
-			if (v) StopSound(v->alias);
-			break;
-		case WHALEY_EV_SOURCE_FREE:
-			if (v) {
-				StopSound(v->alias);
-				UnloadSoundAlias(v->alias);
-				*v = voices[--nvoices];
-			}
-			break;
-		case WHALEY_EV_EFFECT: {
-			Sound *s = sample(ev.arg);
-			if (s) PlaySound(*s);
-			break;
-		}
-		default:
-			break;
-		}
+		else whaley_sounds_play(sounds, &ev);
 	}
 	if (saved) store_saved_game();        /* the latest save is the one that counts */
-	if (music_enabled) music_update();
+	whaley_sounds_frame(sounds);
 }
 
 /* ---- the pointer as a finger ------------------------------------------- */
@@ -450,7 +289,7 @@ static void app_resign(void)
 		session_touch(&playing, 'c', 0, 0);
 	}
 	session_app(&playing, "resign");
-	music_hold(true);
+	whaley_sounds_hold(sounds, true);
 }
 
 static void app_activate(void)
@@ -458,7 +297,7 @@ static void app_activate(void)
 	if (!app_inactive) return;
 	app_inactive = false;
 	session_app(&playing, "activate");
-	music_hold(false);
+	whaley_sounds_hold(sounds, false);
 }
 
 static void app_background(void)
@@ -609,6 +448,7 @@ static void write_words(session *s, const char *line)
 static bool leave(void)
 {
 	bool good = true;
+	whaley_sounds_destroy(sounds);
 	if (audio_ready) CloseAudioDevice();
 	whaley_painter_destroy(painter);
 	UnloadRenderTexture(target);
@@ -787,11 +627,7 @@ int main(int argc, char **argv)
 	if (!muted && ((!script && !trace) || playing.live)) {
 		InitAudioDevice();
 		audio_ready = IsAudioDeviceReady();
-#if defined(PLATFORM_WEB)
-		music_enabled = true;             /* the page plays it, whatever became of the audio device */
-#else
-		music_enabled = audio_ready;
-#endif
+		sounds = whaley_sounds_create(resources);
 	}
 #endif
 

@@ -164,15 +164,15 @@ see 1299 notes in 37 bars
 size 805 536
 key escape
 wait 20
-key f6
+user Countee Cullen
 wait 90
 click Music
 wait 40
-see Mood Indigo
+see Deep River
 click Piece
 wait 40
 see Nocturne
 see 1299 notes in 37 bars
 key n
 wait 40
-see Mood Indigo
+see Deep River

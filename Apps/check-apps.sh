@@ -30,15 +30,41 @@ for file in Assets/*; do
     has Release-maccatalyst/WhaleyRaylib.app/Contents/Resources "${file##*/}"
     has Release/Whaley2010ObjFW.app/Contents/Resources "${file##*/}"
 done
-for file in billboard field mascots phone shapes whaley/level1.png whaley/jump01.wav; do
+for file in field mascots phone shapes whaley/level1.png whaley/jump01.wav; do
     has Release-iphoneos/WhaleyClooney.app "$file"
     has Release-maccatalyst/WhaleyClooney.app/Contents/Resources "$file"
+done
+# Whaley's desk has two games: Gray Whale, with its sounds and its music, and the ride, with what the stadium is made of.
+for file in level1.png whaley-expressions.png jump01.wav knock.mp3 A.mp3 B.mp3 field mascots phone shapes; do
+    has Release-iphoneos/WhaleyAda.app "$file"
+    has Release-maccatalyst/WhaleyAda.app/Contents/Resources "$file"
+done
+# The App Store asks for the icon in these two sizes, and for its name in Info.plist.
+for game in WhaleyRaylib WhaleyAda WhaleyClooney; do
+    for icon in AppIcon60x60@2x.png AppIcon76x76@2x~ipad.png; do
+        has "Release-iphoneos/$game.app" "$icon"
+    done
+    for icons in CFBundleIcons CFBundleIcons~ipad; do
+        name=$(/usr/libexec/PlistBuddy -c "Print :$icons:CFBundlePrimaryIcon:CFBundleIconName" "$APPS/Release-iphoneos/$game.app/Info.plist")
+        [[ "$name" == AppIcon ]] || { echo "$game has no icon by the name of AppIcon in $icons." >&2; exit 1; }
+    done
 done
 # raylib reads these pictures itself, so they have to be what they are in the repository. Xcode has a format of its own for a phone.
 for game in WhaleyRaylib WhaleyAda; do
     cmp Assets/level1.png "$APPS/Release-iphoneos/$game.app/level1.png"
 done
-# What Ada shows is in the program itself, and not beside it. The billboard of WhaleyClooney leads to her.
+# On a Mac the desks have Fossil with them, as a program of its own, which starts here and says what it is. A phone couldn't start it.
+FOSSIL="$APPS/Release-maccatalyst/WhaleyAda.app/Contents/MacOS/fossil"
+"$FOSSIL" version
+codesign --verify --strict "$FOSSIL"
+[[ ! -e "$APPS/Release-iphoneos/WhaleyAda.app/fossil" ]] || { echo "WhaleyAda has Fossil on a phone." >&2; exit 1; }
+# The libraries in the apps ask for their licences to be there.
+for game in WhaleyRaylib WhaleyAda WhaleyClooney; do
+    has "Release-iphoneos/$game.app" LICENSE-THIRD-PARTY
+    has "Release-maccatalyst/$game.app/Contents/Resources" LICENSE-THIRD-PARTY
+done
+has Release/Whaley2010ObjFW.app/Contents/Resources LICENSE-THIRD-PARTY
+# What Ada shows is in the program itself, and not beside it.
 for game in WhaleyRaylib WhaleyAda WhaleyClooney; do
     for app in "Release-iphoneos/$game.app" "Release-maccatalyst/$game.app/Contents/Resources"; do
         [[ ! -e "$APPS/$app/whaley.json" ]] || { echo "$app has Ada's documents beside it." >&2; exit 1; }

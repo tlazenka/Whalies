@@ -17,7 +17,7 @@
 #define SPLIT_WINGS "'And split the air with their wings.'"
 
 static const struct { int line, card; const char *sql; bool right; const char *says; } tries[] = {
-    {1, 1, "SELECT who, sum(lines) FROM shelf GROUP BY who ORDER BY 2 DESC", true, "9 authors"},
+    {1, 1, "SELECT who, sum(lines) FROM shelf GROUP BY who ORDER BY 2 DESC", true, "10 authors"},
     {1, 1, "SELECT who, count(*) FROM line GROUP BY who", true, NULL},
     {1, 1, "SELECT who, count(*) FROM shelf GROUP BY who", false, NULL},
     {1, 2, "SELECT text FROM word WHERE title = 'Yet Do I Marvel'", true, NULL},

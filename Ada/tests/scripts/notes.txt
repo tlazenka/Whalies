@@ -2,7 +2,7 @@
 # Whaley was recorded with.
 see 'The Creation'
 see Aaron Douglas
-see Ada Lovelace teaches SQL. Edit the statement and run it.
+see Ada Lovelace teaches SQL. Edit and run the statement.
 wait 20
 shot first
 sql SELECT count(*) = 0 FROM analytics WHERE event = 'query_run'
@@ -26,7 +26,7 @@ see The first lessons are about the
 see Ada Lovelace, Note B, 1843
 key enter
 wait 20
-sql SELECT json_extract(properties, '$.rows') = 10 FROM analytics WHERE event = 'query_run'
+sql SELECT json_extract(properties, '$.rows') = 11 FROM analytics WHERE event = 'query_run'
 key enter
 wait 20
 see Select every column of `painting`.
@@ -56,7 +56,7 @@ wait 5
 type  painting
 key enter
 wait 40
-see 10 paintings. Select a row to see
+see 11 paintings. Select a row to see
 see Dazzle-ships in Drydock at
 shot answer
 click The Creation
@@ -82,14 +82,14 @@ see The first lessons are about the
 # On the desk is the painting that a row is about, and all of the row.
 key enter
 wait 40
-see 10 rows
+see 11 rows
 click Las Meninas
 wait 20
-see Row 5 of 10
+see Row 6 of 11
 shot row
 key escape
 wait 10
-not Row 5 of 10
+not Row 6 of 11
 key escape
 wait 10
 key down

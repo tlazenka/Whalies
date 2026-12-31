@@ -39,7 +39,7 @@ else
 CFG_DEFS  := -DDEBUG=1 -DCOCOS2D_DEBUG=1
 endif
 
-# The traces have the names that levels 2, 3 and 5 had before their paintings
+# The traces have the names that levels 1, 2, 3 and 5 had before their paintings
 # were replaced.  TITLES= builds the game with the names it shows now.
 TITLES    ?= -DWHALEY_TITLES_2010
 

@@ -185,6 +185,9 @@ breaks '3: a file that is gone'           'Vendor/lib/LICENSE is missing'       
 breaks '3: a file more'                   'Vendor/lib/new.c is not in the record'                     'echo > Vendor/lib/new.c'
 breaks '3: a library more'                'Vendor/more/new.c is of no library'                        'mkdir Vendor/more && echo > Vendor/more/new.c'
 breaks '4: two versions'                  'Game/CMakeLists.txt does not have "lib 1.2"'               'echo "# lib 1.3" > Game/CMakeLists.txt'
+fresh; swap hub.toml '^url     = "https://example.org/lib"' "url = \"https://example.org/lib\"\ncommit = \"$(digest Vendor/lib/LICENSE)\""; "$hub" sync > /dev/null
+is '4: the name of a check-in of Fossil'  0 'are as POTSLOP/SLOP.MD says' "$hub" check
+breaks '4: one that is cut short'         'which is not like'                                         "swap hub.toml '^url     = \"https://example.org/lib\"' 'url = \"https://example.org/lib\"\ncommit = \"52445a27f1\"'"
 breaks '5: a guest without a header'      'Fair holds Walk, which names no header'                    'swap Game/project.toml "^header.*" ""'
 breaks '5: a guest that is no game'       'Fair holds Run, which is no game here'                     'swap Game/project.toml "\[\"Walk\"\]" "[\"Run\"]"'
 
@@ -216,6 +219,13 @@ is '... which takes none' 2 'a general line has no name' "$hub" add Game behavio
 is '... and there are six kinds' 2 'is none of: character, object, environment, behavior, music, art' "$hub" add Game weather Rain --confirmed
 swap Game/project.toml '^\[resource.drawing\]' '[resource.sketch]'; HUB_SESSION=$session "$hub" sync > /dev/null
 is '... and the source stays' 1 'the character Crab is from drawing, which is no source of the project' "$hub" check
+is '... as long as it is there. The developer decides when it goes' 2 'ask the developer whether Crab is to be taken out' "$hub" remove Game character Crab
+is '... and it is something that is there' 2 'Game has no character by the name of Shrimp' "$hub" remove Game character Shrimp --confirmed
+is '... then it is removed' 0 '' env HUB_SESSION=$session "$hub" remove Game character Crab --confirmed
+is '... which the log says' 0 'developer  removal     The character Crab is removed.' "$hub" log Game
+is '... beside what it had' 0 'developer  addition    The character Crab is added: It is in the way.' "$hub" log Game
+is '... only once' 2 'Game has no character by the name of Crab' "$hub" remove Game character Crab --confirmed
+is '... and its source can go' 0 'are as POTSLOP/SLOP.MD says' "$hub" check
 sql() { # FILE STATEMENT, by whatever knows SQLite here
     if command -v sqlite3 > /dev/null; then sqlite3 "$1" "$2"
     else python3 -c 'import sqlite3, sys; db = sqlite3.connect(sys.argv[1]); db.execute(sys.argv[2]); db.commit()' "$1" "$2"; fi
@@ -251,6 +261,8 @@ fresh; swap Game/project.toml '^archive = "https://doi.*' ''; swap Game/project.
 case $("$hub" check) in *'book has no'*) report 1 '... but a DOI lasts by itself' ;; *) report 0 '... but a DOI lasts by itself' ;; esac
 breaks '16: a file that is not there'     'Game/song.mid is not there, for song'                      'rm Game/song.mid'
 breaks '16: an asset of no source'        'Game/two.png is an asset of no source'                     'echo > Game/two.png'
+breaks '16: two files with one name'      'have the same name, and the log keeps one: Game/more/song.mid and Game/song.mid' \
+    'mkdir Game/more; cp Game/song.mid Game/more; swap Game/project.toml "\\[\"Game/song.mid\"\\]" "[\"Game/song.mid\", \"Game/more/song.mid\"]"; "$hub" sync > /dev/null'
 fresh; swap Game/project.toml '^says    = "It is read."' 'says    = "It is read."\
 files   = ["book.pdf"]'; "$hub" sync > /dev/null
 is '16: a file that only the log has' 1 'book.pdf, of book, is to be in the log, and is not there: hub put' "$hub" check
@@ -280,6 +292,8 @@ is '... and is recorded' 0 '' env HUB_SESSION=$session "$hub" suggest Game book 
 is '... and open' 0 'nothing is decided yet: book improves main.c' "$hub" check
 is '... and is in POTSLOP/TODO.md' 0 '- `Game book`: [A book](https://example.org/book) improves `main.c`. It says how.' cat POTSLOP/TODO.md
 is '... with the rest of it' 0 'More' tail -1 POTSLOP/TODO.md
+is '... until it is said in other words' 0 '' env HUB_SESSION=$session "$hub" suggest Game book improves main.c 'It says how to do that.'
+is '... which take its place' 1 '' grep -q 'It says how\.' POTSLOP/TODO.md
 cp POTSLOP/TODO.md "$work/todo"; swap POTSLOP/TODO.md 'It says how' 'It says why'
 is '... as the log has it' 1 'POTSLOP/TODO.md does not have what agents have suggested as the logs have it' "$hub" check
 is '... which hub sync writes' 0 'POTSLOP/TODO.md: 1 suggestions are open' "$hub" sync

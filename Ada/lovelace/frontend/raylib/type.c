@@ -235,14 +235,23 @@ static int next_of(int codepoint)
     return next;
 }
 
-/* The face that has a letter: this one, or the one for signs */
+/* The face that has a letter: this one, or the one for signs, or one that has more letters */
 static int find(face *f, int c)
 {
     int g = c < 0x180 ? press.faces[*f].latin[c] : stbtt_FindGlyphIndex(&press.faces[*f].info, c);
     if (g || c < 0x20) return g;
     if ((g = stbtt_FindGlyphIndex(&press.faces[FACE_SIGNS].info, c))) *f = FACE_SIGNS;
     else if (c < 0x180 && (g = press.faces[FACE_TEXT].latin[c])) *f = FACE_TEXT;
+    else if ((g = stbtt_FindGlyphIndex(&press.faces[FACE_PLAIN].info, c))) *f = FACE_PLAIN;
     return g;
+}
+
+bool type_has(face f, int codepoint)
+{
+    float em = 16;
+    if (press.star) return next_of(codepoint) != 0;
+    f = face_for(f, &em);
+    return find(&f, codepoint) != 0;
 }
 
 static void start_over(void)

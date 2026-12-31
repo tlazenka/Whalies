@@ -47,9 +47,13 @@ FROM self, (SELECT (SELECT count(*) FROM difference) + (SELECT count(*) FROM beh
 UNION ALL
 SELECT 9, addition.project, 'the ' || addition.kind || ' ' || addition.name || ' is from ' || addition.resource || ', which is no source of the project', 0
 FROM log.addition WHERE addition.resource IS NOT NULL AND NOT EXISTS (SELECT 1 FROM log.resource WHERE resource.id = addition.resource)
+    AND NOT EXISTS (SELECT 1 FROM log.analytics AS removal WHERE removal.event = 'removal' AND removal.id > addition.id
+        AND json_extract(removal.properties, '$.kind') = addition.kind AND json_extract(removal.properties, '$.name') = addition.name)
 UNION ALL
 SELECT 16, kept.project, kept.path || ', of ' || kept.resource || ', is to be in the log, and is not there: hub put', 0
 FROM kept WHERE kept.project = (SELECT project FROM self) AND NOT kept.here AND NOT EXISTS (SELECT 1 FROM log.sqlar WHERE sqlar.name = kept.name)
 UNION ALL
 SELECT 20, suggestion.project, 'nothing is decided yet: ' || suggestion.resource || ' ' || suggestion.effect || ' ' || suggestion.about, 1
-FROM log.suggestion WHERE suggestion.taken IS NULL;
+FROM log.suggestion WHERE suggestion.taken IS NULL
+    AND NOT EXISTS (SELECT 1 FROM log.suggestion AS later WHERE later.id > suggestion.id AND later.resource = suggestion.resource
+        AND later.effect = suggestion.effect AND later.about = suggestion.about);

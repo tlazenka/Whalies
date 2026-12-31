@@ -1,5 +1,5 @@
 # The last two lessons, where something is changed, and what all of it would be in Postgres
-key f6
+user Countee Cullen
 wait 40
 key f1
 wait 20
@@ -44,6 +44,11 @@ key control+a
 type SELECT count(*) FROM shelf
 wait 5
 see The statement is the same in Postgres.
+# The words of an index are a table here, and a view there.
+key control+a
+type SELECT count(*) FROM entry
+wait 5
+see In Postgres `entry` is a view
 type  WHERE
 wait 5
 see The statement for Postgres is shown here

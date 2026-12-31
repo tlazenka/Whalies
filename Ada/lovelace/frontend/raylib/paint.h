@@ -45,6 +45,7 @@ void paint_layer(int layer);
 void paint_layers(const int *layers, int n);
 void paint_now(void);                              /* what has been drawn so far, since a texture that it is from is about to change */
 void paint_picture(Texture2D what, Rectangle from, Rectangle to, Color c);
+void paint_drawn(Texture2D what, Rectangle to);    /* all of one that raylib has drawn on, so it is upside down. What was drawn half through there isn't so here. */
 
 #define box paint_box                              /* for the linker, as the stadium has a box() of its own */
 void box(float x, float y, float w, float h, Color c);
@@ -68,9 +69,10 @@ void silhouette(Rectangle r, Color c);             /* Ada, seen from the side */
 float silhouette_shape(void);                      /* its width divided by its height */
 
 /* What stands on a desk, drawn in dots as large as a point: 64 of them wide and high, with room for a name from 40 on */
-typedef enum { SIGN_FOLDER, SIGN_ENGINE, SIGN_RECORDS, SIGN_CHART, SIGN_OPTIONS, SIGN_DOCUMENT, SIGN_BOOKS, SIGN_DESK, SIGN_TABLE, SIGN_MUSIC, SIGNS } sign;
+typedef enum { SIGN_FOLDER, SIGN_ENGINE, SIGN_RECORDS, SIGN_CHART, SIGN_OPTIONS, SIGN_DOCUMENT, SIGN_BOOKS, SIGN_GAME, SIGN_GAME_LAST = SIGN_GAME + 1, SIGN_TABLE, SIGN_MUSIC, SIGNS } sign;
 enum { SIGN_SIZE = 64 };
 void draw_sign(sign s, float x, float y, float size, Color ink, Color paper);
+void paint_game_sign(sign s, const char *const *rows, int n);      /* what is on SIGN_GAME, or the next: n rows of dots, where # is black. It is to stay where it is. */
 void small_document(float x, float y, Color ink, Color paper);         /* 11 wide and 13 high, before a title */
 void frame(Rectangle r, float wide, Color c);
 void plate(Rectangle r, Color c);                  /* with round corners */

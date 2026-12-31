@@ -1024,6 +1024,14 @@ static void the_front_ends_music(void) {
     sc_audio_render(&a, out, 2);
     float mixed = loop[4] * SC_AUDIO_GROOVE_VOLUME + a.cues[SC_CUE_POP]->samples[1] * SC_AUDIO_CUE_VOLUME;
     CHECK(out[2] == mixed && out[3] == mixed, "the pop and the music share the mix");
+    sc_audio_mute_music(&a, true);
+    sc_audio_render(&a, out, 2);
+    float pop = a.cues[SC_CUE_POP]->samples[3] * SC_AUDIO_CUE_VOLUME;
+    CHECK(out[2] == pop && out[3] == pop, "without the music only the pop is heard");
+    sc_audio_mute_music(&a, false);
+    sc_audio_render(&a, out, 1);
+    CHECK(out[0] == loop[2] * SC_AUDIO_GROOVE_VOLUME + a.cues[SC_CUE_POP]->samples[4] * SC_AUDIO_CUE_VOLUME && a.groove_player.position == 3,
+          "and it is back at the place that it would have come to");
     sc_audio_set_output(&a, SC_AUDIO_OFF);
     sc_audio_groove_at(&a, 90, true, 2);
     sc_audio_render(&a, out, 2);

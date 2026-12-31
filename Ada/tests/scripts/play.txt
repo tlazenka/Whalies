@@ -1,0 +1,63 @@
+# Gray Whale on the desktop of its user, Whaley. What he plays is a session of the game in the log, like any other.
+user Whaley
+wait 40
+see Gray Whale
+goes Gray Whale
+sql SELECT count(*) = 1 FROM session WHERE game = 'whaley26' AND ended_at IS NULL
+sql SELECT count(*) = 0 FROM session WHERE game IN ('adalove', 'cullen') AND ended_at IS NULL
+shot play_menu
+# The first painting leads to the first level.
+at 67 240
+wait 200
+sql SELECT count(*) = 1 FROM analytics WHERE event = 'levelStarted' AND session = (SELECT max(id) FROM session WHERE game = 'whaley26')
+shot play_level
+# A press is one in the game, where the finger is.
+at 83 482
+wait 5
+at 83 482
+wait 30
+sql SELECT count(*) >= 1 FROM analytics WHERE event = 'bubbleCreated' AND session = (SELECT max(id) FROM session WHERE game = 'whaley26')
+shot play_bubble
+# While a question is asked, or something else is open, it stands still. The log knows how far it has got.
+click Leave
+wait 100
+see Leave the program?
+click No
+wait 5
+key escape
+wait 20
+goes Ms Gray Whale-Clooney
+see Explorer
+key f1
+wait 20
+goes Gray Whale
+key f3
+wait 40
+see Filter
+not SQL
+not Edit
+not Summary
+shot play_explorer
+click Stream
+wait 60
+not SQL
+shot play_stream
+# The window has its own help.
+key f1
+wait 20
+click 2nd ?
+wait 5
+see Below the whale it makes
+shot play_help
+key escape
+wait 5
+# When the session ends, the game is saved, and goes on from there the next time.
+key control+l
+wait 5
+sql SELECT count(*) = 0 FROM session WHERE game = 'whaley26' AND ended_at IS NULL
+key enter
+wait 40
+see Gray Whale
+sql SELECT count(*) = 1 FROM session WHERE game = 'whaley26' AND ended_at IS NULL
+shot play_again
+sql SELECT count(*) = 0 FROM misfit

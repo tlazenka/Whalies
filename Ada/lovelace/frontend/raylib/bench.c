@@ -1,7 +1,8 @@
 /*
  * The Builder on the screen. In the middle is a scene, as it is seen where it belongs, with a frame around the part that
- * is chosen. On its left are the scenes that there are, and on its right is what can be changed about the part. Where the
- * screen is higher than it is wide, the last is under the scene, and the first come up from the line at the top.
+ * is chosen. On its left are the scenes that there are, and under them the checkpoints (timeline.c). On its right is what
+ * can be changed about the part. Where the screen is higher than it is wide, the last is under the scene, and what is on
+ * the left comes up from the line at the top.
  *
  * What there is to change, and with which control, is not decided here, but in the document 'x-ui'.
  */
@@ -515,29 +516,55 @@ static void draw_outline(play *p, Rectangle r)
     else ada_show_scene(a, rows[chosen].scene);
 }
 
-/* Where there is no room for it beside the scene */
+/* The checkpoints are under the scenes, and get as much as they need of `high`, but not more than two fifths of it. */
+static float checkpoints_high(const play *p, float high)
+{
+    const float head = p->now.windows ? window_head(p) + 3 : 40;
+    return ada_has_checkpoints(&p->a) ? roundf(fminf(high * 0.4f, head + timeline_height(p))) : 0;
+}
+
+static void draw_checkpoints(play *p, Rectangle r)
+{
+    if (r.height <= 0) return;
+    if (p->now.windows) {
+        const window w = window_open(p, WINDOW_CHECKPOINTS, r);
+        window_title(p, &w, LOCAL(HELP_CHECKPOINTS_NAME));
+        draw_timeline(p, w.in);
+        return;
+    }
+    card(r, &p->now, false, false);
+    type_draw(FACE_BOLD, 16, LOCAL(HELP_CHECKPOINTS_NAME), -1, r.x + 14, r.y + 23, p->now.ink);
+    draw_timeline(p, (Rectangle){r.x + 5, r.y + 33, r.width - 10, r.height - 38});
+}
+
+/* Where there is no room for them beside the scene */
 bool draw_outline_sheet(play *p)
 {
-    const float close_w = button_width(p, LOCAL(COMMAND_CLOSE), NULL);
+    const float close_w = button_width(p, LOCAL(COMMAND_CLOSE), NULL), high = checkpoints_high(p, p->h - 62), gap = high > 0 ? 10 : 0;
     row rows[ROWS];
-    Rectangle r = {12, 50, p->w - 24, 72}, inner;
+    Rectangle r = {12, 50, p->w - 24, 72}, inner, under, both;
     if (p->a.builder.scene < 0) return false;
     for (int i = outline_rows(p, rows) - 1; i >= 0; i--) r.height += row_high(p, rows, i);
-    r.height = fminf(r.height, p->h - 62);
+    r.height = fminf(r.height, p->h - 62 - high - gap);
     inner = (Rectangle){r.x + 14, r.y + 52, r.width - 28, r.height - 64};
-    if (tap_beside(p, p->now.windows ? window_where(p, WINDOW_SCENES, r) : r)) return false;
+    under = (Rectangle){r.x, r.y + r.height + gap, r.width, high};
+    both = (Rectangle){r.x, r.y, r.width, r.height + gap + high};
+    if (tap_beside(p, p->now.windows && !high ? window_where(p, WINDOW_SCENES, r) : both)) return false;
     if (p->now.windows) {
         window w = window_open(p, WINDOW_SCENES, r);
         const bool close = window_command(p, &w, THING(ON_AWAY, 0), LOCAL(COMMAND_CLOSE), NULL);
         window_title(p, &w, LOCAL(HELP_SCENES_NAME));
-        say(p, "%s", LOCAL(SAYS_SELECT_WHAT));
         draw_outline(p, window_scroll(p, SCROLL_OUTLINE, w.in, false));
+        if (p->outline) draw_checkpoints(p, under);
+        if (p->pane == PANE_CHECKPOINTS || p->a.checkpoint_says[0]) say_checkpoint(p);
+        else say(p, "%s", LOCAL(SAYS_SELECT_WHAT));
         return p->outline && !close;
     }
     box(0, 0, p->w, p->h, Fade(BLACK, 0.5f));
     card(r, &p->now, false, false);
     type_draw(FACE_BOLD, 20, LOCAL(HELP_SCENES_NAME), -1, r.x + 26, r.y + 33, p->now.ink);
     draw_outline(p, inner);
+    if (p->outline) draw_checkpoints(p, under);
     if (!p->outline) return false;
     return !button(p, THING(ON_AWAY, 0), (Rectangle){r.x + r.width - close_w - 16, r.y + 11, close_w, 32}, LOCAL(COMMAND_CLOSE), NULL, false);
 }
@@ -869,7 +896,8 @@ static float draw_attribute(play *p, Rectangle r, float y, int which, Rectangle 
         box(right - 44, y + 5, 44, 20, d->soft);
         box(right - 43, y + 6, 42, 18, c);
         right -= 52;
-        if (!t->changed || right - w - 24 > end + type_width(FACE_TEXT, 13, back, -1)) type_draw(FACE_CODE, 13, value, -1, right - w, base - 1, d->soft);
+        /* Where there is no room for it as well, the colour alone says it. */
+        if (right - w - 24 > end + (t->changed ? type_width(FACE_TEXT, 13, back, -1) : -16)) type_draw(FACE_CODE, 13, value, -1, right - w, base - 1, d->soft);
     } else if (!strcmp(t->format, "pattern")) {
         swatch((Rectangle){right - 44, y + 5, 44, 20}, d, look_of(&a->look, b->part.document)->pattern);
     } else if (!strcmp(t->format, "lettering") && t->chosen >= 0) {
@@ -1117,6 +1145,7 @@ static void say_what_to_do(play *p)
     const ada *a = &p->a;
     const bool field = !strcmp(a->builder.part.kind, "field");
     if (a->writing) say(p, "%s", LOCAL(SAYS_ENTER_KEEPS));
+    else if (p->pane == PANE_CHECKPOINTS || a->checkpoint_says[0]) say_checkpoint(p);
     else if (p->by == BY_KEYS && field && p->pane == PANE_SCENE) say(p, "%s", LOCAL(SAYS_KEYS_IN_A_SCENE));
     else if (p->by == BY_KEYS) say(p, "%s", LOCAL(SAYS_KEYS_IN_THE_BUILDER));
     else if (field) say(p, "%s", LOCAL(SAYS_DRAG_THE_FIELD));
@@ -1136,18 +1165,26 @@ void draw_builder(play *p, Rectangle r)
         return;
     }
     if (!p->upright) {
-        const float gap = 14, foot = keys ? 0 : foot_height(p), outline_w = roundf(fminf(190, r.width * 0.21f)), side_w = roundf(fminf(320, r.width * 0.345f));
+        const float gap = 14, foot = keys ? 0 : foot_height(p), side_w = roundf(fminf(320, r.width * 0.345f));
+        const float least = p->now.windows && ada_has_checkpoints(a) ? fminf(window_least(p, LOCAL(HELP_CHECKPOINTS_NAME)), r.width * 0.27f) : 0;
+        const float outline_w = roundf(fmaxf(least, fminf(190, r.width * 0.21f)));
         const Rectangle room = {r.x, r.y, r.width, r.height - (keys ? 2 : foot + 10)};
         const float scene_w = room.width - outline_w - side_w - gap * 2, wide = fminf(scene_w, 470);
+        const float high = checkpoints_high(p, room.height), scenes_h = room.height - (high > 0 ? high + gap : 0);
+        const Rectangle under = {r.x, room.y + scenes_h + gap, outline_w, high};
+        if (scenes_h != p->scenes_h) p->look_at_scene = true;      /* There is less room for them, or more. */
+        p->scenes_h = scenes_h;
         if (p->now.windows) {
-            const window w = window_open(p, WINDOW_SCENES, (Rectangle){r.x, room.y, outline_w, room.height});
+            const window w = window_open(p, WINDOW_SCENES, (Rectangle){r.x, room.y, outline_w, scenes_h});
             window_title(p, &w, LOCAL(HELP_SCENES_NAME));
             draw_outline(p, window_scroll(p, SCROLL_OUTLINE, w.in, false));
             if (a->screen != SCREEN_BUILDER) return;
+            draw_checkpoints(p, under);
             draw_scene_window(p, (Rectangle){r.x + outline_w + gap, room.y, scene_w, room.height});
         } else {
-            draw_outline(p, (Rectangle){r.x, room.y, outline_w, room.height});
+            draw_outline(p, (Rectangle){r.x, room.y, outline_w, scenes_h});
             if (a->screen != SCREEN_BUILDER) return;
+            draw_checkpoints(p, under);
             draw_scene(p, (Rectangle){r.x + outline_w + gap + (scene_w - wide) / 2, room.y, wide, room.height});
         }
         draw_attributes(p, (Rectangle){r.x + r.width - side_w, room.y, side_w, room.height});
@@ -1228,6 +1265,7 @@ bool written(play *p, bool keep)
 void bench_opens(play *p)
 {
     p->pane = PANE_SCENE;
+    p->checkpoint = 0;
     p->outline = false;
     p->dragged[0] = 0;
     p->look_at_scene = p->look_at_part = p->look_at_attribute = true;
@@ -1239,6 +1277,12 @@ void bench_keys(play *p)
     builder *b = &a->builder;
     const input *in = p->in;
     if (b->scene < 0) return;
+    for (int i = 0; i < in->pressed; i++) {
+        const bool save = in->control && in->keys[i] == KEY_S && ada_has_checkpoints(a), timeline = in->control && in->keys[i] == KEY_T && ada_has_timeline(a);
+        if (!save && !timeline) continue;
+        if (!a->writing || written(p, true)) save ? timeline_save(p) : ada_open_timeline(a);
+        return;
+    }
     if (a->writing) {
         editor *e = &a->field;
         bool touched = false;
@@ -1278,12 +1322,19 @@ void bench_keys(play *p)
             return;
         }
         if (k == KEY_TAB) {
-            static const pane after[] = {PANE_ATTRIBUTES, PANE_OUTLINE, PANE_SCENE}, before[] = {PANE_OUTLINE, PANE_SCENE, PANE_ATTRIBUTES};
-            p->pane = in->shift ? before[p->pane] : after[p->pane];
+            static const pane after[] = {PANE_ATTRIBUTES, PANE_OUTLINE, PANE_CHECKPOINTS, PANE_SCENE}, before[] = {PANE_CHECKPOINTS, PANE_SCENE, PANE_ATTRIBUTES, PANE_OUTLINE};
+            const pane *const next = in->shift ? before : after;
+            a->checkpoint_says[0] = 0;
+            p->pane = next[p->pane];
+            if (p->pane == PANE_CHECKPOINTS && !ada_has_checkpoints(a)) p->pane = next[p->pane];
+            if (p->upright) p->outline = p->pane == PANE_CHECKPOINTS;           /* That is only on the sheet there. */
             if (p->pane == PANE_ATTRIBUTES) p->look_at_attribute = true;
             continue;
         }
-        if (p->pane == PANE_OUTLINE) {
+        if (p->pane == PANE_CHECKPOINTS) {
+            if (across) p->pane = PANE_SCENE;
+            else timeline_key(p, k);
+        } else if (p->pane == PANE_OUTLINE) {
             if (along && b->scene + way >= 0 && b->scene + way < b->n) {
                 ada_show_scene(a, b->scene + way);
                 scroll_top(p, SCROLL_SCENE);

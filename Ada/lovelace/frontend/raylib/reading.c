@@ -117,6 +117,34 @@ static void turn_page(play *p, page *it, int printing, Rectangle in)
     }
 }
 
+/* It opens at the line that it is about, with some of what is before it. Its window can get another width while it is open: the windows are still
+ * finding their places, or a phone is turned. Then it opens there once more, unless somebody has moved it. In that case the first line that was
+ * in sight stays there. */
+static void keep_place(play *p, const page *it, float height)
+{
+    const bool other = p->turned != it || p->turned_serial != it->serial;
+    const float opens = it->at ? fmaxf(0, fminf(p->laid.all - height, p->laid.tops[it->at - 1] - height * 0.36f)) : 0;
+    scroll *s = &p->scrolls[SCROLL_PAGE];
+    if (other) {
+        *s = (scroll){.at = opens};
+        p->turned = it;
+        p->turned_serial = it->serial;
+    } else if (s->at == p->place.opens) s->at = opens;
+    else if (p->laid.width != p->place.width) {
+        s->at = p->laid.tops[p->place.line] - p->place.above;
+        s->goes = false;
+    }
+    p->place.opens = opens;
+}
+
+static void know_place(play *p, const page *it)
+{
+    const float at = p->scrolls[SCROLL_PAGE].at;
+    p->place.width = p->laid.width;
+    for (p->place.line = 0; p->place.line < it->n - 1 && p->laid.tops[p->place.line] < at;) p->place.line++;
+    p->place.above = p->laid.tops[p->place.line] - at;
+}
+
 bool draw_reading(play *p, Rectangle r, page *it, bool closes)
 {
     const dress *d = &p->now;
@@ -124,7 +152,6 @@ bool draw_reading(play *p, Rectangle r, page *it, bool closes)
     Rectangle in = w.in;
     const bool close = closes && window_command(p, &w, THING(ON_AWAY, 4), LOCAL(COMMAND_CLOSE), LOCAL(KEY_ESC));
     char title[160], whose[200];
-    bool other;
     float top;
     snprintf(title, sizeof title, "%s", it->title);
     /* A page says itself who has written it and when, and where it was printed like that. */
@@ -139,18 +166,12 @@ bool draw_reading(play *p, Rectangle r, page *it, bool closes)
     else if (it->year) snprintf(whose, sizeof whose, "%s, %d", it->who, it->year);
     else snprintf(whose, sizeof whose, "%s", it->who);
     window_title(p, &w, title);
-    other = p->turned != it || p->turned_serial != it->serial;
     lay(p, it, w.in.width - BAR);
-    if (other) {
-        /* It opens at the line that it is about, with some of what is before it. */
-        scroll_top(p, SCROLL_PAGE);
-        if (it->at && p->laid.all > in.height) p->scrolls[SCROLL_PAGE].at = fmaxf(0, p->laid.tops[it->at - 1] - in.height * 0.36f);
-        p->turned = it;
-        p->turned_serial = it->serial;
-    }
+    keep_place(p, it, in.height);
     if (p->laid.all > in.height) in = window_scroll(p, SCROLL_PAGE, in, false);
     in.width = w.in.width - BAR;
     top = in.y - scrolled(p, SCROLL_PAGE, in, p->laid.all, false);
+    know_place(p, it);
     clip(in);
     draw_name(FACE_TEXT, 13.5f, whose, in.x + side_of(in.width), top + 23, in.width - side_of(in.width) * 2, d->soft, d->soft);
     if (it->note) type_block(FACE_TEXT, 13.5f, it->note, in.x + side_of(in.width), top + HEAD + 10, in.width - side_of(in.width) * 2, 18, 0, d->soft);
@@ -165,7 +186,7 @@ bool page_beside(play *p, const asking_card *c)
 {
     const table *t = &c->answer.rows;
     const int pointed = p->widths_of == c && p->widths_serial == c->serial ? p->row_shown : -1;
-    if (!p->his || !c->asked || !c->answer.good || !t->rows) return false;
+    if (p->user != USER_OTHER || !c->asked || !c->answer.good || !t->rows) return false;
     if (p->beside_of != c || p->beside_serial != c->serial || p->beside_row != pointed) {
         p->beside_of = c;
         p->beside_serial = c->serial;
@@ -288,6 +309,7 @@ static void turn_to_first(play *p)
 void look_for(play *p)
 {
     ada_search(&p->a);
+    if (p->a.reader.shows == READER_FOUND) sources_look(p, p->a.reader.words, &p->a.reader.rows.rows);
     turn_to_first(p);
     ada_edited(&p->a);
     p->a.next.n = 0;                               /* the words are whole */

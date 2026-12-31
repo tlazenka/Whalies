@@ -1225,6 +1225,90 @@
         }
       }
     },
+    "desk.checkpoint.is-current" : {
+      "comment" : "The line at the top in the Builder, if the checkpoint that is to be restored is the current one.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The interface is as in checkpoint %lld."
+          }
+        }
+      }
+    },
+    "desk.checkpoint.no-changes" : {
+      "comment" : "The line at the top in the Builder, if there is nothing to save.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No changes since checkpoint %lld."
+          }
+        }
+      }
+    },
+    "desk.checkpoint.no-timeline" : {
+      "comment" : "An error in the Builder: the program Fossil has not started, or has ended. %@ is what it has said, or nothing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The timeline can't be opened. %@"
+          }
+        }
+      }
+    },
+    "desk.checkpoint.restored" : {
+      "comment" : "The line at the top in the Builder, after a checkpoint was restored.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checkpoint %lld is restored."
+          }
+        }
+      }
+    },
+    "desk.checkpoint.restored-and-saved" : {
+      "comment" : "The line at the top in the Builder, after a checkpoint was restored. Something had been changed before, and that was saved as well.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checkpoint %1$lld is restored. The state before is saved as checkpoint %2$lld."
+          }
+        }
+      }
+    },
+    "desk.checkpoint.saved" : {
+      "comment" : "The line at the top in the Builder, after a checkpoint of the interface was saved. The number says which one it is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checkpoint %lld is saved."
+          }
+        }
+      }
+    },
+    "desk.checkpoint.timeline-opens" : {
+      "comment" : "The line at the top in the Builder, after the command Timeline.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The timeline opens in the browser."
+          }
+        }
+      }
+    },
     "desk.command.add-reader" : {
       "comment" : "A command. Adds a reader, who corrects lines too. %@ is the name of the teacher at the desk, who then takes a chair there.",
       "extractionState" : "manual",
@@ -1353,6 +1437,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Edit"
+          }
+        }
+      }
+    },
+    "desk.command.end-session" : {
+      "comment" : "A command in the line at the top. It closes the desktop of the user who is logged on, so that another one can log on.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End Session"
           }
         }
       }
@@ -1670,6 +1766,18 @@
         }
       }
     },
+    "desk.command.save-checkpoint" : {
+      "comment" : "A command, the first in the list of checkpoints. Saves all documents of the interface as a checkpoint.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        }
+      }
+    },
     "desk.command.search" : {
       "comment" : "A command. Lists the lines that have these words.",
       "extractionState" : "manual",
@@ -1694,6 +1802,18 @@
         }
       },
       "shouldTranslate" : false
+    },
+    "desk.command.start" : {
+      "comment" : "A command of the sheet Logon. It opens the desktop of the user whose name is selected.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        }
+      }
     },
     "desk.command.stop" : {
       "comment" : "A command. Stops it.",
@@ -1727,6 +1847,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Summary"
+          }
+        }
+      }
+    },
+    "desk.command.timeline" : {
+      "comment" : "A command above the list of checkpoints in the Builder. It opens the same list in a browser, as the program Fossil shows it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timeline"
           }
         }
       }
@@ -1791,6 +1923,18 @@
         }
       }
     },
+    "desk.desk.clooney" : {
+      "comment" : "The name of the other game that the user Whaley has on his desktop: a ride through a ballpark.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ms Gray Whale-Clooney"
+          }
+        }
+      }
+    },
     "desk.desk.cullen" : {
       "comment" : "The name of the desk of Countee Cullen.",
       "extractionState" : "manual",
@@ -1803,6 +1947,18 @@
         }
       },
       "shouldTranslate" : false
+    },
+    "desk.desk.whaley" : {
+      "comment" : "The name of the game that the user Whaley has on his desktop, and of its icon.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gray Whale"
+          }
+        }
+      }
     },
     "desk.event.gone" : {
       "comment" : "In place of an event that somebody has deleted from the log.",
@@ -2080,6 +2236,18 @@
         }
       }
     },
+    "desk.game.not-here" : {
+      "comment" : "In place of the game in its window, if its files can't be found.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The pictures of the game are not here."
+          }
+        }
+      }
+    },
     "desk.help.any.clear" : {
       "comment" : "The help: what the command Clear does.",
       "extractionState" : "manual",
@@ -2212,6 +2380,78 @@
         }
       }
     },
+    "desk.help.checkpoints.a-checkpoint" : {
+      "comment" : "The help about Checkpoints: what a checkpoint is for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressed twice, it is restored. What has been changed since the last one is saved first."
+          }
+        }
+      }
+    },
+    "desk.help.checkpoints.is" : {
+      "comment" : "The help about Checkpoints: what it is. Fossil is the name of a program.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The documents of the interface, as they were when they were saved. The latest is the first. A line leads to the checkpoint that each one goes on from, and a filled circle is the one that the interface goes on from now. They are in the file x-ui.fossil beside the log, which the program Fossil opens."
+          }
+        }
+      }
+    },
+    "desk.help.checkpoints.name" : {
+      "comment" : "The help: the name of the topic Checkpoints, in the contents. It is the title of that window, too.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checkpoints"
+          }
+        }
+      }
+    },
+    "desk.help.checkpoints.save" : {
+      "comment" : "The help about Checkpoints: what Save is for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saves all documents as they are. A dot says that something has been changed."
+          }
+        }
+      }
+    },
+    "desk.help.checkpoints.timeline" : {
+      "comment" : "Help on the window Checkpoints: what the command Timeline does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the timeline in a browser, as Fossil shows it: with what is different between two checkpoints, line by line. It is only for reading."
+          }
+        }
+      }
+    },
+    "desk.help.checkpoints.up-down" : {
+      "comment" : "The help about Checkpoints: what Up, Down is for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select a checkpoint."
+          }
+        }
+      }
+    },
     "desk.help.contents.name" : {
       "comment" : "The help: the name of the topic Contents, in the contents.",
       "extractionState" : "manual",
@@ -2244,6 +2484,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens the contents of the help."
+          }
+        }
+      }
+    },
+    "desk.help.desktop.end-session" : {
+      "comment" : "The help about Desktop: what End Session is for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closes this desktop, so that another user can log on."
           }
         }
       }
@@ -3076,6 +3328,66 @@
         }
       }
     },
+    "desk.help.logon.a-name" : {
+      "comment" : "The help about Logon: what a name in its list is for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selects this user. Two clicks or taps open the desktop."
+          }
+        }
+      }
+    },
+    "desk.help.logon.cancel" : {
+      "comment" : "The help about Logon: what Cancel is for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closes the sheet. A key or a press on the screen opens it again."
+          }
+        }
+      }
+    },
+    "desk.help.logon.is" : {
+      "comment" : "The help about Logon: what it is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each user has a desktop. End Session closes one, and Logon opens another. What has been done on a desktop is in the log, so nothing has to be saved."
+          }
+        }
+      }
+    },
+    "desk.help.logon.name" : {
+      "comment" : "The help: the name of the topic Logon, in the contents, and the title of that sheet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logon"
+          }
+        }
+      }
+    },
+    "desk.help.logon.start" : {
+      "comment" : "The help about Logon: what Start is for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the desktop of the user who is selected."
+          }
+        }
+      }
+    },
     "desk.help.music.a-value" : {
       "comment" : "The help about Music: what A value is for.",
       "extractionState" : "manual",
@@ -3448,6 +3760,90 @@
         }
       }
     },
+    "desk.help.picture.is" : {
+      "comment" : "The help about the picture on Countee Cullen's desktop: what it is. 1983.95.195 is the number that the museum has given it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angels Appearing before the Shepherds, by Henry Ossawa Tanner. The painting is in the Smithsonian American Art Museum in Washington, as 1983.95.195."
+          }
+        }
+      }
+    },
+    "desk.help.picture.name" : {
+      "comment" : "The help: the name of the topic about the picture on a desktop.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Picture"
+          }
+        }
+      }
+    },
+    "desk.help.picture.sources" : {
+      "comment" : "The help about the picture on Countee Cullen's desktop: what its sources are, and how they get there.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Books and magazines on the shelf that name the painter. A search for the name finds them, and from then on they have an icon on the desktop."
+          }
+        }
+      }
+    },
+    "desk.help.played.a-bubble" : {
+      "comment" : "The help about Gray Whale at the desk: what holding a bubble does in the game.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grows while it is held, and can be moved. It pushes the whale."
+          }
+        }
+      }
+    },
+    "desk.help.played.a-press" : {
+      "comment" : "The help about Gray Whale at the desk: what a press does in the game.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Below the whale it makes a bubble, which he can jump off three times: to the right if it is under his left end, to the left if it is under his right end, and straight up from the middle."
+          }
+        }
+      }
+    },
+    "desk.help.played.is" : {
+      "comment" : "The help about the game Gray Whale that is played on the desktop.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The game, in a window of the desktop. It stands still while something else is in front, and it is saved. Each time that Whaley logs on is a session in the log."
+          }
+        }
+      }
+    },
+    "desk.help.played.top-line" : {
+      "comment" : "The help about Gray Whale at the desk: what the line at the top of the game is for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The line with the coins. A press there pauses the game, and another one goes on."
+          }
+        }
+      }
+    },
     "desk.help.postgres.close" : {
       "comment" : "The help about Postgres: what Close is for.",
       "extractionState" : "manual",
@@ -3613,6 +4009,90 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scroll the rows."
+          }
+        }
+      }
+    },
+    "desk.help.ride.a-bubble" : {
+      "comment" : "What a bubble does in the game Ms Gray Whale-Clooney.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can be dragged. Hold it on the fan with the thought bubble until the cannon fires a hot dog."
+          }
+        }
+      }
+    },
+    "desk.help.ride.a-press" : {
+      "comment" : "What a press does in the game Ms Gray Whale-Clooney.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makes a bubble. Beside a wheel at the back of the cart it lifts that wheel: the left one steers to the right, and the right one to the left."
+          }
+        }
+      }
+    },
+    "desk.help.ride.brackets" : {
+      "comment" : "What the keys [ and ] do in the game Ms Gray Whale-Clooney.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lifts the left wheel, or the right one."
+          }
+        }
+      }
+    },
+    "desk.help.ride.f" : {
+      "comment" : "What the key F does in the game Ms Gray Whale-Clooney.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fires a hot dog at the fan with the thought bubble."
+          }
+        }
+      }
+    },
+    "desk.help.ride.is" : {
+      "comment" : "The help about the game Ms Gray Whale-Clooney.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ride in a cart through a ballpark, in a window of the desktop. It stands still while something else is in front. It is not saved, and the log has no events of it."
+          }
+        }
+      }
+    },
+    "desk.help.ride.jumbotron" : {
+      "comment" : "About the Jumbotron in the game Ms Gray Whale-Clooney.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press on it and hold while it shows Gray Whale, to play that there until you let go."
+          }
+        }
+      }
+    },
+    "desk.help.ride.w" : {
+      "comment" : "What the key W does in the game Ms Gray Whale-Clooney.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carries a bubble onto the Jumbotron and lifts the whale."
           }
         }
       }
@@ -4339,6 +4819,54 @@
         }
       }
     },
+    "desk.help.thing.a-bubble" : {
+      "comment" : "The help: a part of a window or of the screen that it says something about.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bubble"
+          }
+        }
+      }
+    },
+    "desk.help.thing.a-checkpoint" : {
+      "comment" : "The help: a part of a window or of the screen that it says something about.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A checkpoint"
+          }
+        }
+      }
+    },
+    "desk.help.thing.a-name" : {
+      "comment" : "The help: a part of a window or of the screen that it says something about.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A name"
+          }
+        }
+      }
+    },
+    "desk.help.thing.a-press" : {
+      "comment" : "The help: something that somebody does with a finger or the mouse.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A press"
+          }
+        }
+      }
+    },
     "desk.help.thing.a-value" : {
       "comment" : "The help: a part of a window or of the screen that it says something about.",
       "extractionState" : "manual",
@@ -4399,6 +4927,18 @@
         }
       }
     },
+    "desk.help.thing.jumbotron" : {
+      "comment" : "In the help about the game Ms Gray Whale-Clooney: the large screen above the stands.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jumbotron"
+          }
+        }
+      }
+    },
     "desk.help.thing.keyboard-sign" : {
       "comment" : "The help: a part of a window or of the screen that it says something about.",
       "extractionState" : "manual",
@@ -4435,6 +4975,18 @@
         }
       }
     },
+    "desk.help.thing.sources" : {
+      "comment" : "The help: a part of a window or of the screen that it says something about.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sources"
+          }
+        }
+      }
+    },
     "desk.help.thing.the-keys" : {
       "comment" : "The help: a part of a window or of the screen that it says something about.",
       "extractionState" : "manual",
@@ -4443,6 +4995,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The keys"
+          }
+        }
+      }
+    },
+    "desk.help.thing.top-line" : {
+      "comment" : "The help: a part of a window or of the screen that it says something about.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top line"
           }
         }
       }
@@ -4639,14 +5203,14 @@
         }
       }
     },
-    "desk.icon.ada-says" : {
-      "comment" : "In the line at the top while the mouse is on the icon.",
+    "desk.icon.book-says" : {
+      "comment" : "In the line at the top, about the icon of a book on the desktop: who has written it, and the year of this edition. Before it is the title.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ada Lovelace teaches SQL."
+            "value" : "%s, %d."
           }
         }
       }
@@ -4659,6 +5223,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Change how the games and the screens look."
+          }
+        }
+      }
+    },
+    "desk.icon.clooney" : {
+      "comment" : "On the icon of the game Ms Gray Whale-Clooney. There is room for about eight letters.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stadium"
+          }
+        }
+      }
+    },
+    "desk.icon.clooney-says" : {
+      "comment" : "In the line at the top, about the icon Stadium.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play Ms Gray Whale-Clooney."
           }
         }
       }
@@ -4683,18 +5271,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lessons on full text search, with questions."
-          }
-        }
-      }
-    },
-    "desk.icon.cullen-says" : {
-      "comment" : "In the line at the top while the mouse is on the icon.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Countee Cullen teaches full text search."
           }
         }
       }
@@ -4803,6 +5379,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Search the poems and essays, and read them."
+          }
+        }
+      }
+    },
+    "desk.icon.source-says" : {
+      "comment" : "The line at the top while the mouse is on the icon of a source, after its name: the year, and whom it names. \"The Nation: 1926. It names Henry Ossawa Tanner.\"",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d. It names %s."
+          }
+        }
+      }
+    },
+    "desk.icon.whaley" : {
+      "comment" : "On the icon of the game Gray Whale. There is room for about eight letters.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whale"
+          }
+        }
+      }
+    },
+    "desk.icon.whaley-says" : {
+      "comment" : "The line at the top, for the icon Gray Whale on Whaley's desktop: what it is for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play Gray Whale."
           }
         }
       }
@@ -5251,6 +5863,18 @@
         }
       }
     },
+    "desk.key.ctrl-l" : {
+      "comment" : "Keys, by the names that are on them.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ctrl L"
+          }
+        }
+      }
+    },
     "desk.key.ctrl-p" : {
       "comment" : "Keys, by the names that are on them.",
       "extractionState" : "manual",
@@ -5271,6 +5895,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ctrl ?"
+          }
+        }
+      }
+    },
+    "desk.key.ctrl-s" : {
+      "comment" : "Keys, by the names that are on them.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ctrl S"
+          }
+        }
+      }
+    },
+    "desk.key.ctrl-t" : {
+      "comment" : "Keys, by the names that are on them.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ctrl T"
           }
         }
       }
@@ -5499,6 +6147,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The log is empty."
+          }
+        }
+      }
+    },
+    "desk.logon.name" : {
+      "comment" : "On the sheet Logon: the label of the field that has the name of a user.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
           }
         }
       }
@@ -6475,18 +7135,6 @@
         }
       }
     },
-    "desk.question.stadium" : {
-      "comment" : "A question in the line at the top, with Yes and No beside it, if the desks were opened from the stadium.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Go back to the stadium?"
-          }
-        }
-      }
-    },
     "desk.result.documents-changed" : {
       "comment" : "What an UPDATE of the table ui has done, whose rows are the documents of the looks.",
       "extractionState" : "manual",
@@ -7027,6 +7675,30 @@
         }
       }
     },
+    "desk.says.checkpoint" : {
+      "comment" : "The line at the top in the Builder, while a checkpoint is selected. The second is when it was saved, and the third is what was changed in it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checkpoint %1$lld, %2$@: %3$@. Press it twice to restore it."
+          }
+        }
+      }
+    },
+    "desk.says.checkpoint-with-keys" : {
+      "comment" : "The line at the top in the Builder, while a checkpoint is selected, for somebody who uses the keys. The second is when it was saved, and the third is what was changed in it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checkpoint %1$lld, %2$@: %3$@. Enter restores it."
+          }
+        }
+      }
+    },
     "desk.says.close-to-return" : {
       "comment" : "The line at the top while a text of the shelf is open, on a phone.",
       "extractionState" : "manual",
@@ -7112,13 +7784,13 @@
       }
     },
     "desk.says.edit-the-statement" : {
-      "comment" : "The line at the top when a desk opens with a statement. %@ is the name of the desk.",
+      "comment" : "The line at the top when a desk opens with a statement. %s is the name of the desk. It has to fit beside five buttons, so it is short.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@. Edit the statement and run it."
+            "value" : "%s. Edit and run the statement."
           }
         }
       }
@@ -7243,6 +7915,18 @@
         }
       }
     },
+    "desk.says.keys-in-the-checkpoints" : {
+      "comment" : "The line at the top in the Builder, for somebody who uses the keys.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up and Down select a checkpoint. Enter restores it."
+          }
+        }
+      }
+    },
     "desk.says.line-and-version" : {
       "comment" : "The line at the top in the reading room. Save is a command.",
       "extractionState" : "manual",
@@ -7299,6 +7983,18 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "desk.says.logon" : {
+      "comment" : "The line at the top while the sheet Logon is shown.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select a name, and then Start."
           }
         }
       }
@@ -7443,6 +8139,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$lld, in %3$@. %4$lld notes in %5$lld bars. Scroll, or press the arrows, to go from note to note."
+          }
+        }
+      }
+    },
+    "desk.says.press-a-checkpoint" : {
+      "comment" : "The line at the top in the Builder, in the list of checkpoints.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press a checkpoint twice to restore it."
           }
         }
       }
@@ -7599,6 +8307,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Session %1$lld diverges from session %2$lld. Stop ends it."
+          }
+        }
+      }
+    },
+    "desk.says.source-found" : {
+      "comment" : "The line at the top when a search has found a source of the picture on the desktop, which has an icon there from now on. %s is a book or a magazine.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New on the desktop: %s."
           }
         }
       }

@@ -18,6 +18,7 @@ projects = ["Ada", "Apps", "C", "Cullen", "Hub", "Idris", "ObjFW", "Objective-C"
 "Apache-2.0"        = { allowed = true, says = "Silver." }
 "Zlib"              = { allowed = true, says = "Bronze." }
 "MIT-0"             = { allowed = true, says = "Bronze. It asks for nothing, not even that its notice is kept." }
+"0BSD"              = { allowed = true, says = "Bronze. It asks for nothing either." }
 "Unlicense"         = { allowed = true, says = "A dedication to the public domain." }
 "CC0-1.0"           = { allowed = true, says = "Bronze. A dedication to the public domain." }
 "blessing"          = { allowed = true, says = "SQLite's dedication to the public domain." }
@@ -225,6 +226,15 @@ licence = "MIT"
 url     = "https://github.com/cktan/tomlc17/tree/R261116"
 says    = "Reads this file."
 
+[library.fossil]
+from    = "local"
+version = "2.28"
+commit  = "52445a27f116603d784ad753c6acd494e0b02aeaf8502ee0fee0aa30030f4c4e"
+licence = "BSD-2-Clause AND MIT AND 0BSD AND blessing"
+url     = "https://github.com/drhsqlite/fossil-mirror/tree/version-2.28"
+pinned  = { "Vendor/fossil/VERSION" = "{version}" }
+says    = "Version control, as a program of its own: the desks have it show the checkpoints of the interface in a browser. The commit is a check-in of https://fossil-scm.org. Here is what is needed to build it, and the rest of the release is left out: its tests and documents, and what builds it on other systems. All but BSD-2-Clause is of the libraries inside it: LICENSE-THIRD-PARTY has them one by one."
+
 [library.SQLite]
 from    = "platform"
 oldest  = "3.37"
@@ -234,6 +244,15 @@ macOS   = "xcode-select --install, or brew install sqlite"
 Ubuntu  = "apt install libsqlite3-dev"
 pinned  = { "C/CMakeLists.txt" = "find_package(SQLite3 {version} QUIET)" }
 says    = "Every log, and the tables that the desks teach on. SlopBlaster takes 3.25, too."
+
+[library.zlib]
+from    = "platform"
+oldest  = "1.2"
+licence = "Zlib"
+url     = "https://zlib.net"
+macOS   = "xcode-select --install"
+Ubuntu  = "apt install zlib1g-dev"
+says    = "Fossil packs its contents with it."
 
 [library.ObjFW]
 from    = "platform"
@@ -388,11 +407,12 @@ Ubuntu  = "apt install pkg-config"
 says    = "It tells a compiler where a library is."
 
 [tool.Emscripten]
-oldest  = "3.1"
+oldest  = "3.1.72"
 licence = "MIT OR NCSA"
 url     = "https://emscripten.org"
 macOS   = "brew install emscripten"
 Ubuntu  = "https://emscripten.org/docs/getting_started/downloads.html"
+pinned  = { "Ada/CMakeLists.txt" = "if(EMSCRIPTEN_VERSION VERSION_LESS {version})" }
 
 [tool.sbt]
 version = "1.12.4"

@@ -107,6 +107,13 @@ enum {
     AT_BUILDER_WITHOUT_EVENTS,
     AT_BUILDER_WITHOUT_STATISTICS,
     AT_BUILDER_YES_OR_NO,
+    AT_CHECKPOINT_IS_CURRENT,
+    AT_CHECKPOINT_NO_CHANGES,
+    AT_CHECKPOINT_NO_TIMELINE,
+    AT_CHECKPOINT_RESTORED,
+    AT_CHECKPOINT_RESTORED_AND_SAVED,
+    AT_CHECKPOINT_SAVED,
+    AT_CHECKPOINT_TIMELINE_OPENS,
     AT_COMMAND_ADD_READER,
     AT_COMMAND_ADD_TO_SCRUBAPPED,
     AT_COMMAND_BOOKS,
@@ -118,6 +125,7 @@ enum {
     AT_COMMAND_DISCARD,
     AT_COMMAND_DONE,
     AT_COMMAND_EDIT,
+    AT_COMMAND_END_SESSION,
     AT_COMMAND_EVENTS,
     AT_COMMAND_FILTER,
     AT_COMMAND_HELP,
@@ -143,15 +151,20 @@ enum {
     AT_COMMAND_RESTORE_ALL,
     AT_COMMAND_RUN,
     AT_COMMAND_SAVE,
+    AT_COMMAND_SAVE_CHECKPOINT,
     AT_COMMAND_SEARCH,
+    AT_COMMAND_START,
     AT_COMMAND_STOP,
     AT_COMMAND_STREAM,
     AT_COMMAND_SUMMARY,
+    AT_COMMAND_TIMELINE,
     AT_COMMAND_UNDO,
     AT_COMMAND_USE_MINE,
     AT_COMMAND_USE_THEIRS,
     AT_COMMAND_YES,
     AT_DESK_ADA,
+    AT_DESK_CLOONEY,
+    AT_DESK_WHALEY,
     AT_EVENT_GONE,
     AT_EVENT_MANY,
     AT_EVENT_WHICH,
@@ -174,6 +187,7 @@ enum {
     AT_FILTER_STEP,
     AT_FILTER_STREAM,
     AT_FILTER_VOICE,
+    AT_GAME_NOT_HERE,
     AT_HELP_ANY_CLEAR,
     AT_HELP_ANY_CLOSE,
     AT_HELP_ANY_CLOSE_THE_EXPLORER,
@@ -185,9 +199,16 @@ enum {
     AT_HELP_ANY_STOP,
     AT_HELP_ANY_TO_THE_VALUES,
     AT_HELP_ANY_WORDS,
+    AT_HELP_CHECKPOINTS_A_CHECKPOINT,
+    AT_HELP_CHECKPOINTS_IS,
+    AT_HELP_CHECKPOINTS_NAME,
+    AT_HELP_CHECKPOINTS_SAVE,
+    AT_HELP_CHECKPOINTS_TIMELINE,
+    AT_HELP_CHECKPOINTS_UP_DOWN,
     AT_HELP_CONTENTS_NAME,
     AT_HELP_DESKTOP_ARROWS_ENTER,
     AT_HELP_DESKTOP_CONTENTS,
+    AT_HELP_DESKTOP_END_SESSION,
     AT_HELP_DESKTOP_ESC,
     AT_HELP_DESKTOP_F1_AND_ON,
     AT_HELP_DESKTOP_IS,
@@ -257,6 +278,11 @@ enum {
     AT_HELP_LINE_SAVE,
     AT_HELP_LINE_USE_MINE,
     AT_HELP_LINE_USE_THEIRS,
+    AT_HELP_LOGON_A_NAME,
+    AT_HELP_LOGON_CANCEL,
+    AT_HELP_LOGON_IS,
+    AT_HELP_LOGON_NAME,
+    AT_HELP_LOGON_START,
     AT_HELP_MUSIC_A_VALUE,
     AT_HELP_MUSIC_BACKSPACE,
     AT_HELP_MUSIC_CLEAR,
@@ -288,6 +314,13 @@ enum {
     AT_HELP_PART_RESTORE,
     AT_HELP_PART_TITLE,
     AT_HELP_PART_UP_DOWN,
+    AT_HELP_PICTURE_IS,
+    AT_HELP_PICTURE_NAME,
+    AT_HELP_PICTURE_SOURCES,
+    AT_HELP_PLAYED_A_BUBBLE,
+    AT_HELP_PLAYED_A_PRESS,
+    AT_HELP_PLAYED_IS,
+    AT_HELP_PLAYED_TOP_LINE,
     AT_HELP_POSTGRES_CLOSE,
     AT_HELP_POSTGRES_COPY,
     AT_HELP_POSTGRES_IS,
@@ -301,6 +334,13 @@ enum {
     AT_HELP_RESULT_IS,
     AT_HELP_RESULT_NAME,
     AT_HELP_RESULT_PAGE_UP_PAGE_DOWN,
+    AT_HELP_RIDE_A_BUBBLE,
+    AT_HELP_RIDE_A_PRESS,
+    AT_HELP_RIDE_BRACKETS,
+    AT_HELP_RIDE_F,
+    AT_HELP_RIDE_IS,
+    AT_HELP_RIDE_JUMBOTRON,
+    AT_HELP_RIDE_W,
     AT_HELP_ROW_IS,
     AT_HELP_ROW_NAME,
     AT_HELP_ROW_NEXT,
@@ -359,15 +399,22 @@ enum {
     AT_HELP_TEXT_NAME,
     AT_HELP_TEXT_NEXT,
     AT_HELP_TEXT_PREVIOUS,
+    AT_HELP_THING_A_BUBBLE,
+    AT_HELP_THING_A_CHECKPOINT,
+    AT_HELP_THING_A_NAME,
+    AT_HELP_THING_A_PRESS,
     AT_HELP_THING_A_VALUE,
     AT_HELP_THING_CIRCLES,
     AT_HELP_THING_FIELDS,
     AT_HELP_THING_HANDLE,
     AT_HELP_THING_HEADER,
+    AT_HELP_THING_JUMBOTRON,
     AT_HELP_THING_KEYBOARD_SIGN,
     AT_HELP_THING_LINE_OF_A_STREAM,
     AT_HELP_THING_SCROLL_BAR,
+    AT_HELP_THING_SOURCES,
     AT_HELP_THING_THE_KEYS,
+    AT_HELP_THING_TOP_LINE,
     AT_HELP_THING_WORDS,
     AT_HELP_TUNE_IS,
     AT_HELP_TUNE_NAME,
@@ -384,11 +431,12 @@ enum {
     AT_HELP_WINDOWS_IS,
     AT_HELP_WINDOWS_NAME,
     AT_HELP_WINDOWS_SCROLL_BAR,
-    AT_ICON_ADA_SAYS,
+    AT_ICON_BOOK_SAYS,
     AT_ICON_BUILDER_SAYS,
+    AT_ICON_CLOONEY,
+    AT_ICON_CLOONEY_SAYS,
     AT_ICON_CULLEN_ENGINE_SAYS,
     AT_ICON_CULLEN_NOTES_SAYS,
-    AT_ICON_CULLEN_SAYS,
     AT_ICON_ENGINE_SAYS,
     AT_ICON_EXPLORER_SAYS,
     AT_ICON_MUSIC_SAYS,
@@ -398,6 +446,9 @@ enum {
     AT_ICON_SCRUBAPPED_SAYS,
     AT_ICON_SHELF,
     AT_ICON_SHELF_SAYS,
+    AT_ICON_SOURCE_SAYS,
+    AT_ICON_WHALEY,
+    AT_ICON_WHALEY_SAYS,
     AT_IN_CHORD_FIFTH,
     AT_IN_CHORD_FLAT_FIFTH,
     AT_IN_CHORD_FLAT_NINTH,
@@ -433,8 +484,11 @@ enum {
     AT_KEY_BACKSPACE,
     AT_KEY_CTRL,
     AT_KEY_CTRL_A_C_X_V,
+    AT_KEY_CTRL_L,
     AT_KEY_CTRL_P,
     AT_KEY_CTRL_QUESTION_MARK,
+    AT_KEY_CTRL_S,
+    AT_KEY_CTRL_T,
     AT_KEY_CTRL_Y,
     AT_KEY_CTRL_Z,
     AT_KEY_CTRL_Z_CTRL_Y,
@@ -454,6 +508,7 @@ enum {
     AT_LIST_COMMA,
     AT_LIST_LAST,
     AT_LOG_EMPTY,
+    AT_LOGON_NAME,
     AT_MUSIC_BAR,
     AT_MUSIC_KEY,
     AT_MUSIC_ROLL,
@@ -535,7 +590,6 @@ enum {
     AT_QUESTION_REMOVE,
     AT_QUESTION_RESTORE,
     AT_QUESTION_RESTORE_ALL,
-    AT_QUESTION_STADIUM,
     AT_RESULT_DOCUMENTS_CHANGED,
     AT_RESULT_ERROR,
     AT_RESULT_MORE_ROWS,
@@ -573,6 +627,8 @@ enum {
     AT_SAYS_ALL_VALUES,
     AT_SAYS_ANOTHER_PRINTING,
     AT_SAYS_BOOKS,
+    AT_SAYS_CHECKPOINT,
+    AT_SAYS_CHECKPOINT_WITH_KEYS,
     AT_SAYS_CLOSE_TO_RETURN,
     AT_SAYS_CORRECT,
     AT_SAYS_DESKTOP,
@@ -590,9 +646,11 @@ enum {
     AT_SAYS_KEYS_IN_A_LIST,
     AT_SAYS_KEYS_IN_A_SCENE,
     AT_SAYS_KEYS_IN_THE_BUILDER,
+    AT_SAYS_KEYS_IN_THE_CHECKPOINTS,
     AT_SAYS_LINE_AND_VERSION,
     AT_SAYS_LINES_FOUND,
     AT_SAYS_LINES_LEFT,
+    AT_SAYS_LOGON,
     AT_SAYS_MELODY_BEGINS,
     AT_SAYS_MELODY_FOUND,
     AT_SAYS_MELODY_NOT_FOUND,
@@ -604,6 +662,7 @@ enum {
     AT_SAYS_NOTES_FILTERED,
     AT_SAYS_PIECE,
     AT_SAYS_PIECE_WITH_AUTHOR,
+    AT_SAYS_PRESS_A_CHECKPOINT,
     AT_SAYS_PRESS_IN_THE_GAME,
     AT_SAYS_QUESTIONS_ANSWERED,
     AT_SAYS_ROOM_CLOSED,
@@ -617,6 +676,7 @@ enum {
     AT_SAYS_SELECT_WHAT,
     AT_SAYS_SESSION_AFTER,
     AT_SAYS_SESSION_DIVERGES,
+    AT_SAYS_SOURCE_FOUND,
     AT_SAYS_STEP,
     AT_SAYS_STREAM,
     AT_SAYS_STREAM_FILTERED,
@@ -744,6 +804,13 @@ enum {
 #define TEXT_BUILDER_WITHOUT_EVENTS AT_BUILDER_WITHOUT_EVENTS, "Without events:"
 #define TEXT_BUILDER_WITHOUT_STATISTICS AT_BUILDER_WITHOUT_STATISTICS, "Without statistics:"
 #define TEXT_BUILDER_YES_OR_NO AT_BUILDER_YES_OR_NO, "Yes or no"
+#define TEXT_CHECKPOINT_IS_CURRENT AT_CHECKPOINT_IS_CURRENT, "The interface is as in checkpoint %lld."
+#define TEXT_CHECKPOINT_NO_CHANGES AT_CHECKPOINT_NO_CHANGES, "No changes since checkpoint %lld."
+#define TEXT_CHECKPOINT_NO_TIMELINE AT_CHECKPOINT_NO_TIMELINE, "The timeline can't be opened. %s"
+#define TEXT_CHECKPOINT_RESTORED AT_CHECKPOINT_RESTORED, "Checkpoint %lld is restored."
+#define TEXT_CHECKPOINT_RESTORED_AND_SAVED AT_CHECKPOINT_RESTORED_AND_SAVED, "Checkpoint %1$lld is restored. The state before is saved as checkpoint %2$lld."
+#define TEXT_CHECKPOINT_SAVED AT_CHECKPOINT_SAVED, "Checkpoint %lld is saved."
+#define TEXT_CHECKPOINT_TIMELINE_OPENS AT_CHECKPOINT_TIMELINE_OPENS, "The timeline opens in the browser."
 #define TEXT_COMMAND_ADD_READER AT_COMMAND_ADD_READER, "Add %s"
 #define TEXT_COMMAND_ADD_TO_SCRUBAPPED AT_COMMAND_ADD_TO_SCRUBAPPED, "Add to Scrubapped"
 #define TEXT_COMMAND_BOOKS AT_COMMAND_BOOKS, "Books"
@@ -755,6 +822,7 @@ enum {
 #define TEXT_COMMAND_DISCARD AT_COMMAND_DISCARD, "Discard"
 #define TEXT_COMMAND_DONE AT_COMMAND_DONE, "Done"
 #define TEXT_COMMAND_EDIT AT_COMMAND_EDIT, "Edit"
+#define TEXT_COMMAND_END_SESSION AT_COMMAND_END_SESSION, "End Session"
 #define TEXT_COMMAND_EVENTS AT_COMMAND_EVENTS, "Events"
 #define TEXT_COMMAND_FILTER AT_COMMAND_FILTER, "Filter"
 #define TEXT_COMMAND_HELP AT_COMMAND_HELP, "Help"
@@ -781,17 +849,22 @@ enum {
 #define TEXT_COMMAND_RESTORE_ALL AT_COMMAND_RESTORE_ALL, "Restore all"
 #define TEXT_COMMAND_RUN AT_COMMAND_RUN, "Run"
 #define TEXT_COMMAND_SAVE AT_COMMAND_SAVE, "Save"
+#define TEXT_COMMAND_SAVE_CHECKPOINT AT_COMMAND_SAVE_CHECKPOINT, "Save"
 #define TEXT_COMMAND_SEARCH AT_COMMAND_SEARCH, "Search"
 #define TEXT_COMMAND_SQL -1, "SQL"
+#define TEXT_COMMAND_START AT_COMMAND_START, "Start"
 #define TEXT_COMMAND_STOP AT_COMMAND_STOP, "Stop"
 #define TEXT_COMMAND_STREAM AT_COMMAND_STREAM, "Stream"
 #define TEXT_COMMAND_SUMMARY AT_COMMAND_SUMMARY, "Summary"
+#define TEXT_COMMAND_TIMELINE AT_COMMAND_TIMELINE, "Timeline"
 #define TEXT_COMMAND_UNDO AT_COMMAND_UNDO, "Undo"
 #define TEXT_COMMAND_USE_MINE AT_COMMAND_USE_MINE, "Use mine"
 #define TEXT_COMMAND_USE_THEIRS AT_COMMAND_USE_THEIRS, "Use theirs"
 #define TEXT_COMMAND_YES AT_COMMAND_YES, "Yes"
 #define TEXT_DESK_ADA AT_DESK_ADA, "Ada Lovelace teaches SQL"
+#define TEXT_DESK_CLOONEY AT_DESK_CLOONEY, "Ms Gray Whale-Clooney"
 #define TEXT_DESK_CULLEN -1, "Counter and Countee"
+#define TEXT_DESK_WHALEY AT_DESK_WHALEY, "Gray Whale"
 #define TEXT_EVENT_GONE AT_EVENT_GONE, "This event is gone."
 #define TEXT_EVENT_MANY AT_EVENT_MANY, "%lld event", "%lld events"
 #define TEXT_EVENT_WHICH AT_EVENT_WHICH, "Event %lld of %lld"
@@ -814,6 +887,7 @@ enum {
 #define TEXT_FILTER_STEP AT_FILTER_STEP, "Step is %s"
 #define TEXT_FILTER_STREAM AT_FILTER_STREAM, "Stream of session %s"
 #define TEXT_FILTER_VOICE AT_FILTER_VOICE, "Voice is %s"
+#define TEXT_GAME_NOT_HERE AT_GAME_NOT_HERE, "The pictures of the game are not here."
 #define TEXT_HELP_ANY_CLEAR AT_HELP_ANY_CLEAR, "Removes the filter."
 #define TEXT_HELP_ANY_CLOSE AT_HELP_ANY_CLOSE, "Closes the window."
 #define TEXT_HELP_ANY_CLOSE_THE_EXPLORER AT_HELP_ANY_CLOSE_THE_EXPLORER, "Closes the Explorer."
@@ -825,9 +899,16 @@ enum {
 #define TEXT_HELP_ANY_STOP AT_HELP_ANY_STOP, "Stops it."
 #define TEXT_HELP_ANY_TO_THE_VALUES AT_HELP_ANY_TO_THE_VALUES, "Goes to the values of the event. Left and Right then change a value, and filter by it."
 #define TEXT_HELP_ANY_WORDS AT_HELP_ANY_WORDS, "Words that can come next. Tab writes the first."
+#define TEXT_HELP_CHECKPOINTS_A_CHECKPOINT AT_HELP_CHECKPOINTS_A_CHECKPOINT, "Pressed twice, it is restored. What has been changed since the last one is saved first."
+#define TEXT_HELP_CHECKPOINTS_IS AT_HELP_CHECKPOINTS_IS, "The documents of the interface, as they were when they were saved. The latest is the first. A line leads to the checkpoint that each one goes on from, and a filled circle is the one that the interface goes on from now. They are in the file x-ui.fossil beside the log, which the program Fossil opens."
+#define TEXT_HELP_CHECKPOINTS_NAME AT_HELP_CHECKPOINTS_NAME, "Checkpoints"
+#define TEXT_HELP_CHECKPOINTS_SAVE AT_HELP_CHECKPOINTS_SAVE, "Saves all documents as they are. A dot says that something has been changed."
+#define TEXT_HELP_CHECKPOINTS_TIMELINE AT_HELP_CHECKPOINTS_TIMELINE, "Opens the timeline in a browser, as Fossil shows it: with what is different between two checkpoints, line by line. It is only for reading."
+#define TEXT_HELP_CHECKPOINTS_UP_DOWN AT_HELP_CHECKPOINTS_UP_DOWN, "Select a checkpoint."
 #define TEXT_HELP_CONTENTS_NAME AT_HELP_CONTENTS_NAME, "Contents"
 #define TEXT_HELP_DESKTOP_ARROWS_ENTER AT_HELP_DESKTOP_ARROWS_ENTER, "Select an icon, and open it."
 #define TEXT_HELP_DESKTOP_CONTENTS AT_HELP_DESKTOP_CONTENTS, "Opens the contents of the help."
+#define TEXT_HELP_DESKTOP_END_SESSION AT_HELP_DESKTOP_END_SESSION, "Closes this desktop, so that another user can log on."
 #define TEXT_HELP_DESKTOP_ESC AT_HELP_DESKTOP_ESC, "Closes what is open, and then leaves the desk."
 #define TEXT_HELP_DESKTOP_F1_AND_ON AT_HELP_DESKTOP_F1_AND_ON, "Open the icons."
 #define TEXT_HELP_DESKTOP_IS AT_HELP_DESKTOP_IS, "Each icon opens a page of windows. The line at the top shows messages, and has these commands."
@@ -897,6 +978,11 @@ enum {
 #define TEXT_HELP_LINE_SAVE AT_HELP_LINE_SAVE, "Saves the line for all readers."
 #define TEXT_HELP_LINE_USE_MINE AT_HELP_LINE_USE_MINE, "Replaces it with your version."
 #define TEXT_HELP_LINE_USE_THEIRS AT_HELP_LINE_USE_THEIRS, "Keeps the other version."
+#define TEXT_HELP_LOGON_A_NAME AT_HELP_LOGON_A_NAME, "Selects this user. Two clicks or taps open the desktop."
+#define TEXT_HELP_LOGON_CANCEL AT_HELP_LOGON_CANCEL, "Closes the sheet. A key or a press on the screen opens it again."
+#define TEXT_HELP_LOGON_IS AT_HELP_LOGON_IS, "Each user has a desktop. End Session closes one, and Logon opens another. What has been done on a desktop is in the log, so nothing has to be saved."
+#define TEXT_HELP_LOGON_NAME AT_HELP_LOGON_NAME, "Logon"
+#define TEXT_HELP_LOGON_START AT_HELP_LOGON_START, "Opens the desktop of the user who is selected."
 #define TEXT_HELP_MUSIC_A_VALUE AT_HELP_MUSIC_A_VALUE, "Shows only the notes that have the same one. A second value narrows that down."
 #define TEXT_HELP_MUSIC_BACKSPACE AT_HELP_MUSIC_BACKSPACE, "Takes back the last key."
 #define TEXT_HELP_MUSIC_CLEAR AT_HELP_MUSIC_CLEAR, "Shows all notes again."
@@ -928,6 +1014,13 @@ enum {
 #define TEXT_HELP_PART_RESTORE AT_HELP_PART_RESTORE, "Restores the original of the part, after a confirmation."
 #define TEXT_HELP_PART_TITLE AT_HELP_PART_TITLE, "Properties of a part"
 #define TEXT_HELP_PART_UP_DOWN AT_HELP_PART_UP_DOWN, "Select a property."
+#define TEXT_HELP_PICTURE_IS AT_HELP_PICTURE_IS, "Angels Appearing before the Shepherds, by Henry Ossawa Tanner. The painting is in the Smithsonian American Art Museum in Washington, as 1983.95.195."
+#define TEXT_HELP_PICTURE_NAME AT_HELP_PICTURE_NAME, "Picture"
+#define TEXT_HELP_PICTURE_SOURCES AT_HELP_PICTURE_SOURCES, "Books and magazines on the shelf that name the painter. A search for the name finds them, and from then on they have an icon on the desktop."
+#define TEXT_HELP_PLAYED_A_BUBBLE AT_HELP_PLAYED_A_BUBBLE, "Grows while it is held, and can be moved. It pushes the whale."
+#define TEXT_HELP_PLAYED_A_PRESS AT_HELP_PLAYED_A_PRESS, "Below the whale it makes a bubble, which he can jump off three times: to the right if it is under his left end, to the left if it is under his right end, and straight up from the middle."
+#define TEXT_HELP_PLAYED_IS AT_HELP_PLAYED_IS, "The game, in a window of the desktop. It stands still while something else is in front, and it is saved. Each time that Whaley logs on is a session in the log."
+#define TEXT_HELP_PLAYED_TOP_LINE AT_HELP_PLAYED_TOP_LINE, "The line with the coins. A press there pauses the game, and another one goes on."
 #define TEXT_HELP_POSTGRES_CLOSE AT_HELP_POSTGRES_CLOSE, "Closes the window. So does F10."
 #define TEXT_HELP_POSTGRES_COPY AT_HELP_POSTGRES_COPY, "Copies the statement."
 #define TEXT_HELP_POSTGRES_IS AT_HELP_POSTGRES_IS, "The statement as it would be in Postgres. Differences are underlined, and explained below."
@@ -942,6 +1035,13 @@ enum {
 #define TEXT_HELP_RESULT_IS AT_HELP_RESULT_IS, "What the statement has returned. Select a row to see all of its values. What the row is about is shown beside it."
 #define TEXT_HELP_RESULT_NAME AT_HELP_RESULT_NAME, "Result"
 #define TEXT_HELP_RESULT_PAGE_UP_PAGE_DOWN AT_HELP_RESULT_PAGE_UP_PAGE_DOWN, "Scroll the rows."
+#define TEXT_HELP_RIDE_A_BUBBLE AT_HELP_RIDE_A_BUBBLE, "Can be dragged. Hold it on the fan with the thought bubble until the cannon fires a hot dog."
+#define TEXT_HELP_RIDE_A_PRESS AT_HELP_RIDE_A_PRESS, "Makes a bubble. Beside a wheel at the back of the cart it lifts that wheel: the left one steers to the right, and the right one to the left."
+#define TEXT_HELP_RIDE_BRACKETS AT_HELP_RIDE_BRACKETS, "Lifts the left wheel, or the right one."
+#define TEXT_HELP_RIDE_F AT_HELP_RIDE_F, "Fires a hot dog at the fan with the thought bubble."
+#define TEXT_HELP_RIDE_IS AT_HELP_RIDE_IS, "A ride in a cart through a ballpark, in a window of the desktop. It stands still while something else is in front. It is not saved, and the log has no events of it."
+#define TEXT_HELP_RIDE_JUMBOTRON AT_HELP_RIDE_JUMBOTRON, "Press on it and hold while it shows Gray Whale, to play that there until you let go."
+#define TEXT_HELP_RIDE_W AT_HELP_RIDE_W, "Carries a bubble onto the Jumbotron and lifts the whale."
 #define TEXT_HELP_ROW_IS AT_HELP_ROW_IS, "All values of one row of the result."
 #define TEXT_HELP_ROW_NAME AT_HELP_ROW_NAME, "Row"
 #define TEXT_HELP_ROW_NEXT AT_HELP_ROW_NEXT, "Shows the next row."
@@ -1002,15 +1102,22 @@ enum {
 #define TEXT_HELP_TEXT_NAME AT_HELP_TEXT_NAME, "Text"
 #define TEXT_HELP_TEXT_NEXT AT_HELP_TEXT_NEXT, "Shows the next printing."
 #define TEXT_HELP_TEXT_PREVIOUS AT_HELP_TEXT_PREVIOUS, "Shows the previous printing, if there are several. Lines that differ are marked."
+#define TEXT_HELP_THING_A_BUBBLE AT_HELP_THING_A_BUBBLE, "A bubble"
+#define TEXT_HELP_THING_A_CHECKPOINT AT_HELP_THING_A_CHECKPOINT, "A checkpoint"
+#define TEXT_HELP_THING_A_NAME AT_HELP_THING_A_NAME, "A name"
+#define TEXT_HELP_THING_A_PRESS AT_HELP_THING_A_PRESS, "A press"
 #define TEXT_HELP_THING_A_VALUE AT_HELP_THING_A_VALUE, "A value"
 #define TEXT_HELP_THING_CIRCLES AT_HELP_THING_CIRCLES, "Circles"
 #define TEXT_HELP_THING_FIELDS AT_HELP_THING_FIELDS, "Fields"
 #define TEXT_HELP_THING_HANDLE AT_HELP_THING_HANDLE, "Handle"
 #define TEXT_HELP_THING_HEADER AT_HELP_THING_HEADER, "Header"
+#define TEXT_HELP_THING_JUMBOTRON AT_HELP_THING_JUMBOTRON, "Jumbotron"
 #define TEXT_HELP_THING_KEYBOARD_SIGN AT_HELP_THING_KEYBOARD_SIGN, "Keyboard sign"
 #define TEXT_HELP_THING_LINE_OF_A_STREAM AT_HELP_THING_LINE_OF_A_STREAM, "Line of a stream"
 #define TEXT_HELP_THING_SCROLL_BAR AT_HELP_THING_SCROLL_BAR, "Scroll bar"
+#define TEXT_HELP_THING_SOURCES AT_HELP_THING_SOURCES, "Sources"
 #define TEXT_HELP_THING_THE_KEYS AT_HELP_THING_THE_KEYS, "The keys"
+#define TEXT_HELP_THING_TOP_LINE AT_HELP_THING_TOP_LINE, "Top line"
 #define TEXT_HELP_THING_WORDS AT_HELP_THING_WORDS, "Words"
 #define TEXT_HELP_TUNE_IS AT_HELP_TUNE_IS, "The bars that a row is about. Time runs to the right, and pitch upwards. The notes of the row are black, and the others grey."
 #define TEXT_HELP_TUNE_NAME AT_HELP_TUNE_NAME, "Tune"
@@ -1027,11 +1134,12 @@ enum {
 #define TEXT_HELP_WINDOWS_IS AT_HELP_WINDOWS_IS, "A header has the name of the window and its commands. The window that was moved last is on top."
 #define TEXT_HELP_WINDOWS_NAME AT_HELP_WINDOWS_NAME, "Windows"
 #define TEXT_HELP_WINDOWS_SCROLL_BAR AT_HELP_WINDOWS_SCROLL_BAR, "Select an arrow, or drag the box."
-#define TEXT_ICON_ADA_SAYS AT_ICON_ADA_SAYS, "Ada Lovelace teaches SQL."
+#define TEXT_ICON_BOOK_SAYS AT_ICON_BOOK_SAYS, "%s, %d."
 #define TEXT_ICON_BUILDER_SAYS AT_ICON_BUILDER_SAYS, "Change how the games and the screens look."
+#define TEXT_ICON_CLOONEY AT_ICON_CLOONEY, "Stadium"
+#define TEXT_ICON_CLOONEY_SAYS AT_ICON_CLOONEY_SAYS, "Play Ms Gray Whale-Clooney."
 #define TEXT_ICON_CULLEN_ENGINE_SAYS AT_ICON_CULLEN_ENGINE_SAYS, "Enter SQL and run it on the shelf."
 #define TEXT_ICON_CULLEN_NOTES_SAYS AT_ICON_CULLEN_NOTES_SAYS, "Lessons on full text search, with questions."
-#define TEXT_ICON_CULLEN_SAYS AT_ICON_CULLEN_SAYS, "Countee Cullen teaches full text search."
 #define TEXT_ICON_ENGINE_SAYS AT_ICON_ENGINE_SAYS, "Enter SQL and run it on the log."
 #define TEXT_ICON_EXPLORER_SAYS AT_ICON_EXPLORER_SAYS, "List the events in the log, and filter them."
 #define TEXT_ICON_MUSIC_SAYS AT_ICON_MUSIC_SAYS, "The music of this desk, note by note."
@@ -1041,6 +1149,9 @@ enum {
 #define TEXT_ICON_SCRUBAPPED_SAYS AT_ICON_SCRUBAPPED_SAYS, "Statistics of the log, as tables and charts."
 #define TEXT_ICON_SHELF AT_ICON_SHELF, "Shelf"
 #define TEXT_ICON_SHELF_SAYS AT_ICON_SHELF_SAYS, "Search the poems and essays, and read them."
+#define TEXT_ICON_SOURCE_SAYS AT_ICON_SOURCE_SAYS, "%d. It names %s."
+#define TEXT_ICON_WHALEY AT_ICON_WHALEY, "Whale"
+#define TEXT_ICON_WHALEY_SAYS AT_ICON_WHALEY_SAYS, "Play Gray Whale."
 #define TEXT_IN_CHORD_FIFTH AT_IN_CHORD_FIFTH, "fifth"
 #define TEXT_IN_CHORD_FLAT_FIFTH AT_IN_CHORD_FLAT_FIFTH, "flat fifth"
 #define TEXT_IN_CHORD_FLAT_NINTH AT_IN_CHORD_FLAT_NINTH, "flat ninth"
@@ -1076,8 +1187,11 @@ enum {
 #define TEXT_KEY_BACKSPACE AT_KEY_BACKSPACE, "Backspace"
 #define TEXT_KEY_CTRL AT_KEY_CTRL, "Ctrl"
 #define TEXT_KEY_CTRL_A_C_X_V AT_KEY_CTRL_A_C_X_V, "Ctrl A, C, X, V"
+#define TEXT_KEY_CTRL_L AT_KEY_CTRL_L, "Ctrl L"
 #define TEXT_KEY_CTRL_P AT_KEY_CTRL_P, "Ctrl P"
 #define TEXT_KEY_CTRL_QUESTION_MARK AT_KEY_CTRL_QUESTION_MARK, "Ctrl ?"
+#define TEXT_KEY_CTRL_S AT_KEY_CTRL_S, "Ctrl S"
+#define TEXT_KEY_CTRL_T AT_KEY_CTRL_T, "Ctrl T"
 #define TEXT_KEY_CTRL_Y AT_KEY_CTRL_Y, "Ctrl Y"
 #define TEXT_KEY_CTRL_Z AT_KEY_CTRL_Z, "Ctrl Z"
 #define TEXT_KEY_CTRL_Z_CTRL_Y AT_KEY_CTRL_Z_CTRL_Y, "Ctrl Z, Ctrl Y"
@@ -1097,6 +1211,7 @@ enum {
 #define TEXT_LIST_COMMA AT_LIST_COMMA, ", "
 #define TEXT_LIST_LAST AT_LIST_LAST, ", and "
 #define TEXT_LOG_EMPTY AT_LOG_EMPTY, "The log is empty."
+#define TEXT_LOGON_NAME AT_LOGON_NAME, "Name"
 #define TEXT_MUSIC_BAR AT_MUSIC_BAR, "Bar %lld"
 #define TEXT_MUSIC_KEY AT_MUSIC_KEY, "Key: %s."
 #define TEXT_MUSIC_ROLL AT_MUSIC_ROLL, "Piano roll"
@@ -1178,7 +1293,6 @@ enum {
 #define TEXT_QUESTION_REMOVE AT_QUESTION_REMOVE, "Remove this from Scrubapped?"
 #define TEXT_QUESTION_RESTORE AT_QUESTION_RESTORE, "Restore the original of this part?"
 #define TEXT_QUESTION_RESTORE_ALL AT_QUESTION_RESTORE_ALL, "Restore the original of everything here?"
-#define TEXT_QUESTION_STADIUM AT_QUESTION_STADIUM, "Go back to the stadium?"
 #define TEXT_RESULT_DOCUMENTS_CHANGED AT_RESULT_DOCUMENTS_CHANGED, "%lld document changed", "%lld documents changed"
 #define TEXT_RESULT_ERROR AT_RESULT_ERROR, "Error"
 #define TEXT_RESULT_MORE_ROWS AT_RESULT_MORE_ROWS, "%lld more row. LIMIT returns fewer.", "%lld more rows. LIMIT returns fewer."
@@ -1216,13 +1330,15 @@ enum {
 #define TEXT_SAYS_ALL_VALUES AT_SAYS_ALL_VALUES, "All values of row %lld. Select an arrow for another row."
 #define TEXT_SAYS_ANOTHER_PRINTING AT_SAYS_ANOTHER_PRINTING, "Select an arrow for another printing, or Close to return to the list."
 #define TEXT_SAYS_BOOKS AT_SAYS_BOOKS, "%lld book. Enter words and select Search, or select a book.", "%lld books. Enter words and select Search, or select a book."
+#define TEXT_SAYS_CHECKPOINT AT_SAYS_CHECKPOINT, "Checkpoint %1$lld, %2$s: %3$s. Press it twice to restore it."
+#define TEXT_SAYS_CHECKPOINT_WITH_KEYS AT_SAYS_CHECKPOINT_WITH_KEYS, "Checkpoint %1$lld, %2$s: %3$s. Enter restores it."
 #define TEXT_SAYS_CLOSE_TO_RETURN AT_SAYS_CLOSE_TO_RETURN, "Select Close to return to the list."
 #define TEXT_SAYS_CORRECT AT_SAYS_CORRECT, "Correct. %s. Select Next to continue."
 #define TEXT_SAYS_DESKTOP AT_SAYS_DESKTOP, "%1$s. %2$lld event in the log. Select an icon.", "%1$s. %2$lld events in the log. Select an icon."
 #define TEXT_SAYS_DRAG_A_HEADER AT_SAYS_DRAG_A_HEADER, "Drag a header to move its window. Press it twice to return it."
 #define TEXT_SAYS_DRAG_A_TAB AT_SAYS_DRAG_A_TAB, "Drag a tab to move its window, or with Shift to slide it. Press it twice to return it."
 #define TEXT_SAYS_DRAG_THE_FIELD AT_SAYS_DRAG_THE_FIELD, "Drag the field to another place, or change its properties."
-#define TEXT_SAYS_EDIT_THE_STATEMENT AT_SAYS_EDIT_THE_STATEMENT, "%s. Edit the statement and run it."
+#define TEXT_SAYS_EDIT_THE_STATEMENT AT_SAYS_EDIT_THE_STATEMENT, "%s. Edit and run the statement."
 #define TEXT_SAYS_ENTER_A_STATEMENT AT_SAYS_ENTER_A_STATEMENT, "Enter a statement and select Run."
 #define TEXT_SAYS_ENTER_KEEPS AT_SAYS_ENTER_KEEPS, "Enter the text. Enter keeps it, and Escape cancels."
 #define TEXT_SAYS_ENTER_OR_SELECT_A_TABLE AT_SAYS_ENTER_OR_SELECT_A_TABLE, "Enter a statement and select Run, or select a table."
@@ -1233,9 +1349,11 @@ enum {
 #define TEXT_SAYS_KEYS_IN_A_LIST AT_SAYS_KEYS_IN_A_LIST, "Up and Down select. Left and Right change the value."
 #define TEXT_SAYS_KEYS_IN_A_SCENE AT_SAYS_KEYS_IN_A_SCENE, "Up and Down select a part. With Shift they move the field."
 #define TEXT_SAYS_KEYS_IN_THE_BUILDER AT_SAYS_KEYS_IN_THE_BUILDER, "Tab goes to the next window. The arrows select and change."
+#define TEXT_SAYS_KEYS_IN_THE_CHECKPOINTS AT_SAYS_KEYS_IN_THE_CHECKPOINTS, "Up and Down select a checkpoint. Enter restores it."
 #define TEXT_SAYS_LINE_AND_VERSION AT_SAYS_LINE_AND_VERSION, "Line %1$lld, version %2$lld. Enter the text and select Save."
 #define TEXT_SAYS_LINES_FOUND AT_SAYS_LINES_FOUND, "%lld line found. Select a line to read the text.", "%lld lines found. Select a line to read the text."
 #define TEXT_SAYS_LINES_LEFT AT_SAYS_LINES_LEFT, "%lld line isn't correct yet. Select it.", "%lld lines aren't correct yet. Select a line."
+#define TEXT_SAYS_LOGON AT_SAYS_LOGON, "Select a name, and then Start."
 #define TEXT_SAYS_MELODY_BEGINS AT_SAYS_MELODY_BEGINS, "%1$sMelody: %2$s. It is looked for from %3$lld notes on."
 #define TEXT_SAYS_MELODY_FOUND AT_SAYS_MELODY_FOUND, "%1$sMelody: %2$s. %3$lld place, with one mistake at most. Clear shows all notes.", "%1$sMelody: %2$s. %3$lld places, with one mistake at most. Clear shows all notes."
 #define TEXT_SAYS_MELODY_NOT_FOUND AT_SAYS_MELODY_NOT_FOUND, "%1$sMelody: %2$s. It isn't in this piece, not even with one mistake."
@@ -1247,6 +1365,7 @@ enum {
 #define TEXT_SAYS_NOTES_FILTERED AT_SAYS_NOTES_FILTERED, "%1$lld of %2$lld notes. Filter: %3$s. Clear shows all notes."
 #define TEXT_SAYS_PIECE AT_SAYS_PIECE, "%1$lld notes in %2$lld bars, in %3$s. Scroll, or press the arrows, to go from note to note."
 #define TEXT_SAYS_PIECE_WITH_AUTHOR AT_SAYS_PIECE_WITH_AUTHOR, "%1$s, %2$lld, in %3$s. %4$lld notes in %5$lld bars. Scroll, or press the arrows, to go from note to note."
+#define TEXT_SAYS_PRESS_A_CHECKPOINT AT_SAYS_PRESS_A_CHECKPOINT, "Press a checkpoint twice to restore it."
 #define TEXT_SAYS_PRESS_IN_THE_GAME AT_SAYS_PRESS_IN_THE_GAME, "%s. Press in the game to play on from there."
 #define TEXT_SAYS_QUESTIONS_ANSWERED AT_SAYS_QUESTIONS_ANSWERED, "%1$lld of %2$lld questions answered. Select a note to open it."
 #define TEXT_SAYS_ROOM_CLOSED AT_SAYS_ROOM_CLOSED, "The room is closed."
@@ -1260,6 +1379,7 @@ enum {
 #define TEXT_SAYS_SELECT_WHAT AT_SAYS_SELECT_WHAT, "Select what is to be changed."
 #define TEXT_SAYS_SESSION_AFTER AT_SAYS_SESSION_AFTER, "Session %lld, after %.1f seconds of the game"
 #define TEXT_SAYS_SESSION_DIVERGES AT_SAYS_SESSION_DIVERGES, "Session %1$lld diverges from session %2$lld. Stop ends it."
+#define TEXT_SAYS_SOURCE_FOUND AT_SAYS_SOURCE_FOUND, "New on the desktop: %s."
 #define TEXT_SAYS_STEP AT_SAYS_STEP, "Step %1$lld of %2$lld"
 #define TEXT_SAYS_STREAM AT_SAYS_STREAM, "%s. Scroll to go back in time."
 #define TEXT_SAYS_STREAM_FILTERED AT_SAYS_STREAM_FILTERED, "%1$s. Filter: %2$s. New ones are added as they happen. Clear shows all events."

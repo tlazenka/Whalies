@@ -208,6 +208,8 @@ typedef struct sc_audio {
     /// The groove player and the varispeed's rate.
     sc_audio_voice groove_player;
     float groove_rate;
+    /// The music and the groove go on, and nobody hears them (sc_audio_mute_music).
+    bool music_muted;
     sc_audio_voice cue_players[SC_AUDIO_CUE_PLAYERS];
     int next_cue;
     sc_audio_beeper beepers[SC_AUDIO_BEEPERS];
@@ -231,6 +233,8 @@ bool sc_audio_start(sc_audio *a);
 void sc_audio_set_palette(sc_audio *a, const sc_audio_palette *p);
 /// StadiumAudio.output: Off silences every player.
 void sc_audio_set_output(sc_audio *a, int output);
+/// Takes the music and the groove out of the mix. They go on from where they would be, and all other players are heard.
+void sc_audio_mute_music(sc_audio *a, bool muted);
 /// StadiumAudio.update: the listener, and the crowd's bed a step toward its volume.
 void sc_audio_update(sc_audio *a, sc_v3f listener, sc_v3f facing, float crowd);
 /// StadiumAudio.beeps: each beeping figure's beeper looping at his head, every other one stopped.

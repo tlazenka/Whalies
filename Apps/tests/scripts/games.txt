@@ -1,0 +1,20 @@
+# Whaley's desk on an iPhone of 390 x 844 points, with one pixel each. On a phone there is one game at a time, and the bar leads to the other one.
+# The ride is drawn into a picture first, with a depth of its own. Then the phone is turned, and both windows are there.
+frames 20
+shot games-whale
+pixel 300 700 aa7963           # the wall
+touch began 1 110 63
+frames 2
+touch ended 1 110 63
+frames 20
+shot games-ride
+pixel 200 800 286643           # the grass
+touch began 1 200 420
+frames 15
+shot games-bubble
+touch ended 1 200 420
+view 844 390 1
+frames 5
+shot games-wide
+pixel 60 330 ac785c
+pixel 400 370 286643

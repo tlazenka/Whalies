@@ -1,0 +1,166 @@
+# Checkpoints of the interface are under the scenes of the Builder. Before the first one there is only the command.
+click Builder
+wait 40
+see Checkpoints
+see Save
+not As shipped
+# The first is what the programs have brought, and what has been changed goes on from it.
+click Windows
+wait 20
+click Save
+wait 5
+see Checkpoint 2 is saved.
+see As shipped
+sql SELECT count(*) = 1 AND max(json_extract(properties, '$.comment')) = 'surface windows (adalove)' AND max(json_extract(properties, '$.documents')) = 1 FROM analytics WHERE event = 'checkpoint_saved'
+fossil SELECT count(*) > 5 AND min(size) > 0 AND min(length(uuid)) = 64 FROM blob
+fossil SELECT count(*) = 0 FROM config WHERE name = 'aux-schema'
+# There is nothing to save now.
+click Save
+wait 5
+see No changes since checkpoint 2.
+sql SELECT count(*) = 1 FROM analytics WHERE event = 'checkpoint_saved'
+# Pressed once, one is selected, and the line at the top has all of what is said about it. The first press isn't half of the next one.
+click Cards
+wait 20
+click As shipped
+wait 40
+see As shipped. Press it twice to restore it.
+click As shipped
+wait 40
+sql SELECT json_extract(document, '$."x-ui".theme.surface') = 'cards' FROM ui WHERE id = 'adalove'
+shot checkpoints_selected
+# Pressed twice, it is restored. What was there before hadn't been saved, and is a checkpoint now.
+click As shipped
+click As shipped
+wait 20
+see Checkpoint 1 is restored. The state before is saved as checkpoint 3.
+see coalesce(checkpoint('
+sql SELECT count(*) = 0 FROM ui WHERE document <> shipped
+sql SELECT count(*) = 1 AND max(json_extract(properties, '$.documents')) = 1 FROM analytics WHERE event = 'checkpoint_restored'
+sql SELECT count(*) = 2 FROM analytics WHERE event = 'checkpoint_saved'
+shot checkpoints_restored
+# It is a step like any other, so Undo takes it back, and what goes on from there goes on from checkpoint 3.
+click Undo
+wait 5
+sql SELECT json_extract(document, '$."x-ui".theme.surface') = 'cards' FROM ui WHERE id = 'adalove'
+sql SELECT count(*) = 2 AND max(json_extract(properties, '$.checkpoint')) IS NOT min(json_extract(properties, '$.checkpoint')) FROM analytics WHERE event = 'checkpoint_restored'
+click Redo
+wait 5
+sql SELECT count(*) = 0 FROM ui WHERE document <> shipped
+sql SELECT count(*) = 3 FROM analytics WHERE event = 'checkpoint_restored'
+# From here on it is another line on the map. Several documents, and a text, which is kept before it is saved
+click Tabs
+wait 20
+click Ada's desk
+wait 20
+click 5th Ada's desk
+wait 5
+key control+a
+type A desk
+key control+s
+wait 10
+see Checkpoint 4 is saved.
+see A desk
+sql SELECT json_extract(properties, '$.comment') = 'surface, title (adalove, star)' AND json_extract(properties, '$.documents') = 2 FROM analytics WHERE event = 'checkpoint_saved' ORDER BY id DESC LIMIT 1
+shot checkpoints_map
+# With the keys: Tab goes from window to window, up and down through the list, and Enter restores.
+key tab
+key tab
+wait 2
+see surface, title (adalove, star). Enter restores it.
+key up
+wait 2
+see Up and Down select a checkpoint. Enter restores it.
+key down
+key down
+key down
+wait 2
+see surface windows (adalove). Enter restores it.
+key enter
+wait 20
+see Checkpoint 2 is restored.
+sql SELECT json_extract(document, '$."x-ui".theme.surface') = 'windows' FROM ui WHERE id = 'adalove'
+sql SELECT document = shipped FROM ui WHERE id = 'star'
+key enter
+wait 5
+see The interface is as in checkpoint 2.
+# The statement does the same in the Engine. A checkpoint that isn't there is an error, and changes nothing.
+key s
+wait 30
+see checkpoint
+key control+a
+type UPDATE ui SET document = coalesce(checkpoint('0123456789', id), shipped)
+key enter
+wait 10
+see there is no checkpoint with this name
+sql SELECT json_extract(document, '$."x-ui".theme.surface') = 'windows' FROM ui WHERE id = 'adalove'
+# One document alone can be restored there, too, and the log has the names. Then the interface is as in checkpoint 2 again.
+key control+a
+type UPDATE ui SET document = coalesce(checkpoint((SELECT max(json_extract(properties, '$.checkpoint')) FROM analytics WHERE json_extract(properties, '$.comment') LIKE '%title%'), id), shipped) WHERE id = 'star'
+key enter
+wait 10
+sql SELECT json_extract(document, '$.title') = 'A desk' FROM ui WHERE id = 'star'
+sql SELECT json_extract(document, '$."x-ui".theme.surface') = 'windows' FROM ui WHERE id = 'adalove'
+key control+a
+type UPDATE ui SET document = coalesce(checkpoint((SELECT json_extract(properties, '$.checkpoint') FROM analytics WHERE event = 'checkpoint_saved' ORDER BY id LIMIT 1), id), shipped) WHERE id = 'star'
+key enter
+wait 10
+sql SELECT document = shipped FROM ui WHERE id = 'star'
+# After a new start they are there, and the log knows which one it was.
+again
+wait 20
+click Builder
+wait 40
+see As shipped
+click Save
+wait 5
+see No changes since checkpoint 2.
+# Where Fossil is there, as a program, there is another command. It opens the same in a browser, with a mark at the one that is the current one.
+not Timeline
+with ../fossil.sh
+click Timeline
+see The timeline opens in the browser.
+page http://127.0.0.1:8099/timeline?y=ci&sel1=
+sql SELECT count(*) = 1 FROM analytics WHERE event = 'timeline_opened' AND json_extract(properties, '$.checkpoint') = (SELECT json_extract(properties, '$.checkpoint') FROM analytics WHERE event = 'checkpoint_saved' ORDER BY id LIMIT 1)
+# It has been started already, so the second time there is only another page.
+key control+t
+page 8099/timeline
+shot checkpoints_timeline
+# Whatever is wrong with it, there is a line about it, and all else goes on.
+with /bin/false
+click Timeline
+until The timeline can't be opened.
+shot checkpoints_no_timeline
+with
+not Timeline
+# What the ? tells about them
+click 2nd ?
+wait 5
+see Saves all documents as they are.
+see x-ui.fossil
+shot checkpoints_help
+click Close
+# As large as the program opens, on a screen with large dots, the letters are larger than the rest. The name of the window is still all there.
+size 1080 720
+wait 5
+see Checkpoints
+# On a phone they come up from the line at the top, with the scenes, and go again when one is restored.
+size 360 780
+wait 40
+tap 1st Look
+wait 20
+see As shipped
+tap Save
+wait 5
+see No changes since checkpoint 2.
+tap As shipped
+wait 40
+see Press a checkpoint twice to restore it.
+tap As shipped
+tap As shipped
+wait 20
+see Checkpoint 1 is restored.
+not As shipped
+sql SELECT count(*) = 0 FROM ui WHERE document <> shipped
+shot checkpoints_phone
+sql SELECT count(*) = 0 FROM misfit

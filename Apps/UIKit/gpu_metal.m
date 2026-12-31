@@ -7,6 +7,7 @@
  * The GPU can be so many rounds behind (ROUNDS). The memory that it reads is used again only when it is through with a round, which is a frame, or
  * less if much is copied.
  */
+#import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
 #import <QuartzCore/CAMetalLayer.h>
 

@@ -1,23 +1,23 @@
 {
   "title": "Countee's desk",
-  "description": "Countee Cullen's desk. It looks like Ada's, and opens with another statement.",
+  "description": "Countee Cullen's desk. It looks like Ada's, and opens with another statement. The desktop has the blue and the pale sky of the picture that is on it.",
   "x-ui": {
     "version": 1,
     "kind": "look",
     "begins": [
-      "SELECT title, who, year",
+      "SELECT book",
       "FROM shelf",
-      "WHERE title = 'The Creation'"
+      "WHERE who = 'Jung'"
     ],
     "theme": {
       "surface": "windows",
-      "backdrop": "#FFFFFF",
+      "backdrop": "#E4EAF0",
       "paper": "#FFFFFF",
       "ink": "#000000",
       "faint": "#8C8C8C",
       "accent": "#000000",
       "pattern": "stipple",
-      "thread": "#000000",
+      "thread": "#3E568F",
       "lettering": "sans"
     }
   }
