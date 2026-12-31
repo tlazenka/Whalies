@@ -86,14 +86,14 @@ static void test_recorded(eventlog *log)
 
 static void test_world(eventlog *log)
 {
-	IS(log, "SELECT count(*) FROM painting", 10);
+	IS(log, "SELECT count(*) FROM painting", 11);
 	IS(log, "SELECT count(*) FROM thing WHERE kind = 'whale'", 6);
 	/* Every level has a painting in both games, and every painting hangs somewhere. Of one it isn't known where it is really. */
 	IS(log, "SELECT count(*) FROM hangs JOIN painting USING (title)", 12);
-	IS(log, "SELECT count(DISTINCT title) FROM hangs", 10);
+	IS(log, "SELECT count(DISTINCT title) FROM hangs", 11);
 	IS(log, "SELECT count(*) FROM painting WHERE artist IS NULL OR year IS NULL OR medium IS NULL OR high IS NULL OR wide IS NULL", 0);
 	IS(log, "SELECT count(*) FROM painting WHERE museum IS NULL AND city IS NULL", 1);
-	IS(log, "SELECT count(city) FROM painting", 9);
+	IS(log, "SELECT count(city) FROM painting", 10);
 	/* Idris has the whale tap when its plan says so, to the tick, and it gets what it has been promised. */
 	IS(log, "SELECT count(*) FROM (SELECT row_number() OVER (ORDER BY id) AS id, tick FROM analytics WHERE event = 'bubbleCreated' AND session = " GUIDED ") "
 	        "JOIN (SELECT id, sum(waits + 6) OVER (ORDER BY id) - 6 AS planned FROM step) USING (id) WHERE tick = planned + 1", 9);
@@ -264,7 +264,7 @@ static void test_file(void)
 	CHECK(sqlite3_exec(eventlog_sqlite(log), "UPDATE ui SET document = json_set(document, '$.title', 'Mine') WHERE id = 'whaley26'", NULL, NULL, NULL) == SQLITE_OK);
 	other = open_log(path);
 	IS(other, "SELECT count(*) FROM analytics", events);
-	IS(other, "SELECT count(*) FROM painting", 10);
+	IS(other, "SELECT count(*) FROM painting", 11);
 	IS(other, "SELECT title = 'Mine' FROM game WHERE name = 'whaley26'", 1);
 	/* A log from before the paintings had more than a title, an artist and a year, and from before Idris was a guide, gets what is new. */
 	CHECK(sqlite3_exec(eventlog_sqlite(other), "DROP VIEW guided; DROP TABLE attempt; DROP TABLE player; DROP TABLE step; DROP TABLE hangs; DROP TABLE painting; "
@@ -275,7 +275,7 @@ static void test_file(void)
 	      "DELETE FROM analytics WHERE session IN (SELECT session FROM guided); DELETE FROM session WHERE id IN (SELECT session FROM guided)", NULL, NULL, NULL) == SQLITE_OK);
 	eventlog_close(other);
 	other = open_log(path);
-	IS(other, "SELECT count(*) FROM painting", 10);
+	IS(other, "SELECT count(*) FROM painting", 11);
 	IS(other, "SELECT count(*) FROM thing WHERE kind = 'whale'", 6);
 	IS(other, "SELECT count(*) FROM step", 9);
 	IS(other, "SELECT count(*) FROM session WHERE game = 'whaley10'", 25);
@@ -284,11 +284,11 @@ static void test_file(void)
 	/* And one from before somebody has remembered which painting it was gets that, and nothing else. */
 	CHECK(sqlite3_exec(eventlog_sqlite(other), "UPDATE painting SET year = NULL, medium = NULL, high = NULL, wide = NULL WHERE artist LIKE '%Rossetti'",
 	                   NULL, NULL, NULL) == SQLITE_OK);
-	IS(other, "SELECT count(year) FROM painting", 9);
+	IS(other, "SELECT count(year) FROM painting", 10);
 	eventlog_close(other);
 	other = open_log(path);
-	IS(other, "SELECT count(year) FROM painting", 10);
-	IS(other, "SELECT count(*) FROM painting", 10);
+	IS(other, "SELECT count(year) FROM painting", 11);
+	IS(other, "SELECT count(*) FROM painting", 11);
 	IS(other, "SELECT count(*) FROM analytics", events);
 	eventlog_close(other);
 	eventlog_close(log);
@@ -601,6 +601,11 @@ static void test_notes(eventlog *log, bool told)
 	CHECK(eventlog_begin(log, "adalove"));
 	CHECK(ada_open(&a, log, &hers, NULL, false));
 	CHECK(a.course.n == 10 && a.stored == 12 && a.course.made_up);
+	/* In the other data no number is there twice, so an order is the only one. One year is that which Note B asks for, to the year. */
+	IS(a.course.made_up, "SELECT count(*) - count(DISTINCT year) FROM painting", 0);
+	IS(a.course.made_up, "SELECT count(*) - count(DISTINCT high * wide) FROM painting", 0);
+	IS(a.course.made_up, "SELECT count(*) FROM painting WHERE high <= 0 OR wide <= 0", 0);
+	IS(a.course.made_up, "SELECT count(*) FROM painting WHERE year = 1870", 1);
 	ada_tick(&a, 1, false);
 	ada_show(&a, SCREEN_NOTES);
 	for (int n = 0; n < a.course.n; n++) {
@@ -661,7 +666,7 @@ static void test_answers(eventlog *log)
 		{ 1, 5, "SELECT title FROM painting WHERE poet = 'John Keats'", false, "with other data" },
 		{ 2, 1, "SELECT * FROM painting ORDER BY year DESC", false, "order" },
 		{ 2, 1, "SELECT * FROM painting ORDER BY title", false, "order" },
-		{ 2, 2, "SELECT title FROM painting WHERE year > 1890 ORDER BY year DESC", false, "with other data" },
+		{ 2, 2, "SELECT title FROM painting WHERE year > 1900 ORDER BY year DESC", false, "with other data" },
 		{ 2, 3, "SELECT title, high / 100 * wide / 100 FROM painting ORDER BY 2 DESC", true, NULL },
 		{ 3, 2, "SELECT count(*) FROM painting", false, "value" },
 		{ 3, 2, "SELECT count(*) FROM painting WHERE city IS NOT NULL", true, NULL },
@@ -672,7 +677,7 @@ static void test_answers(eventlog *log)
 		{ 4, 3, "SELECT title, count(*) FROM hangs JOIN thing USING (level) WHERE kind = 'flame' GROUP BY title", false, "too many" },
 		{ 4, 5, "SELECT title FROM painting WHERE title NOT IN (SELECT title FROM hangs WHERE game = 'whaley26')", true, NULL },
 		{ 4, 5, "SELECT painting.title FROM painting LEFT JOIN hangs USING (title) WHERE game = 'whaley26' AND level IS NULL", false, "too few" },
-		{ 4, 5, "SELECT title FROM hangs WHERE game = 'whaley10' AND level IN (2, 3, 5, 6)", false, "with other data" },
+		{ 4, 5, "SELECT title FROM hangs WHERE game = 'whaley10' AND level IN (1, 2, 3, 5, 6)", false, "with other data" },
 		{ 5, 1, "SELECT event FROM analytics GROUP BY event", true, NULL },
 		{ 5, 2, "SELECT json_extract(properties, '$.way') AS way, count(*) FROM analytics WHERE event = 'bubbleBounce' GROUP BY way", true, NULL },
 		{ 5, 4, "SELECT title FROM analytics JOIN hangs ON hangs.level = json_extract(properties, '$.level') WHERE event = 'died'", false, "too many" },
@@ -723,7 +728,7 @@ static void test_answers(eventlog *log)
 		CHECK(!a.engine.answer.good && a.engine.answer.error[0] && strstr(a.engine.answer.advice, wrong[i].advice));
 		if (a.engine.answer.good || !strstr(a.engine.answer.advice, wrong[i].advice)) printf("  %s\n  %s\n  %s\n", wrong[i].sql, a.engine.answer.error, a.engine.answer.advice);
 	}
-	IS(log, "SELECT count(*) FROM painting", 10);
+	IS(log, "SELECT count(*) FROM painting", 11);
 	ada_close(&a);
 	eventlog_end(log);
 }

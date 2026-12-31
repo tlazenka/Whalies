@@ -1,13 +1,18 @@
-# The desk next to Ada's is Countee Cullen's: with the keyboard and the mouse, there and back.
-see Countee
+# Countee Cullen's desk, with the keyboard and the mouse, there and back
+not Countee
 wait 20
-click Countee
+user Countee Cullen
 wait 40
-# It opens with a statement as well. The poem has the title of the painting, and is by James Weldon Johnson.
-see Counter and Countee. Edit the statement and run it.
+# It opens with a statement as well, which finds the book. The picture is beside it, and no text is open.
+see Counter and Countee. Edit and run the statement.
 see FROM
 see shelf
-see And God stepped out on space,
+see 'Jung'
+not 'Hughes'
+see 1st Symbols of Transformation
+see Henry Ossawa Tanner, c. 1910
+not The second chapter in Miss Miller
+not And God stepped out on space,
 not Scrubapped
 shot cullen_first
 sql SELECT count(*) = 0 FROM analytics WHERE event = 'query_run'
@@ -18,7 +23,9 @@ click Close
 wait 20
 see Counter and Countee.
 see Select an icon.
-not And God stepped out on space,
+see Henry Ossawa Tanner, c. 1910
+not 'Jung'
+not 1st Symbols of Transformation
 # His lessons are in a folder, as Ada's are. He himself is beside it, with words of his own, and it says who has taken the picture.
 key enter
 wait 30
@@ -68,7 +75,7 @@ key control+a
 type SELECT who, sum(lines) FROM shelf GROUP BY who
 key enter
 wait 40
-see 9 authors. Almost half of the
+see 10 authors. Almost half of the
 sql SELECT json_extract(properties, '$.tries') = 2 FROM analytics WHERE game = 'cullen' AND event = 'question_answered'
 key enter
 wait 20
@@ -81,7 +88,7 @@ shot cullen_answer
 # At his shelf are the books, and what is looked for.
 key f3
 wait 20
-see 18 books
+see 19 books
 see Color
 see Songs of Innocence
 see Examples
@@ -93,7 +100,7 @@ wait 20
 see From the Dark Tower
 key escape
 wait 10
-see 18 books
+see 19 books
 type "copper sun"
 wait 5
 key enter
@@ -148,13 +155,17 @@ wait 30
 see 11 rows
 see Engine
 shot cullen_engine
-# With Escape everything goes back, and in the end to Ada. In the log he is a game like the others.
+# With Escape everything goes back, and in the end somebody can leave from here as well. In the log he is a game like the others.
 key escape
 wait 30
 see Lessons on full text search, with questions.
 key escape
+wait 5
+see Leave the program?
+key n
+user Ada Lovelace
 wait 40
-see Ada Lovelace teaches SQL. Edit the statement and run it.
+see Ada Lovelace teaches SQL. Edit and run the statement.
 see Aaron Douglas
 key f3
 wait 30
@@ -170,7 +181,7 @@ key escape
 wait 20
 # On another day it is still known what has been answered.
 again
-key f6
+user Countee Cullen
 wait 40
 key f1
 wait 20
@@ -182,10 +193,10 @@ type bubble
 key enter
 wait 30
 see Of mitigation, or redeeming bubble
-key f5
+user Ada Lovelace
 wait 40
 see Aaron Douglas
-key f6
+user Countee Cullen
 wait 40
 key f3
 wait 20
@@ -195,8 +206,8 @@ wait 30
 see The Ballad of the Harp-Weaver
 see And the harp-strings spoke;
 sql SELECT count(*) = 0 FROM misfit
-# Ada's desk is where the program is left, and it asks before that.
-key f5
+# The program can be left from any desk, and asks before that.
+user Ada Lovelace
 wait 40
 key escape
 wait 20

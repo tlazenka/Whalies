@@ -4,6 +4,7 @@
  * There is one window with one view, which Metal draws on, and one thread. When the scene connects, the game's main() is called: it does all
  * until its first frame. From then on the display calls for each frame. What somebody does meanwhile is handed on as it comes.
  */
+#import <Foundation/Foundation.h>
 #import <QuartzCore/QuartzCore.h>
 #import <TargetConditionals.h>
 #import <UIKit/UIKit.h>

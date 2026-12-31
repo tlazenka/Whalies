@@ -25,7 +25,7 @@ static OFMutableDictionary *_names = nil;
 + (OFMutableDictionary *)names {
 	if (!(_names))
 		_names = [[OFMutableDictionary alloc] initWithKeysAndObjects:
-				  @"1", @"DRYDOCK AT LIVERPOOL",
+				  @"1", @"AN AFRICAN SETTING",
 				  @"2", @"THE CREATION",
 				  @"3", @"IN THE OMNIBUS",
 				  @"4", @"LAS MENINAS",

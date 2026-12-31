@@ -3,9 +3,9 @@
  */
 #include "whaley_pictures.h"
 
+#include "african_setting_png.h"
 #include "coin_png.h"
 #include "creation_png.h"
-#include "dazzle_ships_png.h"
 #include "lacemaker_png.h"
 #include "meninas_png.h"
 #include "omnibus_png.h"
@@ -17,7 +17,7 @@
 #include "whaley_expressions_png.h"
 
 const picture whaley_pictures[WHALEY_PICTURES] = {
-	{ "Dazzle-ships in Drydock at Liverpool", dazzle_ships_png, dazzle_ships_png_size },
+	{ "Aspects of Negro Life: The Negro in an African Setting", african_setting_png, african_setting_png_size },
 	{ "The Creation", creation_png, creation_png_size },
 	{ "In the Omnibus", omnibus_png, omnibus_png_size },
 	{ "Las Meninas", meninas_png, meninas_png_size },

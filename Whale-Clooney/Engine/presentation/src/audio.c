@@ -822,6 +822,8 @@ static float next_sample(sc_audio_voice *v, double rate) {
     return sample;
 }
 
+void sc_audio_mute_music(sc_audio *a, bool muted) { a->music_muted = muted; }
+
 static float next_groove(sc_audio *a) {
     sc_audio_rotation *r = &a->rotation;
     if (r->gap_remaining > 0) {
@@ -874,7 +876,8 @@ void sc_audio_render(sc_audio *a, float *out, int frames) {
         // The main mixer's mono inputs, into both channels.
         float mono = next_sample(&a->crowd_player, 1) * a->crowd_volume;
         if (a->groove_player.playing && a->groove_player.sound) {
-            mono += next_groove(a) * SC_AUDIO_GROOVE_VOLUME;
+            float groove = next_groove(a) * SC_AUDIO_GROOVE_VOLUME;
+            mono += a->music_muted ? 0 : groove;
         }
         for (int i = 0; i < SC_AUDIO_CUE_PLAYERS; i++) {
             if (a->cue_players[i].playing) {

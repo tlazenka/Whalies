@@ -1,6 +1,5 @@
 // Count four-corner panels as authored, before raylib splits them. Never divide an
 // arbitrary triangle soup by two. Both the 3D skyline and the crowd use this same pool.
-#include "billboard.h"
 #include "saturn_board.h"
 #include "rlgl.h"
 #include "stadium/wear.h"
@@ -20,17 +19,15 @@ struct fe_field {
     fe_roster *roster;
     fe_racer *car;
     fe_art *whaley;
-    const fe_billboard *billboard;
     patch grass[SC_DRAW_WEAR];
     uint64_t game;
     int indexed_bytes;
 };
 
-fe_field *fe_field_load(fe_art *const ride[], const fe_billboard *billboard) {
+fe_field *fe_field_load(fe_art *const ride[]) {
     fe_field *field = calloc(1, sizeof *field);
     if (!field) return NULL;
     field->whaley = ride[SC_PIECE_WHALEY];
-    field->billboard = billboard;
     int total = 0;
     for (int i = 0; i < field->whaley->mesh_count; i++) {
         total += field->whaley->meshes[i].mesh.triangleCount;
@@ -44,7 +41,7 @@ fe_field *fe_field_load(fe_art *const ride[], const fe_billboard *billboard) {
     // with room for setup/clip/end records. Include the indexed board and reserve
     // two bytes per palette entry. The other textures assume palette conversion.
     field->indexed_bytes = 2 * (SC_DRAW_LIMIT + 4) * 32 + SC_BOARD_WIDTH * SC_BOARD_HEIGHT + 2 * SC_BOARD_COLORS +
-                           SC_DRAW_WEAR * SC_TURF_TILE * SC_TURF_TILE + fe_park_texels(field->park) + fe_billboard_texels(billboard) +
+                           SC_DRAW_WEAR * SC_TURF_TILE * SC_TURF_TILE + fe_park_texels(field->park) +
                            fe_roster_texels() + fe_racer_texels(field->car);
     return field;
 }
@@ -206,24 +203,18 @@ static int sprites(fe_field *field, fe_saturn *r, const sc_session *s, fe_people
     return SC_DRAW_CAST - r->left;
 }
 
-fe_saturn fe_saturn_for(sc_pinhole pin, const sc_session *s, sc_v3f sun) {
+sc_draw_stats fe_field_draw(fe_field *field, fe_people *people, const sc_session *s, const sc_cart_placement *placed, int count,
+                            float opacity, sc_pinhole pin, sc_v3f sun, Material material, bool reduced_motion) {
+    sc_draw_stats stats = {.active = true, .indexed_bytes = field->indexed_bytes};
     fe_saturn r = {.pin = pin, .aspect = s->view_w / fmaxf(s->view_h, 1), .sun = sun};
     sc_pinhole_basis(&pin, &r.forward, &r.right, &r.up);
     r.tan_y = tanf(.5f * DEG2RAD * pin.fov_degrees);
     r.tan_x = r.tan_y * r.aspect;
     r.sec_x = sqrtf(1 + r.tan_x*r.tan_x);
     r.sec_y = sqrtf(1 + r.tan_y*r.tan_y);
-    return r;
-}
-
-sc_draw_stats fe_field_draw(fe_field *field, fe_people *people, const sc_session *s, const sc_cart_placement *placed, int count,
-                            float opacity, sc_pinhole pin, sc_v3f sun, Material material, bool reduced_motion) {
-    sc_draw_stats stats = {.active = true, .indexed_bytes = field->indexed_bytes};
-    fe_saturn r = fe_saturn_for(pin, s, sun);
     rlDisableBackfaceCulling();
     r.left = SC_DRAW_PARK;
     fe_park_draw(field->park, &r, s);
-    fe_billboard_draw(field->billboard, &r, s);
     stats.park = SC_DRAW_PARK - r.left;
     flush();
 

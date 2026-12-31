@@ -1,0 +1,16 @@
+# Ada's desk on a Mac. In the Builder Ctrl S saves a checkpoint of the interface, and Ctrl T opens the timeline in the browser. A script takes the
+# place of Fossil, which would serve its pages.
+frames 30
+key 3E down
+key 3E up
+frames 30
+key E0 down
+key 16 down
+key 16 up
+frames 2
+key 17 down
+key 17 up
+key E0 up
+frames 2
+shot timeline
+opens http://127.0.0.1:8099/timeline?y=ci&sel1=

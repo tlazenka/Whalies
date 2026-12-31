@@ -18,6 +18,7 @@
  *     tap TEXT             a finger goes down on that text, and up again. The text is all of what is written there, or
  *                          part of it. "tap 2nd TEXT" is for the second that has been drawn and is just this.
  *     click TEXT           the same with the mouse
+ *     user NAME            another user logs on: End Session, that name, and Start, with the mouse
  *     at 100 200           a finger at that place, in points
  *     down 100 200         a finger goes down there and stays
  *     press TEXT           a finger goes down there and stays
@@ -38,12 +39,19 @@
  *     somebody at 8        or only goes to it,
  *     somebody goes        or leaves
  *     sql SELECT ...       has to be true
+ *     letters SELECT ...   all letters in these rows are in the font of the desk
+ *     fossil SELECT ...    and this is asked in the repository that has the checkpoints
+ *     with ../fossil.sh    that program takes the place of Fossil from now on. "with" alone: there is none
+ *     page TEXT            an address with that in it is opened in the browser, within a few seconds,
+ *     until TEXT           and that text comes on the screen within these
  *     stays                nobody can leave from now on, as on a phone
+ *     unsaved              the desks are told that their log can't be saved
  *     left                 somebody has left the program
  *     plays 0 96.5         the music is on, it is hers and not his, 1, and it has come about so far, in seconds
  *     heard G5             that key of the piano was struck last, by whoever is at the desk
  *     moment 12.5 [of 25]  the game is shown as it was so many seconds into a session. "none": it isn't shown.
  *     other 12.5 [of 25]   and beside it another stream of it as it was then
+ *     goes Gray Whale      of the games that somebody has on their desktop, only this one goes on. "goes" alone: none does.
  *     shot NAME            a picture, where --shots says
  */
 #define _POSIX_C_SOURCE 200809L                    /* getpid() and setenv() */
@@ -53,6 +61,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 #include "raylib.h"
@@ -68,6 +77,8 @@
 #include "whaley_log.h"
 #include "whaley_moments.h"
 #include "whaley_pictures.h"
+#include "whaley_play.h"
+#include "clooney_play.h"
 #include "whaley_tables.h"
 
 enum { SEEN = 4000 };
@@ -84,7 +95,8 @@ static double clock_now;
 static int width = 805, height = 536, failed, line_number, finger;
 static char wears[48], log_file[420];              /* the look that the desks have, if it isn't their own; and where a log is that is shared */
 static float density = 1;
-static const char *script_name, *shots;
+static const char *script_path, *script_name, *shots;
+static char fossil_program[600], opened[200];      /* the program that is there for Fossil, and what was opened in the browser last */
 
 static double the_time(void *context)
 {
@@ -123,6 +135,7 @@ static int heard, heard_pitch, heard_loud;         /* keys of the piano that wer
 /* Only what a picture is taken of is drawn. The rest is played, which is much faster. */
 static void frame_that(bool draw)
 {
+    const char *page;
     in.seconds = draw ? 0 : 1.0f / 60;
     clock_now += in.seconds;
     now_n = 0;
@@ -132,12 +145,13 @@ static void frame_that(bool draw)
     }
     play_frame(game, &in, draw, true);
     if (draw) EndDrawing();
+    if ((page = play_page(game))) snprintf(opened, sizeof opened, "%s", page);
     memcpy(seen, now, sizeof(text) * (size_t)now_n);
     seen_n = now_n;
     in.pressed = 0;
     in.letters[0] = 0;
     in.wheel_x = in.wheel_y = 0;
-    if (play_ada(game)->music) {
+    if (play_piano_plays(game)) {
         static int16_t samples[735 * 2];
         double needle;
         if (play_seeks(game, &needle)) music_seek(pianos[play_piano(game)], needle);
@@ -151,6 +165,13 @@ static void frame(void) { frame_that(false); }
 static void frames(int n)
 {
     while (n-- > 0) frame();
+}
+
+/* Another program takes its time, however fast the frames go by here. */
+static void wait_for_others(void)
+{
+    nanosleep(&(struct timespec){0, 5000000}, NULL);
+    frame();
 }
 
 /* The moments of games that have been drawn last: the one that the page is at, and the other one beside it */
@@ -167,6 +188,12 @@ static bool show_moment(void *it, int64_t session, double tick, bool at_once, Te
     return whaley_moments.show(it, session, tick, at_once, picture);
 }
 
+/* The games of whoever plays, and how many ticks each has had */
+static playable games[GAMES];
+static long had[GAMES];
+static bool first_on(void *it, int ticks, bool music) { had[0] += ticks; return whaley_playable.on(it, ticks, music); }
+static bool second_on(void *it, int ticks, bool music) { had[1] += ticks; return clooney_playable.on(it, ticks, music); }
+
 /* "37.4", or "37.4 of 25", which is the session */
 static void check_moment(const char *wanted, int which)
 {
@@ -182,6 +209,13 @@ static void check_moment(const char *wanted, int which)
     wrong(shown_n > which ? is : "there is no such game to be seen: ", wanted);
 }
 
+/* None that is installed here is ever taken. */
+static void look_for_fossil(void)
+{
+    setenv("FOSSIL", fossil_program[0] ? fossil_program : "none", 1);
+    ada_look_for_fossil(play_ada(game), NULL);
+}
+
 static void open_game(void)
 {
     static moments film;
@@ -194,10 +228,16 @@ static void open_game(void)
         exit(1);
     }
     play_with(game, pianos[0]);
+    look_for_fossil();
     play_pictures(game, whaley_pictures, WHALEY_PICTURES);
     play_map(game, whaley_tiles, WHALEY_TILES);
     play_moments(game, &film, true);
     play_colleague(game, &countee_cullen, pianos[1]);
+    games[0] = whaley_playable;
+    games[0].on = first_on;
+    games[1] = clooney_playable;
+    games[1].on = second_on;
+    for (int i = 0; i < GAMES; i++) play_player(game, &games[i]);
     if (wears[0]) play_wear(game, wears);
     play_size(game, (float)width, (float)height, density);
     play_high(game, (float)GetScreenHeight());
@@ -217,15 +257,17 @@ static void close_game(void)
 
 /* ---- the reading room ---- */
 
-static char room_file[400];
+static char room_file[400], fossil_file_name[440], saved_game[440];
 static room somebody;                              /* who else is there */
 static double room_clock;
 
-/* It is a file, as there is no other way for two to be in it, and every log has a new one. */
+/* It is a file, as there is no other way for two to be in it, and every log has a new one. So it has of its checkpoints. */
 static void new_room(void)
 {
     static const char *const ends[] = {"", "-wal", "-shm"};
     room_leave(&somebody);
+    remove(fossil_file_name);
+    remove(saved_game);
     for (int i = 0; i < 3; i++) {
         char file[420];
         snprintf(file, sizeof file, "%s%s", room_file, ends[i]);
@@ -452,6 +494,28 @@ static void shot(const char *name)
     UnloadImage(picture);
 }
 
+/* A letter that no font has would leave a gap, or a box. */
+static void look_at_letters(const char *sql)
+{
+    enum { ALL = 0x3000 };
+    static bool seen[ALL];
+    sqlite3_stmt *st = NULL;
+    int rows = 0;
+    memset(seen, 0, sizeof seen);
+    if (sqlite3_prepare_v2(eventlog_sqlite(the_log), sql, -1, &st, NULL) == SQLITE_OK)
+        for (; sqlite3_step(st) == SQLITE_ROW; rows++)
+            for (int i = 0; i < sqlite3_column_count(st); i++)
+                for (const char *s = (const char *)sqlite3_column_text(st, i); s && *s;) {
+                    int letter = 0;
+                    s += type_next(s, &letter);
+                    if (letter <= 0x20 || (letter < ALL && seen[letter])) continue;
+                    if (letter < ALL) seen[letter] = true;
+                    if (!type_has(FACE_TEXT, letter)) wrong("no font has a letter of this: ", (const char *)sqlite3_column_text(st, i));
+                }
+    sqlite3_finalize(st);
+    if (!rows) wrong("there are no rows: ", sql);
+}
+
 static void do_line(char *line)
 {
     char *rest = line + strcspn(line, " ");
@@ -562,10 +626,38 @@ static void do_line(char *line)
         snprintf(where, sizeof where, "%.1f %.1f, and not %s", t->x - marked.x, t->y - marked.y, rest);
         if (fabsf(t->x - marked.x - x) > 1 || fabsf(t->y - marked.y - y) > 1) wrong("it has gone ", where);
     } else if (!strcmp(line, "somebody")) do_somebody(rest);
+    else if (!strcmp(line, "letters")) look_at_letters(rest);
     else if (!strcmp(line, "sql")) {
         if (ask_number(eventlog_sqlite(the_log), rest, 0) == 0) wrong("not so: ", rest);
+    } else if (!strcmp(line, "fossil")) {
+        sqlite3 *db = NULL;
+        if (sqlite3_open_v2(fossil_file_name, &db, SQLITE_OPEN_READONLY, NULL) != SQLITE_OK || ask_number(db, rest, 0) == 0) wrong("not so there: ", rest);
+        sqlite3_close(db);
+    } else if (!strcmp(line, "with")) {
+        if (*rest) snprintf(fossil_program, sizeof fossil_program, "%.*s%s", *rest == '/' ? 0 : (int)(script_name - script_path), script_path, rest);
+        else fossil_program[0] = 0;
+        look_for_fossil();
+        frames(2);
+    } else if (!strcmp(line, "page")) {
+        for (int i = 0; i < 1000 && !opened[0]; i++) wait_for_others();
+        if (!strstr(opened, rest)) wrong("this is opened in the browser: ", opened);
+        opened[0] = 0;
+    } else if (!strcmp(line, "until")) {
+        for (int i = 0; i < 1000 && !find(rest, false); i++) wait_for_others();
+        find(rest, true);
+    } else if (!strcmp(line, "user")) {
+        char name[80];
+        snprintf(name, sizeof name, "click %s", rest);
+        do_line((char[]){"click End Session"});
+        frames(2);
+        do_line(name);
+        do_line((char[]){"click Start"});
+        frames(2);
     } else if (!strcmp(line, "stays")) {
         play_stays(game);
+        frames(2);
+    } else if (!strcmp(line, "unsaved")) {
+        play_tell(game, LOCAL(SAYS_NOT_SAVED));
         frames(2);
     } else if (!strcmp(line, "left")) {
         if (!play_over(game)) wrong("nobody has left", "");
@@ -574,14 +666,22 @@ static void do_line(char *line)
         double at = 0;
         char where[80];
         sscanf(rest, "%d %lf", &which, &at);
-        snprintf(where, sizeof where, "%s%d %.1f, and not %s", play_ada(game)->music ? "" : "nothing, ", play_piano(game), music_at(pianos[play_piano(game)]), rest);
-        if (!play_ada(game)->music || play_piano(game) != which || fabs(music_at(pianos[which]) - at) > 0.6) wrong("it plays ", where);
+        snprintf(where, sizeof where, "%s%d %.1f, and not %s", play_piano_plays(game) ? "" : "nothing, ", play_piano(game), music_at(pianos[play_piano(game)]), rest);
+        if (!play_piano_plays(game) || play_piano(game) != which || fabs(music_at(pianos[which]) - at) > 0.6) wrong("it plays ", where);
     } else if (!strcmp(line, "heard")) {
         const char *s = rest;
         if (!heard || heard_pitch != tunes_pitch(&s)) wrong("this key wasn't struck last: ", rest);
     } else if (!strcmp(line, "moment")) check_moment(rest, 0);
     else if (!strcmp(line, "other")) check_moment(rest, 1);
-    else if (!strcmp(line, "shot")) shot(rest);
+    else if (!strcmp(line, "goes")) {
+        long before[GAMES];
+        memcpy(before, had, sizeof before);
+        frames(10);
+        for (int i = 0; i < GAMES; i++) {
+            const bool goes = had[i] > before[i];
+            if (goes != (has && !strcmp(rest, local_of(games[i].name)))) wrong(goes ? "this game goes on: " : "this game stands still: ", local_of(games[i].name));
+        }
+    } else if (!strcmp(line, "shot")) shot(rest);
     else wrong("no such line: ", line);
 }
 
@@ -589,6 +689,7 @@ static void play_script(const char *path)
 {
     char line[600];
     FILE *f = fopen(path, "r");
+    script_path = path;
     script_name = strrchr(path, '/') ? strrchr(path, '/') + 1 : path;
     line_number = 0;
     if (!f) {
@@ -613,6 +714,10 @@ int main(int argc, char **argv)
         if (!strcmp(argv[i], "--shots") && i + 1 < argc) shots = argv[++i];
     snprintf(room_file, sizeof room_file, "%s/ada-window-test-%d.sqlite", getenv("TMPDIR") && *getenv("TMPDIR") ? getenv("TMPDIR") : "/tmp", (int)getpid());
     setenv("READING_ROOM", room_file, 1);
+    snprintf(fossil_file_name, sizeof fossil_file_name, "%s-x-ui.fossil", room_file);
+    setenv("CHECKPOINTS", fossil_file_name, 1);
+    snprintf(saved_game, sizeof saved_game, "%s-whaley.sav", room_file);
+    setenv("WHALEY_SAVE", saved_game, 1);
     snprintf(log_file, sizeof log_file, "%s-log", room_file);
     SetTraceLogLevel(LOG_WARNING);
     InitWindow(1612, 1688, "Ada Lovelace teaches SQL");

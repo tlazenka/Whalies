@@ -85,9 +85,17 @@ target_compile_options(whaley_session PRIVATE ${whaley_options})
 # doesn't always look, and where naming the folder of the headers can upset their order. Elsewhere it may be in a place of its
 # own, which -DSQLite3_ROOT= tells. Without SQLite the front ends don't record, and all the rest is there.
 option(WHALEY_SQLITE "Let the front ends record games in SQLite files, if there is SQLite" ON)
+option(WHALEY_SQLITE_PORT "In a browser: record what happens, with the SQLite that Emscripten fetches" OFF)
 set(whaley_sqlite "")
 set(whaley_sqlite_include "")
-if(WHALEY_SQLITE AND NOT EMSCRIPTEN)
+set(whaley_sqlite_options "")
+if(EMSCRIPTEN)
+    # Nobody could look at a recorded game there, so the game's own page has none of it. The desks have their log: Ada/CMakeLists.txt.
+    if(WHALEY_SQLITE_PORT)
+        set(whaley_sqlite -sUSE_SQLITE3=1)
+        set(whaley_sqlite_options -sUSE_SQLITE3=1)
+    endif()
+elseif(WHALEY_SQLITE)
     file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/sqlite/sqlite.c" "#include <sqlite3.h>
 #if SQLITE_VERSION_NUMBER < 3037000
 #error SQLite is older than 3.37
@@ -123,9 +131,10 @@ if(NOT whaley_sqlite)
         COMMAND "${CMAKE_COMMAND}" -E echo "If it is in a place of its own, -DSQLite3_ROOT= tells cmake where."
         COMMAND "${CMAKE_COMMAND}" -E false VERBATIM)
 else()
-    # for whoever else needs it: Cullen/CMakeLists.txt
+    # for the runs here, and for whoever else needs it: Ada/whaley/log.cmake and Cullen/CMakeLists.txt
     add_library(whaley_sqlite INTERFACE)
     target_include_directories(whaley_sqlite SYSTEM INTERFACE ${whaley_sqlite_include})
+    target_compile_options(whaley_sqlite INTERFACE ${whaley_sqlite_options})
     target_link_libraries(whaley_sqlite INTERFACE ${whaley_sqlite})
     # schema.sql as a C string
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS runs/schema.sql)
@@ -136,8 +145,7 @@ else()
     file(CONFIGURE OUTPUT whaley_schema.h CONTENT "static const char whaley_schema[] =\n\"@whaley_schema@\";\n" @ONLY)
     add_library(whaley_runs STATIC runs/whaley_runs.c)
     target_include_directories(whaley_runs PUBLIC runs PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
-    target_include_directories(whaley_runs SYSTEM PUBLIC ${whaley_sqlite_include})
-    target_link_libraries(whaley_runs PUBLIC whaley_session ${whaley_sqlite})
+    target_link_libraries(whaley_runs PUBLIC whaley_session whaley_sqlite)
     target_compile_options(whaley_runs PRIVATE ${whaley_options})
     add_executable(gray-whale-c-runs runs/main.c)
     target_link_libraries(gray-whale-c-runs PRIVATE whaley_runs)
@@ -172,12 +180,15 @@ endif()
 if(WHALEY_FRONTEND)
     include("${whaley_clooney}/cmake/raylib.cmake")
     stadium_raylib(ON)
-    # What draws the game, for whoever has a window
-    add_library(whaley_painter STATIC frontends/raylib/painter.c)
+    # What draws the game, and what is heard of it, for whoever has a window
+    add_library(whaley_painter STATIC frontends/raylib/painter.c frontends/raylib/sounds.c)
     target_include_directories(whaley_painter PUBLIC frontends/raylib)
     target_link_libraries(whaley_painter PUBLIC whaley_look raylib)
     if(NOT MSVC)
         target_compile_options(whaley_painter PRIVATE -Wall)
+    endif()
+    if(EMSCRIPTEN)
+        set_target_properties(whaley_painter PROPERTIES C_EXTENSIONS ON)            # sounds.c has EM_ASM, which needs the GNU dialect.
     endif()
     add_executable(gray-whale-c-raylib frontends/raylib/main.c)
     target_link_libraries(gray-whale-c-raylib PRIVATE whaley_session whaley_painter raylib)
@@ -192,14 +203,15 @@ if(WHALEY_FRONTEND)
         # EM_ASM needs the GNU dialect.
         set_target_properties(gray-whale-c-raylib PROPERTIES C_EXTENSIONS ON SUFFIX ".html")
         # The images and sound effects the game uses are packed into gray-whale-c-raylib.data. The two long music tracks, 25
-        # MB together, are copied beside the page, and the browser streams them (web.js).
+        # MB together, are copied beside the page, and the browser streams them (music.js).
         file(GLOB whaley_web_files CONFIGURE_DEPENDS "${whaley_assets}/*.png" "${whaley_assets}/*.wav" "${whaley_assets}/*.mp3")
         list(FILTER whaley_web_files EXCLUDE REGEX "/[AB]\\.mp3$")
         set(whaley_shell "${CMAKE_CURRENT_SOURCE_DIR}/frontends/raylib/shell.html")
         set(whaley_web "${CMAKE_CURRENT_SOURCE_DIR}/frontends/raylib/web.js")
-        set_target_properties(gray-whale-c-raylib PROPERTIES LINK_DEPENDS "${whaley_shell};${whaley_web};${whaley_web_files}")
+        set(whaley_music "${CMAKE_CURRENT_SOURCE_DIR}/frontends/raylib/music.js")
+        set_target_properties(gray-whale-c-raylib PROPERTIES LINK_DEPENDS "${whaley_shell};${whaley_web};${whaley_music};${whaley_web_files}")
         target_link_options(gray-whale-c-raylib PRIVATE -sUSE_GLFW=3 -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1048576 -sMINIFY_HTML=0
-                            "SHELL:--shell-file \"${whaley_shell}\"" "SHELL:--pre-js \"${whaley_web}\"")
+                            "SHELL:--shell-file \"${whaley_shell}\"" "SHELL:--pre-js \"${whaley_web}\"" "SHELL:--pre-js \"${whaley_music}\"")
         foreach(file IN LISTS whaley_web_files)
             get_filename_component(name "${file}" NAME)
             # An @ in a file's own name is doubled.

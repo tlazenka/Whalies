@@ -52,8 +52,10 @@ class ExtrasSuite extends munit.FunSuite:
     assert(still.flames > 0)
     assertEquals(still, moving.copy(turnedFlames = 0, water = 0))
 
-  test("three levels have other paintings and names than in 2010"):
+  test("four levels have other paintings and names than in 2010"):
     def name(level: Int, names: Vector[String]): String = WhaleyApp(WhaleyConfig(levelNames = names)).levelName(level)
+    assertEquals(name(1, LevelNames.Of2010), "DRYDOCK AT LIVERPOOL")
+    assertEquals(name(1, LevelNames.Today), "AN AFRICAN SETTING")
     assertEquals(name(2, LevelNames.Of2010), "LIFE LINE")
     assertEquals(name(2, LevelNames.Today), "THE CREATION")
     assertEquals(WhaleyApp(WhaleyConfig()).levelName(5), "THE SCAPEGOAT")

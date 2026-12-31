@@ -29,7 +29,7 @@
           "Write the name of this column in place of the star.",
           "SELECT artist FROM painting"
         ],
-        "then": "One column, and still a row for each painting. Vermeer is there twice."
+        "then": "One column, and still a row for each painting. Douglas and Vermeer are there twice."
       },
       {
         "asks": "Select two columns, `year` and then `title`, with a comma between them.",
@@ -89,7 +89,7 @@
           "There are two conditions, with AND between them. A column can be compared with another one: `wide > high`.",
           "SELECT title FROM painting WHERE year >= 1870 AND wide > high"
         ],
-        "then": "Both of them hung in the game in 2010, and don't any more. If a condition has both AND and OR, use brackets. Without them AND is evaluated first."
+        "then": "Two of them hung in the game in 2010, and don't any more. The third is in level 1 today. If a condition has both AND and OR, use brackets. Without them AND is evaluated first."
       },
       {
         "asks": "LIKE compares a text with a pattern, in which `%` stands for any characters, and NOT LIKE keeps the texts that don't match. Select the `title` and the `medium` of those whose medium doesn't begin with `oil`.",
@@ -194,7 +194,7 @@
           "DISTINCT goes inside the brackets, before the column.",
           "SELECT count(DISTINCT artist) FROM painting"
         ],
-        "then": "{value}, because Vermeer is counted once."
+        "then": "{value}, because Douglas and Vermeer are counted once."
       },
       {
         "asks": "From which `year` are they on average?",

@@ -217,7 +217,7 @@ int main(int argc, char **argv)
 	close(file);
 	same_story("the four coins are there in another version, too", "0:30 A coin. 34 are left.\n",
 	           output("'%s' --script '%s' '%s/four_coins.adb'", engine, script, programs), script);
-	same_story("and a flame, and what comes after it", "0:01 A flame burns the whale.\n0:00 Level 1, DRYDOCK AT LIVERPOOL: 38 coins.\n",
+	same_story("and a flame, and what comes after it", "0:01 A flame burns the whale.\n0:00 Level 1, AN AFRICAN SETTING: 38 coins.\n",
 	           output("{ for i in 1 2 3; do printf 'LOAD_LITERAL 1\\nTAP\\nLOAD_LITERAL 30\\nWAIT\\n'; done\n"
 	                  "printf 'LOAD_LITERAL 300\\nWAIT\\nLOAD_LITERAL 0\\nTAP\\nLOAD_LITERAL 60\\nWAIT\\n'; } | '%s' --script '%s'", engine, script), script);
 	remove(script);

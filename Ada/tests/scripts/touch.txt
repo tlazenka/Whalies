@@ -29,7 +29,7 @@ wait 10
 shot phone_keys
 tap Run
 wait 40
-see 10 paintings. Select a row to
+see 11 paintings. Select a row to
 shot phone_answer
 sql SELECT count(*) = 1 FROM analytics WHERE event = 'question_answered'
 # After the last of the notes is who teaches here.

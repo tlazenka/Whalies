@@ -48,7 +48,7 @@ typedef struct {
 	const void *save_data;
 	size_t save_size;
 	/* The names of the six levels, or NULL for the ones of 2010, which are
-	 * in the recorded traces.  Three paintings were replaced since;
+	 * in the recorded traces.  Four paintings were replaced since;
 	 * whaley_current_titles has the names that go with today's.  The
 	 * strings are not copied. */
 	const char *const *titles;

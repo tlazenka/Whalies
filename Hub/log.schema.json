@@ -35,6 +35,23 @@
       },
       "x-ui": { "version": 1, "story": "{says}" }
     },
+    "removal": {
+      "title": "Something is taken out of the game",
+      "description": "What an addition has by this kind and name isn't in the game any more. The addition stays in the log.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "kind", "name"],
+      "properties": {
+        "source": { "type": "string", "const": "developer", "x-ui": { "version": 1, "control": "picker", "label": "Source" } },
+        "kind": {
+          "type": "string",
+          "enum": ["character", "object", "environment", "behavior", "music", "art"],
+          "x-ui": { "version": 1, "control": "picker", "label": "Kind" }
+        },
+        "name": { "type": "string", "x-ui": { "version": 1, "control": "text", "label": "Name" } }
+      },
+      "x-ui": { "version": 1, "story": "The {kind} {name} is removed." }
+    },
     "dependency": {
       "title": "A library, language, platform or tool",
       "type": "object",

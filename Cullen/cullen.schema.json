@@ -60,6 +60,18 @@
       },
       "x-ui": { "version": 1, "story": "{title}, by {who}, is opened." }
     },
+    "source_found": {
+      "title": "A source is found",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["book", "title", "names"],
+      "properties": {
+        "book": { "type": "string", "description": "The book or the magazine, which has an icon on the desktop from now on.", "x-ui": { "version": 1, "control": "picker", "label": "Book" } },
+        "title": { "type": "string", "description": "The text in it that a search has found.", "x-ui": { "version": 1, "control": "picker", "label": "Title" } },
+        "names": { "type": "string", "description": "Whom it names: the painter of the picture on the desktop.", "x-ui": { "version": 1, "control": "picker", "label": "Names" } }
+      },
+      "x-ui": { "version": 1, "story": "A search finds {book}, which names {names}." }
+    },
     "printing_opened": {
       "title": "A printing is opened",
       "type": "object",

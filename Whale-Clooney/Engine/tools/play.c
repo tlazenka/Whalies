@@ -14,10 +14,6 @@
 //   A   cycle appearance for the next game (Field, Shapes), which N then plays
 //   C   show what VoiceOver reads for the ride     F, W, [, ]   VoiceOver's actions: fire a hot dog at the fan, lift Whaley, bounce
 //       the left or the right rear wheel
-//   B   carry a bubble onto the billboard beside the Jumbotron and let go of it there
-//
-// A bubble that is dragged onto the billboard and let go there opens Ada Lovelace teaches SQL and Counter and Countee (desks.h). The
-// ride stands still until somebody has left them, and nothing of that is in a recording. A replay doesn't open them.
 //
 // Touches are followed as the app follows them (FingerTouchModel): the first is the finger, until it lifts. --view
 // centered plays the proposed centered view (ViewProfile.centered), which new games do not use.
@@ -42,7 +38,6 @@
 // Whaley runs inside the board on the ride's clock. To play him, press on the board and hold: the bubble under the
 // finger is his until it lifts. Recordings carry his game's observations and outcomes.
 
-#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -52,7 +47,6 @@
 #include <emscripten/emscripten.h>
 #endif
 
-#include "desks.h"
 #include "raylib.h"
 #if defined(PLATFORM_UIKIT)
 #include "uikit.h"
@@ -62,10 +56,6 @@
 #include "stadium/phone.h"
 #include "stadium/record.h"
 #include "stadium/view.h"
-
-#define TITLE "Ms Gray Whale-Clooney"
-/// So long is the way from the billboard to the desks, and back, seconds.
-#define WAY 0.4f
 
 typedef struct play {
     sc_session session;
@@ -87,13 +77,6 @@ typedef struct play {
     long seen[10];
     Vector2 seen_at[10];
     bool mouse_down;
-    /// Where somebody is who has let go of a bubble on the billboard, how much of the way they have behind them, 0...1, and how many
-    /// frames they have been at the desks.
-    enum { ON_THE_RIDE, ON_THE_WAY, OPENS, AT_THE_DESKS, ON_THE_WAY_BACK } place;
-    float way;
-    int settles, desk_frames;
-    /// Nothing counts as a touch until every finger has gone up.
-    bool hands_off;
     int frames, frame;
     /// The frames the recovery screen was drawn on, which a headless run reports.
     int recovery_frames;
@@ -136,10 +119,6 @@ static void touch_ended(play *g, long id, double x, double y) {
 static void handle_touches(play *g) {
     float k = g->options.pixel_scale;
     int count = GetTouchPointCount();
-    g->hands_off = g->hands_off && (count > 0 || IsMouseButtonDown(MOUSE_BUTTON_LEFT));
-    if (g->hands_off) {
-        return;
-    }
     if (count > 10) {
         count = 10;
     }
@@ -325,9 +304,6 @@ static void handle_input(play *g) {
     if (IsKeyPressed(KEY_RIGHT_BRACKET)) {
         sc_session_accessible_bounce(s, false);
     }
-    if (IsKeyPressed(KEY_B)) {
-        sc_session_accessible_billboard(s);
-    }
 }
 
 static void step(play *g) {
@@ -347,79 +323,8 @@ static void step(play *g) {
     sc_frontend_sound_voices(g->sound, s);
 }
 
-/// The ride as it stands, and the billboard's picture on its way
-static void draw_way(play *g) {
-    sc_frontend_prepare(g->frontend, &g->session, &g->options);
-    BeginDrawing();
-    if (g->way < 1) {
-        sc_frontend_draw(g->frontend, &g->session, &g->options);
-    }
-    sc_frontend_draw_billboard(g->frontend, &g->session, g->way);
-    EndDrawing();
-}
-
-/// From the billboard to the desks, and back again. The ride stands still.
-static void visit_desks(play *g) {
-    // What has taken long, as opening them does, isn't part of the way.
-    float part = g->options.reduced_motion ? 1 : (g->frames > 0 ? 1.0f / 60 : fminf(GetFrameTime(), 1.0f / 30)) / WAY;
-    switch (g->place) {
-    case ON_THE_WAY:
-        g->way = fminf(1, g->way + part);
-        draw_way(g);
-        if (g->way >= 1) {
-            sc_frontend_sound_silence(g->sound);
-            desks_enter();
-            g->settles = 0;
-            g->place = OPENS;
-        }
-        break;
-    case OPENS:
-        draw_way(g);
-        if (desks_settled() || ++g->settles >= 12) {
-            g->place = desks_open(g->session.audio_output == SC_AUDIO_OFF) ? AT_THE_DESKS : ON_THE_WAY_BACK;
-            if (g->place == ON_THE_WAY_BACK) {
-                desks_leave(TITLE);
-            }
-        }
-        break;
-    case AT_THE_DESKS:
-        g->desk_frames++;
-        if (!desks_frame()) {
-            desks_close();
-            desks_leave(TITLE);
-            g->place = ON_THE_WAY_BACK;
-        }
-        break;
-    default:
-        g->session.billboard.lit = 0;
-        g->way = fmaxf(0, g->way - part);
-        draw_way(g);
-        if (g->way <= 0) {
-            g->place = ON_THE_RIDE;
-            g->clock = 0;
-        }
-        break;
-    }
-}
-
-/// Somebody has let go of a bubble on the billboard. No finger is on the ride any more.
-static void leave_ride(play *g) {
-    g->session.billboard.chosen = false;
-    sc_touch_cancelled(&g->touches, &g->session, g->touches.touch);
-    g->seen_count = 0;
-    g->mouse_down = false;
-    g->hands_off = true;
-    g->way = 0;
-    g->place = ON_THE_WAY;
-}
-
 static void frame(void) {
     play *g = &game;
-    if (g->place != ON_THE_RIDE) {
-        visit_desks(g);
-        g->frame++;
-        return;
-    }
     if (!g->frontend) {
         // Neither the chosen package nor Field passed: the ride never starts, and the recovery screen shows.
         handle_recovery(g);
@@ -433,7 +338,7 @@ static void frame(void) {
         }
     }
     if (!g->replaying) {
-        // The first layout's new game keeps the package, as the app's viewResized does. A window can change while the desks are in it.
+        // The first layout's new game keeps the package, as the app's viewResized does.
         if (sc_session_view_resized(&g->session, (float)GetScreenWidth(), (float)GetScreenHeight(), new_seed())) {
             sc_frontend_sound_silence(g->sound);
         }
@@ -465,9 +370,6 @@ static void frame(void) {
     sc_frontend_draw(g->frontend, &g->session, &g->options);
     EndDrawing();
     g->frame++;
-    if (g->session.billboard.chosen) {
-        leave_ride(g);
-    }
 }
 
 /// Where the appearance chosen last is remembered, per platform (on the web, see web_preference_load).
@@ -487,21 +389,6 @@ static void default_preferences(char *out, size_t size) {
 #endif
 }
 
-/// Where the assets are, unless --assets says so: on the web page, in the app around this program (Whaley.xcodeproj), which on a phone
-/// is one folder, or in the repository, from whose top make starts it.
-static const char *default_assets(void) {
-#if defined(__EMSCRIPTEN__)
-    return "/assets";
-#else
-    static char in_app[512];
-    snprintf(in_app, sizeof in_app, "%s.", GetApplicationDirectory());
-    if (!DirectoryExists(TextFormat("%s/field", in_app))) {
-        snprintf(in_app, sizeof in_app, "%s../Resources", GetApplicationDirectory());
-    }
-    return DirectoryExists(TextFormat("%s/field", in_app)) ? in_app : "Whale-Clooney/Assets";
-#endif
-}
-
 static int usage(void) {
     fprintf(stderr, "usage: whale-clooney [--assets DIR] [--package field|shapes] [--preferences FILE|none] [--seed N] "
                     "[--view accepted|centered] [--sound headphones|speakers|off] [--record FILE] [--replay FILE] [--geometry saturn|reference] [--frames N]\n");
@@ -510,7 +397,7 @@ static int usage(void) {
 
 /// Everything until the first frame. Returns 0, or what the program ends with.
 static int begin(int argc, char **argv) {
-    const char *assets = default_assets();
+    const char *assets = sc_frontend_assets();
     const char *package = NULL, *replay = NULL, *preferences = NULL;
     int64_t seed = 0;
     bool seeded = false, reference = false;
@@ -569,7 +456,7 @@ static int begin(int argc, char **argv) {
     int width = (int)sc_fixed_to_double(p.picture.width), height = (int)sc_fixed_to_double(p.picture.height);
     SetTraceLogLevel(LOG_WARNING);
     SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_MSAA_4X_HINT | FLAG_VSYNC_HINT);
-    InitWindow(width, height, TITLE);
+    InitWindow(width, height, "Ms Gray Whale-Clooney");
     if (!replay) {
         // The window's own size is the new game's picture, in the view profile asked for.
         sc_stadium_parameters base;
@@ -604,7 +491,6 @@ static int begin(int argc, char **argv) {
     sc_session_init(&g->session, &p);
     g->session.profile = profile;
     g->session.audio_output = output;
-    g->session.billboard.leads = DESKS && !replay;
     // The sound starts with the showing package's palette, so that it is made once.
     const sc_appearance_package *showing = sc_appearance_active(&g->appearance);
     sc_audio_palette palette = showing ? sc_audio_palette_make(showing->cast.audio) : sc_audio_palette_baseline();
@@ -624,7 +510,6 @@ static int end(void) {
     play *g = &game;
     char error[512];
     int status = 0;
-    desks_close();
     if (g->record) {
         sc_recording r = sc_session_recording(&g->session);
         if (!sc_recording_write(g->record, &r, error, sizeof error)) {
@@ -640,9 +525,8 @@ static int end(void) {
         } else {
             snprintf(shown, sizeof shown, "no package (the recovery screen for %d frames)", g->recovery_frames);
         }
-        printf("whale-clooney: %d frames, tick %d, %s, %s%s\n", g->frame, g->session.snapshot.tick, shown,
-               sc_frontend_sound_playing(g->sound) ? "with sound" : "silent",
-               g->desk_frames ? TextFormat(", %d frames at the desks", g->desk_frames) : "");
+        printf("whale-clooney: %d frames, tick %d, %s, %s\n", g->frame, g->session.snapshot.tick, shown,
+               sc_frontend_sound_playing(g->sound) ? "with sound" : "silent");
     }
     sc_frontend_sound_close(g->sound);
     sc_frontend_unload(g->frontend);

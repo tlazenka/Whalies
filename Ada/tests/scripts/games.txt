@@ -1,0 +1,134 @@
+# Two games on the desktop of Whaley, each in a window. The one in front goes on. The other one stands still.
+user Whaley
+wait 40
+see Gray Whale
+see Ms Gray Whale-Clooney
+see Stadium
+goes Gray Whale
+shot games_first
+# Whoever presses in the other picture has that one in front, and the press is one in that game.
+at 500 300
+wait 5
+goes Ms Gray Whale-Clooney
+shot games_second
+# Letters go there as well.
+type [
+wait 60
+type ]
+wait 60
+type w
+wait 5
+type f
+wait 60
+goes Ms Gray Whale-Clooney
+# So does the header, and there the window can be moved.
+mark 2nd Close
+grab 1st Gray Whale
+move -4 30
+wait 2
+release
+wait 2
+away -4 30
+goes Gray Whale
+shot games_moved
+# Close closes one of them. The other one is in front then.
+click 2nd Close
+wait 5
+goes Ms Gray Whale-Clooney
+see Ms Gray Whale-Clooney
+see Whale
+shot games_one
+key escape
+wait 5
+goes
+not Ms Gray Whale-Clooney
+not Close
+see Stadium
+see Whale
+# The icons open them, and the function keys do.
+click Stadium
+wait 5
+goes Ms Gray Whale-Clooney
+not 1st Gray Whale
+key f1
+wait 5
+goes Gray Whale
+key f2
+wait 5
+goes Ms Gray Whale-Clooney
+# Each has its own help, and stands still while a question is asked.
+click 1st ?
+wait 5
+see A ride in a cart through a ballpark
+see Lifts the left wheel
+shot games_help
+key escape
+wait 5
+click Leave
+wait 5
+goes
+click No
+wait 5
+goes Ms Gray Whale-Clooney
+# On another page nothing goes on, and both windows are there again afterwards.
+click Explorer
+wait 20
+goes
+see Filter
+click Stadium
+wait 5
+goes Ms Gray Whale-Clooney
+see Gray Whale
+# In the window of another size its picture has more room, and both windows are beside each other.
+size 1080 720
+wait 5
+at 700 300
+wait 30
+goes Ms Gray Whale-Clooney
+shot games_large
+size 720 700
+wait 5
+goes Ms Gray Whale-Clooney
+shot games_square
+# On a phone there is one at a time.
+size 390 844
+wait 10
+goes Ms Gray Whale-Clooney
+not 1st Gray Whale
+shot games_phone
+tap Whale
+wait 5
+goes Gray Whale
+not Ms Gray Whale-Clooney
+shot games_phone_whale
+tap Stadium
+wait 5
+tap Close
+wait 5
+goes
+see End Session
+shot games_phone_desktop
+tap Whale
+wait 5
+goes Gray Whale
+# and beside each other again when it is turned, with the one in front that was there.
+tap Stadium
+wait 5
+size 844 390
+wait 10
+goes Ms Gray Whale-Clooney
+see 1st Gray Whale
+shot games_turned
+key f1
+wait 5
+goes Gray Whale
+# After End Session both have ended, and they are there again the next time.
+key control+l
+wait 5
+goes
+key enter
+wait 20
+see Gray Whale
+see Ms Gray Whale-Clooney
+sql SELECT count(*) = 1 FROM session WHERE game = 'whaley26' AND ended_at IS NULL
+sql SELECT count(*) = 0 FROM misfit

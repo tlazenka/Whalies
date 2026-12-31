@@ -56,13 +56,15 @@ typedef struct {
     char choice[CHOICES][24], says[CHOICES][32];   /* as the document has it, and as it is shown */
 } attribute;
 
-/* A change that has been kept, and where it was made */
+/* A change that has been kept, and where it was made. If it was a checkpoint that was restored, that is about all documents: `document` is ""
+ * then, and `before` and `after` are JSON, with those that it has changed by their ids. */
 typedef struct {
     char document[48];
     char *before, *after, *sql;
     scene scene;
     char kind[16], key[96], attribute[64];         /* what was chosen there */
     bool list;                                     /* it was a card that has come or gone */
+    char from[11], to[11];                         /* the checkpoints that the interface goes on from before it, and after it */
 } step;
 
 typedef struct {
@@ -115,6 +117,7 @@ bool builder_move(builder *b, sqlite3 *db, const char *before);        /* a fiel
 bool builder_add_card(builder *b, sqlite3 *db, const char *document, const char *title, const char *sql);     /* NULL for both: how many events there are of each kind */
 bool builder_drop_card(builder *b, sqlite3 *db);
 bool builder_put_all_back(builder *b, sqlite3 *db, const char *document);      /* all that there is in it */
+bool builder_restore(builder *b, sqlite3 *db, const char *from, const char *to);       /* all documents as they were in the checkpoint `to`: checkpoint.h */
 const step *builder_undo(builder *b, sqlite3 *db);             /* what it was, or NULL */
 const step *builder_redo(builder *b, sqlite3 *db);
 

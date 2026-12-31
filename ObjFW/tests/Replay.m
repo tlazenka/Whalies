@@ -209,7 +209,8 @@ static void endStep(void)
 
 static void play(void)
 {
-	/* the names that three of the levels had when the recordings were made */
+	/* the names that four of the levels had when the recordings were made */
+	[Level setName:@"DRYDOCK AT LIVERPOOL" ofLevel:1];
 	[Level setName:@"LIFE LINE" ofLevel:2];
 	[Level setName:@"HMS CALCUTTA" ofLevel:3];
 	[Level setName:@"LA BELLE DAME" ofLevel:5];

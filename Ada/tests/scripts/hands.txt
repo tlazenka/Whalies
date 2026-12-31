@@ -19,13 +19,13 @@ see 1 *
 key enter
 wait 40
 see 1 row
-see 10
+see 11
 # The answer needs their room, and real keys don't bring them back.
 not 1 *
 type  WHERE year < 1900
 wait 40
 not 1 *
-see 10
+see 11
 key enter
 wait 20
 see 8
@@ -46,10 +46,10 @@ see 5
 not 1 *
 sql SELECT json_extract(properties, '$.sql') = 'SELECT count(*) FROM painting WHERE year < 1950' FROM analytics WHERE event = 'query_run' ORDER BY id DESC
 # Their sign puts them away, with a finger or a mouse, and gets them back.
-at 695 11
+at 607 11
 wait 40
 see 1 *
-at 695 11
+at 607 11
 wait 40
 not 1 *
 sql SELECT json_extract(properties, '$.on') = 0 FROM analytics WHERE event = 'keys_switched' ORDER BY id DESC
@@ -75,14 +75,14 @@ type SELECT 7
 key enter
 wait 40
 see 7
-at 695 11
+at 607 11
 wait 40
 see 1 *
 sql SELECT json_extract(properties, '$.on') = 1 FROM analytics WHERE event = 'keys_switched' ORDER BY id DESC
 # Where there is nothing to write, there is no sign for it either.
 key escape
 wait 20
-at 695 11
+at 607 11
 wait 40
 not 1 *
 sql SELECT count(*) = 2 FROM analytics WHERE event = 'keys_switched'

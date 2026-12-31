@@ -15,11 +15,14 @@
 
 #include "localizable.h"
 
-/* So that a compiler looks into the English text for what a call has to fill in */
+/* So that a compiler looks into the English text for what a call has to fill in: `which` parameter is the text, and `from` the first of what goes
+ * into it. */
 #if defined(__GNUC__)
 #define LOCAL_FORMAT(which) __attribute__((format_arg(which)))
+#define FILLS_IN(which, from) __attribute__((format(printf, which, from)))
 #else
 #define LOCAL_FORMAT(which)
+#define FILLS_IN(which, from)
 #endif
 
 #define LOCAL(name) local_text(TEXT_##name)

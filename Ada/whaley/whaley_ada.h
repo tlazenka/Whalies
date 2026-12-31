@@ -4,10 +4,12 @@
 #ifndef WHALEY_ADA_H
 #define WHALEY_ADA_H
 
+#include "clooney_play.h"
 #include "cullen.h"
 #include "whaley_log.h"
 #include "whaley_moments.h"
 #include "whaley_pictures.h"
+#include "whaley_play.h"
 #include "whaley_tables.h"
 
 #define ada_game_program "whaley-ada"
@@ -18,5 +20,7 @@
 #define ada_game_moments &whaley_moments
 #define ada_game_tables whaley_tables
 #define ada_game_colleague &countee_cullen
+#define ada_game_player &whaley_playable
+#define ada_game_beside &clooney_playable
 
 #endif

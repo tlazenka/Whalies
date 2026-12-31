@@ -19,8 +19,8 @@ typedef struct fe_effect {
 } fe_effect;
 
 struct sc_frontend_sound {
-    /// The device and its stream are open; an open was tried (and is not tried again).
-    bool device, tried;
+    /// The device and its stream are open; an open was tried (and is not tried again); the device was not open before, so it is closed here.
+    bool device, tried, own;
     AudioStream stream;
     sc_audio audio;
     fe_playlist playlist;
@@ -88,7 +88,7 @@ static void mix(void *buffer, unsigned int frames) {
     pthread_mutex_unlock(&lock);
 }
 
-/// Opens the default device once: the mixer started first, then the stream, at unit gain.
+/// Opens the default device once, unless the program has it open already: the mixer started first, then the stream, at unit gain.
 static bool open_device(sc_frontend_sound *snd) {
     if (snd->device || snd->tried) {
         return snd->device;
@@ -98,13 +98,18 @@ static bool open_device(sc_frontend_sound *snd) {
     if (!sc_audio_start(&snd->audio)) {
         return false;
     }
-    InitAudioDevice();
+    snd->own = !IsAudioDeviceReady();
+    if (snd->own) {
+        InitAudioDevice();
+    }
     if (!IsAudioDeviceReady()) {
         return false;
     }
     snd->stream = LoadAudioStream(SC_AUDIO_RATE, 32, 2);
     if (!IsAudioStreamValid(snd->stream)) {
-        CloseAudioDevice();
+        if (snd->own) {
+            CloseAudioDevice();
+        }
         return false;
     }
     load_effects(snd);
@@ -147,7 +152,9 @@ void sc_frontend_sound_close(sc_frontend_sound *snd) {
         mixing = NULL;
         pthread_mutex_unlock(&lock);
         UnloadAudioStream(snd->stream);
-        CloseAudioDevice();
+        if (snd->own) {
+            CloseAudioDevice();
+        }
     }
     sc_audio_free(&snd->audio);
     for (int i = WHALEY_SND_BOUNCE; i <= WHALEY_SND_GOAL; i++) {
@@ -171,6 +178,15 @@ void sc_frontend_sound_output(sc_frontend_sound *snd, int output) {
     if (output == SC_AUDIO_OFF) {
         stop_effects(snd);
     }
+    pthread_mutex_unlock(&lock);
+}
+
+void sc_frontend_sound_music(sc_frontend_sound *snd, bool on) {
+    if (!snd) {
+        return;
+    }
+    pthread_mutex_lock(&lock);
+    sc_audio_mute_music(&snd->audio, !on);
     pthread_mutex_unlock(&lock);
 }
 

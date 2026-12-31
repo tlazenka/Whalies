@@ -280,6 +280,9 @@ UNION ALL
 SELECT 16, source.project, one.value || ' is not there, for ' || source.id, 0
 FROM source, json_each(source.paths) AS one WHERE NOT is_there(one.value)
 UNION ALL
+SELECT 16, kept.project, count(*) || ' files of ' || kept.resource || ' have the same name, and the log keeps one: ' || min(kept.path) || ' and ' || max(kept.path), 0
+FROM kept GROUP BY kept.project, kept.resource, kept.name HAVING count(*) > 1
+UNION ALL
 SELECT 16, owned.project, owned.path || ' is an asset of no source', 0
 FROM owned WHERE owned.path NOT LIKE 'Vendor/%' AND owned.path NOT LIKE '%/tests/%'
     AND lower(owned.path) REGEXP '\.(png|jpe?g|gif|svg|mp3|wav|m4a|ogg|mid|ttf|otf|fnt|glb|gltf|obj|usdz|pdf)$'
