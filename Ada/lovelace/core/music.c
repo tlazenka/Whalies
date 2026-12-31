@@ -67,25 +67,53 @@ static uint32_t end_of_beat(const midi *s, uint32_t tick)
     return tick < upbeat ? upbeat : upbeat + ((tick - upbeat) / beat + 1) * beat;
 }
 
+/* Some files say how the piece is played: how loud each note is, and when the pedal goes down, which is more than once in four quarters. */
+static bool says_how(const midi *s)
+{
+    return s->n && (uint64_t)s->pedal_count * s->division * 4 > s->notes[s->n - 1].tick;
+}
+
+/* When a note is struck. The highest one of a rolled chord is struck on the beat, and the others before it, one after the other. What both
+ * hands roll at the same time is one chord. At the beginning of a piece there is nothing before the beat. */
+static double struck_at(const midi *s, const midi_note *n)
+{
+    const double beat = midi_seconds(s, n->tick);
+    int all = 0, above = 0;
+    bool rolled = false;
+    double each, first;
+    for (int r = 0; r < s->roll_count; r++) {
+        if (s->rolls[r].tick != n->tick) continue;
+        rolled = rolled || s->rolls[r].track == n->track;
+        for (int k = 0; k < s->n; k++) {
+            if (s->notes[k].tick != n->tick || s->notes[k].track != s->rolls[r].track) continue;
+            all++;
+            above += s->notes[k].pitch > n->pitch;
+        }
+    }
+    if (!rolled || all < 2) return beat;
+    each = 0.2 / (all - 1) < 0.045 ? 0.2 / (all - 1) : 0.045;
+    first = beat - each * (all - 1);
+    return beat - each * above - (first < 0 ? first : 0);
+}
+
 music *music_open(const unsigned char *file, size_t size, int rate)
 {
     static const int rooms[ROOMS] = {1557, 1617, 1491, 1422};
     midi s;
     music *m;
-    bool alone = true;                             /* it is for the piano, and nobody else */
+    bool written;
     if (!midi_read(&s, file, size)) return NULL;
+    written = says_how(&s);
     m = calloc(1, sizeof *m);
     if (!m) abort();
     m->rate = rate;
     m->notes = calloc((size_t)s.n + 1, sizeof *m->notes);
     if (!m->notes) abort();
-    for (int i = 0; i < s.n; i++) alone = alone && s.notes[i].piano;
     for (int i = 0; i < s.n; i++) {
         const midi_note *n = &s.notes[i];
-        /* If the piece has others in it, the right hand plays what is theirs, and the left the chords. */
-        const bool left = alone ? s.tracks > 1 && n->track > 0 : n->piano;
+        const bool left = n->track > 0;            /* The left hand has a track of its own, after that of the right one. */
         uint32_t end = n->tick + n->length;
-        double down = 0, late = 0;
+        double down = 0;
         float loud = powf((float)n->loud / 127.0f, 1.6f);
         for (int k = 0; k < s.pedal_count; k++) {
             if (s.pedal[k].tick <= end) down = s.pedal[k].value;
@@ -94,17 +122,14 @@ music *music_open(const unsigned char *file, size_t size, int rate)
                 down = 0;
             }
         }
-        if (alone) {
+        if (written) loud *= 0.8f;
+        else {
             if (left && end_of_beat(&s, n->tick) > end) end = end_of_beat(&s, n->tick);
             /* The file has nearly all notes equally loud. The melody is to be heard above the rest, and to swell a little
              * as it climbs, though not where only the shortest strings are left. */
             loud *= left ? 0.5f : n->pitch < 86 ? 0.8f + 0.3f * (float)(n->pitch - 65) / 21.0f : 1.1f - 0.6f * (float)(n->pitch - 86) / 14.0f;
-        } else {
-            /* The first of the others has the melody. A chord lies under it, broken a little, from the bass up. */
-            loud *= left ? 0.34f : i && n->track > s.notes[0].track ? 0.72f : 1.05f;
-            for (int k = 0; left && k < s.n; k++) late += s.notes[k].piano && s.notes[k].tick == n->tick && s.notes[k].pitch < n->pitch ? 0.016 : 0;
         }
-        m->notes[m->n++] = (music_note){midi_seconds(&s, n->tick) + late, midi_seconds(&s, end) + 0.03, n->pitch, loud, left};
+        m->notes[m->n++] = (music_note){struck_at(&s, n), midi_seconds(&s, end) + 0.03, n->pitch, loud, left};
         if (m->notes[i].until > m->length) m->length = m->notes[i].until;
     }
     qsort(m->notes, (size_t)m->n, sizeof *m->notes, by_time);

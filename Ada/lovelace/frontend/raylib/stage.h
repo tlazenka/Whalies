@@ -1,6 +1,7 @@
 /*
  * What the parts of the screen share: where the finger is and what it is on, what is scrolled how far, and the colours.
- * Only for play.c, window.c, tabs.c, guide.c, desk.c, log.c, pile.c, stream.c, film.c, roll.c, bench.c, reading.c, proofs.c, twin.c, passage.c and keys.c.
+ * Only for play.c, window.c, tabs.c, guide.c, desk.c, log.c, pile.c, stream.c, film.c, roll.c, bench.c, timeline.c, reading.c, proofs.c, twin.c, passage.c, logon.c, game.c
+ * and keys.c.
  */
 #ifndef ADA_STAGE_H
 #define ADA_STAGE_H
@@ -16,13 +17,13 @@
 /* Things that can be touched have a number: what kind of thing, and which one of them. */
 typedef enum {
     ON_NOTHING, ON_TAB, ON_MUSIC, ON_KEYS, ON_NOTE, ON_CARD, ON_BUTTON, ON_TEXT, ON_CHIP, ON_ROW, ON_ENTRY,
-    ON_LEAF, ON_TOKEN, ON_PAGE, ON_AWAY, ON_STORE, ON_SCENE, ON_PART, ON_ATTRIBUTE, ON_OPTION, ON_COLOUR, ON_SCROLL, ON_STEPS, ON_FOUND, ON_HELP, ON_WINDOW, ON_CORNER, ON_PIANO, ON_GAME, ON_LANE
+    ON_LEAF, ON_TOKEN, ON_PAGE, ON_AWAY, ON_STORE, ON_SCENE, ON_PART, ON_ATTRIBUTE, ON_OPTION, ON_COLOUR, ON_SCROLL, ON_STEPS, ON_FOUND, ON_HELP, ON_WINDOW, ON_CORNER, ON_PIANO, ON_GAME, ON_LANE, ON_CHECKPOINT
 } kind_of_thing;
 #define THING(kind, which) ((uint32_t)(kind) << 20 | (uint32_t)(which))
 
 typedef enum {
     SCROLL_NOTES, SCROLL_CARD, SCROLL_TEXT, SCROLL_ROWS, SCROLL_COLUMNS, SCROLL_LOG, SCROLL_LEAVES, SCROLL_CHIPS, SCROLL_TOKENS, SCROLL_WHOLE, SCROLL_DOCUMENT,
-    SCROLL_OUTLINE, SCROLL_SCENE, SCROLL_ATTRIBUTES, SCROLL_FOUND, SCROLL_PAGE, SCROLL_TWIN, SCROLL_STREAM, SCROLL_SCORE, SCROLL_LANES, SCROLL_HELP, SCROLLS
+    SCROLL_OUTLINE, SCROLL_SCENE, SCROLL_ATTRIBUTES, SCROLL_FOUND, SCROLL_PAGE, SCROLL_TWIN, SCROLL_STREAM, SCROLL_SCORE, SCROLL_LANES, SCROLL_CHECKPOINTS, SCROLL_HELP, SCROLLS
 } scroll_name;
 
 /* each: how far an arrow of its bar goes. 0 is as usual. And how a pile has left it: pile.c */
@@ -33,7 +34,8 @@ typedef enum {
     WINDOW_NONE,                                   /* what is on the desk itself, or in a window without being one */
     WINDOW_PICTURE, WINDOW_READING, WINDOW_NOTES, WINDOW_SAID, WINDOW_QUESTION, WINDOW_SQL, WINDOW_ANSWER, WINDOW_STORE,
     WINDOW_LOG, WINDOW_PROPERTIES, WINDOW_DOCUMENT, WINDOW_SCENES, WINDOW_SCENE, WINDOW_SHELF, WINDOW_WAYS, WINDOW_ROW, WINDOW_FILTER, WINDOW_POSTGRES, WINDOW_SHEET,
-    WINDOW_TABLE, WINDOW_SLIP, WINDOW_PASSAGE, WINDOW_SUMMARY, WINDOW_GAME, WINDOW_STREAMS, WINDOW_SCORE, WINDOW_ROLL, WINDOW_HELP,
+    WINDOW_TABLE, WINDOW_SLIP, WINDOW_PASSAGE, WINDOW_SUMMARY, WINDOW_GAME, WINDOW_STREAMS, WINDOW_SCORE, WINDOW_ROLL, WINDOW_CHECKPOINTS, WINDOW_HUNG, WINDOW_LOGON,
+    WINDOW_PLAYED, WINDOW_PLAYED_LAST = WINDOW_PLAYED + GAMES - 1, WINDOW_HELP,
     WINDOWS, ABOVE = WINDOWS                       /* and what is in front of all of them */
 } window_name;
 /* How far from there it is, how much larger, how far its tab has been slid, and when it was taken: the last one is on top */
@@ -53,7 +55,7 @@ typedef struct {
 /* Something on the scene of the Builder that can be touched, and what it is there: as for ada_choose_part() */
 typedef struct { Rectangle r; char kind[12], key[96], attribute[20]; } spot;
 enum { SPOTS = 64, STRIKES = 8, STREAMS = 48 };
-typedef enum { PANE_SCENE, PANE_ATTRIBUTES, PANE_OUTLINE } pane;        /* what the keys go by there */
+typedef enum { PANE_SCENE, PANE_ATTRIBUTES, PANE_OUTLINE, PANE_CHECKPOINTS } pane;     /* what the keys go by there */
 
 /* What somebody has used last. They can take whatever they like at any moment, so nothing goes by this but what is of no use otherwise:
  * whether the place is shown that the keys are at, and which of them a line of help is about. */
@@ -73,15 +75,22 @@ typedef struct {
     int n, low, high;                              /* the lowest pitch, and the highest */
 } passage;
 
+/* Whose desktop this is: Ada's, that of the other one who teaches here, or that of whoever plays. Nobody's has only the Logon sheet. */
+typedef enum { USER_ADA, USER_OTHER, USER_PLAYER, USER_NOBODY, USERS } user;
+
 /* A finger that is on the virtual keyboard */
 typedef struct { int id, key; float held; bool on; } thumb;
 enum { KEYS = 64 };                                /* 16 for each of its rows, which have fewer */
+
+/* What can have an icon on a desktop: a line of a text, in a book on the shelf. It is the first line of the book that the desk comes with, or one
+ * that names whoever made its picture, and so is a source of that. there: it has the icon. */
+enum { SOURCES = 4 };
+typedef struct { char book[80], sheet[84], who[24], title[160], text[600], says[160]; int line; bool there; } source;
 
 struct play {
     ada a;
     const music *music, *hers, *of_his;            /* what the piano plays from just now, and at either desk */
     const char *trouble;                           /* something that whoever plays should know */
-    const char *leads_back;                        /* what is asked before somebody leaves, or NULL for the usual question */
     bool stays;                                    /* Nobody leaves. */
     char message[260];                             /* what this page has for the line at the top: see say() */
     decision decides;                              /* the question that stands there, and nothing else can be done until it has its answer */
@@ -107,8 +116,8 @@ struct play {
     bool under;                                    /* what is drawn now is covered by something, and not to be touched */
     scroll scrolls[SCROLLS];
 
-    /* The windows, as somebody has put them, on either desk, upright and not, and on every page of it */
-    shift shifts[2][2][SCREENS][WINDOWS];
+    /* The windows, as somebody has put them, on every desk, upright and not, and on every page of it */
+    shift shifts[USERS][2][SCREENS][WINDOWS];
     lying lies[WINDOWS], lay[WINDOWS];             /* where those are that have been drawn, and as they were in the last frame, the lowest first */
     int lies_n, lay_n;
     bool desk;                                     /* this frame is one of a desk */
@@ -231,9 +240,11 @@ struct play {
     spot spots[SPOTS];                             /* what is drawn last is on top */
     int spot_n;
     char dragged[96];                              /* the field that goes along with a finger; "" if none does */
-    float scene_h, attributes_h;                   /* as high as they were when they were drawn last */
+    float scene_h, attributes_h, scenes_h;         /* as high as they were when they were drawn last */
     bool outline;                                  /* the scenes are open, where there is no room for them otherwise */
     bool look_at_scene, look_at_part, look_at_attribute;   /* what is chosen may be out of sight */
+    int checkpoint;                                /* the one that is selected, from 1. 0 is Save. */
+    bool look_at_checkpoint;                       /* it may be out of sight */
     float hue, vivid, bright;                      /* the colour that is chosen, */
     char hued[8];                                  /* as it was written when these were found */
 
@@ -243,18 +254,37 @@ struct play {
     struct { char letter; int level; float much; Texture2D t; } map[MAP_TILES];    /* and play_map() */
     int map_n;
 
+    /* Who is logged on: logon.c */
+    user user, last;                               /* and who was before that */
+    int next;                                      /* one more than who logs on now, before anything else happens. 0 is that nobody does. */
+    bool goes_to_room;                             /* They go on to the reading room. */
+    teacher vacant;                                /* a desk where nobody teaches, */
+    char vacant_look[48];                          /* which looks like hers */
     /* Somebody else who teaches here: see play_colleague() */
     const colleague *other;
-    bool his;                                      /* this is his desk */
-    bool goes_over, goes_to_room;                  /* somebody is at the door, and goes on to the reading room */
+    /* The sources of the picture on that desk, and what the line at the top says if one of them has just been found, or "": hung.c */
+    source sources[SOURCES];
+    int sources_n;
+    char news[160];
+    /* The games that somebody plays at a desk of their own: play_player(), and game.c */
+    struct {
+        const playable *by;
+        void *of;                                  /* its own, from when it is seen first until they log off, */
+        bool tried;                                /* or NULL after that if it can't be opened */
+        Texture2D picture;
+        float owed;                                /* so many ticks it hasn't had yet */
+        bool shut, rests, sings;                   /* shut: its window is closed. sings: it has music of its own */
+    } plays[GAMES];
+    int plays_n, played;                           /* how many there are, and the one in front: only that goes on */
     page beside;                                   /* what a row of an answer is from, if that is on the shelf, */
     bool reads;                                    /* and whether it is */
     const void *beside_of;
     uint32_t beside_serial;
     int beside_row;
     struct { const page *of; uint32_t serial; float width, zoom, em, all, *tops; } laid; /* where the lines of the page are that was drawn last, */
-    const page *turned;                            /* and which one that was */
+    const page *turned;                            /* and which one that was, */
     uint32_t turned_serial;
+    struct { float opens, width, above; int line; } place;                               /* at which place: where it opens, and the first line in sight */
 
     /* The place in the music that a row is about: passage.c */
     passage passage;
@@ -296,6 +326,7 @@ void type_of_desk(const play *p);
 bool inside(Rectangle r, float x, float y);
 bool on_top(const play *p, float x, float y);      /* what is drawn now is seen there, and no other window lies on it */
 bool tap(play *p, uint32_t thing, Rectangle r);    /* it has just been touched, and let go of */
+bool twice(play *p, uint32_t thing);               /* and that was the second time, one right after the other. Only after a tap(). */
 bool held(const play *p, uint32_t thing);          /* a finger is on it */
 void take_hold(play *p, uint32_t thing);           /* It has just gone down there, and whatever is meant by that isn't a tap. */
 bool tap_beside(play *p, Rectangle r);             /* beside a card that is above everything else. Before what is on it. */
@@ -309,7 +340,7 @@ void scroll_top(play *p, scroll_name which);
 bool key(const play *p, int k);                    /* it has just been pressed, or repeated */
 
 /* The line at the top says what there is, and what can be done. The last one of a frame counts. */
-void say(play *p, const char *format, ...);
+void say(play *p, const char *format, ...) FILLS_IN(2, 3);
 void ask_first(play *p, decision what);            /* It asks, and what is meant is done after Yes. */
 
 /* Undo and Redo as one control: the thumb is at the step where something is, and whoever drags it goes back through them, and forward again.
@@ -339,6 +370,7 @@ typedef struct {
     bool tabs, front, closes, mute;                /* mute: its tab is there, but nothing can be read on it */
     float left;
     Rectangle all;
+    uint32_t closer;                               /* the thing that closes it */
 } window;
 float window_head(const play *p);                  /* how high a header is */
 float window_sides(const play *p);                 /* and so much narrower than a window is what is in it */
@@ -356,9 +388,11 @@ void window_to_front(play *p, window_name which);
 bool window_is_moved(const play *p, window_name which);
 /* First the commands, then the name, which gets the room that is left. A header has nothing else. */
 bool window_command(play *p, window *w, uint32_t thing, const char *label, const char *with);
-void window_close(play *p, window *w);             /* Close, for the window that the page is */
+void window_close(play *p, window *w);             /* Close, for the window that the page is, */
+bool window_closes(play *p, window *w, uint32_t thing, bool by_key);       /* or for one of several. by_key: Escape means this one. True if it was closed just now */
 Rectangle window_place(play *p, window *w, uint32_t thing, float width, bool here, bool *pressed);
 void window_title(play *p, const window *w, const char *title);
+float window_least(const play *p, const char *title);          /* So wide it has to be for the whole of its name, with nothing beside that but the ? */
 bool window_has_room(const window *w, const char *title);              /* for all of that, once its commands are there */
 float window_room(const window *w, const char *title);                 /* and so much is left for others, each of which takes this: */
 float window_command_width(const play *p, const window *w, const char *label, const char *with);
@@ -369,7 +403,7 @@ float desk_strip(const play *p);                   /* the line at the top, with 
 Rectangle page_room(const play *p);                /* what a page has for its windows */
 float bar_height(const play *p);                   /* what is above a page: that line, and upright under it a bar with the names of what stands on the desk */
 bool draw_icon(play *p, uint32_t thing, sign s, const char *name, float em, float x, float y, bool open, bool chosen);
-float name_fit(const char *name);                  /* the size in which it fits onto an icon. All that stand on a desk have the smallest of these. */
+float name_fit(sign s, const char *name);          /* the size in which it fits onto an icon. All on a desk have the smallest of these, and so have all documents. */
 float picture_height(const play *p, int which, float width);
 void draw_picture(play *p, Rectangle r, int which);
 int picture_called(const play *p, const char *name);            /* or -1 */
@@ -395,15 +429,48 @@ void tabs_trough(const play *p, Rectangle r, bool can);
 void tabs_arrow(const play *p, Rectangle r, int way, bool can, bool on);
 void tabs_thumb(const play *p, Rectangle r, bool sideways);
 
-/* What stands on this desk. The last thing may be the door to the other one. */
-enum { DOOR = SCREENS, ICONS = 7 };
-typedef struct { int to; sign sign; const char *name, *says; } icon;
+/* What stands on this desk */
+enum { ICONS = 5 + SOURCES };
+typedef struct { screen to; sign sign; const char *name, *says; const source *source; int game; } icon;      /* source: it is one of them, or NULL. game: which one */
 int desk_icons(const play *p, icon list[ICONS]);
 bool has_icon(const play *p, screen to);
 /* Who teaches here, in dots, with whose picture it is under it, and something that they have written */
 void draw_quote(play *p, Rectangle r, const char *words, const char *from);     /* if there is room for it */
+void draw_keyboard_sign(float x, float y, float times, Color c, Color ground, bool outline);   /* 24 by 15 points, or so many times that */
 void draw_teacher(play *p, Rectangle r, const char *words, const char *from);
 float teacher_height(const play *p, float width, const char *words, const char *from);         /* of the window that has room for all of it */
+
+/* logon.c */
+int users_here(const play *p, user list[USERS]);   /* everybody who has a desktop, or how many those are with NULL */
+bool can_end_session(const play *p);               /* There is somebody else who could log on. */
+void end_session(play *p);                         /* The desktop is closed as it is, and Logon is there in the next frame. */
+void log_on(play *p, user who);                    /* USER_NOBODY for Logon */
+void draw_logon(play *p, Rectangle r);
+void draw_vacant(play *p);                         /* what is there after its Cancel */
+
+#define ASKEW 8.0f                                 /* so far are the first windows of a desk from being in line */
+
+/* game.c */
+void games_close(play *p);                         /* Whoever plays logs off. */
+void games_picture(play *p);                       /* before anything else is drawn */
+void draw_games(play *p, Rectangle r);
+void games_on(play *p);                            /* at the end of a frame */
+void game_go(play *p, int which);                  /* Its window opens, or comes to the front. */
+bool game_shut(play *p, int which);                /* It is closed. True if another one is still there */
+bool game_open(const play *p, int which);          /* It is on the desktop now. */
+void game_keys(play *p);
+
+/* hung.c */
+bool has_hung(const play *p);                      /* There is a picture on this desktop. */
+float hung_height(const play *p);                  /* so high it can be if nothing is above it, */
+Rectangle hung_window(const play *p, Rectangle r); /* and the window for all of it, in there */
+Rectangle hung_place(const play *p, Rectangle room);       /* where that is on a desktop, but on a phone */
+void draw_hung(play *p, Rectangle r);
+void hung_close(void);
+void sources_open(play *p);                        /* whenever somebody sits down */
+void sources_look(play *p, const char *asked, const table *t);        /* after everything that somebody has asked: whether it has found one */
+bool source_open(const play *p, const source *s);
+void source_go(play *p, const source *s);
 
 /* guide.c */
 bool help_shown(const play *p);
@@ -461,9 +528,16 @@ bool has_twin(const play *p);                      /* at this desk there is a wi
 float twin_height(play *p, float width);           /* 0 if it isn't open */
 void draw_twin(play *p, Rectangle r);
 
+/* timeline.c */
+float timeline_height(const play *p);              /* of the whole list of checkpoints */
+void draw_timeline(play *p, Rectangle r);
+void timeline_key(play *p, int k);                 /* while the keys are there: p->pane */
+void timeline_save(play *p);
+void say_checkpoint(play *p);
+
 /* bench.c */
 void draw_builder(play *p, Rectangle r);
-bool draw_outline_sheet(play *p);                  /* the scenes, above everything else */
+bool draw_outline_sheet(play *p);                  /* the scenes and the checkpoints, above everything else */
 void bench_keys(play *p);
 bool written(play *p, bool keep);                  /* a text of the Builder has been. False if it can't be kept like that. */
 void bench_opens(play *p);                         /* it has just come */

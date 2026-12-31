@@ -53,6 +53,15 @@ bool tap(play *p, uint32_t thing, Rectangle r)
     return p->released && p->on == thing && !p->moved && (!far || (p->finger && far < BESIDE));
 }
 
+/* Within less than half a second */
+bool twice(play *p, uint32_t thing)
+{
+    const bool again = p->tapped == thing && p->seconds - p->tapped_at < 0.45;
+    p->tapped = again ? 0 : thing;
+    p->tapped_at = p->seconds;
+    return again;
+}
+
 /* A finger that is on just this doesn't mean anything beside it. */
 void take_hold(play *p, uint32_t thing)
 {
@@ -252,23 +261,29 @@ int desk_icons(const play *p, icon list[ICONS])
     const look *l = &p->a.look;
     const colleague *c = p->other;
     int n = 0;
-    if (p->his) {
-        list[n++] = (icon){SCREEN_NOTES, SIGN_FOLDER, LOCAL(HELP_NOTES_NAME), local_of(c->notes_say)};
-        list[n++] = (icon){SCREEN_ENGINE, SIGN_ENGINE, LOCAL(HELP_ENGINE_NAME), local_of(c->engine_says)};
-        list[n++] = (icon){SCREEN_SHELF, SIGN_BOOKS, local_of(c->shelf), local_of(c->shelf_says)};
-        if (c->teaches.room) list[n++] = (icon){SCREEN_ROOM, SIGN_TABLE, local_of(c->room), local_of(c->room_says)};
-        list[n++] = (icon){DOOR, SIGN_DESK, "Ada", LOCAL(ICON_ADA_SAYS)};
-        if (c->teaches.tunes) list[n++] = (icon){SCREEN_MUSIC, SIGN_MUSIC, LOCAL(HELP_MUSIC_NAME), LOCAL(ICON_MUSIC_SAYS)};
+    if (p->user == USER_NOBODY) return 0;
+    if (p->user == USER_PLAYER) {
+        for (int i = 0; i < p->plays_n; i++)
+            list[n++] = (icon){SCREEN_GAME, (sign)(SIGN_GAME + i), local_of(p->plays[i].by->icon), local_of(p->plays[i].by->says), NULL, i};
+        list[n++] = (icon){SCREEN_EXPLORER, SIGN_RECORDS, l->explorer.title, LOCAL(ICON_EXPLORER_SAYS), NULL, 0};
         return n;
     }
-    list[n++] = (icon){SCREEN_NOTES, SIGN_FOLDER, LOCAL(HELP_NOTES_NAME), LOCAL(ICON_NOTES_SAYS)};
-    list[n++] = (icon){SCREEN_ENGINE, SIGN_ENGINE, LOCAL(HELP_ENGINE_NAME), LOCAL(ICON_ENGINE_SAYS)};
-    list[n++] = (icon){SCREEN_EXPLORER, SIGN_RECORDS, l->explorer.title, LOCAL(ICON_EXPLORER_SAYS)};
-    list[n++] = (icon){SCREEN_SCRUBAPPED, SIGN_CHART, l->scrubapped.title, LOCAL(ICON_SCRUBAPPED_SAYS)};
-    list[n++] = (icon){SCREEN_BUILDER, SIGN_OPTIONS, LOCAL(HELP_GROUP_BUILDER), LOCAL(ICON_BUILDER_SAYS)};
-    /* Who has this game among others, and winds it back, would not know that somebody is at another desk. */
-    if (c && !p->a.winds && p->now.windows) list[n++] = (icon){DOOR, SIGN_DESK, c->door, local_of(c->about)};
-    if (p->a.teacher->tunes && !p->a.winds && p->now.windows) list[n++] = (icon){SCREEN_MUSIC, SIGN_MUSIC, LOCAL(HELP_MUSIC_NAME), LOCAL(ICON_MUSIC_SAYS)};
+    if (p->user == USER_OTHER) {
+        list[n++] = (icon){SCREEN_NOTES, SIGN_FOLDER, LOCAL(HELP_NOTES_NAME), local_of(c->notes_say), NULL, 0};
+        list[n++] = (icon){SCREEN_ENGINE, SIGN_ENGINE, LOCAL(HELP_ENGINE_NAME), local_of(c->engine_says), NULL, 0};
+        list[n++] = (icon){SCREEN_SHELF, SIGN_BOOKS, local_of(c->shelf), local_of(c->shelf_says), NULL, 0};
+        if (c->teaches.room) list[n++] = (icon){SCREEN_ROOM, SIGN_TABLE, local_of(c->room), local_of(c->room_says), NULL, 0};
+        if (c->teaches.tunes) list[n++] = (icon){SCREEN_MUSIC, SIGN_MUSIC, LOCAL(HELP_MUSIC_NAME), LOCAL(ICON_MUSIC_SAYS), NULL, 0};
+        for (int i = 0; i < p->sources_n; i++)
+            if (p->sources[i].there) list[n++] = (icon){SCREEN_SHELF, SIGN_DOCUMENT, p->sources[i].book, p->sources[i].says, &p->sources[i], 0};
+        return n;
+    }
+    list[n++] = (icon){SCREEN_NOTES, SIGN_FOLDER, LOCAL(HELP_NOTES_NAME), LOCAL(ICON_NOTES_SAYS), NULL, 0};
+    list[n++] = (icon){SCREEN_ENGINE, SIGN_ENGINE, LOCAL(HELP_ENGINE_NAME), LOCAL(ICON_ENGINE_SAYS), NULL, 0};
+    list[n++] = (icon){SCREEN_EXPLORER, SIGN_RECORDS, l->explorer.title, LOCAL(ICON_EXPLORER_SAYS), NULL, 0};
+    list[n++] = (icon){SCREEN_SCRUBAPPED, SIGN_CHART, l->scrubapped.title, LOCAL(ICON_SCRUBAPPED_SAYS), NULL, 0};
+    list[n++] = (icon){SCREEN_BUILDER, SIGN_OPTIONS, LOCAL(HELP_GROUP_BUILDER), LOCAL(ICON_BUILDER_SAYS), NULL, 0};
+    if (p->a.teacher->tunes && !p->a.winds && p->now.windows) list[n++] = (icon){SCREEN_MUSIC, SIGN_MUSIC, LOCAL(HELP_MUSIC_NAME), LOCAL(ICON_MUSIC_SAYS), NULL, 0};
     return n;
 }
 
@@ -277,21 +292,25 @@ bool has_icon(const play *p, screen to)
     icon list[ICONS];
     const int n = desk_icons(p, list);
     for (int i = 0; i < n; i++)
-        if (list[i].to == (int)to) return true;
+        if (list[i].to == to) return true;
     return false;
 }
 
-static bool here(const play *p, const icon *it) { return it->to == (int)p->a.screen; }
+static bool here(const play *p, const icon *it)
+{
+    return it->source ? source_open(p, it->source) : it->to == SCREEN_GAME ? game_open(p, it->game) : it->to == p->a.screen;
+}
 
 static void go_to(play *p, const icon *it)
 {
-    if (it->to == DOOR) p->goes_over = true;
+    if (it->source) source_go(p, it->source);
+    else if (it->to == SCREEN_GAME) game_go(p, it->game);
     else if (it->to == SCREEN_NOTES && p->a.screen == SCREEN_NOTES) ada_open_note(&p->a, -1, 0);
     else if (it->to == SCREEN_MUSIC) {
         if (p->a.screen != SCREEN_MUSIC) show_music(p, NULL, 0);
         p->roll.from = SCREEN_DESKTOP;
     }
-    else ada_show(&p->a, (screen)it->to);
+    else ada_show(&p->a, it->to);
 }
 
 /* ---- what is asked first ---- */
@@ -304,7 +323,7 @@ void ask_first(play *p, decision what)
 
 static const char *asked_first(const play *p)
 {
-    const char *const questions[] = {"", p->leads_back ? p->leads_back : LOCAL(QUESTION_LEAVE), LOCAL(QUESTION_REMOVE), LOCAL(QUESTION_RESTORE), LOCAL(QUESTION_RESTORE_ALL), LOCAL(QUESTION_DISCARD)};
+    const char *const questions[] = {"", LOCAL(QUESTION_LEAVE), LOCAL(QUESTION_REMOVE), LOCAL(QUESTION_RESTORE), LOCAL(QUESTION_RESTORE_ALL), LOCAL(QUESTION_DISCARD)};
     return questions[p->decides];
 }
 
@@ -332,7 +351,7 @@ void type_of_desk(const play *p)
 /* ---- the line at the top, and the icons ---- */
 
 #define DESKBAR 104.0f                             /* so wide is the list in the corner, where windows have tabs */
-float bar_height(const play *p) { return p->upright ? 42 + (p->now.windows ? desk_strip(p) : 0) : 40; }
+float bar_height(const play *p) { return p->upright ? (p->user == USER_NOBODY ? 0 : 42) + (p->now.windows ? desk_strip(p) : 0) : 40; }
 
 Rectangle page_room(const play *p)
 {
@@ -351,16 +370,16 @@ void say(play *p, const char *format, ...)
     va_end(values);
 }
 
-static void draw_keyboard_sign(float x, float y, Color c, Color ground, bool outline)
+void draw_keyboard_sign(float x, float y, float times, Color c, Color ground, bool outline)
 {
-    box(x, y, 24, 15, c);
+    box(x, y, 24 * times, 15 * times, c);
     if (outline) {
-        box(x + 1, y + 1, 22, 13, ground);
+        box(x + times, y + times, 22 * times, 13 * times, ground);
         ground = c;
     }
     for (int row = 0; row < 2; row++)
-        for (int i = 0; i < 5; i++) box(x + 3 + (float)i * 4, y + 3 + (float)row * 4, 2, 2, ground);
-    box(x + 6, y + 11, 12, 2, ground);
+        for (int i = 0; i < 5; i++) box(x + (3 + (float)i * 4) * times, y + (3 + (float)row * 4) * times, 2 * times, 2 * times, ground);
+    box(x + 6 * times, y + 11 * times, 12 * times, 2 * times, ground);
 }
 
 static void turn_keys(play *p)
@@ -370,13 +389,16 @@ static void turn_keys(play *p)
     p->look_at_entry = true;
 }
 
+/* That of the desk, or of the game in front */
+static bool has_music(const play *p) { return p->music || p->plays[p->played].sings; }
+
 /* The two switches: whether the music plays, and, where somebody can write, whether there are keys on the screen. They are plates in the
  * line at the top, and black if they are on. */
 static float draw_switches(play *p, float right, float h)
 {
     const dress *d = &p->now;
     const float wide = p->upright ? 38 : 32, high = h - 6;
-    for (int i = ada_editor(&p->a) ? 0 : 1; i < (p->music ? 2 : 1); i++) {
+    for (int i = ada_editor(&p->a) ? 0 : 1; i < (has_music(p) ? 2 : 1); i++) {
         const Rectangle r = {right - wide, (h - high) / 2 - 0.75f, wide, high}, at = {r.x - 2, 0, r.width + 4, h};
         const bool on = i ? p->a.music : keys_wanted(p);
         const uint32_t thing = THING(i ? ON_MUSIC : ON_KEYS, 0);
@@ -384,7 +406,7 @@ static float draw_switches(play *p, float right, float h)
         plate(r, d->ink);
         plate((Rectangle){r.x + 1, r.y + 1, r.width - 2, r.height - 2}, ground);
         if (i) type_draw(FACE_TEXT, 16, "\xe2\x99\xaa", -1, r.x + r.width / 2 - 4, r.y + high / 2 + 5, ink);
-        else draw_keyboard_sign(r.x + r.width / 2 - 12, r.y + high / 2 - 7.5f, ink, ground, true);
+        else draw_keyboard_sign(r.x + r.width / 2 - 12, r.y + high / 2 - 7.5f, 1, ink, ground, true);
         if (tap(p, thing, at)) {
             if (i) ada_play_music(&p->a, !p->a.music);
             else turn_keys(p);
@@ -418,7 +440,7 @@ static int draw_deskbar(play *p)
 {
     const dress *d = &p->now;
     const float x = p->w - DESKBAR, head = 24, tray = 24, row = 21, em = 12.5f;
-    const char *whose = p->his ? p->other->called : HER_NAME;
+    const char *whose = p->user == USER_NOBODY ? local_of(help_about(HELP_LOGON)->name) : p->user == USER_PLAYER ? p->plays[0].by->who : p->user == USER_OTHER ? p->other->called : HER_NAME;
     icon list[ICONS];
     const int n = desk_icons(p, list);
     const Rectangle top = {x, 0, DESKBAR, head};
@@ -430,9 +452,9 @@ static int draw_deskbar(play *p)
     for (int i = 0; i < 2; i++) {
         const Rectangle r = {x + 8 + (float)i * 34, head + 4, 30, tray - 7};
         const bool on = i ? keys_wanted(p) : p->a.music;
-        if (i ? !ada_editor(&p->a) : !p->music) continue;
+        if (i ? !ada_editor(&p->a) : !has_music(p)) continue;
         tabs_button(p, r, true, on, false);
-        if (i) draw_keyboard_sign(r.x + 3, r.y + 1, on ? d->paper : d->ink, on ? d->ink : d->paper, true);
+        if (i) draw_keyboard_sign(r.x + 3, r.y + 1, 1, on ? d->paper : d->ink, on ? d->ink : d->paper, true);
         else type_draw(FACE_TEXT, 16, "\xe2\x99\xaa", -1, r.x + r.width / 2 - 4, r.y + r.height / 2 + 5, on ? d->paper : d->ink);
         if (tap(p, THING(i ? ON_KEYS : ON_MUSIC, 0), r)) {
             if (i) turn_keys(p);
@@ -453,13 +475,17 @@ static int draw_deskbar(play *p)
     return about;
 }
 
+static void ask_to_leave(play *p) { ask_first(p, DECIDE_LEAVE); }
+
 /* The menu of the corner. A name that ends with an ellipsis asks first. */
 static void draw_menu(play *p)
 {
-    const char *const items[2] = {LOCAL(COMMAND_HELP), LOCAL(COMMAND_LEAVE_FIRST)};
     const dress *d = &p->now;
     const float row = 22, em = 12.5f;
-    const int n = p->stays ? 1 : 2;
+    struct { const char *name; void (*does)(play *p); } items[3] = {{LOCAL(COMMAND_HELP), help_contents}};
+    int n = 1;
+    if (can_end_session(p)) items[n].name = LOCAL(COMMAND_END_SESSION), items[n++].does = end_session;
+    if (!p->stays) items[n].name = LOCAL(COMMAND_LEAVE_FIRST), items[n++].does = ask_to_leave;
     const Rectangle r = {p->w - DESKBAR - 1, 23, DESKBAR + 1, row * (float)n + 4};
     const bool beside = tap_beside(p, r);
     tabs_plate(p, r);
@@ -467,11 +493,10 @@ static void draw_menu(play *p)
         const Rectangle at = {r.x + 2, r.y + 2 + row * (float)i, r.width - 4, row};
         const uint32_t thing = THING(ON_BUTTON, 74 + i);
         if (held(p, thing) || hover(p, at)) box(at.x, at.y, at.width, at.height, mixed(d->paper, d->ink, 0.4f));
-        type_draw(FACE_LABEL, em, items[i], -1, at.x + 12, at.y + (row + type_cap(FACE_LABEL, em)) / 2, d->ink);
+        type_draw(FACE_LABEL, em, items[i].name, -1, at.x + 12, at.y + (row + type_cap(FACE_LABEL, em)) / 2, d->ink);
         if (!tap(p, thing, at)) continue;
         p->menu = false;
-        if (i) ask_first(p, DECIDE_LEAVE);
-        else help_contents(p);
+        items[i].does(p);
         return;
     }
     if (beside) p->menu = false;
@@ -518,15 +543,15 @@ static void draw_slip(play *p, const char *text)
 
 /* What is said there: something to know, how a window is moved, what the icon under the mouse is for, or what the page has to say. A
  * question has Yes and No beside it. At the right is the ? for the contents of the help, in place of a Star's key for that. On a phone there
- * is room for two lines, and so it is only on the desktop, like Leave. */
+ * is room for two lines, and so it is only on the desktop, like Leave, and End Session is below the icons. */
 static void draw_message(play *p, int about)
 {
     const char *const ways[2] = {LOCAL(COMMAND_YES), LOCAL(COMMAND_NO)};
     const dress *d = &p->now;
     const float h = desk_strip(p), left = p->upright ? 9 : 14, em = 12.5f, leading = 15, least = p->upright ? 44 : 38;
     const float plate_w = fmaxf(command_width(ways[0], least), command_width(ways[1], least)), leave_w = p->stays ? -5 : command_width(LOCAL(COMMAND_LEAVE), 46);
-    const float help_w = command_width("?", p->upright ? 30 : 22);
-    const bool asks = p->decides != DECIDE_NOTHING, both = !p->upright || p->a.screen == SCREEN_DESKTOP;
+    const float help_w = command_width("?", p->upright ? 30 : 22), end_w = can_end_session(p) && !p->upright ? command_width(LOCAL(COMMAND_END_SESSION), 46) : -5;
+    const bool asks = p->decides != DECIDE_NOTHING, both = !p->upright || p->a.screen == SCREEN_DESKTOP || p->a.screen == SCREEN_LOGON;
     icon list[ICONS];
     const int n = desk_icons(p, list);
     char text[260];
@@ -540,16 +565,18 @@ static void draw_message(play *p, int about)
     else if (p->trouble && p->a.screen == SCREEN_DESKTOP) snprintf(text, sizeof text, "%s", p->trouble);
     else if (p->by_title || p->loose) snprintf(text, sizeof text, "%s", d->tabs ? LOCAL(SAYS_DRAG_A_TAB) : LOCAL(SAYS_DRAG_A_HEADER));
     else if (about >= 0 && about < n) snprintf(text, sizeof text, "%s: %s", list[about].name, list[about].says);
+    else if (p->news[0]) snprintf(text, sizeof text, "%s", p->news);
     else snprintf(text, sizeof text, "%s", p->message);
     if (d->tabs && !p->upright) {
         if (asks) draw_alert(p);
         else draw_slip(p, text);
         return;
     }
-    right = asks ? p->w - left - (plate_w + 6) * 2 : draw_switches(p, p->w - left - (both ? leave_w + help_w + 10 : 0), h) - 8;
+    right = asks ? p->w - left - (plate_w + 6) * 2 : draw_switches(p, p->w - left - (both ? end_w + leave_w + help_w + 15 : 0), h) - 8;
     if (p->upright) type_block(FACE_LABEL, em, text, left, (h - 1.5f - leading * (type_width(FACE_LABEL, em, text, -1) > right - left ? 2 : 1)) / 2, right - left, leading, 2, d->ink);
     else draw_name(FACE_LABEL, em, text, left, h / 2 + 3.5f, right - left, d->ink, d->ink);
     if (!asks) {
+        if (end_w > 0 && draw_command(p, 77, LOCAL(COMMAND_END_SESSION), p->w - left - help_w - leave_w - 10 - end_w, end_w)) end_session(p);
         if (both && !p->stays && draw_command(p, 72, LOCAL(COMMAND_LEAVE), p->w - left - help_w - 5 - leave_w, leave_w)) ask_first(p, DECIDE_LEAVE);
         if (both && draw_command(p, 73, "?", p->w - left - help_w, help_w)) help_contents(p);
         return;
@@ -582,14 +609,20 @@ static int draw_icons(play *p)
     icon list[ICONS];
     const int n = desk_icons(p, list);
     int about = desktop && shows_choice(p) && p->by == BY_KEYS ? p->choice : -1;
-    float em = 13;
+    float em[] = {13, 13};                         /* of the names, and of the titles on documents */
     if (p->upright && !desktop) return -1;
     if (p->now.tabs && !p->upright) return draw_deskbar(p);
-    for (int i = 0; i < n; i++) em = fminf(em, name_fit(list[i].name));
+    for (int i = 0; i < n; i++) em[list[i].source != NULL] = fminf(em[list[i].source != NULL], name_fit(list[i].sign, list[i].source ? list[i].source->sheet : list[i].name));
     for (int i = 0; i < n; i++) {
         const Rectangle r = icon_at(p, i, n);
+        const char *name = list[i].source ? list[i].source->sheet : list[i].name;
         if (hover(p, r) || held(p, THING(ON_TAB, i))) about = i;
-        if (draw_icon(p, THING(ON_TAB, i), list[i].sign, list[i].name, em, r.x, r.y, here(p, &list[i]), desktop && shows_choice(p) && p->choice == i)) go_to(p, &list[i]);
+        if (draw_icon(p, THING(ON_TAB, i), list[i].sign, name, em[list[i].source != NULL], r.x, r.y, here(p, &list[i]), desktop && shows_choice(p) && p->choice == i)) go_to(p, &list[i]);
+    }
+    if (p->upright && can_end_session(p)) {
+        const Rectangle under = icon_at(p, n - 1, n);
+        const float wide = button_width(p, LOCAL(COMMAND_END_SESSION), NULL) + 16;
+        if (button(p, THING(ON_BUTTON, 77), (Rectangle){roundf((p->w - wide) / 2), under.y + under.height + 28, wide, 34}, LOCAL(COMMAND_END_SESSION), NULL, false)) end_session(p);
     }
     return about;
 }
@@ -600,7 +633,7 @@ static void draw_tabs(play *p)
     const dress *d = &p->now;
     const float top = desk_strip(p), h = bar_height(p) - top, pad = 6.5f, gap = 4;
     icon list[ICONS];
-    const int all_of_them = desk_icons(p, list), n = all_of_them > 5 ? 5 : all_of_them;        /* There isn't room for more. The door is on the desktop as well. */
+    const int all_of_them = desk_icons(p, list), n = all_of_them > 5 ? 5 : all_of_them;        /* There isn't room for more. The music is on the desktop as well. */
     float x = 6, all = 0, em = 13;
     window_above(p);
     box(0, top, p->w, h, d->ink);
@@ -647,10 +680,10 @@ static void draw_bar(play *p)
         const Rectangle keys = {right - sign, 0, sign, h}, notes = {right - sign * 2, 0, sign, h};
         const Color quiet = mixed(d->on_backdrop, d->backdrop, 0.5f);
         if (ada_editor(&p->a)) {
-            draw_keyboard_sign(keys.x + sign / 2 - 12, h / 2 - 7, keys_wanted(p) ? d->on_backdrop : quiet, mixed(d->backdrop, BLACK, 0.16f), false);
+            draw_keyboard_sign(keys.x + sign / 2 - 12, h / 2 - 7, 1, keys_wanted(p) ? d->on_backdrop : quiet, mixed(d->backdrop, BLACK, 0.16f), false);
             if (tap(p, THING(ON_KEYS, 0), keys)) turn_keys(p);
         }
-        if (p->music) {
+        if (has_music(p)) {
             const float middle = notes.x + sign / 2;
             type_draw(FACE_TEXT, 21, "\xe2\x99\xaa", -1, middle - 6, h / 2 + 7, p->a.music ? d->on_backdrop : quiet);
             if (!p->a.music) DrawLineEx((Vector2){middle - 9, h / 2 + 8}, (Vector2){middle + 9, h / 2 - 9}, 1.6f, p->draw ? quiet : BLANK);
@@ -661,20 +694,37 @@ static void draw_bar(play *p)
 
 /* ---- the desktop ---- */
 
-/* On a desk there are only its icons: see draw_icons(). Without windows they are cards, one below the other. */
+/* What is left of the desktop for a picture: on a phone it is below the icons and End Session. */
+static Rectangle beside_icons(const play *p, int n)
+{
+    const Rectangle last = icon_at(p, n - 1, n);
+    const float y = last.y + last.height + (can_end_session(p) ? 86 : 24);
+    Rectangle it;
+    if (!p->upright) return hung_place(p, page_room(p));
+    it = hung_window(p, (Rectangle){20, y, p->w - 40, p->h - y - 14});
+    it.x = roundf((p->w - it.width) / 2);
+    return it;
+}
+
+/* On a desk there are its icons, and maybe a picture: see draw_icons(). Without windows they are cards, one below the other. */
 static void draw_desktop(play *p)
 {
     const dress *d = &p->now;
-    const char *name = p->his ? local_of(p->other->name) : LOCAL(DESK_ADA);
+    const char *name = p->user == USER_PLAYER ? local_of(p->plays[0].by->name) : p->user == USER_OTHER ? local_of(p->other->name) : LOCAL(DESK_ADA);
     icon list[ICONS];
     const int n = desk_icons(p, list), across = d->windows && p->upright ? 3 : 1;
     const float w = fminf(p->w - 28, 560), high = p->upright ? 62 : 52, gap = 9, all = (high + gap) * (float)n - gap;
+    if (!n) {
+        draw_vacant(p);
+        return;
+    }
     if (key(p, KEY_RIGHT)) p->choice = (p->choice + 1) % n;
     if (key(p, KEY_LEFT)) p->choice = (p->choice + n - 1) % n;
     if (key(p, KEY_DOWN)) p->choice = p->choice + across < n ? p->choice + across : p->choice % across;
     if (key(p, KEY_UP)) p->choice = p->choice >= across ? p->choice - across : p->choice + (n - 1 - p->choice) / across * across;
     if (key(p, KEY_ENTER) || key(p, KEY_KP_ENTER) || key(p, KEY_SPACE)) go_to(p, &list[p->choice % n]);
     say(p, LOCAL_FOR(p->events, SAYS_DESKTOP), name, (long long)p->events);
+    if (has_hung(p)) draw_hung(p, beside_icons(p, n));
     if (d->windows) return;
     for (int i = 0; i < n; i++) {
         const Rectangle r = {(p->w - w) / 2, (p->h - all) / 2 + (high + gap) * (float)i, w, high};
@@ -711,8 +761,9 @@ static float set_words(const play *p, float x, float y, float width, const char 
 static float set_teacher(const play *p, Rectangle in, const char *words, const char *from, bool draw)
 {
     const dress *d = &p->now;
-    const sitter who = p->his ? PORTRAIT_OTHER : PORTRAIT_ADA;
-    const char *by = p->his ? p->other->photo_by : PAINTED_BY;
+    const bool his = p->user == USER_OTHER;
+    const sitter who = his ? PORTRAIT_OTHER : PORTRAIT_ADA;
+    const char *by = his ? p->other->photo_by : PAINTED_BY;
     const float whole = in.width / portrait_shape(who), under = 30 + set_words(p, 0, 0, in.width - 28, words, from, false) + 10;
     if (!draw && !in.height) return whole + under;
     if (in.height - under < 90) {
@@ -729,7 +780,7 @@ static float set_teacher(const play *p, Rectangle in, const char *words, const c
         set_words(p, in.x + side + 14, in.y + 10, in.width - side - 24, words, from, true);
     } else if (draw) {
         /* His photograph is always there as a whole. */
-        const float most = in.height - under, high = p->his ? fminf(most, whole) : most, side = p->his ? fminf(in.width, high * portrait_shape(who)) : in.width;
+        const float most = in.height - under, high = his ? fminf(most, whole) : most, side = his ? fminf(in.width, high * portrait_shape(who)) : in.width;
         draw_portrait(who, (Rectangle){in.x, in.y, side, high}, p->zoom, d->ink);
         if (side < in.width) box(in.x + side - 1.5f, in.y, 1.5f, high, d->ink);
         box(in.x, in.y + high - 1.5f, side, 1.5f, d->ink);
@@ -748,7 +799,7 @@ void draw_teacher(play *p, Rectangle r, const char *words, const char *from)
 {
     const float head = window_head(p) + 3;
     const window w = window_open(p, WINDOW_SAID, (Rectangle){r.x, r.y, r.width, set_teacher(p, (Rectangle){0, 0, r.width - window_sides(p), r.height - head}, words, from, false) + head});
-    window_title(p, &w, p->his ? p->other->called : HER_NAME);
+    window_title(p, &w, p->user == USER_OTHER ? p->other->called : HER_NAME);
     clip(w.in);
     set_teacher(p, w.in, words, from, true);
     clip_end();
@@ -762,7 +813,7 @@ void draw_quote(play *p, Rectangle r, const char *words, const char *from)
     window w;
     snprintf(author, sizeof author, "%.*s", (int)strcspn(from, ","), from);
     if (high > r.height) return;
-    if (!strcmp(author, p->his ? p->other->called : HER_NAME)) {
+    if (!strcmp(author, p->user == USER_OTHER ? p->other->called : HER_NAME)) {
         draw_teacher(p, r, words, from);
         return;
     }
@@ -773,8 +824,8 @@ void draw_quote(play *p, Rectangle r, const char *words, const char *from)
 
 static void what_was_written(const play *p, const char **words, const char **from)
 {
-    *words = p->his ? p->other->said.words : ADA_WROTE;
-    *from = p->his ? p->other->said.from : "Ada Lovelace, Note A, 1843";
+    *words = p->user == USER_OTHER ? p->other->said.words : ADA_WROTE;
+    *from = p->user == USER_OTHER ? p->other->said.from : "Ada Lovelace, Note A, 1843";
 }
 
 static void draw_quotation(play *p, Rectangle r)
@@ -951,28 +1002,43 @@ static void change_dress(play *p)
     }
 }
 
-/* Whoever goes over to the other desk leaves this one as it is: what has been done here is in the log, and is read from there again. */
-static void go_over(play *p)
+/* Whoever is there leaves the desk as it is: what has been done here is in the log, and is read from there again. */
+static bool sit_down(play *p, eventlog *log)
+{
+    const teacher *t = p->user == USER_ADA ? &ada_lovelace : p->user == USER_OTHER ? &p->other->teaches : &p->vacant;
+    if (p->user == USER_OTHER && !p->other->describe(log)) return false;
+    if (t->notes && !eventlog_begin(log, t->game)) return false;
+    return ada_open(&p->a, log, t, NULL, false);
+}
+
+void log_on(play *p, user who)
 {
     eventlog *log = p->a.log;
+    const char *look = p->a.course.n && p->a.course.notes[0].look[0] ? p->a.course.notes[0].look : p->a.teacher->look ? p->a.teacher->look : p->a.teacher->game;
     const bool music = p->a.music, keys = p->a.keys;
-    p->goes_over = false;
-    if (!p->other) return;
+    user list[USERS];
     film_leave(p);
+    games_close(p);
+    if (p->user == USER_ADA) snprintf(p->vacant_look, sizeof p->vacant_look, "%s", look);        /* It begins with her. */
+    p->vacant = (teacher){.game = p->vacant_look, .look = p->vacant_look, .opens = who == USER_PLAYER ? SCREEN_GAME : SCREEN_LOGON};
     ada_close(&p->a);
-    eventlog_end(log);                             /* What he puts into the log himself comes after that. */
-    /* If his things can't be brought here, she stays. */
-    p->his = !p->his && p->other->describe(log);
-    if (!eventlog_begin(log, p->his ? p->other->teaches.game : ada_lovelace.game) || !ada_open(&p->a, log, p->his ? &p->other->teaches : &ada_lovelace, NULL, false)) {
+    eventlog_end(log);                             /* What somebody puts into the log himself comes after that. */
+    p->last = p->user;
+    p->user = who;
+    if (!sit_down(p, log)) {
+        /* If his things can't be brought here, it is she who comes. */
         ada_close(&p->a);
-        p->his = false;
-        eventlog_begin(log, ada_lovelace.game);
-        ada_open(&p->a, log, &ada_lovelace, NULL, false);
+        p->user = USER_ADA;
+        sit_down(p, log);
     }
     if (p->wears) ada_wear(&p->a, p->wears);
-    p->music = p->his ? p->of_his : p->hers;
-    p->a.music = music;
-    p->a.keys = keys;
+    if (!p->a.teacher->notes) {
+        p->a.music = music;                        /* The log has what somebody has set at the desk of a teacher. Here these two stay as they are. */
+        p->a.keys = keys;
+    }
+    if (p->user != USER_OTHER) hung_close();       /* It is large. */
+    sources_open(p);
+    p->music = p->user == USER_ADA ? p->hers : p->user == USER_OTHER ? p->of_his : NULL;
     page_free(&p->beside);
     passage_free(&p->passage);
     score_close(&p->score);
@@ -983,7 +1049,11 @@ static void go_over(play *p)
     p->beside_of = p->heard_of = p->widths_of = p->laid.of = p->turned = NULL;
     p->whole = p->counted = p->row_shown = -1;
     p->choice = 0;
+    /* On the sheet the name of the one who was there is chosen. */
+    for (int i = users_here(p, list) - 1; i >= 0 && who == USER_NOBODY; i--)
+        if (list[i] == p->last) p->choice = i;
     for (int i = 0; i < SCROLLS; i++) scroll_top(p, (scroll_name)i);
+    if (p->trouble && p->user != USER_NOBODY) play_tell(p, p->trouble);
 }
 
 /* The window that the page is has been closed. A Note goes back into its folder, and the Builder to where it was opened. */
@@ -991,6 +1061,7 @@ static void close_page(play *p)
 {
     ada *a = &p->a;
     if (a->writing) written(p, false);
+    if (a->screen == SCREEN_GAME && !p->plays[p->played].shut && game_shut(p, p->played)) return;
     if (a->screen == SCREEN_NOTES && a->note >= 0) ada_open_note(a, -1, 0);
     else ada_show(a, a->screen == SCREEN_BUILDER ? a->built_from : a->screen == SCREEN_MUSIC ? p->roll.from : SCREEN_DESKTOP);
 }
@@ -1009,7 +1080,6 @@ static void go_back(play *p)
     else if (a->screen == SCREEN_SHELF && a->reader.shows != READER_BOOKS) reader_books(&a->reader, a->db);
     else if (a->screen == SCREEN_ROOM && room_back(p)) return;
     else if (a->screen != SCREEN_DESKTOP) close_page(p);
-    else if (p->his) p->goes_over = true;
     else if (p->stays) return;
     else if (p->now.windows) ask_first(p, DECIDE_LEAVE);
     else p->over = true;
@@ -1024,8 +1094,9 @@ void play_frame(play *p, const input *in, bool draw, bool live)
     int note_before, card_before, about = -1;
     bool helped = false;
     input once = *in;
-    if (p->goes_over) go_over(p);
-    if (p->goes_to_room && p->his && p->other->teaches.room) ada_show(a, SCREEN_ROOM);
+    if (p->next) log_on(p, (user)(p->next - 1));
+    p->next = 0;
+    if (p->goes_to_room && p->user == USER_OTHER && p->other->teaches.room) ada_show(a, SCREEN_ROOM);
     p->goes_to_room = false;
     before = a->screen;
     note_before = a->note;
@@ -1049,6 +1120,7 @@ void play_frame(play *p, const input *in, bool draw, bool live)
     keys_touch(p);
     keys_follow(p);
     follow_finger(p);
+    if (p->pressed || once.pressed || once.letters[0]) p->news[0] = 0;     /* Somebody goes on. */
     windows_drag(p);
     if (p->decides) {
         /* First that. */
@@ -1057,7 +1129,11 @@ void play_frame(play *p, const input *in, bool draw, bool live)
         once.pressed = 0;
         once.letters[0] = 0;
     }
-    if (key(p, KEY_ESCAPE)) go_back(p);
+    if (key(p, KEY_ESCAPE) && (p->user != USER_NOBODY || a->screen == SCREEN_LOGON)) go_back(p);
+    if (in->control && key(p, KEY_L) && can_end_session(p)) {
+        end_session(p);
+        once.pressed = 0;
+    }
     if (help_keys(p)) {
         once.pressed = 0;
         once.letters[0] = 0;
@@ -1076,6 +1152,7 @@ void play_frame(play *p, const input *in, bool draw, bool live)
         else if (a->screen == SCREEN_SHELF) shelf_keys(p);
         else if (a->screen == SCREEN_ROOM) room_keys(p);
         else if (a->screen == SCREEN_MUSIC) music_keys(p);
+        else if (a->screen == SCREEN_GAME) game_keys(p);
     }
     /* A key that has led to another page does nothing on that one. */
     if (a->screen != before || a->note != note_before || a->card != card_before) once.pressed = 0;
@@ -1087,6 +1164,7 @@ void play_frame(play *p, const input *in, bool draw, bool live)
     p->keys_top = p->h - keys_height(p) * p->keys_up;
 
     if (draw) film_picture(p);
+    games_picture(p);
     p->film.shown[0].session = p->film.shown[1].session = 0;       /* until the page wants to have them again */
     if (draw) BeginMode2D(camera);
     windows_begin(p);
@@ -1109,6 +1187,8 @@ void play_frame(play *p, const input *in, bool draw, bool live)
     case SCREEN_SHELF: draw_shelf(p, room); break;
     case SCREEN_ROOM: draw_room(p, room); break;
     case SCREEN_MUSIC: draw_music(p, room); break;
+    case SCREEN_GAME: draw_games(p, room); break;
+    case SCREEN_LOGON: draw_logon(p, room); break;
     default: break;
     }
     if (help_shown(p) && !help_above(p)) {
@@ -1117,8 +1197,8 @@ void play_frame(play *p, const input *in, bool draw, bool live)
     }
     window_end(p);
     if (p->now.windows) {
-        about = draw_icons(p);
-        if (p->upright && a->screen != SCREEN_DESKTOP) draw_tabs(p);
+        if (p->user != USER_NOBODY || a->screen == SCREEN_LOGON) about = draw_icons(p);
+        if (p->upright && a->screen != SCREEN_DESKTOP && p->user != USER_NOBODY) draw_tabs(p);
     } else if (a->screen != SCREEN_DESKTOP) draw_bar(p);
     window_above(p);
     if (p->keys_up > 0) draw_keys(p);
@@ -1130,11 +1210,12 @@ void play_frame(play *p, const input *in, bool draw, bool live)
     if (help_shown(p) && !helped) draw_help(p, room);
     p->under = false;
     if (p->menu) draw_menu(p);
-    if (p->now.windows) draw_message(p, about);
+    if (p->now.windows && (p->user != USER_NOBODY || a->screen == SCREEN_LOGON)) draw_message(p, about);
     windows_show(p);
     if (p->closes) close_page(p);
     if (a->screen != SCREEN_EXPLORER || ada_view(a) != AS_STREAM) film_leave(p);
     if (!p->down) ada_gone_back(a);
+    games_on(p);
     if (draw) EndMode2D();
     p->in = NULL;
 
@@ -1144,11 +1225,12 @@ void play_frame(play *p, const input *in, bool draw, bool live)
         for (int i = 0; i < SCROLLS; i++)
             if (i != SCROLL_HELP && (i != SCROLL_NOTES || a->note < 0)) scroll_top(p, (scroll_name)i);
         if (p->upright) windows_back(p, a->screen);
+        p->turned = NULL;                          /* A text is open at its line again. */
         p->keys_open = a->keys && (a->screen == SCREEN_ENGINE ? !a->engine.asked : a->screen == SCREEN_NOTES && a->note >= 0 && a->card && !a->right && !a->notes.text.now.n);
         p->look_at_answer = p->look_at_hint = false;
         p->whole = -1;
         p->on = 0;
-        if (a->screen != before) p->choice = a->screen == SCREEN_NOTES && a->note >= 0 ? a->note : 0;
+        if (a->screen != before) p->choice = a->screen == SCREEN_NOTES && a->note >= 0 ? a->note : a->screen == SCREEN_SHELF && a->reader.row >= 0 ? a->reader.row : 0;
         if (a->note < 0 && note_before >= 0) p->choice = note_before;
         p->outline = false;
         if (a->screen == SCREEN_BUILDER) bench_opens(p);
@@ -1179,6 +1261,7 @@ play *play_open(eventlog *log, int64_t (*horizon)(void), bool live)
 void play_close(play *p)
 {
     if (!p) return;
+    games_close(p);
     ada_close(&p->a);
     page_free(&p->beside);
     passage_free(&p->passage);
@@ -1192,6 +1275,7 @@ void play_close(play *p)
     for (int i = 0; i < p->map_n; i++) UnloadTexture(p->map[i].t);
     type_close();
     portrait_close();
+    hung_close();
     paint_close();
     free(p->copied);
     free(p);
@@ -1226,15 +1310,21 @@ void play_high(play *p, float height)
 float play_zoom(const play *p) { return p->zoom; }
 ada *play_ada(play *p) { return &p->a; }
 bool play_over(const play *p) { return p->over; }
-void play_leads_back(play *p, const char *question) { p->leads_back = question; }
 void play_stays(play *p) { p->stays = true; }
 Color play_backdrop(const play *p) { return p->now.backdrop; }
 bool play_heard_key(const play *p) { return p->heard_key; }
 bool play_heard_punch(const play *p) { return p->heard_punch; }
 void play_with(play *p, const struct music *m) { p->music = p->hers = m; }
-void play_tell(play *p, const char *what) { p->trouble = what; }
-bool play_beside(const play *p) { return p->his; }
-int play_piano(const play *p) { return p->piano ? p->piano - 1 : p->his; }
+
+/* It is in the line until somebody goes on, and later whenever the desktop is empty. Each user is told. */
+void play_tell(play *p, const char *what)
+{
+    p->trouble = what;
+    snprintf(p->news, sizeof p->news, "%s", what ? what : "");
+}
+
+int play_piano(const play *p) { return p->piano ? p->piano - 1 : p->user == USER_OTHER; }
+bool play_piano_plays(const play *p) { return p->music && p->a.music; }
 
 bool play_seeks(play *p, double *seconds)
 {
@@ -1267,13 +1357,24 @@ void play_show_stream(play *p)
 
 void play_show_music(play *p) { show_music(p, NULL, 0); }
 
-void play_go_to_room(play *p) { p->goes_over = p->goes_to_room = p->other && !p->his; }
+void play_go_to_room(play *p)
+{
+    p->goes_to_room = p->other != NULL;
+    if (p->other && p->user != USER_OTHER) p->next = USER_OTHER + 1;
+}
 
 void play_colleague(play *p, const colleague *c, const struct music *m)
 {
     p->other = c;
     p->of_his = m;
     portrait_open(PORTRAIT_OTHER, c->photo, c->photo_size, true);
+}
+
+void play_player(play *p, const playable *g)
+{
+    if (p->plays_n == GAMES) return;
+    p->plays[p->plays_n].by = g;
+    paint_game_sign((sign)(SIGN_GAME + p->plays_n++), g->sign, SIGN_ROWS);
 }
 
 void play_pictures(play *p, const picture *list, int n)
@@ -1338,3 +1439,5 @@ const char *play_copied(play *p)
     p->copied = NULL;
     return given;
 }
+
+const char *play_page(play *p) { return ada_page(&p->a); }

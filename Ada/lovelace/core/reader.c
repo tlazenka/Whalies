@@ -276,7 +276,7 @@ static bool is_line(sqlite3 *db, const table *t, int row, const char *id)
 
 bool page_follow(page *p, sqlite3 *db, const table *t, int row)
 {
-    const int by_title = table_column(t, "title"), by_who = table_column(t, "who"), by_id = table_column(t, "id"), by_doc = table_column(t, "doc");
+    const int by_title = table_column(t, "title"), by_who = table_column(t, "who"), by_id = table_column(t, "id"), by_doc = table_column(t, "doc"), by_book = table_column(t, "book");
     char who[24], title[160];
     int at = 0;
     bool there = false;
@@ -290,10 +290,14 @@ bool page_follow(page *p, sqlite3 *db, const table *t, int row)
     for (int i = 0; !there && i < t->columns; i++)
         if (table_at(t, row, i)->type == CELL_TEXT && strlen(table_at(t, row, i)->text) > 11)
             there = look_up(db, "SELECT who, title, n FROM line WHERE text = ?1 LIMIT 1", table_at(t, row, i)->text, NULL, who, sizeof who, title, sizeof title, &at);
+    /* Or it says who has written it, and in which book it is: then it is the first of theirs there. If there is only one row, the book is enough. */
+    if (!there && by_book >= 0 && (by_who >= 0 || t->rows == 1))
+        there = look_up(db, "SELECT who, title, 0 FROM shelf WHERE book = ?1 AND ?2 IN ('', who) ORDER BY rowid LIMIT 1", table_at(t, row, by_book)->text,
+                        table_at(t, row, by_who)->text, who, sizeof who, title, sizeof title, &at);
     if (!there || !page_open(p, db, who, title, p->at)) return false;
     if (!at) at = number_in(t, row, "n");
     for (int i = 0; !at && i < t->columns; i++)
-        if (i != by_title && i != by_who && table_at(t, row, i)->type == CELL_TEXT) at = line_with(p, table_at(t, row, i)->text);
+        if (i != by_title && i != by_who && i != by_book && table_at(t, row, i)->type == CELL_TEXT) at = line_with(p, table_at(t, row, i)->text);
     return page_open(p, db, p->who, p->title, at);
 }
 
@@ -329,7 +333,7 @@ void reader_take(reader *r, sqlite3 *db, const char *book)
     snprintf(which, sizeof which, "%s", book);     /* it may be in the rows that are there now */
     forget(r);
     snprintf(r->book, sizeof r->book, "%s", which);
-    edition = ask_text(db, "SELECT who || coalesce(', ' || year, '') || ', ' || printed || '.' || char(10) || 'This text is from ' || text || '.' FROM book WHERE title = ?1", 1, parameters);
+    edition = ask_text(db, "SELECT who || coalesce(', ' || year, '') || ', ' || printed || '.' || char(10) || 'This text is from ' || rtrim(text, '.') || '.' FROM book WHERE title = ?1", 1, parameters);
     snprintf(r->edition, sizeof r->edition, "%s", edition ? edition : "");
     free(edition);
     show(r, db, READER_BOOK, "SELECT 0, title, who, year, (SELECT text FROM line WHERE line.who = shelf.who AND line.title = shelf.title AND n = 1), lines "

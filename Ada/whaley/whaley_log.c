@@ -113,12 +113,14 @@ static const struct {
 	const char *museum, *city;
 	const char *poet;                      /* who has written the poem of that name, if it is after one */
 } paintings[] = {
-	{ "Dazzle-ships in Drydock at Liverpool", "Edward Wadsworth", 1919, "oil on canvas", 304.8, 243.8, "National Gallery of Canada", "Ottawa", NULL },
+	{ "Aspects of Negro Life: The Negro in an African Setting", "Aaron Douglas", 1934, "oil on canvas", 182.9, 199.4,
+	  "Schomburg Center for Research in Black Culture", "New York", NULL },
 	{ "The Creation", "Aaron Douglas", 1935, "oil on Masonite", 121.9, 91.4, "Howard University Gallery of Art", "Washington", "James Weldon Johnson" },
 	{ "In the Omnibus", "Mary Cassatt", 1891, "drypoint and aquatint on paper", 36.5, 26.7, "National Gallery of Art", "Washington", NULL },
 	{ "Las Meninas", "Diego Vel\xc3\xa1zquez", 1656, "oil on canvas", 320.5, 281.5, "Museo del Prado", "Madrid", NULL },
 	{ "The Scapegoat", "William Holman Hunt", 1855, "oil on canvas", 33.7, 45.9, "Manchester Art Gallery", "Manchester", NULL },
 	{ "The Lacemaker", "Johannes Vermeer", 1670, "oil on canvas", 24, 21, "Louvre", "Paris", NULL },
+	{ "Dazzle-ships in Drydock at Liverpool", "Edward Wadsworth", 1919, "oil on canvas", 304.8, 243.8, "National Gallery of Canada", "Ottawa", NULL },
 	{ "The Life Line", "Winslow Homer", 1884, "oil on canvas", 72.7, 113.7, "Philadelphia Museum of Art", "Philadelphia", NULL },
 	{ "The Gallery of HMS Calcutta", "James Tissot", 1876, "oil on canvas", 68.6, 91.8, "Tate", "London", NULL },
 	{ "La Belle Dame sans Merci", "Dante Gabriel Rossetti", 1848, "pen and sepia on paper", 27.9, 14.6, NULL, NULL, "John Keats" },
@@ -127,7 +129,7 @@ static const struct {
 enum { PAINTINGS = sizeof paintings / sizeof *paintings };
 
 /* Which of them is in which level: in 2010, and today */
-static const int hangs[2][6] = { { 0, 6, 7, 3, 8, 9 }, { 0, 1, 2, 3, 4, 5 } };
+static const int hangs[2][6] = { { 6, 7, 8, 3, 9, 10 }, { 0, 1, 2, 3, 4, 5 } };
 
 /* The first remark in a table is what Ada says of it. If there are such tables from an earlier version, they go: nobody writes to them,
  * so nothing gets lost. */
@@ -301,7 +303,7 @@ static void (*before)(session *s, const session_note *n);              /* who ha
 
 /* Today's names of the levels, and those of 2010. The game has them in capitals. */
 static const char *const titles[2][6] = {
-	{ "Drydock at Liverpool", "The Creation", "In the Omnibus", "Las Meninas", "The Scapegoat", "Pearl Earring" },
+	{ "An African Setting", "The Creation", "In the Omnibus", "Las Meninas", "The Scapegoat", "Pearl Earring" },
 	{ "Drydock at Liverpool", "Life Line", "HMS Calcutta", "Las Meninas", "La Belle Dame", "Pearl Earring" }
 };
 

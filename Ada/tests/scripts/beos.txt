@@ -39,16 +39,16 @@ click 1st Engine
 away 0 0
 wait 40
 # The corner makes it larger or smaller.
-mark 3rd Help
-down 683 486
+mark 1st Help
+down 691 496
 move -120 -160
 release
 away -120 0
 shot beos_resized
 # The box at the right of its tab makes it as large as the page, and brings it back.
-at 482 22
+at 490 32
 wait 5
-away 0 0
+away -8 -10
 shot beos_zoomed
 at 113 22
 wait 5
@@ -93,10 +93,17 @@ shot beos_alert
 click Cancel
 wait 5
 not Leave the program?
-# The other desk has the same look.
-click Countee
+# The other desks have the same look, and Logon has it as well.
+click Ada Lovelace
+wait 5
+click End Session
+wait 5
+see Logon
+shot beos_logon
+click Countee Cullen
+click Start
 wait 30
-see And God stepped out on space,
+see Henry Ossawa Tanner, c. 1910
 click 1st Countee Cullen
 wait 5
 shot beos_menu

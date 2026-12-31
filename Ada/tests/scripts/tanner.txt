@@ -1,0 +1,185 @@
+# Countee's desktop has a picture, by Henry Ossawa Tanner, and a book: Symbols of Transformation. What the shelf has about the painter are the
+# picture's sources. They have an icon once a search has found them.
+user Countee Cullen
+wait 60
+see Counter and Countee. Edit and run the statement.
+# It is beside the first statement, and whole. No text is open.
+see Angels Appearing before the Shepherds
+see Henry Ossawa Tanner, c. 1910
+see 1st Symbols of Transformation
+not The second chapter in Miss Miller
+see of Trans-
+see formation
+not New
+shot tanner_first
+# Its title is whole, and so is the answer beside it. Of the commands that have no room there, Clear stays.
+see Clear
+not Postgres
+size 1612 1072 2
+wait 20
+see Angels Appearing before the Shepherds
+see 1st Symbols of Transformation
+see Clear
+size 805 536
+wait 20
+# It stays where it is when everything else is closed. The Nation has no icon.
+mark Henry Ossawa Tanner, c. 1910
+key escape
+wait 20
+away 0 0
+not 'Jung'
+not Nation
+shot tanner_desktop
+# When a statement has been run, there is the text beside it: of the first row, or of the one that the mouse is on, and that can be the book.
+# The windows lie on each other, and the picture is the last of them, until somebody takes it by its header.
+key f2
+wait 20
+click Run
+wait 40
+see The second chapter in Miss Miller
+click Clear
+type SELECT who, book FROM shelf WHERE who IN ('Hughes', 'Jung')
+key enter
+wait 40
+see One of the most promising
+mouse 1st Symbols of Transformation
+wait 20
+see The second chapter in Miss Miller
+not One of the most promising
+shot tanner_behind
+mark Angels Appearing
+grab Angels Appearing
+move 150 -210
+release
+wait 5
+away 150 -210
+shot tanner_taken
+# Twice, and it is back.
+click Angels Appearing
+click Angels Appearing
+wait 5
+away 0 0
+key escape
+wait 20
+click 1st ?
+wait 5
+see by Henry Ossawa Tanner.
+see Sources
+key escape
+wait 5
+# The book opens at its first text, and says which edition it is.
+mouse of Trans-
+wait 5
+see Symbols of Transformation: Jung, 1916.
+key f6
+wait 40
+see The Hymn of Creation
+key escape
+wait 20
+click formation
+wait 40
+see The Hymn of Creation
+see The second chapter in Miss Miller
+see “Psychology of the Unconscious”
+sql SELECT json_extract(properties, '$.line') = 1 FROM analytics WHERE event = 'page_opened' ORDER BY id DESC LIMIT 1
+sql SELECT count(*) = 0 FROM analytics WHERE event = 'source_found'
+shot tanner_book
+# The same text without the name, and the name without the text
+key f2
+wait 20
+click Clear
+type SELECT title FROM shelf WHERE book = 'The New Negro'
+key enter
+wait 40
+see The Legacy of the
+type  AND 'Tanner' = 'tanner'
+key enter
+wait 40
+click Clear
+type SELECT count(*) FROM word WHERE word MATCH 'Tanner'
+key enter
+wait 40
+see 3
+sql SELECT count(*) = 0 FROM analytics WHERE event = 'source_found'
+# A search for the name, on the shelf or with SQL
+key f3
+wait 20
+type tanner
+key enter
+wait 40
+see New on the desktop: The New Negro, The Nation.
+see Negro
+see Nation
+sql SELECT group_concat(json_extract(properties, '$.book'), '/') = 'The New Negro/The Nation' AND min(json_extract(properties, '$.names')) = 'Henry Ossawa Tanner' FROM analytics WHERE event = 'source_found'
+shot tanner_found
+# They are found once.
+key f2
+wait 20
+click Clear
+type SELECT who, title FROM word WHERE word MATCH 'Tanner'
+key enter
+wait 40
+not New on the desktop
+sql SELECT count(*) = 2 FROM analytics WHERE event = 'source_found'
+# Nothing on the shelf has a letter that would leave a gap.
+letters SELECT text FROM line UNION ALL SELECT title || who || printed || text FROM book UNION ALL SELECT title || coalesce(note, '') FROM shelf
+look beos
+letters SELECT text FROM line UNION ALL SELECT title || who || printed || text FROM book UNION ALL SELECT title || coalesce(note, '') FROM shelf
+look
+# On another day it is still there.
+again
+user Countee Cullen
+wait 40
+key escape
+wait 20
+click Negro
+wait 40
+see The Legacy of the
+see Our Negro American painter of outstanding
+see success is Henry O. Tanner.
+shot tanner_source
+# A source opens at the line that names him.
+key escape
+wait 20
+mouse Nation
+wait 5
+see The Nation: 1926. It names Henry Ossawa Tanner.
+click Nation
+wait 40
+see The Negro-Art Hokum
+see The dean of the Aframerican
+sql SELECT json_extract(properties, '$.line') > 1 FROM analytics WHERE event = 'page_opened' ORDER BY id DESC LIMIT 1
+# Nobody else has the picture, or its sources.
+user Ada Lovelace
+wait 20
+key escape
+wait 20
+not Angels
+not Nation
+not of Trans-
+sql SELECT count(*) = 0 FROM misfit
+# On a phone
+size 390 844
+tap End Session
+wait 5
+tap Countee Cullen
+tap Start
+wait 40
+see Henry Ossawa Tanner, c. 1910
+see Postgres
+shot tanner_phone_first
+# A phone has no key for Postgres, so there it is the last to go.
+size 1170 1600 3
+wait 20
+see Postgres
+not Clear
+size 390 844
+wait 20
+tap Close
+wait 20
+see Henry Ossawa Tanner, c. 1910
+shot tanner_phone
+tap formation
+wait 40
+see The Hymn of Creation
+shot tanner_phone_book

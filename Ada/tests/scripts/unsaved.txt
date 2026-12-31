@@ -1,0 +1,22 @@
+# Whoever has a log that can't be saved is told so when their desk opens, until they go on, and later whenever the desktop is empty.
+unsaved
+see The log can't be saved. It is deleted when you leave the program.
+see WHERE
+shot unsaved
+key left
+not The log can't be saved.
+click Close
+wait 20
+see The log can't be saved. It is deleted when you leave the program.
+click Notes
+wait 20
+not The log can't be saved.
+user Countee Cullen
+wait 20
+see The log can't be saved. It is deleted when you leave the program.
+size 390 760
+again
+unsaved
+see The log can't be saved. It is deleted when you
+see leave the program.
+shot unsaved_phone

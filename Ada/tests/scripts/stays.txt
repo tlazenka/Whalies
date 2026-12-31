@@ -1,7 +1,7 @@
 # An app on a phone has no end of its own. So there is no Leave, neither in the line at the top nor in the help, and Escape goes no further than
 # to the desktop.
 stays
-see Edit the statement and run it.
+see Edit and run the statement.
 not Leave
 key escape
 wait 20

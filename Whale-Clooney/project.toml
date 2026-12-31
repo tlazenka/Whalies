@@ -1,14 +1,14 @@
 #:schema ../Hub/project.schema.json
 
 title     = "Ms Gray Whale-Clooney"
-says      = "A ride in a cart through a ballpark, with a Jumbotron and a billboard."
+says      = "A ride in a cart through a ballpark, with a Jumbotron."
 owns      = [
     "Whale-Clooney", "POTSLOP/SATURN.md",
     "POTSLOP/STADIUM-CONTRIBUTIONS.csv", "POTSLOP/STADIUM-EXPORTS.csv", "POTSLOP/STADIUM-ROLES.csv", "POTSLOP/STADIUM-SEATS.csv",
 ]
 languages = ["C", "Swift", "Python"]
 platforms = ["macOS", "Ubuntu", "Web", "iOS"]
-libraries = ["raylib", "SQLite"]
+libraries = ["raylib"]
 tools     = ["CMake", "Emscripten", "Xcode"]
 
 [configuration]
@@ -17,11 +17,12 @@ swift = ["Whale-Clooney/Package.swift"]
 xcode = ["Whaley.xcodeproj"]
 
 [game.WhaleyClooney]
-says  = "C, raylib"
-make  = "whale-clooney"
-xcode = "WhaleyClooney"
-web   = "https://tlazenka.github.io/MsGrayWhale-Clooney"
-holds = ["WhaleyRaylib", "WhaleyAda"]
+says   = "C, raylib"
+make   = "whale-clooney"
+xcode  = "WhaleyClooney"
+web    = "https://tlazenka.github.io/MsGrayWhale-Clooney"
+header = "Whale-Clooney/Engine/frontend/include/stadium/frontend.h"
+holds  = ["WhaleyRaylib"]
 
 [resource.models]
 kind   = "asset"
@@ -47,14 +48,6 @@ title  = "The construction sign on the phone of a fan"
 basis  = "agent"
 files  = ["Whale-Clooney/Assets/phone/screen.png", "Whale-Clooney/Records/phone-screen.txt"]
 says   = "Records/phone-screen.txt has the prompt that it was made with."
-
-[resource.billboard]
-kind   = "asset"
-medium = "art"
-title  = "The billboard with Ada Lovelace and Countee Cullen"
-basis  = "agent"
-paths  = ["Whale-Clooney/Assets/billboard"]
-says   = "Records/billboard.py makes it of the two portraits, which are in the logs of Ada and Cullen, and of the font Xerox Star."
 
 [resource.funk-sessions]
 kind    = "asset"

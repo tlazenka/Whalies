@@ -3,10 +3,10 @@
 title     = "Ada Lovelace teaches SQL"
 says      = "Ten lessons with fifty questions, on paintings, on what happens in front of them, and on a log of players. Under Ada/engine is the machine for Ada teaches Ada."
 owns      = ["Ada", "POTSLOP/ADA.md", "POTSLOP/ADA-TEACHES-ADA.md", "POTSLOP/LOOKS.md", "POTSLOP/MUSIC.md"]
-languages = ["Ada", "C", "SQL"]
-platforms = ["macOS", "Ubuntu", "iOS"]
-libraries = ["raylib", "SQLite"]
-tools     = ["CMake", "Xcode"]
+languages = ["Ada", "C", "JavaScript", "Python", "SQL"]
+platforms = ["macOS", "Ubuntu", "Web", "iOS"]
+libraries = ["raylib", "SQLite", "fossil", "zlib"]
+tools     = ["CMake", "Emscripten", "Xcode"]
 
 [strings]
 first = "desk"
@@ -22,7 +22,7 @@ says   = "C, raylib, SQLite"
 make   = "whaley-ada"
 xcode  = "WhaleyAda"
 header = "Ada/lovelace/frontend/raylib/visit.h"
-holds  = ["Counter and Countee"]
+holds  = ["Counter and Countee", "WhaleyRaylib", "WhaleyClooney"]
 
 # ---- what is seen and heard ----
 
@@ -180,7 +180,7 @@ licence = "OFL-1.1"
 url     = "https://github.com/googlefonts/Arimo"
 archive = "https://web.archive.org/web/20260618124347/https://github.com/googlefonts/arimo"
 files   = ["Ada/lovelace/assets/fonts/plain.ttf", "Ada/lovelace/assets/fonts/plain-bold.ttf"]
-says    = "All letters at both desks in the look after BeOS. Statements stay in Latin Modern Mono."
+says    = "All letters at both desks in the look after BeOS. Statements stay in Latin Modern Mono. In every look it has the letters that no other font has, such as Greek ones."
 
 # ---- what the work goes by ----
 
@@ -201,6 +201,67 @@ year    = 1982
 url     = "https://guidebookgallery.org/articles/thestaruserinterfaceanoverview"
 archive = "https://web.archive.org/web/20261105210744/https://guidebookgallery.org/articles/thestaruserinterfaceanoverview/"
 says    = "The desks are after the Xerox Star: windows, icons, property sheets, and the Help window of Figure 20."
+
+[resource.star-design]
+kind    = "guideline"
+title   = "Designing the Star user interface"
+author  = "David Canfield Smith, Charles Irby, Ralph Kimball, Bill Verplank, and Eric Harslem"
+year    = 1982
+url     = "https://guidebookgallery.org/articles/designingthestaruserinterface"
+archive = "https://web.archive.org/web/20261004082102/https://guidebookgallery.org/articles/designingthestaruserinterface/"
+says    = "What the line at the top of a Star was for: a command that does nothing and why, an error, and a mode for as long as it is on."
+
+[resource.star-retrospective]
+kind    = "paper"
+title   = "The Xerox Star: a retrospective"
+author  = "Jeff Johnson, Teresa L. Roberts, William Verplank, David C. Smith, Charles H. Irby, Marian Beard, and Kevin Mackey"
+year    = 1989
+url     = "https://guidebookgallery.org/articles/thexeroxstararetrospective"
+archive = "https://doi.org/10.1109/2.35211"
+says    = "What was learned from the Star, and what ViewPoint changed. The windows of applications could overlap only there."
+
+[resource.viewpoint-session]
+kind    = "guideline"
+title   = "General User Reference, Volume 1: Conducting a ViewPoint session"
+author  = "Xerox Corporation"
+year    = 1988
+url     = "http://bitsavers.org/pdf/xerox/viewpoint/VP_2.0/610E12230_General_User_Reference_Volume_1_May88.pdf"
+archive = "https://web.archive.org/web/20240605131900/http://bitsavers.org/pdf/xerox/viewpoint/VP_2.0/610E12230_General_User_Reference_Volume_1_May88.pdf"
+says    = "Chapter 10: how users are changed on a machine that follows the Star. End Session, the Logon option sheet with its list of names, Start and Cancel, and the sign of a keyboard on a screen that nobody uses."
+
+[resource.viewpoint-desktops]
+kind    = "guideline"
+title   = "VP StandAlone Reference"
+author  = "Xerox Corporation"
+year    = 1986
+url     = "http://bitsavers.org/pdf/xerox/viewpoint/VP_1.x/610E01001_VP_1.1_Standalone_Reference_Jun86.pdf"
+archive = "https://web.archive.org/web/20240605131827/http://bitsavers.org/pdf/xerox/viewpoint/VP_1.x/610E01001_VP_1.1_Standalone_Reference_Jun86.pdf"
+says    = "Several users of one workstation, each with a desktop of their own on it."
+
+[resource.multitasking]
+kind    = "guideline"
+title   = "Human Interface Guidelines: Multitasking"
+author  = "Apple"
+url     = "https://developer.apple.com/design/human-interface-guidelines/multitasking"
+archive = "https://web.archive.org/web/20261104085625/https://developer.apple.com/design/human-interface-guidelines/multitasking"
+says    = "What needs somebody's attention is to pause when they turn to something else, and to go on from the same place when they come back. So of the games on a desktop only the one in front goes on."
+
+[resource.uax-14]
+kind    = "documentation"
+title   = "Unicode Standard Annex #14: Unicode Line Breaking Algorithm"
+author  = "Unicode Consortium"
+url     = "https://www.unicode.org/reports/tr14/"
+archive = "https://web.archive.org/web/20261224090333/https://www.unicode.org/reports/tr14/"
+says    = "What a soft hyphen is: a place inside a word where a line may end, with no width and nothing to be seen anywhere else. A title on the icon of a document is divided there."
+
+[resource.scroll-anchoring]
+kind    = "documentation"
+title   = "CSS Scroll Anchoring Module Level 1"
+author  = "Steve Kobes and Tab Atkins-Bittner"
+year    = 2020
+url     = "https://www.w3.org/TR/css-scroll-anchoring-1/"
+archive = "https://web.archive.org/web/20261126201457/https://www.w3.org/TR/css-scroll-anchoring-1/"
+says    = "How a browser keeps in place what somebody is reading when the layout changes: it holds on to one part that is in sight. A text at a desk does the same with a line."
 
 [resource.notes-of-1843]
 kind    = "paper"
@@ -365,6 +426,81 @@ year   = 1984
 url    = "https://doi.org/10.1145/390011.808262"
 says   = "What was undone is kept as a tree, and not as a line. So it can still be redone after something else has been done."
 
+[resource.fossil-file-format]
+kind    = "documentation"
+title   = "Fossil File Formats"
+author  = "D. Richard Hipp and others"
+url     = "https://fossil-scm.org/home/doc/trunk/www/fileformat.wiki"
+archive = "https://web.archive.org/web/20261211105245/https://fossil-scm.org/home/doc/trunk/www/fileformat.wiki"
+licence = "BSD-2-Clause"
+says    = "A check-in is a text of cards, and is called by the hash of that text. fossil.c writes the checkpoints of the interface like this, and reads whatever Fossil has checked in. The tables around them are those of src/schema.c in Fossil."
+
+[resource.fossil-delta-format]
+kind    = "documentation"
+title   = "Fossil Delta Format"
+author  = "D. Richard Hipp and others"
+url     = "https://fossil-scm.org/home/doc/trunk/www/delta_format.wiki"
+archive = "https://web.archive.org/web/20261105090506/https://fossil-scm.org/home/doc/trunk/www/delta_format.wiki"
+licence = "BSD-2-Clause"
+says    = "Fossil keeps most contents as what is different from another one. fossil.c reads these, and writes each content as a whole."
+
+[resource.fossil-data-model]
+kind    = "documentation"
+title   = "An Introduction to the Fossil Data Model"
+author  = "D. Richard Hipp and others"
+url     = "https://fossil-scm.org/home/doc/trunk/www/fossil-is-not-relational.md"
+archive = "https://web.archive.org/web/20260812082543/https://www2.fossil-scm.org/home/doc/trunk/www/fossil-is-not-relational.md"
+licence = "BSD-2-Clause"
+says    = "What lasts are the artifacts, and all other tables are worked out from them. So the desk writes the artifacts alone, and fossil rebuild does the rest."
+
+[resource.zlib-format]
+kind   = "documentation"
+title  = "ZLIB Compressed Data Format Specification version 3.3 (RFC 1950)"
+author = "L. Peter Deutsch and Jean-Loup Gailly"
+year   = 1996
+url    = "https://doi.org/10.17487/RFC1950"
+says   = "Every content in a repository of Fossil is packed in this format: pack.c."
+
+[resource.deflate]
+kind   = "documentation"
+title  = "DEFLATE Compressed Data Format Specification version 1.3 (RFC 1951)"
+author = "L. Peter Deutsch"
+year   = 1996
+url    = "https://doi.org/10.17487/RFC1951"
+says   = "What is inside that format. pack.c writes blocks with the codes that are fixed there, and reads all three kinds of blocks."
+
+[resource.sha-3]
+kind   = "documentation"
+title  = "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)"
+author = "National Institute of Standards and Technology"
+year   = 2015
+url    = "https://doi.org/10.6028/NIST.FIPS.202"
+says   = "SHA3-256 is what a content in a repository of Fossil is called by: pack.c."
+
+[resource.md5]
+kind   = "documentation"
+title  = "The MD5 Message-Digest Algorithm (RFC 1321)"
+author = "Ronald L. Rivest"
+year   = 1992
+url    = "https://doi.org/10.17487/RFC1321"
+says   = "The sum in the last line of a check-in, and that of all its files, which Fossil compares: pack.c."
+
+[resource.versions-of-a-document]
+kind    = "guideline"
+title   = "Document-Based App Programming Guide for Mac: Core App Behaviors"
+author  = "Apple"
+url     = "https://developer.apple.com/library/archive/documentation/DataManagement/Conceptual/DocBasedAppProgrammingGuideForOSX/StandardBehaviors/StandardBehaviors.html"
+archive = "https://web.archive.org/web/20260917135537/https://developer.apple.com/library/archive/documentation/DataManagement/Conceptual/DocBasedAppProgrammingGuideForOSX/StandardBehaviors/StandardBehaviors.html"
+says    = "On a Mac nothing is lost when an earlier version of a document is restored, as the current one is kept first. The Builder does the same with checkpoints."
+
+[resource.vendor-branches]
+kind    = "documentation"
+title   = "Version Control with Subversion: Vendor Branches"
+author  = "Ben Collins-Sussman, Brian W. Fitzpatrick, and C. Michael Pilato"
+url     = "https://svnbook.red-bean.com/en/1.7/svn.advanced.vendorbr.html"
+archive = "https://web.archive.org/web/20260810042135/https://svnbook.red-bean.com/en/1.7/svn.advanced.vendorbr.html"
+says    = "What comes from somebody else is on a branch of its own, unchanged, and one's own changes are beside it. The branch shipped of the checkpoints has the documents as the programs bring them."
+
 [resource.comparison-of-musical-sequences]
 kind   = "paper"
 title  = "Comparison of Musical Sequences"
@@ -380,6 +516,41 @@ author = "Kjell Lemström and Geraint A. Wiggins"
 year   = 2009
 url    = "https://doi.org/10.5281/zenodo.1418363"
 says   = "What can be changed in a melody without making another one of it. The key is one of these things, so the search goes by the steps."
+
+[resource.emscripten-files]
+kind    = "documentation"
+title   = "Emscripten: File System API"
+author  = "The Emscripten authors"
+url     = "https://emscripten.org/docs/api_reference/Filesystem-API.html"
+archive = "https://web.archive.org/web/20261212124218/https://emscripten.org/docs/api_reference/Filesystem-API.html"
+says    = "The files of a program in a browser are in its memory, and one folder of them can be kept by the browser, when the program says so. The log is in such a folder: web.js."
+
+[resource.web-locks]
+kind    = "documentation"
+title   = "Web Locks API"
+author  = "The Web Applications Working Group of the W3C"
+year    = 2023
+url     = "https://www.w3.org/TR/web-locks/"
+archive = "https://web.archive.org/web/20261220163610/https://www.w3.org/TR/web-locks/"
+says    = "Of several pages of a site one at a time holds a lock with a name. Of two pages with the desks the first one has the log: web.js."
+
+[resource.webgl-depth-texture]
+kind    = "documentation"
+title   = "WEBGL_depth_texture"
+author  = "The WebGL working group of Khronos"
+year    = 2020
+url     = "https://registry.khronos.org/webgl/extensions/WEBGL_depth_texture/"
+archive = "https://web.archive.org/web/20261205134728/https://registry.khronos.org/webgl/extensions/WEBGL_depth_texture/"
+says    = "How far away each point of a picture is, as a texture. In a browser it is finer than what raylib gives a picture otherwise, and the lines on the field need that: clooney_play.c."
+
+[resource.seven-days]
+kind    = "documentation"
+title   = "Full Third-Party Cookie Blocking and More"
+author  = "John Wilander"
+year    = 2020
+url     = "https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/"
+archive = "https://web.archive.org/web/20261217222941/https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/"
+says    = "When Safari deletes what a site has kept, and so the log of the desks as well. POTSLOP/ADA.md says it."
 
 # ---- what the review before a merge has found ----
 
@@ -459,6 +630,31 @@ archive = "https://web.archive.org/web/20260515012342/https://github.com/schelli
 licence = "MIT AND Zlib"
 says    = "Plays MIDI files with recorded instruments, from a SoundFont, in two header files of 2,610 lines. An example in it has a SoundFont of 532 KB that says it is in the public domain."
 
+[resource.libfossil]
+kind    = "library"
+title   = "libfossil: The (Unofficial) Fossil SCM Library API"
+author  = "Stephan Beal and others"
+url     = "https://fossil.wanderinghorse.net/r/libfossil/wiki/home"
+archive = "https://web.archive.org/web/20260810110620/https://fossil.wanderinghorse.net/r/libfossil/wiki/home"
+licence = "BSD-2-Clause"
+says    = "Most of what Fossil does with a repository, as a library in C. By its own page it is of beta quality, and its interface may change at any time. Read about, and not tried."
+
+[resource.json-merge-patch]
+kind   = "documentation"
+title  = "JSON Merge Patch (RFC 7396)"
+author = "Paul Hoffman and James Snell"
+year   = 2014
+url    = "https://doi.org/10.17487/RFC7396"
+says   = "Changes to a document, written as a document with only what is different. json_patch() in SQLite takes them."
+
+[resource.kth-rules]
+kind    = "paper"
+title   = "Overview of the KTH rule system for musical performance"
+author  = "Anders Friberg, Roberto Bresin and Johan Sundberg"
+year    = 2006
+url     = "https://doi.org/10.2478/v10053-008-0052-x"
+says    = "Rules for how musicians play a score: phrasing, timing, articulation, and how much of each."
+
 [resource.chopin-first-edition]
 kind    = "asset"
 medium  = "music"
@@ -471,7 +667,33 @@ url     = "https://github.com/pl-wnifc/humdrum-chopin-first-editions"
 archive = "https://web.archive.org/web/20260503004004/https://github.com/pl-wnifc/humdrum-chopin-first-editions"
 says    = "What the edition says about each note, as text: how it is written, slurs, dots, fingerings, the pedal, and words such as 'dolce'. It is the file kern/009-1b-Sm-002.krn, and it is not in use here."
 
+[resource.storage-policy]
+kind    = "documentation"
+title   = "Updates to Storage Policy"
+author  = "The WebKit project"
+year    = 2023
+url     = "https://webkit.org/blog/14403/updates-to-storage-policy/"
+archive = "https://web.archive.org/web/20261210125746/https://webkit.org/blog/14403/updates-to-storage-policy/"
+says    = "How much a site may keep, what is deleted first when there is no room, and how a site asks that its things stay."
+
+[resource.sqlite-in-a-browser]
+kind    = "documentation"
+title   = "SQLite Wasm: Persistent Storage Options"
+author  = "The SQLite developers"
+url     = "https://sqlite.org/wasm/doc/trunk/persistence.md"
+archive = "https://web.archive.org/web/20261207031117/https://sqlite.org/wasm/doc/trunk/persistence.md"
+says    = "Where SQLite's own build for browsers keeps a database: among others in a file system that a browser has for each site, which only a worker can use."
+
 # ---- libraries for the interface, to be looked at: POTSLOP/TODO.md ----
+
+[resource.libretro]
+kind    = "documentation"
+title   = "Developing Libretro Cores"
+author  = "The libretro team"
+url     = "https://docs.libretro.com/development/cores/developing-cores/"
+archive = "https://web.archive.org/web/20261208083225/https://docs.libretro.com/development/cores/developing-cores/"
+licence = "MIT"
+says    = "An interface in C for a game that another program shows: it begins, runs for one frame, takes input, gives a picture and sound, is saved, and ends. The interface is under the MIT licence, and RetroArch, the best known program for it, under the GPL. Nothing of either is here."
 
 [resource.clay]
 kind    = "library"

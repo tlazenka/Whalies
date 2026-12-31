@@ -113,15 +113,14 @@ static void test_lessons(eventlog *log, bool told)
     eventlog_end(log);
 }
 
-/* His desk opens with the poem that the painting is after, and nobody has asked for that yet. */
+/* His desk opens with a statement that finds its book, and nobody has asked for that yet. */
 static void test_opening(eventlog *log)
 {
     static ada a;
     CHECK(eventlog_begin(log, "cullen"));
     CHECK(ada_open(&a, log, &countee_cullen.teaches, NULL, false));
     CHECK(a.screen == SCREEN_ENGINE && a.begun && a.engine.answer.good && a.engine.answer.rows.all == 1 && !strcmp(a.engine.ran, a.engine.text.now.s));
-    CHECK(table_column(&a.engine.answer.rows, "title") == 0 && !strcmp(table_at(&a.engine.answer.rows, 0, 0)->text, "The Creation"));
-    CHECK(table_column(&a.engine.answer.rows, "who") >= 0 && !strcmp(table_at(&a.engine.answer.rows, 0, table_column(&a.engine.answer.rows, "who"))->text, "Johnson"));
+    CHECK(table_column(&a.engine.answer.rows, "book") == 0 && !strcmp(table_at(&a.engine.answer.rows, 0, 0)->text, "Symbols of Transformation"));
     IS(a.db, "SELECT count(*) FROM main.analytics WHERE session = (SELECT max(id) FROM main.session) AND event <> 'screen_opened'", 0);
     ada_close(&a);
     /* The lessons were lines once. What was answered then still counts. */
@@ -173,7 +172,7 @@ static void test_answers(eventlog *log)
         CHECK(as_expected);
         if (!as_expected) printf("  %s\n  %s\n  %s\n", wrong[i].sql, a.engine.answer.error, a.engine.answer.advice);
     }
-    IS(a.db, "SELECT count(*) FROM shelf", 473);
+    IS(a.db, "SELECT count(*) FROM shelf", 474);
     IS(a.db, "SELECT count(*) FROM line WHERE text LIKE '%Whaley was here%'", 0);
     IS(a.db, "SELECT count(*) FROM misfit", 0);
     ada_close(&a);
@@ -185,7 +184,7 @@ static void test_what_is_said(void)
 {
     static const struct { const char *sql; int64_t is; } so[] = {
         /* "Almost half of the shelf is by Keats." */
-        {"SELECT 100 * sum(lines) FILTER (WHERE who = 'Keats') / sum(lines) FROM shelf", 49},
+        {"SELECT 100 * sum(lines) FILTER (WHERE who = 'Keats') / sum(lines) FROM shelf", 48},
         /* "None of them has only a heart. Those with art before a comma are found as well." */
         {"SELECT count(*) > 0 FROM word WHERE word MATCH 'art' AND text LIKE '% art,%'", 1},
         /* "stem finds lines with bore, such as Blake's." */
@@ -313,7 +312,7 @@ static void test_shelf(eventlog *log)
     CHECK(eventlog_begin(log, "cullen"));
     CHECK(ada_open(&a, log, &countee_cullen.teaches, NULL, false));
     ada_show(&a, SCREEN_SHELF);
-    CHECK(r->shows == READER_BOOKS && r->rows.rows.rows == 18 && !strcmp(table_at(&r->rows.rows, 0, READER_TITLE)->text, "Color"));
+    CHECK(r->shows == READER_BOOKS && r->rows.rows.rows == 19 && !strcmp(table_at(&r->rows.rows, 0, READER_TITLE)->text, "Color"));
 
     /* A book from the shelf, and a poem in it */
     CHECK(!ada_open_page(&a, 0) && r->shows == READER_BOOK && !strcmp(r->book, "Color") && r->rows.rows.all == 74);
@@ -339,7 +338,7 @@ static void test_shelf(eventlog *log)
     IS(a.db, "SELECT count(*) FROM search WHERE reader = 'you' AND words = 'heart-shaped don''t' AND asked = '\"heart-shaped\" \"don''t\"'", 1);
     IS(a.db, "SELECT count(*) FROM search WHERE found <> (SELECT count(*) FROM word WHERE word MATCH asked)", 0);
     seek(&a, "  ");
-    CHECK(r->shows == READER_BOOKS && r->rows.rows.rows == 18);
+    CHECK(r->shows == READER_BOOKS && r->rows.rows.rows == 19);
     seek(&a, "Whaley");
 
     /* The question behind it goes to the Engine, and has the same answer there. */
@@ -416,8 +415,8 @@ static void test_music(eventlog *log)
     CHECK(eventlog_begin(log, "cullen"));
     CHECK(ada_open(&a, log, &countee_cullen.teaches, NULL, false));
     ada_show(&a, SCREEN_ENGINE);
-    IS(a.db, "SELECT count(*) FROM tune WHERE title IN ('Mood Indigo', 'Nocturne')", 2);
-    IS(a.db, "SELECT count(DISTINCT tune) FROM melody WHERE steps MATCH '^down1 + down1 + down1 + down1 + down1'", 2);
+    IS(a.db, "SELECT count(*) FROM tune WHERE title IN ('Deep River', 'Nocturne')", 2);
+    IS(a.db, "SELECT count(DISTINCT tune) FROM melody WHERE steps MATCH '^up9 + down2 + up2'", 2);
     IS(eventlog_sqlite(a.course.made_up), "SELECT count(*) > 1000 AND sum(bar % 3 = 2) = 0 FROM note", 1);
 
     editor_replace(&a.engine.text, "SELECT count(*) FROM ");
@@ -462,6 +461,11 @@ static void test_pages(void)
         {"SELECT title, highlight(word, 0, '[', ']') FROM word WHERE word MATCH 'marvel AND curious'", "Cullen", "Yet Do I Marvel", 13, 0},
         {"SELECT title, snippet(page, 1, '[', ']', '...', 12) FROM page WHERE page MATCH '\"poet black\"'", "Cullen", "Yet Do I Marvel", 14, 0},
         {"SELECT title, snippet(page, 1, '[', ']', '\xe2\x80\xa6', 6) FROM page WHERE page MATCH '\"poet black\"'", "Cullen", "Yet Do I Marvel", 14, 0},
+        {"SELECT who, book FROM shelf WHERE who = 'Jung'", "Jung", "The Hymn of Creation", 0, 0},
+        {"SELECT book FROM shelf WHERE who = 'Jung'", "Jung", "The Hymn of Creation", 0, 0},                /* The book is enough if there is no other row. */
+        {"SELECT DISTINCT book FROM shelf", NULL, NULL, 0, 0},
+        {"SELECT book, year, who FROM shelf WHERE title = 'Heritage'", "Cullen", "To You Who Read My Book", 0, 0},                /* the first by him there */
+        {"SELECT book, count(*) FROM shelf GROUP BY book", NULL, NULL, 0, 0},
         {"SELECT count(*) FROM shelf", NULL, NULL, 0, 0},
         {"SELECT 'Whaley' AS title", NULL, NULL, 0, 0},
         {"SELECT * FROM book", NULL, NULL, 0, 0},
@@ -570,7 +574,7 @@ static void test_beside_ada(eventlog *log)
     eventlog_end(log);
     /* And he brings it again. */
     CHECK(eventlog_begin(log, "cullen") && ada_open(&a, log, &countee_cullen.teaches, NULL, false));
-    IS(db, "SELECT count(*) FROM shelf", 473);
+    IS(db, "SELECT count(*) FROM shelf", 474);
     ada_close(&a);
     eventlog_end(log);
 }

@@ -15,12 +15,14 @@
 
 #include "ask.h"
 #include "builder.h"
+#include "checkpoint.h"
 #include "course.h"
 #include "editor.h"
 #include "eventlog.h"
 #include "explorer.h"
 #include "help.h"
 #include "look.h"
+#include "pages.h"
 #include "postgres.h"
 #include "reader.h"
 #include "room.h"
@@ -29,12 +31,16 @@
 #include "words.h"
 #include "wrapped.h"
 
-typedef enum { SCREEN_DESKTOP, SCREEN_NOTES, SCREEN_ENGINE, SCREEN_EXPLORER, SCREEN_SCRUBAPPED, SCREEN_BUILDER, SCREEN_SHELF, SCREEN_ROOM, SCREEN_MUSIC, SCREENS } screen;
+typedef enum { SCREEN_DESKTOP, SCREEN_NOTES, SCREEN_ENGINE, SCREEN_EXPLORER, SCREEN_SCRUBAPPED, SCREEN_BUILDER, SCREEN_SHELF, SCREEN_ROOM, SCREEN_MUSIC,
+               SCREEN_GAME, SCREEN_LOGON, SCREENS } screen;
 
-/* Whose course it is. Ada's is about the log. Somebody else can teach here as well, and bring what he asks about: a shelf, for one. */
+/* Whose course it is. Ada's is about the log. Somebody else can teach here as well, and bring what he asks about: a shelf, for one. At a desk
+ * where nobody teaches there are no Notes, and nothing that is done there is written: a game that somebody plays has a session of its own. */
 typedef struct {
     const char *game;                              /* what is done at this desk is that game in the log: "adalove" */
-    const char *notes;                             /* the Notes, as JSON: see course.h */
+    const char *notes;                             /* the Notes, as JSON: see course.h. NULL if nobody teaches */
+    const char *look;                              /* whose look it has, if there is no Note that says so. NULL: that of `game` */
+    screen opens;                                  /* and what it opens with then */
     store_bring brings;                            /* his tables, or NULL */
     const char *const *writes;                     /* those of them that can be changed, and NULL after the last. Or NULL */
     void (*takes_away)(sqlite3 *db);               /* these, when he leaves, so that whoever is next has the log alone. NULL if there are none. */
@@ -110,6 +116,13 @@ typedef struct {
     bool writing;                                  /* while it is */
     int went;                                      /* so many steps back, or forward, that aren't logged yet, */
     char went_in[48];                              /* the last of them in this document */
+    checkpoints checkpoints;                       /* what has been saved of all the documents. They are known once the Builder has been opened. */
+    char checkpoint_says[240];                     /* what has come of what was done with one last, or "" */
+    char checkpoint_told[11];                      /* the one that they go on from by the log */
+    uint32_t looked;                               /* `changes`, when they were looked at */
+    pages pages;                                   /* Fossil itself, which shows them in a browser, */
+    bool pages_wanted;                             /* and somebody has asked for that: ada_page() */
+    char address[120];
     screen built_from;                             /* where the Builder was opened, and Escape leads back to */
     bool winds;                                    /* a host may wind back what has been done */
     uint32_t changes;                              /* goes up when the interface has been read anew */
@@ -161,6 +174,9 @@ bool ada_open_question(const ada *a, int which, int *note, int *card);
 
 void ada_search(ada *a);                           /* at the shelf, for what is written there */
 bool ada_open_page(ada *a, int row);               /* where that line is from. False if there is no such page. */
+/* From anywhere: this text of this book, open at a line. False if there is none. */
+bool ada_open_source(ada *a, const char *book, const char *who, const char *title, int line);
+void ada_found_source(ada *a, const char *book, const char *title, const char *names);        /* A search has found it, by the name that is in there. */
 bool ada_turn_page(ada *a, page *it, int printing);        /* to how it was in that printing. False if there is no such one. */
 
 /* In the reading room, whose lines count from 1 */
@@ -189,6 +205,17 @@ void ada_drop_card(ada *a);
 void ada_put_all_back(ada *a, const char *document);
 void ada_go_back(ada *a, int step);                /* or forward, to where it was after so many changes: 0 is before the first, and builder.known after the last */
 void ada_gone_back(ada *a);                        /* and that is where it stays, so it is logged: once, however many steps it was */
+
+/* Checkpoints of all documents: checkpoint.h. There are none while a host winds back. */
+bool ada_has_checkpoints(const ada *a);
+void ada_save_checkpoint(ada *a);
+void ada_restore_checkpoint(ada *a, int which);    /* What hasn't been saved is saved first, so nothing is lost by it. */
+
+/* Their timeline in a browser, as Fossil itself shows it, where that is there as a program: pages.h. `folder` is the one that this program is in. */
+void ada_look_for_fossil(ada *a, const char *folder);
+bool ada_has_timeline(const ada *a);
+void ada_open_timeline(ada *a);
+const char *ada_page(ada *a);                      /* An address for the browser, once for each time that one is to be opened. Otherwise NULL */
 
 const theme *ada_theme(const ada *a);              /* whose game this is about just now, or else the Note that somebody is at */
 void ada_wear(ada *a, const char *look);           /* the look of a document of the table ui, in place of this desk's own. NULL for its own */

@@ -65,25 +65,25 @@ not Play
 key escape
 wait 20
 # At the other desk is his music as well, and what the two have in common.
-key f6
+user Countee Cullen
 wait 60
 click Clear
 wait 30
-type SELECT tune, bar, beat, voice FROM melody WHERE steps MATCH '^down1 + down1 + down1 + down1 + down1'
+type SELECT tune, bar, beat, voice FROM melody WHERE steps MATCH '^up9 + down2 + up2' AND voice = 'right hand'
 key enter
 wait 40
 see 6 rows
-see Bar 29
+see Bar 8
 key f9
 wait 5
-plays 1 96.2
-mouse right hand
+plays 1 38.6
+mouse 2nd Nocturne
 wait 10
-see Bar 30
+see Bar 4
 shot tunes_countee
 click Play
 wait 5
-plays 0 179.9
+plays 0 24.1
 # In Postgres' words
 key f10
 wait 20
@@ -98,24 +98,24 @@ wait 20
 key enter
 wait 20
 key control+a
-type SELECT tune, bar, beat FROM melody WHERE steps MATCH '^down3 + up5 + up5 + up5' AND voice = 'chords'
+type SELECT tune, bar, beat FROM melody WHERE steps MATCH '^up5 + down5 + up5 + down5' AND voice = 'chords'
 key enter
 wait 40
-see Bar 29
+see Bar 22
 shot tunes_lesson
 size 390 760
 wait 20
 key f2
 wait 40
 see 6 rows
-see Bar 29
+see Bar 8
 see Nocturne
 shot tunes_phone
 tap Play
 wait 5
-plays 1 96.2
+plays 1 38.6
 # In a window of another size the letters are not as wide, and what is in the columns can still be read.
 size 780 1520 2
 wait 10
 see Nocturne
-see 4.333
+see 4.5

@@ -3,14 +3,14 @@ see Leave
 click Leave
 wait 2
 see Leave the program?
-not Edit the statement
+not Edit and run the statement
 shot leave_asks
 click No
 wait 2
 not Leave the program?
-see Edit the statement and run it.
+see Edit and run the statement.
 # At Countee's desk, too
-key f6
+user Countee Cullen
 wait 40
 see Counter and Countee
 tap Leave

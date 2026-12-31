@@ -46,12 +46,13 @@ static const struct { int codepoint; signed char left, top, next; const char *do
     {0x152, 0, 7, 13, "..#########/.#...#...../#....#...../#....#####./#....#...../#....#...../.#...#...../..#########/"},
     {0xdf, 0, 7, 7, ".##../#..#./#..#./#.#../#..#./#...#/#...#/#.##./"},
     {0x131, 0, 5, 3, "#/#/#/#/#/#/"},              /* an i without its dot, for those that have something else above them */
+    {0x3c2, 0, 5, 6, ".####/#..../#..../#..../.###./....#/...#./"},                       /* a sigma, as it is at the end of a word */
 };
 
-/* The accents, as they stand above a small letter. Above a capital they are two dots higher. */
-typedef enum { GRAVE, ACUTE, CIRCUMFLEX, TILDE, DOTS, RING, CEDILLA } accent;
+/* The accents, as they stand above a small letter. Above a capital they are two dots higher. Some Greek letters are Latin ones without any. */
+typedef enum { GRAVE, ACUTE, CIRCUMFLEX, TILDE, DOTS, RING, CEDILLA, NONE } accent;
 static const struct { signed char top; const char *dots; } accents[] = {
-    {8, "#./.#/"}, {8, ".#/#./"}, {8, ".#./#.#/"}, {8, ".#.#/#.#./"}, {7, "#.#/"}, {9, ".#./#.#/.#./"}, {-1, ".#/##/"}};
+    {8, "#./.#/"}, {8, ".#/#./"}, {8, ".#./#.#/"}, {8, ".#.#/#.#./"}, {7, "#.#/"}, {9, ".#./#.#/.#./"}, {-1, ".#/##/"}, {0, ""}};
 
 static const struct { short codepoint; char under, accent; } with_accents[] = {
     {0xc0, 'A', GRAVE}, {0xc1, 'A', ACUTE}, {0xc2, 'A', CIRCUMFLEX}, {0xc3, 'A', TILDE}, {0xc4, 'A', DOTS}, {0xc5, 'A', RING}, {0xc7, 'C', CEDILLA},
@@ -61,7 +62,7 @@ static const struct { short codepoint; char under, accent; } with_accents[] = {
     {0xe3, 'a', TILDE}, {0xe4, 'a', DOTS}, {0xe5, 'a', RING}, {0xe7, 'c', CEDILLA}, {0xe8, 'e', GRAVE}, {0xe9, 'e', ACUTE}, {0xea, 'e', CIRCUMFLEX},
     {0xeb, 'e', DOTS}, {0xec, 'i', GRAVE}, {0xed, 'i', ACUTE}, {0xee, 'i', CIRCUMFLEX}, {0xef, 'i', DOTS}, {0xf1, 'n', TILDE}, {0xf2, 'o', GRAVE},
     {0xf3, 'o', ACUTE}, {0xf4, 'o', CIRCUMFLEX}, {0xf5, 'o', TILDE}, {0xf6, 'o', DOTS}, {0xf9, 'u', GRAVE}, {0xfa, 'u', ACUTE}, {0xfb, 'u', CIRCUMFLEX},
-    {0xfc, 'u', DOTS}, {0xff, 'y', DOTS}};
+    {0xfc, 'u', DOTS}, {0xff, 'y', DOTS}, {0x3bd, 'v', NONE}, {0x3bf, 'o', NONE}, {0x1fe6, 'u', TILDE}};
 
 static void measure(star_letter *it)
 {

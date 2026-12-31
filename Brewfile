@@ -27,7 +27,6 @@ brew "sdl2-compat"
 brew "sdl2_mixer"
 brew "glew"
 brew "node"             # tests the web page
-brew "postgresql@18"    # for "make test-postgres". The web server has one in its container.
 
 # ---- SlopBlaster ----
 
@@ -36,6 +35,11 @@ brew "scala"            # writes a game's C, SQL and Idris from its schema. If i
                         # SlopBlaster/versions.mk names as its makers pack it, into SlopBlaster/build/tools
 brew "sqlite"           # 3.25 or later. The one of the Mac does it as well.
 brew "pkgconf"          # tells a compiler where SQLite and SDL are
+
+# ---- only for comparisons ----
+
+# No game needs this one, and neither does "make test".
+brew "postgresql@18"    # "make test-postgres" asks it what SQLite is asked at the desks. The web server has one in its container.
 
 # ---- proofs ----
 

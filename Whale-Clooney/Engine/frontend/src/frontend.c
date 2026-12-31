@@ -19,7 +19,6 @@
 #include "stadium/coverage.h"
 #include "stadium/handset.h"
 
-#include "billboard.h"
 #include "saturn_board.h"
 
 #ifndef M_PI
@@ -289,7 +288,6 @@ struct sc_frontend {
     fe_people *people;
     /// The turf's wear (wear.c).
     fe_wear *wear;
-    fe_billboard billboard;
     /// The package's name as the menu shows it, and VoiceOver's caption (overlays.c).
     char package_name[32];
     fe_caption caption;
@@ -310,8 +308,6 @@ sc_frontend_options sc_frontend_options_default(void) {
 }
 
 bool sc_frontend_constructed(const sc_frontend *f) { return f->constructed; }
-
-fe_billboard *fe_frontend_billboard(sc_frontend *f) { return &f->billboard; }
 
 const sc_cast_package *fe_frontend_cast(const sc_frontend *f) { return f->people ? fe_people_package(f->people) : NULL; }
 
@@ -355,7 +351,6 @@ sc_frontend *sc_frontend_load(const char *package_dir, const char *mascots_dir, 
         sc_frontend_unload(f);
         return NULL;
     }
-    fe_billboard_load(&f->billboard, TextFormat("%s/../billboard", mascots_dir));
     // Field r2 draws its venue, cart and props with the library (a stadium-glb-1 venue); Revision 1 packages do not.
     f->constructed = f->venue.double_sided;
     if (f->constructed) {
@@ -376,7 +371,7 @@ sc_frontend *sc_frontend_load(const char *package_dir, const char *mascots_dir, 
         }
         fe_art *ride[] = {&f->body, &f->detail, &f->wheel, &f->turret, &f->barrel, &f->turntable,
                           &f->strut[0], &f->strut[1], &f->strut[2], &f->flame, &f->whaley};
-        f->field = fe_field_load(ride, &f->billboard);
+        f->field = fe_field_load(ride);
         if (!f->field) {
             snprintf(error, size, "cannot load Field's budgeted models or Whaley exceeds the triangle budget");
             sc_frontend_unload(f);
@@ -456,7 +451,6 @@ void sc_frontend_unload(sc_frontend *f) {
     }
     fe_people_unload(f->people);
     fe_wear_unload(f->wear);
-    fe_billboard_unload(&f->billboard);
     free(f->day);
     if (f->face.id) {
         UnloadRenderTexture(f->face);
@@ -554,11 +548,30 @@ static Color paint(float r, float g, float b, float a) {
 
 const char *fe_whaley_resources(const char *assets) {
     // A distribution can stage the board next to the field and shapes packages. The web page and the app for a Mac always
-    // do, and are built with no other place to look.
+    // do, and are built with no other place to look. An app that has Whaley as a game of its own has the files beside the packages.
+    if (FileExists(TextFormat("%s/level1.png", assets))) return assets;
 #if defined(SC_WHALEY_ASSETS)
     if (!FileExists(TextFormat("%s/whaley/level1.png", assets))) return SC_WHALEY_ASSETS;
 #endif
     return TextFormat("%s/whaley", assets);
+}
+
+const char *sc_frontend_assets(void) {
+#if defined(__EMSCRIPTEN__)
+    return "/assets";
+#else
+    static char in_app[512];
+    snprintf(in_app, sizeof in_app, "%s.", GetApplicationDirectory());
+    if (!DirectoryExists(TextFormat("%s/field", in_app))) {
+        snprintf(in_app, sizeof in_app, "%s../Resources", GetApplicationDirectory());
+    }
+    if (DirectoryExists(TextFormat("%s/field", in_app))) return in_app;
+#if defined(SC_ASSETS)
+    return SC_ASSETS;
+#else
+    return "Whale-Clooney/Assets";
+#endif
+#endif
 }
 
 void sc_frontend_prepare(sc_frontend *f, const sc_session *s, const sc_frontend_options *o) {
@@ -812,19 +825,18 @@ static void draw_phone(sc_frontend *f, const sc_session *s, const sc_frontend_op
 
 // MARK: The frame
 
-static void field_sky(float fov, sc_v3f forward, sc_v3f up) {
+static void field_sky(int w, int h, float fov, sc_v3f forward, sc_v3f up) {
     // A level horizon follows the camera pitch through the turn into the stands.
     float slope = tanf(fov * DEG2RAD * 0.5f);
-    int h = GetScreenHeight();
     float horizon = 0.5f + forward.y / (2 * slope * fmaxf(up.y, 0.001f));
     int bottom = (int)roundf(fminf(2, fmaxf(0, horizon)) * h);
     int top = bottom - (int)roundf(0.27f * h / slope);
     Color haze = {238, 247, 230, 255}, blue = {59, 159, 219, 255};
     ClearBackground(haze);
     if (top > 0) {
-        DrawRectangle(0, 0, GetScreenWidth(), top, blue);
+        DrawRectangle(0, 0, w, top, blue);
     }
-    DrawRectangleGradientV(0, top, GetScreenWidth(), bottom - top, blue, haze);
+    DrawRectangleGradientV(0, top, w, bottom - top, blue, haze);
 }
 
 /// The cart's broad shadow follows the sun. Each smaller contact patch follows its own hub and
@@ -881,18 +893,6 @@ static void cannon_pop(sc_frame barrel, int age, float opacity) {
     rlEnableDepthMask();
 }
 
-/// The billboard beside the baked art, with commands of its own
-static void draw_billboard(sc_frontend *f, const sc_session *s, const sc_pinhole *pin) {
-    fe_saturn r = fe_saturn_for(*pin, s, f->sun);
-    r.left = FE_BILLBOARD_COMMANDS;
-    rlDrawRenderBatchActive();
-    rlDisableBackfaceCulling();
-    fe_billboard_draw(&f->billboard, &r, s);
-    rlSetTexture(0);
-    rlDrawRenderBatchActive();
-    rlEnableBackfaceCulling();
-}
-
 void sc_frontend_draw(sc_frontend *f, const sc_session *s, const sc_frontend_options *o) {
     const sc_snapshot *snap = &s->snapshot;
     const sc_stadium_parameters *p = &s->parameters;
@@ -900,7 +900,7 @@ void sc_frontend_draw(sc_frontend *f, const sc_session *s, const sc_frontend_opt
     sc_v3f forward, right, up;
     sc_pinhole_basis(&pin, &forward, &right, &up);
     if (f->constructed) {
-        field_sky(pin.fov_degrees, forward, up);
+        field_sky((int)ceilf(s->view_w * o->pixel_scale), (int)roundf(s->view_h * o->pixel_scale), pin.fov_degrees, forward, up);
     } else {
         ClearBackground(BLACK);
     }
@@ -959,7 +959,6 @@ void sc_frontend_draw(sc_frontend *f, const sc_session *s, const sc_frontend_opt
                     draw_art(f, &f->grounds, -1, NULL, 1, 0);
                 }
                 fe_wear_draw(f->wear, f->material);
-                draw_billboard(f, s, &pin);
                 if (f->constructed) {
                     draw_art(f, &f->board_trim, -1, NULL, 1, 0);
                     rlDisableDepthMask();
@@ -1015,7 +1014,6 @@ void sc_frontend_draw(sc_frontend *f, const sc_session *s, const sc_frontend_opt
         rlEnableDepthTest();
     }
     EndMode3D();
-    fe_billboard_glow(s, o);
     draw_bubbles(s, o);
     draw_phone(f, s, o);
     if (s->reader.active) {
@@ -1025,8 +1023,6 @@ void sc_frontend_draw(sc_frontend *f, const sc_session *s, const sc_frontend_opt
     fe_caption_update(&f->caption, s, o->show_captions);
     if (o->show_captions) {
         fe_caption_draw(&f->caption, s, o);
-    } else {
-        fe_billboard_caption(s, o);
     }
 }
 

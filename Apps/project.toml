@@ -3,7 +3,7 @@
 title     = "The apps"
 says      = "What the games on raylib take to be apps for an iPhone, an iPad, and a Mac with Catalyst: the window, fingers, a mouse, keys and sound from UIKit, and raylib's drawing on Metal."
 owns      = ["Apps", "RaylibUIKit.xcconfig"]
-languages = ["C", "Objective-C"]
+languages = ["C", "Objective-C", "Python"]
 platforms = ["iOS", "macOS", "Ubuntu"]
 libraries = ["raylib"]
 tools     = ["CMake", "Xcode"]
@@ -11,6 +11,51 @@ tools     = ["CMake", "Xcode"]
 [configuration]
 cmake = ["Apps/CMakeLists.txt"]
 xcode = ["Whaley.xcodeproj"]
+
+# ---- the icons ----
+
+[resource.icon-of-gray-whale]
+kind   = "asset"
+medium = "art"
+title  = "The icon of Gray Whale"
+basis  = "developer"
+files  = ["Apps/Icons/WhaleyRaylib.xcassets/AppIcon.appiconset/AppIcon.png"]
+paths  = ["Apps/Icons/WhaleyRaylib.xcassets"]
+says   = "It came with the app that the game had before, on SpriteKit. Apps/icons.py makes the sizes for a Mac of it."
+
+[resource.icon-of-ms-gray-whale-clooney]
+kind   = "asset"
+medium = "art"
+title  = "The icon of Ms Gray Whale-Clooney"
+basis  = "developer"
+files  = ["Apps/Icons/WhaleyClooney.xcassets/AppIcon.appiconset/AppIcon.png"]
+paths  = ["Apps/Icons/WhaleyClooney.xcassets"]
+says   = "It came with the app that the game had before, on RealityKit. Apps/icons.py makes the sizes for a Mac of it."
+
+[resource.icon-of-the-desks]
+kind   = "asset"
+medium = "art"
+title  = "The icon of WhaleyAda"
+basis  = "agent"
+files  = ["Apps/Icons/WhaleyAda.xcassets/AppIcon.appiconset/AppIcon.png"]
+paths  = ["Apps/Icons/WhaleyAda.xcassets"]
+says   = "Two sheets as on the desks, out of line, with the first letters of Countee and Ada. Apps/icons.py draws it."
+
+[resource.app-icon]
+kind    = "documentation"
+title   = "Configuring your app icon using an asset catalog"
+author  = "Apple"
+url     = "https://developer.apple.com/documentation/xcode/configuring-your-app-icon"
+archive = "https://web.archive.org/web/20261113001540/https://developer.apple.com/documentation/xcode/configuring-your-app-icon"
+says    = "Xcode makes every size for an iPhone and an iPad of one picture of 1024 by 1024 pixels. For a Mac each size is a file."
+
+[resource.icon-composer]
+kind    = "documentation"
+title   = "Creating your app icon using Icon Composer"
+author  = "Apple"
+url     = "https://developer.apple.com/documentation/xcode/creating-your-app-icon-using-icon-composer"
+archive = "https://web.archive.org/web/20261124223327/https://developer.apple.com/documentation/Xcode/creating-your-app-icon-using-icon-composer"
+says    = "One file with layers for every device and appearance since iOS 26, from which Xcode makes the pictures for earlier systems as well."
 
 # ---- what raylib draws with ----
 

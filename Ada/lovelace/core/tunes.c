@@ -62,7 +62,7 @@ static const char tables[] =
     "    root    TEXT,                -- for example Bb\n"
     "    kind    TEXT,                -- 7, m for minor, or '' for major\n"
     "    bass    TEXT NOT NULL,       -- its lowest note, which can differ from the root\n"
-    "    degree  TEXT                 -- in the key of the piece, for example V7\n"
+    "    degree  TEXT                 -- in the key that the piece is in there, for example V7\n"
     ");\n"
     "CREATE VIRTUAL TABLE \"%w\".melody USING fts5 (steps, names, tune UNINDEXED, voice UNINDEXED, bar UNINDEXED, beat UNINDEXED);\n"
     "CREATE VIRTUAL TABLE \"%w\".melody_term USING fts5vocab (melody, instance);\n";      /* what is in the index, to be offered */
@@ -97,15 +97,15 @@ static const char *const with_sharps[12] = {"C", "C#", "D", "D#", "E", "F", "F#"
 static const char *const degrees[12] = {"I", "bII", "II", "bIII", "III", "IV", "bV", "V", "bVI", "VI", "bVII", "VII"};
 
 /* A file has the keys that are struck, and not how somebody would write them. So it is flats in a key with flats. */
-static const char *called(const midi *m, int pitch) { return (m->sharps < 0 ? with_flats : with_sharps)[pitch % 12]; }
+static const char *called(midi_key in, int pitch) { return (in.sharps < 0 ? with_flats : with_sharps)[pitch % 12]; }
 
 /* The first note of the scale, from C up: each sharp of a key is a fifth more, and minor begins three half steps lower. */
-static int first_of(const midi *m) { return ((m->sharps * 7 + (m->minor ? 9 : 0)) % 12 + 12) % 12; }
+static int first_of(midi_key in) { return ((in.sharps * 7 + (in.minor ? 9 : 0)) % 12 + 12) % 12; }
 
-static void key_name(const midi *m, char *to, size_t size)
+static void key_name(midi_key in, char *to, size_t size)
 {
-    const char *s = called(m, first_of(m));
-    snprintf(to, size, "%c%s %s", s[0], s[1] == 'b' ? " flat" : s[1] ? " sharp" : "", m->minor ? "minor" : "major");
+    const char *s = called(in, first_of(in));
+    snprintf(to, size, "%c%s %s", s[0], s[1] == 'b' ? " flat" : s[1] ? " sharp" : "", in.minor ? "minor" : "major");
 }
 
 /* ---- where a note is ---- */
@@ -186,16 +186,18 @@ static void add(making *to, sqlite3_stmt *st)
 static double round_to(double x) { return floor(x * 1000 + 0.5) / 1000; }
 static void bind_text(sqlite3_stmt *st, int i, const char *s) { sqlite3_bind_text(st, i, s, -1, SQLITE_TRANSIENT); }
 
-/* Every note that is struck on one beat belongs to the same chord. */
+/* Every note of the accompaniment that is struck on one beat belongs to the same chord. If that has no name, it is all notes of the beat. */
 static void add_chords(making *to, const tune *t, const midi *m, const struck *list, int n)
 {
     for (int i = 0; i < n;) {
-        unsigned notes = 0;
+        unsigned notes = 0, all = 0;
         int k = i, bass = 128, root = 0;
         const char *kind = NULL;
         const struck *first = NULL;
+        midi_key in;
         char s[32];
         for (; k < n && list[k].at.bar == list[i].at.bar && list[k].at.group == list[i].at.group; k++) {
+            all |= 1u << list[k].n.pitch % 12;
             if (!t->voices[list[k].voice].chords) continue;
             if (!first) first = &list[k];
             notes |= 1u << list[k].n.pitch % 12;
@@ -203,17 +205,18 @@ static void add_chords(making *to, const tune *t, const midi *m, const struck *l
         }
         i = k;
         if (!first) continue;
+        in = midi_key_at(m, first->n.tick);
         bind_text(to->chord, 1, t->title);
         sqlite3_bind_int(to->chord, 2, first->at.bar);
         sqlite3_bind_double(to->chord, 3, round_to(first->at.beat));
         sqlite3_bind_double(to->chord, 4, round_to(midi_seconds(m, first->n.tick)));
-        bind_text(to->chord, 8, called(m, bass));
-        if (chord_of(notes, bass % 12, &root, &kind)) {
-            snprintf(s, sizeof s, "%s%s", called(m, root), kind);
+        bind_text(to->chord, 8, called(in, bass));
+        if (chord_of(notes, bass % 12, &root, &kind) || chord_of(all, bass % 12, &root, &kind)) {
+            snprintf(s, sizeof s, "%s%s", called(in, root), kind);
             bind_text(to->chord, 5, s);
-            bind_text(to->chord, 6, called(m, root));
+            bind_text(to->chord, 6, called(in, root));
             bind_text(to->chord, 7, kind);
-            snprintf(s, sizeof s, "%s%s", degrees[(root - first_of(m) + 12) % 12], kind);
+            snprintf(s, sizeof s, "%s%s", degrees[(root - first_of(in) + 12) % 12], kind);
             bind_text(to->chord, 9, s);
         }
         add(to, to->chord);
@@ -249,7 +252,7 @@ static void add_tune(making *to, const tune *t)
     bind_text(to->tune, 1, t->title);
     bind_text(to->tune, 2, t->who);
     if (t->year) sqlite3_bind_int(to->tune, 3, t->year);
-    key_name(&m, s, sizeof s);
+    key_name(midi_key_at(&m, 0), s, sizeof s);
     bind_text(to->tune, 4, s);
     sqlite3_bind_int(to->tune, 5, bars);
     sqlite3_bind_double(to->tune, 6, floor(seconds * 10 + 0.5) / 10);
@@ -264,7 +267,7 @@ static void add_tune(making *to, const tune *t)
         sqlite3_bind_double(to->note, 5, round_to(at));
         sqlite3_bind_double(to->note, 6, round_to(midi_seconds(&m, it->n.tick + it->n.length) - at));
         sqlite3_bind_int(to->note, 7, it->n.pitch);
-        snprintf(s, sizeof s, "%s%d", called(&m, it->n.pitch), it->n.pitch / 12 - 1);
+        snprintf(s, sizeof s, "%s%d", called(midi_key_at(&m, it->n.tick), it->n.pitch), it->n.pitch / 12 - 1);
         bind_text(to->note, 8, s);
         sqlite3_bind_int(to->note, 9, it->n.loud);
         add(to, to->note);

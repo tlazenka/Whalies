@@ -140,3 +140,14 @@ jobs:
           path: build/gray-whale-c-pages/
           include-hidden-files: true
           if-no-files-found: error
+      - name: Build the page of the desks
+        run: make whaley-ada-pages
+      - name: The desks start in headless Chrome
+        run: node Ada/tests/page.mjs
+      - name: Keep the page of the desks
+        uses: actions/upload-artifact@v4
+        with:
+          name: whaley-ada-pages
+          path: build/whaley-ada-pages/
+          include-hidden-files: true
+          if-no-files-found: error

@@ -9,7 +9,7 @@
 
 #include "local.h"
 
-static const char *const screen_names[SCREENS] = {"desktop", "notes", "engine", "explorer", "scrubapped", "builder", "shelf", "room", "music"};
+static const char *const screen_names[SCREENS] = {"desktop", "notes", "engine", "explorer", "scrubapped", "builder", "shelf", "room", "music", "game", "logon"};
 
 static void written_so_far(ada *a);
 
@@ -94,6 +94,8 @@ static void read_answered(ada *a)
     sqlite3_finalize(st);
 }
 
+static const char *own_look(const ada *a) { return a->wears[0] ? a->wears : a->teacher->look ? a->teacher->look : a->teacher->game; }
+
 /* A Note can say whose colours it has. Those between two that do go over from the one's to the other's, and if none does all
  * of them have hers. */
 static void read_look(ada *a)
@@ -101,7 +103,7 @@ static void read_look(ada *a)
     const course *c = &a->course;
     int last = -1;
     look_load(&a->look, a->db);
-    for (int i = 0; i < c->n; i++) a->dressed[i] = *look_of(&a->look, a->wears[0] ? a->wears : a->teacher->game);
+    for (int i = 0; i < c->n; i++) a->dressed[i] = *look_of(&a->look, own_look(a));
     for (int i = 0; i < c->n && !a->wears[0]; i++) {
         const theme *to = look_of(&a->look, c->notes[i].look), *from = last < 0 ? to : look_of(&a->look, c->notes[last].look);
         if (!c->notes[i].look[0]) continue;
@@ -134,6 +136,10 @@ static void read_interface(ada *a)
 }
 
 static void find_owners(ada *a, asking_card *c, const char *sql);
+static void begin_checkpoints(ada *a);
+static void look_at_checkpoints(ada *a);
+static void follow_checkpoint(ada *a);
+static void say_no_timeline(ada *a);
 
 /* A desk can open with a statement that has been run already: `begins`, in the document of its look. Nobody has done that, so it isn't
  * logged. If there is none, or it gives no rows, there is only the desktop. */
@@ -142,8 +148,9 @@ static void begin(ada *a)
     static const char begins[] = "SELECT sql FROM (SELECT id, " TEXT_AT("document", "'$.\"x-ui\".begins'") " AS sql FROM ui) WHERE sql IS NOT NULL AND id IN (?1, ?2) ORDER BY id = ?2 LIMIT 1";
     const char *const parameters[] = {a->course.n ? a->course.notes[0].look : "", a->teacher->game};
     asking_card *c = &a->engine;
-    char *sql = ask_text(a->db, begins, 2, parameters);
+    char *sql = a->teacher->notes ? ask_text(a->db, begins, 2, parameters) : NULL;
     editor_set(&c->text, "");
+    if (!a->teacher->notes) a->screen = a->teacher->opens;
     if (!sql) return;
     ask(a->db, sql, &c->answer);
     if (c->answer.good && c->answer.rows.rows) {
@@ -163,7 +170,7 @@ bool ada_open(ada *a, eventlog *log, const teacher *t, int64_t (*horizon)(void),
     memset(a, 0, sizeof *a);
     a->log = log;
     a->teacher = t;
-    a->silent = silent;
+    a->silent = silent || !t->notes;
     a->db = eventlog_sqlite(log);
     a->note = a->leaf = a->reader.row = -1;
     a->notes.about = a->engine.about = a->builder.scene = -1;
@@ -175,7 +182,7 @@ bool ada_open(ada *a, eventlog *log, const teacher *t, int64_t (*horizon)(void),
     look_as_far_as(a, horizon);
     a->stored = t->brings ? t->brings(a->db, false, a->store) : store_load(a->db, a->store);
     if (t->brings && !a->stored) return false;
-    if (!course_open(&a->course, a->db, t->notes, t->brings, t->writes)) return false;
+    if (t->notes && !course_open(&a->course, a->db, t->notes, t->brings, t->writes)) return false;
     if (t->tunes && a->stored + TUNE_TABLES <= STORE) {
         a->stored += tunes_beside(a->db, t->tunes, false, a->store + a->stored);
         tunes_beside(eventlog_sqlite(a->course.made_up), t->tunes, true, NULL);
@@ -183,6 +190,8 @@ bool ada_open(ada *a, eventlog *log, const teacher *t, int64_t (*horizon)(void),
     read_look(a);
     read_answered(a);
     /* What was chosen the last time is in the log, like everything else. */
+    begin_checkpoints(a);
+    a->pages.line = -1;
     a->music = is_so(of_this_desk(a, "SELECT json_extract(properties, '$.on') FROM analytics WHERE game = ?1 AND event = 'music_switched' "
                                      "ORDER BY id DESC LIMIT 1"), true);
     a->keys = is_so(of_this_desk(a, "SELECT json_extract(properties, '$.on') FROM analytics WHERE game = ?1 AND event = 'keys_switched' "
@@ -208,6 +217,8 @@ void ada_close(ada *a)
     guest_goes(&a->guest);
     room_leave(&a->room);
     free(a->slip_was);
+    pages_close(&a->pages);
+    checkpoints_end(&a->checkpoints);
     builder_free(&a->builder, a->db);
     if (a->db) look_as_far_as(a, NULL);
     if (a->db && a->teacher->tunes) tunes_away(a->db);
@@ -220,9 +231,18 @@ static void room_changed(ada *a);
 void ada_tick(ada *a, int64_t tick, bool silent)
 {
     a->tick = tick;
-    a->silent = silent;
+    a->silent = silent || !a->teacher->notes;
     /* Somebody may change the interface in the file while it is open here. */
-    if (tick % 30 == 0 && !a->explorer.scrubbing && !a->builder.trying && look_is_old(&a->look, a->db)) read_interface(a);
+    if (tick % 30 == 0 && !a->explorer.scrubbing && !a->builder.trying && look_is_old(&a->look, a->db)) {
+        read_interface(a);
+        follow_checkpoint(a);
+    }
+    if (a->pages.line >= 0 && !pages_look(&a->pages) && a->pages_wanted) {
+        a->pages_wanted = false;
+        say_no_timeline(a);
+    }
+    /* What is only tried is no change yet. */
+    if (a->screen == SCREEN_BUILDER && !a->builder.trying && (tick % 30 == 0 || a->looked != a->changes)) look_at_checkpoints(a);
     /* A chair stays taken while somebody looks something up at the shelf. */
     guest_reads(&a->guest, (double)tick / 60);
     if (room_look(&a->room, (double)tick / 60)) room_changed(a);
@@ -746,6 +766,24 @@ bool ada_open_page(ada *a, int row)
     return true;
 }
 
+bool ada_open_source(ada *a, const char *book, const char *who, const char *title, int line)
+{
+    reader *r = &a->reader;
+    const table *t = &r->rows.rows;
+    ada_show(a, SCREEN_SHELF);
+    if (a->screen != SCREEN_SHELF) return false;
+    reader_take(r, a->db, book);
+    for (int i = 0; i < t->rows; i++) {
+        if (strcmp(table_at(t, i, READER_WHO)->text, who) || strcmp(table_at(t, i, READER_TITLE)->text, title) || !page_open(&r->page, a->db, who, title, line)) continue;
+        r->row = i;
+        tell(a, "page_opened", "who:s title:s line:i", r->page.who, r->page.title, r->page.at);
+        return true;
+    }
+    return false;
+}
+
+void ada_found_source(ada *a, const char *book, const char *title, const char *names) { tell(a, "source_found", "book:s title:s names:s", book, title, names); }
+
 bool ada_turn_page(ada *a, page *it, int printing)
 {
     if (!page_print(it, a->db, printing)) return false;
@@ -755,16 +793,18 @@ bool ada_turn_page(ada *a, page *it, int printing)
 
 /* ---- the reading room ---- */
 
-/* Beside the log, so whoever has the same log is in the same room. READING_ROOM can name another file. A log that is in no file has a room
- * that nobody else finds. */
-static const char *room_path(const ada *a, char *path, size_t size)
+/* A file beside the log, so whoever has the same log has that as well. The environment can name another one. NULL if the log is in no file. */
+static const char *beside_log(const ada *a, const char *variable, const char *name, char *path, size_t size)
 {
-    const char *other = getenv("READING_ROOM"), *log = sqlite3_db_filename(a->db, "main"), *slash = log ? strrchr(log, '/') : NULL;
+    const char *other = getenv(variable), *log = sqlite3_db_filename(a->db, "main"), *slash = log ? strrchr(log, '/') : NULL;
     if (other && *other) snprintf(path, size, "%s", other);
-    else if (log && *log) snprintf(path, size, "%.*s%s", slash ? (int)(slash + 1 - log) : 0, log, a->teacher->room);
+    else if (log && *log) snprintf(path, size, "%.*s%s", slash ? (int)(slash + 1 - log) : 0, log, name);
     else return NULL;
     return path;
 }
+
+/* Whoever has the same log is in the same room. A log that is in no file has a room that nobody else finds. */
+static const char *room_path(const ada *a, char *path, size_t size) { return beside_log(a, "READING_ROOM", a->teacher->room, path, size); }
 
 static void enter_room(ada *a)
 {
@@ -916,6 +956,7 @@ void ada_build(ada *a)
         builder_show(b, a->db, &a->look, which, event);
         if (field[0]) builder_choose(b, a->db, "field", field, NULL);
     }
+    look_at_checkpoints(a);
     ada_edited(a);
 }
 
@@ -947,6 +988,7 @@ void ada_let_go(ada *a)
 {
     a->writing = false;
     a->next.n = 0;
+    a->checkpoint_says[0] = 0;
     if (!a->builder.trying) return;
     builder_stop(&a->builder, a->db);
     built(a);
@@ -972,6 +1014,7 @@ void ada_choose_attribute(ada *a, int which)
 
 void ada_try(ada *a, const char *value)
 {
+    a->checkpoint_says[0] = 0;
     builder_try(&a->builder, a->db, value);
     if (a->builder.trying) built(a);
 }
@@ -1153,11 +1196,15 @@ void ada_put_all_back(ada *a, const char *document)
     built(a);
 }
 
+static void tell_checkpoint(ada *a, const char *event, int documents);
+
 void ada_gone_back(ada *a)
 {
     const int went = a->went;
     a->went = 0;
     if (went) tell(a, went > 0 ? "edit_redone" : "edit_undone", "document:s steps:i", a->went_in, abs(went));
+    /* And if that was over a checkpoint, it goes on from another one now. */
+    if (strcmp(a->checkpoints.named, a->checkpoint_told)) tell_checkpoint(a, "checkpoint_restored", 0);
 }
 
 void ada_go_back(ada *a, int to)
@@ -1170,9 +1217,12 @@ void ada_go_back(ada *a, int to)
     keep_documents(a);
     while (b->done != to && (next = again ? builder_redo(b, a->db) : builder_undo(b, a->db))) {
         s = next;
-        a->went += again ? 1 : -1;
+        if (s->to[0]) checkpoint_goes_on(&a->checkpoints, again ? s->to : s->from);
+        else {
+            a->went += again ? 1 : -1;
+            snprintf(a->went_in, sizeof a->went_in, "%s", s->document);
+        }
     }
-    if (s) snprintf(a->went_in, sizeof a->went_in, "%s", s->document);
     built(a);
     /* It is shown where it was done, unless that is a card that has just gone. */
     if (!s || (again && s->list)) return;
@@ -1180,6 +1230,144 @@ void ada_go_back(ada *a, int to)
     if (which < 0) return;
     if (which != b->scene) builder_show(b, a->db, &a->look, which, 0);
     builder_choose(b, a->db, s->kind, s->key, s->attribute);
+}
+
+/* ---- checkpoints ---- */
+
+bool ada_has_checkpoints(const ada *a) { return a->checkpoints.log != NULL; }
+
+static void begin_checkpoints(ada *a)
+{
+    char path[1200];
+    if (a->winds) return;
+    checkpoints_begin(&a->checkpoints, a->db, beside_log(a, "CHECKPOINTS", "x-ui.fossil", path, sizeof path));
+    follow_checkpoint(a);
+}
+
+/* The log has the one that was saved or restored last, by whichever program that was. */
+static void follow_checkpoint(ada *a)
+{
+    static const char last[] = "SELECT json_extract(properties, '$.checkpoint') FROM analytics WHERE event IN ('checkpoint_saved', 'checkpoint_restored') ORDER BY id DESC LIMIT 1";
+    char *name = ada_has_checkpoints(a) ? ask_text(a->db, last, 0, NULL) : NULL;
+    if (name && strcmp(name, a->checkpoints.named)) {
+        checkpoint_goes_on(&a->checkpoints, name);
+        memcpy(a->checkpoint_told, a->checkpoints.named, sizeof a->checkpoint_told);
+    }
+    free(name);
+}
+
+static void look_at_checkpoints(ada *a)
+{
+    if (ada_has_checkpoints(a)) checkpoints_look(&a->checkpoints, a->looked != a->changes);
+    a->looked = a->changes;
+}
+
+static void tell_checkpoint(ada *a, const char *event, int documents)
+{
+    const checkpoints *c = &a->checkpoints;
+    const int which = checkpoint_find(c, c->named);
+    memcpy(a->checkpoint_told, c->named, sizeof a->checkpoint_told);
+    if (which >= 0) tell(a, event, "checkpoint:s comment:s documents:i", c->list[which].name, c->list[which].comment, documents);
+}
+
+/* True if there is a new one */
+static bool save_checkpoint(ada *a)
+{
+    checkpoints *c = &a->checkpoints;
+    char before[11] = "";
+    int which;
+    checkpoints_look(c, true);
+    if (c->base >= 0) memcpy(before, c->list[c->base].name, sizeof before);
+    which = checkpoint_save(c);
+    if (which < 0) snprintf(a->builder.error, sizeof a->builder.error, "%.299s", c->error);
+    if (which < 0 || !strcmp(before, c->list[which].name)) return false;
+    tell_checkpoint(a, "checkpoint_saved", c->list[which].parent >= 0 ? c->list[c->list[which].parent].differs : 0);
+    pages_update(&a->pages);
+    return true;
+}
+
+void ada_save_checkpoint(ada *a)
+{
+    ada_let_go(a);
+    a->builder.error[0] = 0;
+    if (!ada_has_checkpoints(a)) return;
+    if (save_checkpoint(a)) snprintf(a->checkpoint_says, sizeof a->checkpoint_says, LOCAL(CHECKPOINT_SAVED), a->checkpoints.base + 1LL);
+    else if (!a->builder.error[0]) snprintf(a->checkpoint_says, sizeof a->checkpoint_says, LOCAL(CHECKPOINT_NO_CHANGES), a->checkpoints.base + 1LL);
+}
+
+void ada_restore_checkpoint(ada *a, int which)
+{
+    checkpoints *c = &a->checkpoints;
+    char from[11] = "", to[11];
+    int documents, saved = 0;
+    ada_let_go(a);
+    a->builder.error[0] = 0;
+    if (!ada_has_checkpoints(a) || which < 0 || which >= c->n) return;
+    memcpy(to, c->list[which].name, sizeof to);
+    checkpoints_look(c, true);
+    if (c->changed) {
+        if (!save_checkpoint(a)) return;           /* Then it stays as it is, and there is an error that says why. */
+        saved = c->base + 1;
+    }
+    if (c->base >= 0) memcpy(from, c->list[c->base].name, sizeof from);
+    which = checkpoint_find(c, to);
+    if (which < 0) return;
+    documents = c->list[which].differs;
+    if (!strcmp(from, to)) {
+        snprintf(a->checkpoint_says, sizeof a->checkpoint_says, LOCAL(CHECKPOINT_IS_CURRENT), which + 1LL);
+        return;
+    }
+    if (documents && !builder_restore(&a->builder, a->db, from, to)) return;
+    checkpoint_goes_on(c, to);
+    tell_checkpoint(a, "checkpoint_restored", documents);
+    built(a);
+    look_at_checkpoints(a);
+    if (saved) snprintf(a->checkpoint_says, sizeof a->checkpoint_says, LOCAL(CHECKPOINT_RESTORED_AND_SAVED), which + 1LL, (long long)saved);
+    else snprintf(a->checkpoint_says, sizeof a->checkpoint_says, LOCAL(CHECKPOINT_RESTORED), which + 1LL);
+}
+
+static void say_no_timeline(ada *a)
+{
+    char said[200];
+    snprintf(said, sizeof said, "%.*s", (int)strcspn(a->pages.said, "\n"), a->pages.said);
+    snprintf(a->builder.error, sizeof a->builder.error, LOCAL(CHECKPOINT_NO_TIMELINE), said);
+    a->checkpoint_says[0] = 0;
+}
+
+void ada_look_for_fossil(ada *a, const char *folder)
+{
+    pages_close(&a->pages);
+    pages_begin(&a->pages, folder);
+}
+
+bool ada_has_timeline(const ada *a) { return a->pages.program[0] && a->checkpoints.path[0] && a->checkpoints.n; }
+
+void ada_open_timeline(ada *a)
+{
+    ada_let_go(a);
+    a->builder.error[0] = 0;
+    if (!ada_has_timeline(a)) return;
+    if (a->pages.line < 0) {
+        fossil_for_readers(&a->checkpoints.repository);
+        if (!pages_open(&a->pages, a->checkpoints.path)) {
+            say_no_timeline(a);
+            return;
+        }
+    }
+    a->pages_wanted = true;
+    snprintf(a->checkpoint_says, sizeof a->checkpoint_says, "%s", LOCAL(CHECKPOINT_TIMELINE_OPENS));
+}
+
+const char *ada_page(ada *a)
+{
+    const checkpoints *c = &a->checkpoints;
+    const char *base = c->base >= 0 ? c->list[c->base].name : "";
+    if (!a->pages_wanted || !a->pages.port) return NULL;
+    a->pages_wanted = false;
+    /* The one that the interface goes on from is marked there. */
+    snprintf(a->address, sizeof a->address, "http://127.0.0.1:%d/timeline?y=ci%s%s", a->pages.port, base[0] ? "&sel1=" : "", base);
+    tell(a, "timeline_opened", "checkpoint:s", base);
+    return a->address;
 }
 
 /* ---- whose colours ---- */
@@ -1191,7 +1379,7 @@ const theme *ada_theme(const ada *a)
     int at = a->note;
     for (int i = 0; at < 0 && i < a->course.n; i++)
         if (i == a->course.n - 1 || ada_answered(a, i) < a->course.notes[i].n) at = i;
-    own = at < 0 ? look_of(&a->look, a->wears[0] ? a->wears : a->teacher->game) : &a->dressed[at];
+    own = at < 0 ? look_of(&a->look, own_look(a)) : &a->dressed[at];
     /* A desk stays as it is, whatever game the windows on it are about. */
     if (own->surface != SURFACE_CARDS) return own;
     if (a->screen == SCREEN_ENGINE && a->engine.asked && a->engine.about >= 0 && a->engine.about < a->look.n) return &a->look.themes[a->engine.about];

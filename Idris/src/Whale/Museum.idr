@@ -11,7 +11,7 @@ data Games = GrayWhale
 
 ||| Six paintings hang in it.
 public export
-data Art = DrydockAtLiverpool | TheCreation | InTheOmnibus | LasMeninas | TheScapegoat | PearlEarring
+data Art = AnAfricanSetting | TheCreation | InTheOmnibus | LasMeninas | TheScapegoat | PearlEarring
 
 ||| If you have seen one of these games, you have seen them all ...
 seenThemAll : (g, h : Games) -> g = h

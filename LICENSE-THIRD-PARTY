@@ -53,6 +53,13 @@ https://musescore.com/user/13221506
 
 https://creativecommons.org/licenses/by-nc/4.0/
 
+* The picture of level 1, which every version of Gray Whale has
+
+"Aspects of Negro Life: The Negro in an African Setting" by Aaron Douglas, 1934. From The New York Public Library:
+https://digitalcollections.nypl.org/items/23d77020-c6f4-012f-e359-58d385a7bc34. The library believes that the mural is in the public
+domain in the United States, and has not looked into other countries. The artist's heirs license his pictures through VAGA at ARS.
+Assets/level1.png and Assets/level1-568h.png are the middle of it, from top to bottom.
+
 * cocos2d for iPhone 2.2 - http://www.cocos2d-iphone.org
 
 Vendor/cocos2d has it, and hub.toml lists the files that were changed. Parts of it are ported in C/core,
@@ -331,6 +338,198 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
 ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+* What Emscripten puts into the pages of the games in C - https://emscripten.org
+
+Nothing of it is in this repository. It is in what make gray-whale-c-pages, make whale-clooney-pages and make whaley-ada-pages build for a browser.
+
+1. Its runtime, under the MIT License:
+
+Copyright (c) 2010-2014 Emscripten authors, see AUTHORS file.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+2. The C library musl, https://musl.libc.org, under the MIT License:
+
+Copyright © 2005-2020 Rich Felker, et al.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Much of the math library code (src/math/* and src/complex/*) is
+Copyright © 1993,2004 Sun Microsystems or
+Copyright © 2003-2011 David Schultz or
+Copyright © 2003-2009 Steven G. Kargl or
+Copyright © 2003-2009 Bruce D. Evans or
+Copyright © 2008 Stephen L. Moshier or
+Copyright © 2017-2018 Arm Limited
+and labelled as such in comments in the individual source files. All
+have been licensed under extremely permissive terms.
+
+The smoothsort implementation (src/stdlib/qsort.c) is Copyright © 2011
+Lynn Ochs and is licensed under an MIT-style license.
+
+3. SQLite, https://sqlite.org/copyright.html, which is in the public domain. It is only in the page of whaley-ada.
+
+* Fossil - https://fossil-scm.org
+
+Vendor/fossil has what builds Fossil 2.28, unchanged, with this licence beside it in its file COPYRIGHT-BSD2.txt. The app WhaleyAda brings it for a
+Mac, as a program of its own. The tables that Ada/lovelace/core/fossil.c makes are those of src/schema.c there, as a repository has to have them.
+
+Copyright 2007 D. Richard Hipp. All rights reserved.
+
+Redistribution and use in source and binary forms, with or
+without modification, are permitted provided that the
+following conditions are met:
+
+   1. Redistributions of source code must retain the above
+      copyright notice, this list of conditions and the
+      following disclaimer.
+
+   2. Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the
+      following disclaimer in the documentation and/or other
+      materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHORS ``AS IS'' AND ANY EXPRESS
+OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE AUTHORS OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
+OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
+EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+The views and conclusions contained in the software and documentation
+are those of the authors and contributors and should not be interpreted
+as representing official policies, either expressed or implied, of anybody
+else.
+
+* The libraries inside Fossil - https://github.com/drhsqlite/fossil-mirror/tree/version-2.28
+
+Fossil comes with them, in Vendor/fossil. Each file has its own notice, too.
+
+1. Under the BSD-2-Clause licence:
+
+extsrc/linenoise.c, extsrc/linenoise.h - https://github.com/antirez/linenoise and https://github.com/msteveb/linenoise
+Copyright (c) 2010, Salvatore Sanfilippo <antirez at gmail dot com>
+Copyright (c) 2010, Pieter Noordhuis <pcnoordhuis at gmail dot com>
+(c) 2010-2020 Steve Bennett <steveb@workware.net.au>
+
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+ *  Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+
+ *  Redistributions in binary form must reproduce the above copyright
+    notice, this list of conditions and the following disclaimer in the
+    documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+2. Under the MIT License:
+
+extsrc/cson_amalgamation.c, extsrc/cson_amalgamation.h - cson (or public domain), with JSON_parser
+Copyright (c) 2011 Stephan G. Beal (http://wanderinghorse.net/home/stephan/)
+Copyright (c) 2007-2013 Jean Gressmann (jean@0x42.de)
+
+src/sha1hard.c - https://github.com/cr-marcstevens/sha1collisiondetection
+Copyright (c) 2017 Marc Stevens, Cryptology Group, Centrum Wiskunde & Informatica, and Dan Shumow, Microsoft Research
+
+skins/ardoise, skins/blitz: normalize.css - https://github.com/necolas/normalize.css
+Copyright (c) Nicolas Gallagher and Jonathan Neal
+
+skins/ardoise, skins/blitz: Skeleton - https://github.com/dhg/Skeleton
+Copyright (c) Dave Gamache
+
+src/default.css, the icon of the settings - https://de.wikipedia.org/wiki/Datei:OOjs_UI_icon_settings.svg
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+3. Under the Zero-Clause BSD licence:
+
+extsrc/pikchr.c - https://pikchr.org
+Copyright (C) 2020-09-01 by D. Richard Hipp <drh@sqlite.org>
+
+Permission to use, copy, modify, and/or distribute this software for
+any purpose with or without fee is hereby granted.
+
+4. In the public domain:
+
+extsrc/sqlite3.c, extsrc/sqlite3.h, extsrc/shell.c, extsrc/qrf.h - SQLite 3.52.0, https://sqlite.org
+src/md5.c - Colin Plumb
+
+5. skins/blitz, the sign for a feed
+
+It is a picture made with the font Font Awesome by Dave Gandy, https://fontawesome.com, which is under the SIL Open Font License, Version 1.1. Its
+text is below, with Racing Sans One. Fossil shows it only with that skin, and here it has its own.
+
+The voice that reads out a captcha, src/sounds, is that of Philip Bennefall, who has made these recordings for Fossil.
 
 * tomlc17 - https://github.com/cktan/tomlc17
 
@@ -1813,7 +2012,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-* Fonts, portraits and music in Ada/lovelace and Cullen, which are in whaley-ada and whale-clooney
+* Fonts, portraits and music in Ada/lovelace and Cullen, which are in whaley-ada
 
 The FontStruction "Xerox Star" (https://fontstruct.com/fontstructions/show/2789609) by "Saphina" is licensed under a Creative
 Commons Attribution license (http://creativecommons.org/licenses/by/3.0/). It is in Ada/lovelace/assets/fonts/xerox-star, unchanged
@@ -1824,7 +2023,7 @@ Latin Modern, by B. Jackowski and J. M. Nowacki on behalf of TeX users groups: t
 Ada/lovelace/assets/fonts/GUST-FONT-LICENSE.txt. The files are unchanged, and only called something else here: text.otf is
 lmroman8-regular.otf, bold.otf is lmroman10-bold.otf, code.otf is lmmonolt10-bold.otf, and label.otf is lmsans10-bold.otf.
 
-Cardo, Anton, Crimson Text, Fira Sans, Archivo Black and Noto Serif CJK JP: the SIL Open Font License 1.1, in
+Cardo, Anton, Crimson Text, Fira Sans, Archivo Black, Arimo and Noto Serif CJK JP: the SIL Open Font License 1.1, in
 Ada/lovelace/assets/fonts/OFL.txt, which says whose each is. The files have only the characters that Ada needs.
 
 Ada Lovelace is seen as Margaret Sarah Carpenter painted her in 1836: Government Art Collection, London, no. 2172. The painting is in
@@ -1836,15 +2035,15 @@ and publicity rights may apply. It passes on the wish that they are neither crop
 Cullen/countee-cullen.png is the picture as it was found, all of it is shown whatever the size, without a color, in black dots like
 everything on that desk, and with his name.
 
-Both portraits, and words in "Xerox Star", are also on the billboard of Ms Gray Whale-Clooney: Whale-Clooney/Assets/billboard, made by
-Whale-Clooney/Records/billboard.py. There they are in greys, a little lighter, and the photograph is whole. Whose they are is on the
-larger of its two pictures, and below the ride while a bubble is held over the billboard.
+Angels Appearing before the Shepherds, by Henry Ossawa Tanner, about 1910: Smithsonian American Art Museum, gift of Mr. and Mrs.
+Norman Robbins, 1983.95.195 (https://americanart.si.edu/artwork/angels-appearing-shepherds-23638). Tanner died in 1937, so the painting
+is in the public domain, and the museum marks its picture of it as free to use. Cullen/tanner-angels.jpg is that picture, made smaller.
+It is on Countee Cullen's desktop, where all of it is shown whatever the size, with the painter's name.
 
 The Nocturne in E flat major, op. 9 no. 2, by Frédéric Chopin (1832) is in the public domain. The notes, in
 Ada/lovelace/assets/nocturne.mid, are from https://musescore.com/user/6662591/scores/4383881. What is quoted from Ada Lovelace's
 Notes (1843) is in the public domain, too.
 
-"Mood Indigo": words by Irving Mills, music by Duke Ellington and Albany (Barney) Bigard, first published in 1931 by Gotham Music
-Service, New York. The notes, in Cullen/mood-indigo.mid, are JJ Pebbles' arrangement for trombones, from
-https://musescore.com/user/29625051/scores/6934996. That page names no license for it. The song itself is in the public domain in
-the United States from January 1, 2027, and later in countries that count from the death of the last of its authors, which was in 1985.
+"Deep River", no. 10 of Twenty-Four Negro Melodies, op. 59, by Samuel Coleridge-Taylor, was published in 1905 by Oliver Ditson, Boston.
+He died in 1912, so it is in the public domain. Cullen/deep-river.ly has its notes, written out for this repository from pages 50 to 55
+of that print (https://archive.org/details/carner_15_706), and Cullen/deep-river.mid is made of it.

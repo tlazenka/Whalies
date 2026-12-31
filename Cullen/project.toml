@@ -1,7 +1,7 @@
 #:schema ../Hub/project.schema.json
 
 title     = "Counter and Countee"
-says      = "Countee Cullen teaches full text search, on a shelf of 473 poems and essays. In the reading room several readers put a proof sheet right."
+says      = "Countee Cullen teaches full text search, on a shelf of 474 poems and essays. In the reading room several readers put a proof sheet right."
 owns      = ["Cullen", "POTSLOP/COUNTEE-CULLEN.md"]
 languages = ["C", "SQL", "Python"]
 platforms = ["macOS", "Ubuntu"]
@@ -32,18 +32,74 @@ archive = "https://web.archive.org/web/20260728141025/https://www.loc.gov/pictur
 files   = ["Cullen/countee-cullen.png"]
 says    = "His portrait. It is always shown whole, without a color, and with the photographer's name, as the Library passes on that he wished."
 
-[resource.mood-indigo]
+[resource.tanner-angels]
+kind    = "asset"
+medium  = "art"
+title   = "Angels Appearing before the Shepherds"
+author  = "Henry Ossawa Tanner"
+year    = 1910
+basis   = "free"
+licence = "public domain"
+because = "Tanner died in 1937. The Smithsonian American Art Museum marks its picture as free to use."
+url     = "https://americanart.si.edu/artwork/angels-appearing-shepherds-23638"
+archive = "https://web.archive.org/web/20251122193618/https://americanart.si.edu/artwork/angels-appearing-shepherds-23638"
+paths   = ["Cullen/tanner-angels.jpg"]
+says    = "The picture on Countee's desktop, which has its blue and the colour of its sky. It is from about 1910, in oil on canvas, 65.3 by 81.1 cm, and has the number 1983.95.195 in the museum. The file is the museum's picture, made smaller."
+
+[resource.deep-river]
 kind      = "asset"
 medium    = "music"
-title     = "Mood Indigo"
-author    = "Duke Ellington and Barney Bigard, with words by Irving Mills. Arranged for trombones by JJ Pebbles"
-year      = 1930
-published = 1931
+title     = "Deep River, no. 10 of Twenty-Four Negro Melodies, op. 59"
+author    = "Samuel Coleridge-Taylor"
+year      = 1904
+published = 1905
 basis     = "free"
 licence   = "public domain"
-url       = "https://musescore.com/user/29625051/scores/6934996"
-files     = ["Cullen/mood-indigo.mid"]
-says      = "The music at Countee's desk. The developer has supplied the file, which is from this address. The page names no licence for the arrangement."
+because   = "It was published in 1905, and Coleridge-Taylor died in 1912."
+url       = "https://archive.org/details/carner_15_706"
+archive   = "https://archive.org/details/carner_15_706"
+files     = ["Cullen/deep-river.ly", "Cullen/deep-river.mid"]
+says      = "The music at Countee's desk, for piano. An agent has written out the score from the first print, Oliver Ditson, Boston 1905, pages 50 to 55, and make deep-river makes the MIDI file of it. The preface of the volume is from October 1904."
+
+[resource.lilypond-notation]
+kind    = "documentation"
+title   = "LilyPond: Notation Reference, version 2.24"
+author  = "The LilyPond development team"
+year    = 2022
+url     = "https://lilypond.org/doc/v2.24/Documentation/notation/"
+archive = "https://web.archive.org/web/20260711053618/https://lilypond.org/doc/v2.24/Documentation/notation/index.html"
+says    = "The notation in which the score of Deep River is written down. python/whaley_tools/score.py reads the part of it that is used there. LilyPond itself is not in use here."
+
+[resource.powell-deep-river]
+kind    = "asset"
+medium  = "recording"
+title   = "Deep River, arranged for violin and played by Maud Powell"
+author  = "Samuel Coleridge-Taylor. Maud Powell, violin, and George Falkenstein, piano."
+year    = 1911
+basis   = "free"
+licence = "public domain"
+because = "Recordings from before 1923 are in the public domain in the United States since 2022."
+url     = "https://adp.library.ucsb.edu/index.php/matrix/detail/200010653/C-10535-Deep_river"
+archive = "https://web.archive.org/web/20250401230949/https://adp.library.ucsb.edu/index.php/matrix/detail/200010653/C-10535-Deep_river"
+says    = "Victor C-10535, recorded in Camden on June 15, 1911, while the composer was alive. It is not in use here."
+
+[resource.oemer]
+kind    = "library"
+title   = "oemer: End-to-end Optical Music Recognition"
+author  = "BreezeWhite (Yu-Te Wu), Christian Liebhardt and Sayooj Samuel"
+year    = 2022
+licence = "MIT"
+url     = "https://github.com/BreezeWhite/oemer"
+archive = "https://web.archive.org/web/20261214075626/https://github.com/BreezeWhite/oemer"
+says    = "A program in Python that reads the notes in a picture of printed music, and writes them as MusicXML. It is not in use here."
+
+[resource.haskore]
+kind    = "paper"
+title   = "Haskore music notation: An algebra of music"
+author  = "Paul Hudak, Tom Makucevich, Syam Gadde and Bo Whong"
+year    = 1996
+url     = "https://doi.org/10.1017/S0956796800001805"
+says    = "Music as an algebra: what sounds one after the other and at the same time, and the laws that hold for both."
 
 # ---- the shelf: what each text is from ----
 
@@ -267,6 +323,19 @@ url     = "https://www.thenation.com/article/archive/negro-artist-and-racial-mou
 archive = "https://web.archive.org/web/20260415200746/https://www.thenation.com/article/archive/negro-artist-and-racial-mountain/"
 files   = ["Cullen/shelf/nation.txt"]
 says    = "Two essays of June 1926, the second an answer to the first, which is from whobuiltamerica.org. Slips in copying are put right."
+
+[resource.jung]
+kind    = "asset"
+medium  = "text"
+title   = "Psychology of the Unconscious"
+author  = "C. G. Jung, translated by Beatrice M. Hinkle"
+year    = 1916
+basis   = "free"
+licence = "public domain"
+url     = "https://www.gutenberg.org/ebooks/65903"
+archive = "https://web.archive.org/web/20260725021929/https://www.gutenberg.org/ebooks/65903"
+files   = ["Cullen/shelf/jung.txt"]
+says    = "The book on the desktop. The developer has chosen it by the title that it has since Jung revised it in 1952, Symbols of Transformation. These are three parts of chapter III of the first version, without the notes. The copy was made by Richard Tonsing and the Distributed Proofreaders."
 
 [resource.new-negro]
 kind    = "asset"

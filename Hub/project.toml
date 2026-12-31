@@ -129,6 +129,17 @@ archive = "https://web.archive.org/web/20261229105417/https://github.com/histori
 licence = "MIT"
 says    = "The source of the game, and its story file for the Z-machine, which is 87 KB. MojoZork plays such files, in one file of C under the zlib licence: https://github.com/icculus/mojozork."
 
+# ---- to be looked at: POTSLOP/TODO.md ----
+
+[resource.fossil]
+kind    = "documentation"
+title   = "Fossil: A Coherent Software Configuration Management System"
+author  = "D. Richard Hipp and others"
+url     = "https://fossil-scm.org/home/doc/trunk/www/index.wiki"
+archive = "https://web.archive.org/web/20261223082132/https://fossil-scm.org/home/doc/trunk/www/index.wiki"
+licence = "BSD-2-Clause"
+says    = "Versions, tickets and a wiki in one SQLite file. What it holds is a set that only grows, as the logs are for hub merge. Read, and not tried."
+
 # ---- what the Xcode project goes by ----
 
 [resource.xcode-project-format]

@@ -14,6 +14,5 @@ ada_embed(whaley/players.sql players_sql)
 
 add_library(whaley_log STATIC "${ada_dir}/whaley/whaley_log.c" "${ada_dir}/whaley/whaley_replay.c" "${ada_dir}/lovelace/log/eventlog.c" ${ada_headers})
 target_include_directories(whaley_log PUBLIC "${ada_dir}/whaley" "${ada_dir}/lovelace/log" PRIVATE "${ada_made}")
-target_include_directories(whaley_log SYSTEM PUBLIC ${whaley_sqlite_include})
-target_link_libraries(whaley_log PUBLIC whaley_session ${whaley_sqlite})
+target_link_libraries(whaley_log PUBLIC whaley_session whaley_sqlite)
 target_compile_options(whaley_log PRIVATE ${whaley_options})

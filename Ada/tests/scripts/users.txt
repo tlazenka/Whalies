@@ -1,0 +1,114 @@
+# Users, as on a Star. End Session closes a desktop, and with it the session in the log. Logon has the names of everybody who has a desktop.
+see End Session
+not Countee
+sql SELECT count(*) = 1 FROM session WHERE game = 'adalove' AND ended_at IS NULL
+click End Session
+wait 5
+see Logon
+see Select a name, and then Start.
+see Ada Lovelace teaches SQL
+see Counter and Countee
+see Whaley
+see Leave
+not End Session
+not Notes
+sql SELECT count(*) = 0 FROM session WHERE game = 'adalove' AND ended_at IS NULL
+shot users_logon
+# Letters go to a name, and Enter opens that desktop.
+type c
+wait 2
+key enter
+wait 40
+see Counter and Countee. Edit and run the statement.
+sql SELECT count(*) = 1 FROM session WHERE game = 'cullen' AND ended_at IS NULL
+# Whoever was there is chosen the next time. The arrows go on from there.
+key control+l
+wait 5
+see Logon
+key enter
+wait 40
+see Counter and Countee. Edit and run the statement.
+key control+l
+wait 5
+key down
+key enter
+wait 20
+see Gray Whale
+not Notes
+not Engine
+# A name that is pressed twice opens it, too.
+click End Session
+wait 5
+click Ada Lovelace
+click Ada Lovelace
+wait 40
+see Aaron Douglas
+# After Cancel nobody is there, until somebody presses a key,
+click End Session
+wait 5
+click Cancel
+wait 60
+not Logon
+not Leave
+not Ada Lovelace
+shot users_nobody
+key space
+wait 5
+see Logon
+key escape
+wait 5
+not Logon
+# or the screen
+at 300 300
+wait 5
+see Logon
+# The sheet has its own help.
+click 1st ?
+wait 5
+see Each user has a desktop.
+not Opens the contents of the help.
+shot users_help
+key escape
+wait 5
+# The program can be left from here as well, and asks before that.
+click Leave
+wait 5
+see Leave the program?
+click No
+wait 5
+see Logon
+click Whaley
+click Start
+wait 5
+see Gray Whale
+# What somebody has set at their desk is there again.
+user Ada Lovelace
+wait 5
+click ♪
+wait 5
+sql SELECT json_extract(properties, '$.on') = 0 FROM analytics WHERE event = 'music_switched' ORDER BY id DESC LIMIT 1
+user Countee Cullen
+wait 5
+plays 1 1.5
+user Ada Lovelace
+wait 5
+sql SELECT count(*) = 1 FROM analytics WHERE event = 'music_switched'
+sql SELECT count(*) = 0 FROM misfit
+# On a phone, by touch
+size 390 844
+again
+tap Close
+wait 5
+tap End Session
+wait 5
+see Logon
+shot users_phone
+tap Whaley
+tap Start
+wait 20
+see Gray Whale
+shot users_phone_game
+tap Close
+wait 5
+see End Session
+see Explorer

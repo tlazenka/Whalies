@@ -366,6 +366,7 @@ typedef struct {
     twin *t;
 } writer;
 
+FILLS_IN(2, 3)
 static void say(writer *x, const char *what, ...)
 {
     twin *t = x->t;
@@ -1211,7 +1212,7 @@ static void look_at_select(writer *x, const selecting *s)
     for (int k = from + 1; from >= 0 && k < s->to && !is(x, k, "WHERE"); k++) {
         if (x->in[k] == in && (is(x, k - 1, "FROM") || is(x, k - 1, "JOIN") || is(x, k - 1, ",")))
             for (const word_index *i = x->indexes; i && i->table; i++)
-                if (!i->words && is(x, k, i->table)) say(x, "%s", i->says);
+                if (!i->words && is(x, k, i->table)) say(x, "%s", local_of(i->says));
         if (x->level[k] == s->level && is(x, k, "(") && is(x, k + 1, "SELECT") && x->pair[k] > 0 && !is(x, x->pair[k] + 1, "AS") && !is_name(x, x->pair[k] + 1))
             say(x, LOCAL(POSTGRES_NEEDS_NO_NAME));
     }

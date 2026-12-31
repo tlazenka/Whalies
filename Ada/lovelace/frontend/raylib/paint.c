@@ -21,7 +21,7 @@ typedef struct {
     Texture2D what;                                /* its id is 0 for a box in one colour, or in four */
     Rectangle from, to;
     Color c[4];
-    bool shaded;
+    bool shaded, whole;                            /* whole: nothing is seen through it */
     int layer, cut;                                /* what it is cut off at: one of brush.cuts, or -1 */
 } stroke;
 
@@ -321,6 +321,9 @@ static void sheet(dots to, sign s, int x, int y, int w, int h, int corner)
         }
 }
 
+/* What the games have for themselves */
+static struct { const char *const *dots; int rows; } own[SIGN_GAME_LAST - SIGN_GAME + 1];
+
 static void make_signs(dots to)
 {
     memset(to, 0, sizeof(dots));
@@ -363,9 +366,8 @@ static void make_signs(dots to)
             for (int b = 0; b < h; b++)
                 for (int a = 0; a < w; a++) dot(to, SIGN_OPTIONS, true, x + a, y + b, chosen || !a || !b || a == w - 1 || b == h - 1);
         }
-    /* a document, with a corner turned down */
-    sheet(to, SIGN_DOCUMENT, 5, 1, 54, 62, 14);
-    for (int row = 0; row < 4; row++) fill(to, SIGN_DOCUMENT, true, 12, 12 + row * 6, row == 3 ? 20 : row ? 38 : 24, 1);
+    /* a document, with a corner turned down. What it is called is written on it. */
+    sheet(to, SIGN_DOCUMENT, 2, 1, 60, 62, 14);
     /* books on a shelf */
     sheet(to, SIGN_BOOKS, 1, 1, 62, 62, 0);
     for (int i = 0; i < 6; i++) {
@@ -375,18 +377,13 @@ static void make_signs(dots to)
             for (int a = 0; a < w; a++) dot(to, SIGN_BOOKS, true, x + a, y + b, !a || !b || a == w - 1 || b == 4 || b == 6 || (i % 3 == 1 && b > 6 && (a + b) % 2));
     }
     fill(to, SIGN_BOOKS, true, 4, 36, 56, 2);
-    /* another desk: two windows, and what stands at its side */
-    sheet(to, SIGN_DESK, 1, 1, 62, 62, 0);
-    for (int j = 7; j < 38; j++)
-        for (int i = 8; i < 56; i++) dot(to, SIGN_DESK, true, i, j, i == 8 || i == 55 || j == 7 || j == 37 || (i + j) % 2);
-    for (int k = 0; k < 2; k++) {
-        const int x = 12 + k * 15, y = 11 + k * 9, w = 19, h = 14;
-        for (int b = 0; b < h; b++)
-            for (int a = 0; a < w; a++) dot(to, SIGN_DESK, true, x + a, y + b, !a || b < 4 || a == w - 1 || b == h - 1);
+    /* what a game has for itself, in the middle above the name */
+    for (int k = SIGN_GAME; k <= SIGN_GAME_LAST; k++) {
+        const char *const *dots = own[k - SIGN_GAME].dots;
+        sheet(to, (sign)k, 1, 1, 62, 62, 0);
+        for (int j = 0; j < own[k - SIGN_GAME].rows; j++)
+            for (int i = 0; dots[j][i]; i++) dot(to, (sign)k, true, (SIGN_SIZE - (int)strlen(dots[j])) / 2 + i, 6 + j, dots[j][i] == '#');
     }
-    for (int k = 0; k < 4; k++)
-        for (int b = 0; b < 5; b++)
-            for (int a = 0; a < 5; a++) dot(to, SIGN_DESK, true, 49 + a, 10 + k * 7 + b, !a || !b || a == 4 || b == 4);
     /* a table from above, with a sheet on it, and chairs: somebody sits on two of them */
     sheet(to, SIGN_TABLE, 1, 1, 62, 62, 0);
     for (int j = 13; j < 31; j++)
@@ -421,6 +418,15 @@ static Texture2D signs(void)
         bytes[i * 2 + 1] = ((const unsigned char *)made)[i] ? 255 : 0;
     }
     return LoadTextureFromImage(image);
+}
+
+void paint_game_sign(sign s, const char *const *rows, int n)
+{
+    own[s - SIGN_GAME].dots = rows;
+    own[s - SIGN_GAME].rows = n;
+    if (!brush.open) return;
+    UnloadTexture(brush.signs);
+    brush.signs = signs();
 }
 
 bool paint_open(void)
@@ -489,7 +495,13 @@ static void cut_off(const Rectangle *r)
 
 static void do_stroke(const stroke *s)
 {
-    if (s->what.id) DrawTexturePro(s->what, s->from, s->to, (Vector2){0, 0}, 0, s->c[0]);
+    if (s->whole) {
+        rlDrawRenderBatchActive();
+        rlDisableColorBlend();
+        DrawTexturePro(s->what, s->from, s->to, (Vector2){0, 0}, 0, s->c[0]);
+        rlDrawRenderBatchActive();
+        rlEnableColorBlend();
+    } else if (s->what.id) DrawTexturePro(s->what, s->from, s->to, (Vector2){0, 0}, 0, s->c[0]);
     else if (s->shaded) DrawRectangleGradientEx(s->to, s->c[0], s->c[1], s->c[2], s->c[3]);
     else DrawRectangleRec(s->to, s->c[0]);
 }
@@ -513,6 +525,11 @@ static void put(stroke s)
 void paint_picture(Texture2D what, Rectangle from, Rectangle to, Color c)
 {
     if (!brush.quiet) put((stroke){.what = what, .from = from, .to = to, .c = {c}});
+}
+
+void paint_drawn(Texture2D what, Rectangle to)
+{
+    if (!brush.quiet) put((stroke){.what = what, .from = {0, 0, (float)what.width, -(float)what.height}, .to = to, .c = {WHITE}, .whole = true});
 }
 
 void paint_layer(int layer)

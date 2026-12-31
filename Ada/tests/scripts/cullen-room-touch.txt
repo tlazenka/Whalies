@@ -3,7 +3,10 @@ size 390 760
 wait 20
 tap Close
 wait 20
-tap Countee
+tap End Session
+wait 5
+tap Countee Cullen
+tap Start
 wait 40
 tap Room
 wait 40

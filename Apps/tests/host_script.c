@@ -17,6 +17,7 @@
  *     view WIDTH HEIGHT DENSITY
  *     active yes|no | hidden yes|no
  *     clipboard TEXT            is what was copied elsewhere
+ *     opens TEXT                an address that begins like that is opened in the browser, within five seconds
  *     pixel X Y RRGGBB          at that point the last frame has to have about this colour
  *     shot NAME                 the picture of the last frame, as NAME.png
  */
@@ -25,6 +26,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include "raylib.h"
 #include "../UIKit/uikit.h"
@@ -34,7 +36,7 @@
 
 static host_view view = { .width = 390, .height = 844, .density = 1, .screen_width = 390, .screen_height = 844, .rate = 60 };
 static double now = 100;
-static char copied[2000];
+static char copied[2000], opened[1000];
 static bool ends, over, hidden;
 
 host_view host_look(void) { return view; }
@@ -46,7 +48,7 @@ void host_least(int width, int height) { (void)width, (void)height; }
 bool host_ends(void) { return ends; }
 const char *host_clipboard(void) { return copied[0] ? copied : NULL; }
 void host_copy(const char *text) { snprintf(copied, sizeof copied, "%s", text); }
-void host_open(const char *url) { printf("opens %s\n", url); }
+void host_open(const char *url) { snprintf(opened, sizeof opened, "%s", url); }
 
 void script_wait(double seconds) { now += seconds; }
 
@@ -90,6 +92,20 @@ static bool has_colour(float x, float y, unsigned wanted)
     return true;
 }
 
+/* What opens it may be another program, which takes its own time. */
+static bool opens(const char *address)
+{
+    bool so;
+    for (int i = 0; i < 1000 && !opened[0]; i++) {
+        nanosleep(&(struct timespec){0, 5000000}, NULL);
+        frames(1);
+    }
+    so = opened[0] && !strncmp(opened, address, strlen(address));
+    if (!so) fprintf(stderr, "What it opens is \"%s\", and not %s.\n", opened, address);
+    opened[0] = 0;
+    return so;
+}
+
 static bool yes(const char *word) { return !strcmp(word, "yes") || !strcmp(word, "down"); }
 
 static bool one_line(char *line)
@@ -122,6 +138,7 @@ static bool one_line(char *line)
         uikit_hidden(hidden);
         if (hidden) frames(1);
     } else if (!strcmp(word, "clipboard")) snprintf(copied, sizeof copied, "%s", line + at);
+    else if (!strcmp(word, "opens")) return opens(line + at);
     else if (!strcmp(word, "pixel") && sscanf(line + at, "%f %f %x", &x, &y, &usage) == 3) return has_colour(x, y, usage);
     else if (!strcmp(word, "shot") && sscanf(line + at, "%39s", what) == 1) shot(what);
     else {

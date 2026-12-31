@@ -1,5 +1,5 @@
 # Every window has a ? at the right of its header, which opens the help about it. That is in the log.
-tap 1st ?
+tap 2nd ?
 wait 2
 see Runs any statement on the tables
 see Shift Enter
@@ -116,8 +116,11 @@ wait 2
 see New table
 tap 2nd ?
 wait 2
-see What is being changed
+see Saves all documents as they are
 tap 3rd ?
+wait 2
+see What is being changed
+tap 4th ?
 wait 2
 see Properties of a part
 # Somebody can put it somewhere else, and there it stays, whatever it is about. Twice on its header, and it is back.
@@ -172,24 +175,24 @@ wait 2
 # A row lies on everything, and the help about it lies on that. The row can still be used, and Escape closes one after the other.
 click Las Meninas
 wait 20
-see Row 5 of 10
+see Row 6 of 11
 tap 5th ?
 wait 2
 see All values of one row of the result.
 shot help_row
 tap All values of one row of the result.
 wait 2
-see Row 5 of 10
+see Row 6 of 11
 tap 1st →
 wait 2
-see Row 6 of 10
+see Row 7 of 11
 key escape
 wait 2
 not All values of one row of the result.
-see Row 6 of 10
+see Row 7 of 11
 key escape
 wait 2
-not Row 6 of 10
+not Row 7 of 11
 # So does the list to filter by.
 key f3
 wait 40
@@ -208,12 +211,12 @@ wait 2
 tap 1st ?
 wait 2
 see The events of the log as sentences
-key f6
+user Countee Cullen
 wait 40
 not The events of the log as sentences
 key f2
 wait 40
-tap 1st ?
+tap 2nd ?
 wait 2
 see Runs any statement on the tables
 see Shows the statement for
@@ -224,7 +227,7 @@ not Scrubapped
 key escape
 key f10
 wait 20
-tap 2nd ?
+tap 3rd ?
 wait 2
 see The statement as it would be
 key f3
@@ -271,6 +274,11 @@ see Runs any statement on the tables
 tap Contents
 wait 20
 see Select a topic, or Close.
+shot help_topics
+down 190 600
+move 0 -160
+release
+wait 60
 tap Proof sheet
 wait 2
 see A text with the mistakes
@@ -280,7 +288,7 @@ see A text with the mistakes
 tap 3rd Close
 wait 20
 not A text with the mistakes
-see Edit the statement
+see Edit and run the
 key escape
 wait 20
 tap ?
@@ -288,4 +296,4 @@ wait 20
 see Notes and Engine
 shot help_contents
 # That was the help about every window there is, besides the contents, and the topic Undo, Redo.
-sql SELECT count(DISTINCT json_extract(properties, '$.topic')) = 24 + 2 FROM analytics WHERE event = 'help_opened'
+sql SELECT count(DISTINCT json_extract(properties, '$.topic')) = 25 + 2 FROM analytics WHERE event = 'help_opened'

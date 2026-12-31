@@ -50,6 +50,7 @@ enum { CHANNELS = 16, KEYS = 128 };
 /* What there is to know about the whole, and what the track is called: that is a text of any kind, so only what can be read of it stays. */
 static void read_about(midi *m, unsigned kind, reader r, uint32_t tick, int track)
 {
+    static const char roll[] = "arpeggio";
     const size_t length = (size_t)(r.end - r.p);
     if (kind == 0x03 && !m->names[track][0]) {
         for (int n = 0; r.p < r.end && n < MIDI_NAME - 1; r.p++)
@@ -60,16 +61,19 @@ static void read_about(midi *m, unsigned kind, reader r, uint32_t tick, int trac
     } else if (kind == 0x58 && length >= 2 && r.p[0] && r.p[1] < 8) {
         m->bars = grown(m->bars, m->bar_count, sizeof *m->bars);
         m->bars[m->bar_count++] = (midi_bars){tick, r.p[0], 1 << r.p[1]};
-    } else if (kind == 0x59 && length >= 2 && !tick) {
-        m->sharps = r.p[0] > 127 ? r.p[0] - 256 : r.p[0];
-        m->minor = r.p[1] == 1;
+    } else if (kind == 0x59 && length >= 2) {
+        m->keys = grown(m->keys, m->key_count, sizeof *m->keys);
+        m->keys[m->key_count++] = (midi_key){tick, r.p[0] > 127 ? r.p[0] - 256 : r.p[0], r.p[1] == 1};
+    } else if (kind == 0x01 && length == sizeof roll - 1 && !memcmp(r.p, roll, sizeof roll - 1)) {
+        m->rolls = grown(m->rolls, m->roll_count, sizeof *m->rolls);
+        m->rolls[m->roll_count++] = (midi_roll){tick, track};
     }
 }
 
 static void read_track(midi *m, reader r, int track)
 {
     int sounding[CHANNELS][KEYS];
-    unsigned volume[CHANNELS], instrument[CHANNELS] = {0};
+    unsigned volume[CHANNELS];
     uint32_t tick = 0;
     unsigned status = 0;
     for (int i = 0; i < CHANNELS; i++) {
@@ -101,7 +105,7 @@ static void read_track(midi *m, reader r, int track)
             if (!volume[channel]) continue;
             m->notes = grown(m->notes, m->n, sizeof *m->notes);
             sounding[channel][one] = m->n;
-            m->notes[m->n++] = (midi_note){tick, 0, (int)one, (int)(two & 0x7f), track, (int)channel, instrument[channel] < 8};
+            m->notes[m->n++] = (midi_note){tick, 0, (int)one, (int)(two & 0x7f), track, (int)channel};
         } else if ((kind == 8 || kind == 9) && sounding[channel][one] >= 0) {
             midi_note *n = &m->notes[sounding[channel][one]];
             n->length = tick - n->tick;
@@ -110,7 +114,6 @@ static void read_track(midi *m, reader r, int track)
             m->pedal = grown(m->pedal, m->pedal_count, sizeof *m->pedal);
             m->pedal[m->pedal_count++] = (midi_change){tick, two >= 64};
         } else if (kind == 11 && one == 7) volume[channel] = two;
-        else if (kind == 12) instrument[channel] = one;
     }
 }
 
@@ -123,6 +126,12 @@ static int by_tick(const void *a, const void *b)
 static int by_bar(const void *a, const void *b)
 {
     const midi_bars *x = a, *y = b;
+    return x->tick < y->tick ? -1 : x->tick > y->tick;
+}
+
+static int by_key(const void *a, const void *b)
+{
+    const midi_key *x = a, *y = b;
     return x->tick < y->tick ? -1 : x->tick > y->tick;
 }
 
@@ -146,6 +155,7 @@ bool midi_read(midi *m, const unsigned char *bytes, size_t size)
     if (m->tempo_count) qsort(m->tempos, (size_t)m->tempo_count, sizeof *m->tempos, by_tick);
     if (m->pedal_count) qsort(m->pedal, (size_t)m->pedal_count, sizeof *m->pedal, by_tick);
     if (m->bar_count) qsort(m->bars, (size_t)m->bar_count, sizeof *m->bars, by_bar);
+    if (m->key_count) qsort(m->keys, (size_t)m->key_count, sizeof *m->keys, by_key);
     return true;
 }
 
@@ -156,6 +166,8 @@ void midi_free(midi *m)
     free(m->tempos);
     free(m->pedal);
     free(m->bars);
+    free(m->keys);
+    free(m->rolls);
     memset(m, 0, sizeof *m);
 }
 
@@ -169,4 +181,11 @@ double midi_seconds(const midi *m, uint32_t tick)
         tempo = m->tempos[i].value;
     }
     return (t + (tick - last) * tempo) / 1e6 / m->division;
+}
+
+midi_key midi_key_at(const midi *m, uint32_t tick)
+{
+    midi_key it = {0, 0, false};
+    for (int i = 0; i < m->key_count && (!i || m->keys[i].tick <= tick); i++) it = m->keys[i];
+    return it;
 }

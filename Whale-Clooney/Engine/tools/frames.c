@@ -8,9 +8,7 @@
 // ticks) and the interlude (4300 ticks with no input but Done at 4101: the first phone visit, fan 153's from tick 3906,
 // ends with the hot dog sent to him; touches on the phone's screen move his finger) run on a play session at the
 // shipped parameters' 390 by 844 picture, and the frames listed below (in each story's order of ticks) are written as
-// <package>-<story>-<tick>.png, the faces (Field 160 by 90, Shapes 480 by 270) as <package>-face-<story>-<tick>.png. In the billboard's
-// story a hand carries a bubble onto it (stadium/billboard.h), lets go of it, and the picture comes nearer; in the poster's nothing is
-// behind it. With --check each is
+// <package>-<story>-<tick>.png, the faces (Field 160 by 90, Shapes 480 by 270) as <package>-face-<story>-<tick>.png. With --check each is
 // compared with the picture of the same name in GOLDEN_DIR: the check fails when more than 0.5% of its pixels differ by
 // more than 24 in a channel, or the mean difference passes 1.0, so another compiler's rounding passes and a changed
 // picture does not.
@@ -96,10 +94,6 @@ static const frame frames[] = {
     {"interlude", 4170, false, "the hot dogs falling from fan 153, one in his raised hand, the condiment on him", false},
     {"interlude", 4174, false, "the marks staying on fan 153 once the pieces have gone", false},
     {"interlude", 4191, true, "fan 153 back on his phone, marked", false},
-    {"billboard", 24, false, "a bubble on its way to the billboard beside the Jumbotron", false},
-    {"billboard", 58, false, "over it: the billboard is green, and below is what happens if somebody lets go", false},
-    {"billboard", 61, false, "let go: the picture comes nearer, and gets more dots", false},
-    {"poster", 58, false, "over a billboard that leads nowhere, as on the web: whose the portraits are, and no green", false},
 };
 
 /// The interlude's touches on the phone's screen, in its points, each after the tick it lands on: a press dragged up the
@@ -242,9 +236,8 @@ static int run_story(const char *name, sc_frontend *f, const char *out_dir, cons
     int count = 0;
     sc_input *inputs;
     bool rules = strcmp(name, "rules") == 0;
-    // Two have no inputs of their own: a hand that the session scripts does them.
-    bool lift = strcmp(name, "whaley") == 0, poster = strcmp(name, "poster") == 0, billboard = poster || strcmp(name, "billboard") == 0;
-    if (lift || billboard) {
+    bool lift = strcmp(name, "whaley") == 0;
+    if (lift) {
         sc_session_base(390, 844, 1, &p);
         inputs = NULL;
     } else if (strcmp(name, "ride") == 0) {
@@ -275,11 +268,6 @@ static int run_story(const char *name, sc_frontend *f, const char *out_dir, cons
     sc_session s;
     sc_session_init(&s, &p);
     if (lift) sc_session_accessible_whaley(&s);
-    if (billboard) {
-        s.billboard.leads = true;
-        sc_session_accessible_billboard(&s);
-        s.billboard.leads = !poster;
-    }
     int written = 0, touched = -1;
     budget b = {0};
     if (audit) {
@@ -311,9 +299,9 @@ static int run_story(const char *name, sc_frontend *f, const char *out_dir, cons
                 sc_rule_scroll(&s, sc_rule_scroll_limit(&s));
             }
         }
-        while (!rules && s.snapshot.tick < frames[i].tick && (!inputs || s.snapshot.tick + 1 < count)) {
+        while (!rules && s.snapshot.tick < frames[i].tick && (lift || s.snapshot.tick + 1 < count)) {
             touch_phone(&s, name, &touched);
-            if (!inputs) sc_session_advance(&s);
+            if (lift) sc_session_advance(&s);
             else sc_session_advance_with(&s, &inputs[s.snapshot.tick + 1]);
             if (audit) sample(f, &s, &b, name, s.snapshot.tick, failures);
         }
@@ -333,7 +321,6 @@ static int run_story(const char *name, sc_frontend *f, const char *out_dir, cons
             BeginDrawing();
             sc_frontend_draw(f, &s, &o);
             check_budget(f, &b, name, frames[i].tick, failures);
-            if (s.billboard.chosen) sc_frontend_draw_billboard(f, &s, 0.5f);
             shot = sc_frontend_capture();
             EndDrawing();
         }
@@ -358,6 +345,39 @@ static int run_story(const char *name, sc_frontend *f, const char *out_dir, cons
 }
 
 /// The package showing, loaded.
+/// The ride in a render texture, as the desks have it in a window (Ada/whaley/clooney_play.c): wider than this program's window, and not as
+/// high. The sky and the grass go from one side to the other.
+static void into_a_texture(sc_frontend *f, int *failures) {
+    enum { wide = 640, high = 446 };
+    sc_stadium_parameters p;
+    sc_session s;
+    sc_session_base(wide, high, 7, &p);
+    sc_session_init(&s, &p);
+    for (int i = 0; i < 900; i++) {
+        sc_session_advance(&s);
+    }
+    sc_frontend_options o = sc_frontend_options_default();
+    RenderTexture2D target = LoadRenderTexture(wide, high);
+    sc_frontend_prepare(f, &s, &o);
+    BeginDrawing();
+    ClearBackground(MAGENTA);
+    BeginTextureMode(target);
+    sc_frontend_draw(f, &s, &o);
+    EndTextureMode();
+    float left = (float)(wide - GetScreenWidth());
+    DrawTextureRec(target.texture, (Rectangle){left, 0, (float)GetScreenWidth(), -high}, (Vector2){0, 0}, WHITE);
+    Image shot = sc_frontend_capture();
+    EndDrawing();
+    Color sky = GetImageColor(shot, shot.width - 5, 4), grass = GetImageColor(shot, shot.width - 5, high - 5), below = GetImageColor(shot, shot.width - 5, high + 5);
+    bool blue = sky.b > 200 && sky.r < 90, green = grass.g > grass.r + 30 && grass.g > grass.b + 30, free = below.g == 0 && below.r == 255;
+    printf("%-4s in a texture of %d by %d the sky ends at #%02x%02x%02x and the grass at #%02x%02x%02x\n", blue && green && free ? "ok" : "FAIL", wide, high, sky.r,
+           sky.g, sky.b, grass.r, grass.g, grass.b);
+    *failures += !(blue && green && free);
+    UnloadImage(shot);
+    UnloadRenderTexture(target);
+    sc_session_free(&s);
+}
+
 static sc_frontend *load_showing(const sc_appearance *a, const char *mascots_dir) {
     char error[512];
     const sc_appearance_package *showing = sc_appearance_active(a);
@@ -497,9 +517,12 @@ int main(int argc, char **argv) {
         return 1;
     }
     int written = from ? 1 : 0;
-    const char *stories[] = {"ride", "whaley", "balk", "wild", "interlude", "mustard", "rules", "billboard", "poster"};
+    const char *stories[] = {"ride", "whaley", "balk", "wild", "interlude", "mustard", "rules"};
     for (size_t i = 0; i < sizeof stories / sizeof stories[0]; ++i) {
         written += run_story(stories[i], f, out_dir, golden, package, audit, &failures);
+    }
+    if (!audit && sc_frontend_constructed(f)) {
+        into_a_texture(f, &failures);
     }
     printf("%s %s%s%s: %d %s, %d failed\n", failures ? "FAIL" : "ok", package, from ? " after " : "", from ? from : "", written,
            audit ? "budget samples" : "pictures", failures);

@@ -6,8 +6,7 @@
 // also runs (milestone 4b) the strokes VoiceOver's actions script: a bounce of a rear wheel, an assisted shot at the
 // featured fan and a lift of Whaley on the board; and it keeps the menu's state as the menu shows it. Since milestone
 // 5b it keeps the fan's finger on his phone, which touches on the phone's screen move, and since milestone 5d it counts
-// the cues each tick sends to the sound (stadium/audio.h plays them in a front end). And it knows whether the bubble that
-// somebody holds is over the billboard, which StadiumSession doesn't have (stadium/billboard.h).
+// the cues each tick sends to the sound (stadium/audio.h plays them in a front end).
 //
 // The session never reads a clock or draws a random number: a new game's seed comes from the caller, so a front end
 // draws it and a test fixes it.
@@ -18,7 +17,6 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "stadium/billboard.h"
 #include "stadium/deliveries.h"
 #include "stadium/phone.h"
 #include "stadium/presentation.h"
@@ -85,11 +83,10 @@ typedef struct sc_session {
     double finger_x, finger_y;
     /// A stroke VoiceOver scripted is in the queue: no finger and no other stroke until it has run.
     bool scripted;
-    /// An assisted shot or lift while it runs, or the hand that carries a bubble to the billboard.
-    bool has_assist, has_whaley_assist, has_billboard_assist;
+    /// An assisted shot or lift while it runs.
+    bool has_assist, has_whaley_assist;
     sc_assist assist;
     sc_whaley_assist whaley_assist;
-    sc_assist billboard_assist;
     int pending_repeat, pending_parked;
     bool pending_done;
     double film_phase;
@@ -103,7 +100,6 @@ typedef struct sc_session {
     /// The fan's finger on his phone (StadiumSession.phoneHand, milestone 5b), started again with each interlude.
     sc_phone_hand phone_hand;
     sc_rule_reader reader;
-    sc_billboard billboard;
     /// StadiumSession.cuesVoiced (milestone 5d): the cues this game's ticks have sent to the sound (sc_audio_cues of
     /// each tick's events), whether or not a front end plays them. Inspection only: outside the game and its
     /// recording, and only a tick adds to it.
@@ -150,15 +146,6 @@ void sc_session_accessible_bounce(sc_session *s, bool left);
 bool sc_bounce_spot(const sc_bullpen_cart_on_picture *on, int wheel, double small, double *x, double *y);
 void sc_session_accessible_shot(sc_session *s);
 void sc_session_accessible_whaley(sc_session *s);
-
-/// The billboard's picture on the view, clockwise from the top left; false when it cannot be drawn.
-bool sc_session_billboard(const sc_session *s, float x[4], float y[4]);
-/// The middle of the bubble that somebody holds is on it. Letting go now would lead in, if the billboard leads anywhere.
-/// A bubble that is on the Jumbotron, has the ball in it or is locked on a fan is meant for these.
-bool sc_session_on_billboard(const sc_session *s);
-/// One more action for whoever doesn't see the ride: carries a bubble onto the billboard and lets go of it. If the billboard
-/// is out of the picture just then, or the bubble gets lost on the way, it leads in without one.
-void sc_session_accessible_billboard(sc_session *s);
 
 /// The menu's state as the menu shows it (StadiumSession.refreshMenu): a picked level or parking before the tick that
 /// applies it.

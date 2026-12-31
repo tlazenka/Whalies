@@ -29,14 +29,14 @@ float window_sides(const play *p) { return p->now.tabs ? tabs_border(p) * 2 : LI
 
 /* The help is the same window on every page. */
 static screen page_of(const play *p, window_name which) { return which == WINDOW_HELP ? SCREEN_DESKTOP : p->a.screen; }
-static shift *shift_of(play *p, window_name which) { return &p->shifts[p->his][p->upright][page_of(p, which)][which]; }
+static shift *shift_of(play *p, window_name which) { return &p->shifts[p->user][p->upright][page_of(p, which)][which]; }
 
 static float within(float least, float x, float most) { return x < least ? least : x > most ? most : x; }
 
 /* So much of its header stays on the desk that somebody can take it again. */
 Rectangle window_where(const play *p, window_name which, Rectangle r)
 {
-    const shift *at = &p->shifts[p->his][p->upright][page_of(p, which)][which];
+    const shift *at = &p->shifts[p->user][p->upright][page_of(p, which)][which];
     const float some = 64, top = !p->upright || p->a.screen == SCREEN_DESKTOP ? desk_strip(p) : bar_height(p);
     if (which == WINDOW_NONE || (!at->x && !at->y && !at->wide && !at->high) || p->away <= 0) return r;
     if (p->now.tabs) {
@@ -56,7 +56,7 @@ static float whole(const play *p, float x) { return roundf(x * p->zoom) / p->zoo
 static float tab_from(const play *p, window_name which, float wide)
 {
     if (which == WINDOW_NONE) return 0;
-    return within(0, p->shifts[p->his][p->upright][page_of(p, which)][which].slide, fmaxf(0, wide - p->tabs[which]));
+    return within(0, p->shifts[p->user][p->upright][page_of(p, which)][which].slide, fmaxf(0, wide - p->tabs[which]));
 }
 
 /* What somebody takes it by: its header, or its tab */
@@ -144,7 +144,7 @@ void windows_show(play *p)
     p->writes = WINDOW_NONE;
 }
 
-void windows_back(play *p, screen on) { memset(p->shifts[p->his][p->upright][on], 0, sizeof p->shifts[p->his][p->upright][on]); }
+void windows_back(play *p, screen on) { memset(p->shifts[p->user][p->upright][on], 0, sizeof p->shifts[p->user][p->upright][on]); }
 
 void window_end(play *p)
 {
@@ -163,7 +163,7 @@ void window_to_front(play *p, window_name which) { shift_of(p, which)->top = ++p
 
 bool window_is_moved(const play *p, window_name which)
 {
-    const shift *at = &p->shifts[p->his][p->upright][page_of(p, which)][which];
+    const shift *at = &p->shifts[p->user][p->upright][page_of(p, which)][which];
     return at->x != 0 || at->y != 0 || at->wide != 0 || at->high != 0;
 }
 
@@ -195,15 +195,8 @@ static void take(play *p, window_name which, Rectangle r, Rectangle home)
         p->loose = false;
         p->held = p->slides && p->finger;
     }
-    if (!tap(p, thing, head)) return;
     /* Twice, and it is back. */
-    if (p->tapped == thing && p->seconds - p->tapped_at < 0.45) {
-        *shift_of(p, which) = (shift){.top = p->tops};
-        p->tapped = 0;
-        return;
-    }
-    p->tapped = thing;
-    p->tapped_at = p->seconds;
+    if (tap(p, thing, head) && twice(p, thing)) *shift_of(p, which) = (shift){.top = p->tops};
 }
 
 /* A command under a tab. True if somebody wants it. */
@@ -250,7 +243,7 @@ static window open_under_tab(play *p, window_name which, Rectangle r)
     const Rectangle in = tabs_window(p, r, ground, which != WINDOW_NONE && !p->upright);
     const float menu = which == WINDOW_NONE ? 0 : tabs_menu(p);
     window w = {{in.x, in.y + menu, in.width, in.height - menu}, {in.x, in.y, in.width, menu}, in.x + in.width - 3, 3, r.width < 480, which,
-                true, which == WINDOW_NONE ? !p->behind : which == p->front, false, false, in.x + 3, r};
+                true, which == WINDOW_NONE ? !p->behind : which == p->front, false, false, in.x + 3, r, 0};
     if (which == WINDOW_NONE) return w;
     tabs_bar(p, w.head);
     if (which != WINDOW_HELP) question_mark(p, &w);
@@ -278,7 +271,7 @@ window window_open(play *p, window_name which, Rectangle r)
     }
     if (d->tabs) return open_under_tab(p, which, r);
     w = (window){{r.x + LINE, r.y + head, r.width - LINE * 2, r.height - head - LINE}, {r.x, r.y, r.width, head}, r.x + r.width - 5, BETWEEN, r.width < 480, which,
-                 false, false, false, false, 0, r};
+                 false, false, false, false, 0, r, 0};
     box(r.x, r.y, r.width, r.height, d->ink);
     box(w.in.x, w.in.y, w.in.width, w.in.height, d->paper);
     /* what is left of the desk in the corners of the header */
@@ -322,15 +315,19 @@ bool window_command(play *p, window *w, uint32_t thing, const char *label, const
     return pressed;
 }
 
+bool window_closes(play *p, window *w, uint32_t thing, bool by_key)
+{
+    const char *with = by_key ? LOCAL(KEY_ESC) : NULL;
+    if (!w->tabs) return window_command(p, w, thing, LOCAL(COMMAND_CLOSE), with);
+    help_check(p, w->which, LOCAL(COMMAND_CLOSE), with);
+    w->closes = true;
+    w->closer = thing;
+    return tap(p, thing, tabs_close(p, handle_of(p, w->which, w->all)));
+}
+
 void window_close(play *p, window *w)
 {
-    if (w->tabs) {
-        help_check(p, w->which, LOCAL(COMMAND_CLOSE), LOCAL(KEY_ESC));
-        w->closes = true;
-        if (tap(p, THING(ON_AWAY, 30), tabs_close(p, handle_of(p, w->which, w->all)))) p->closes = true;
-        return;
-    }
-    if (window_command(p, w, THING(ON_AWAY, 30), LOCAL(COMMAND_CLOSE), LOCAL(KEY_ESC))) p->closes = true;
+    if (window_closes(p, w, THING(ON_AWAY, 30), true)) p->closes = true;
 }
 
 /* A place for something small, such as whether a question has been answered. `here` is the one that somebody is at. */
@@ -351,6 +348,13 @@ float window_room(const window *w, const char *title)
 }
 bool window_has_room(const window *w, const char *title) { return window_room(w, title) >= 0; }
 
+/* A letter is of whole dots, so it can be larger than the rest is. */
+float window_least(const play *p, const char *title)
+{
+    if (p->now.tabs) return type_width(FACE_BOLD, 14, title, -1) + 20 + tabs_high(p) - 3;
+    return type_width(FACE_LABEL, SMALL, title, -1) + 65;
+}
+
 /* As wide as the name, with the box at the left that closes the window */
 static void name_on_tab(play *p, const window *w, const char *title)
 {
@@ -362,7 +366,7 @@ static void name_on_tab(play *p, const window *w, const char *title)
     Rectangle r = {w->all.x, w->all.y, wide, tabs_high(p)};
     p->tabs[w->which] = wide;
     r.x += tab_from(p, w->which, w->all.width);
-    tabs_tab(p, r, w->front, (tab_boxes){w->closes, zooms, held(p, THING(ON_AWAY, 30)), held(p, thing)});
+    tabs_tab(p, r, w->front, (tab_boxes){w->closes, zooms, held(p, w->closer), held(p, thing)});
     if (zooms && tap(p, thing, tabs_zoom(p, r))) {
         /* as large as the page, and back */
         const place_of_window was = {at->x, at->y, at->wide, at->high};
@@ -547,13 +551,65 @@ int draw_steps_back(play *p, uint32_t which, Rectangle r, int step, int steps)
 /* On a phone it is as high as two lines, since there is room for half as much in one. */
 float desk_strip(const play *p) { return p->upright ? 37 : p->now.tabs ? 0 : 23; }
 
-/* A name that is only a little too long is set closer, and not smaller. */
+/* A name that is only a little too long is set closer, and not smaller. That of a document is on its sheet, word below word. */
 #define NAME (SIGN_SIZE - 6.5f)
-float name_fit(const char *name)
+#define SHEET 52.0f                                /* so wide is that, between its edges, */
+#define SOFT "\u00ad"                              /* A word can go on in the next line where it has this: a soft hyphen. */
+enum { TITLE = 3, LETTERS = 84 };                  /* and so many lines have room on it */
+
+/* A line with some more of the name behind it, without the soft hyphens. A word that goes on after it gets a hyphen. */
+static void with_word(char to[LETTERS], const char *line, const char *word, int n, bool goes_on)
 {
-    float em;
+    int k = snprintf(to, LETTERS, "%s%s", line, line[0] ? " " : "");
+    for (int i = 0; i < n && k < LETTERS - 2; i++) {
+        if (!strncmp(word + i, SOFT, sizeof SOFT - 1)) i += (int)sizeof SOFT - 2;
+        else to[k++] = word[i];
+    }
+    if (goes_on) to[k++] = '-';
+    to[k] = 0;
+}
+
+/* What fits into each line, at this size. Returns how many there are. */
+static int title_lines(const char *name, float em, char lines[TITLE][LETTERS])
+{
+    int n = 1;
+    lines[0][0] = 0;
+    while (*name) {
+        const int word = (int)strcspn(name, " ");
+        int takes = word;
+        char with[LETTERS];
+        for (with_word(with, lines[n - 1], name, takes, false); n < TITLE && takes && type_width(FACE_LABEL, em, with, -1) > SHEET;) {
+            do takes--;
+            while (takes > 0 && strncmp(name + takes, SOFT, sizeof SOFT - 1));
+            with_word(with, lines[n - 1], name, takes, true);
+        }
+        if (!takes && lines[n - 1][0]) {           /* Nothing of the word fits behind the others, */
+            lines[n++][0] = 0;
+            continue;
+        }
+        if (!takes) with_word(with, "", name, takes = word, false);        /* and not into a line of its own. */
+        snprintf(lines[n - 1], LETTERS, "%s", with);
+        name += takes;
+        if (takes < word) {
+            name += sizeof SOFT - 1;
+            lines[n++][0] = 0;
+        } else if (*name) name++;
+    }
+    return n;
+}
+
+float name_fit(sign s, const char *name)
+{
+    char lines[TITLE][LETTERS];
+    float em = 13;
     type_tight(true);
-    em = title_fit(FACE_LABEL, 13, name, NAME);
+    if (s == SIGN_DOCUMENT) {
+        /* In each size other words are in a line. */
+        for (int i = title_lines(name, em, lines) - 1; i >= 0 && em > 8;) {
+            if (type_width(FACE_LABEL, em, lines[i], -1) <= SHEET + 1) i--;
+            else i = title_lines(name, em -= 0.5f, lines) - 1;
+        }
+    } else em = title_fit(FACE_LABEL, em, name, NAME);
     type_tight(false);
     return em;
 }
@@ -564,13 +620,22 @@ bool draw_icon(play *p, uint32_t thing, sign s, const char *name, float em, floa
     const dress *d = &p->now;
     const Rectangle r = {x, y, SIGN_SIZE, SIGN_SIZE};
     const bool black = chosen || held(p, thing);
-    const Color paper = black ? d->ink : d->paper, ink = black ? d->paper : d->ink;
-    const bool tight = type_width(FACE_LABEL, em, name, -1) > NAME - 3;
+    const Color paper = black ? d->ink : d->paper, ink = black ? d->paper : d->ink, writing = open && !black ? d->soft : ink;
+    char lines[TITLE][LETTERS];
     draw_sign(s, x, y, SIGN_SIZE, open && !black ? d->paper : ink, paper);
     if (black) draw_sign(s, x, y, SIGN_SIZE, Fade(d->paper, 0.9f), BLANK);
     else if (hover(p, r) && !open) box(x + 5, y + 57, SIGN_SIZE - 10, 1.5f, d->ink);
-    type_tight(tight);
-    draw_name(FACE_LABEL, em, name, x + (tight ? 3.5f : 6), y + 53, NAME + 0.5f, open && !black ? d->soft : ink, open && !black ? d->soft : ink);
+    if (s == SIGN_DOCUMENT) {
+        /* The lines are as close as the letters are small, and all of them are below the corner. In a small window some may still be too long. */
+        const float cap = type_cap(FACE_LABEL, em);
+        type_tight(true);
+        for (int n = title_lines(name, em, lines), i = 0; i < n; i++)
+            draw_name(FACE_LABEL, em, lines[i], x + 6, y + 53 - fminf(cap * 1.45f, n > 1 ? (45 - cap) / (float)(n - 1) : 0) * (float)(n - 1 - i), SHEET + 1, writing, writing);
+    } else {
+        const bool tight = type_width(FACE_LABEL, em, name, -1) > NAME - 3;
+        type_tight(tight);
+        draw_name(FACE_LABEL, em, name, x + (tight ? 3.5f : 6), y + 53, NAME + 0.5f, writing, writing);
+    }
     type_tight(false);
     return tap(p, thing, r);
 }

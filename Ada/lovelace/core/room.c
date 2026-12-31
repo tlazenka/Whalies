@@ -278,9 +278,13 @@ bool room_enter(room *r, const char *path, sqlite3 *shelf, room_sets sets, const
         room_leave(r);
         return false;
     }
-    /* Somebody else may be just setting it up. From then on nobody waits longer than nobody notices. With WAL, whoever reads never does. */
+    /* Somebody else may be just setting it up. From then on nobody waits longer than nobody notices. With WAL, whoever reads never does. In a
+     * browser nobody else has the file. */
     sqlite3_busy_timeout(r->db, 3000);
-    sqlite3_exec(r->db, "PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL", NULL, NULL, NULL);
+#ifndef __EMSCRIPTEN__
+    sqlite3_exec(r->db, "PRAGMA journal_mode = WAL", NULL, NULL, NULL);
+#endif
+    sqlite3_exec(r->db, "PRAGMA synchronous = NORMAL", NULL, NULL, NULL);
     sqlite3_randomness((int)sizeof r->token, &r->token);
     good = begin(r);
     good = good && run(r->db, tables);

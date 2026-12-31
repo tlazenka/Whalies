@@ -17,6 +17,9 @@
 #include "adalove_schema.h"
 #include "event_schema.h"
 #include "sound.h"
+#ifdef PLATFORM_WEB
+#include "page.h"
+#endif
 
 /* A host that has this game among others has one log for them all, and may play a part of it again. It says so in a
  * header, which it names in ADA_HOST:
@@ -40,7 +43,8 @@
  *     ada_game_pictures                                                      the arguments of play_pictures() after the first,
  *     ada_game_map                                                           those of play_map(),
  *     ada_game_moments                                                       the second of play_moments(),
- *     ada_game_colleague                                                     that of play_colleague(), and
+ *     ada_game_colleague                                                     that of play_colleague(),
+ *     ada_game_player                                                        that of play_player(), and
  *     bool ada_game_tables(sqlite3 *log);                                    which adds tables that aren't in the file, but are worked out */
 #ifdef ADA_GAME
 #include ADA_GAME
@@ -163,10 +167,14 @@ static void collect(input *in, float ratio)
     const Vector2 mouse = GetMousePosition(), wheel = GetMouseWheelMoveV();
     memset(in, 0, sizeof *in);
     in->seconds = GetFrameTime();
+    in->away = !IsWindowFocused() || IsWindowHidden();
     in->mouse_x = mouse.x * ratio;
     in->mouse_y = mouse.y * ratio;
     in->wheel_x = wheel.x;
     in->wheel_y = wheel.y;
+#ifdef PLATFORM_WEB
+    page_scrolled(&in->wheel_x, &in->wheel_y);     /* raylib has whole steps from there, and so a trackpad would go much too far */
+#endif
     for (int i = 0; i < fingers && in->down < CONTACTS; i++) {
         const Vector2 at = GetTouchPosition(i);
         const int id = GetTouchPointId(i);
@@ -189,6 +197,11 @@ static void measure(float *width, float *height, float *density, float *ratio)
     *height = (float)GetScreenHeight();
     *density = ada_host_density();
     *ratio = 1;
+#elif defined(PLATFORM_WEB)
+    *density = page_fit();
+    *width = (float)GetScreenWidth();
+    *height = (float)GetScreenHeight();
+    *ratio = 1;                                    /* There the mouse is counted in the picture's pixels. */
 #else
     *width = (float)GetRenderWidth();
     *height = (float)GetRenderHeight();
@@ -226,6 +239,7 @@ visit *visit_open(const char *path)
         return NULL;
     }
     play_with(v->game, sound_open());
+    ada_look_for_fossil(play_ada(v->game), GetApplicationDirectory());
 #ifdef ada_game_pictures
     play_pictures(v->game, ada_game_pictures);
 #endif
@@ -242,6 +256,9 @@ visit *visit_open(const char *path)
         play_colleague(v->game, c, his ? sound_beside(his->midi, his->size) : NULL);
     }
 #endif
+#ifdef ada_game_player
+    play_player(v->game, ada_game_player);
+#endif
     if (v->trouble[0]) play_tell(v->game, v->trouble);
     return v;
 }
@@ -252,6 +269,9 @@ void visit_rest(visit *v)
 {
 #ifndef ADA_HOST
     eventlog_keep(v->log);
+#ifdef PLATFORM_WEB
+    page_keep(eventlog_last(v->log), true);
+#endif
 #else
     (void)v;
 #endif
@@ -262,8 +282,11 @@ bool visit_frame(visit *v, const char *shot)
     play *game = v->game;
     input *in = &v->in;
     float width, height, density, ratio;
-    const char *copied;
+    const char *copied, *page;
     double needle, lasts;
+#ifdef PLATFORM_WEB
+    char *pasted;
+#endif
 #ifdef ADA_HOST
     const bool live = ada_host_live();
 #else
@@ -277,8 +300,13 @@ bool visit_frame(visit *v, const char *shot)
         BeginDrawing();
         ClearBackground(play_backdrop(game));
     }
+#ifdef PLATFORM_WEB
+    if ((pasted = page_pasted())) play_paste(game, pasted);
+    free(pasted);
+#else
     for (int i = 0; i < in->pressed; i++)
         if (in->control && in->keys[i] == KEY_V) play_paste(game, GetClipboardText());
+#endif
     play_frame(game, in, live, live);
     if (live) {
         if (shot) {
@@ -288,10 +316,16 @@ bool visit_frame(visit *v, const char *shot)
         }
         EndDrawing();
     }
+#ifdef PLATFORM_WEB
+    if ((copied = play_copied(game))) page_copy(copied);
+    page_keep(eventlog_last(v->log), false);
+#else
     if ((copied = play_copied(game))) SetClipboardText(copied);
+#endif
+    if ((page = play_page(game))) OpenURL(page);
     if (play_seeks(game, &needle)) sound_seek(play_piano(game), needle);
     for (int pitch, loud; play_strikes(game, &pitch, &loud, &lasts);) sound_strike(play_piano(game), pitch, loud, lasts);
-    sound_frame(play_piano(game), play_ada(game)->music, play_heard_key(game), play_heard_punch(game), live, in->seconds);
+    sound_frame(play_piano(game), play_piano_plays(game), play_heard_key(game), play_heard_punch(game), live, in->seconds);
     return !play_over(game);
 }
 

@@ -26,12 +26,17 @@ needs = @command -v $(1) >/dev/null || { echo "$(@F) needs $(1): $(2)" >&2; exit
 ##   make gray-whale-scala-web      ... in the browser
 ##   make gray-whale-idris          in C, and Idris keeps the whale alive: LEVEL=3, and TEXT=1 for this terminal
 ##   make whaley2010                the original of 2010: opens the Xcode project, which has the raylib games as well
-##   make whale-clooney             Ms Gray Whale-Clooney, in a window. A bubble that is dragged onto the billboard leads to whaley-ada
+##   make whale-clooney             Ms Gray Whale-Clooney, in a window
 ##   make whale-clooney-web         ... in the browser
 ##   make lagoon                    Lagoon, the first game of SlopBlaster, in a window: see POTSLOP/SLOPBLASTER.md
-##   make whaley-ada                Ada Lovelace teaches SQL, on what has happened in Whaley: see POTSLOP/ADA.md. At the desk next to hers
-##                                  Countee Cullen teaches full text search, in Counter and Countee: see POTSLOP/COUNTEE-CULLEN.md
-##   make whaley-ada LOOK=beos      ... with both desks after BeOS: see POTSLOP/LOOKS.md
+##   make whaley-ada                Ada Lovelace teaches SQL, on what has happened in Whaley: see POTSLOP/ADA.md. End Session leads from
+##                                  her desk to those of the other users
+##   make whaley-ada-web            ... in the browser
+##   make whaley-ada ARGS="--user Countee"
+##                                  ... where Countee Cullen teaches full text search: see POTSLOP/COUNTEE-CULLEN.md
+##   make whaley-ada ARGS="--user Whaley"
+##                                  ... and where Whaley plays Gray Whale
+##   make whaley-ada LOOK=beos      ... with the desks after BeOS: see POTSLOP/LOOKS.md
 ##   make whaley-ada ARGS=--music   ... beginning with the music, note by note: see POTSLOP/MUSIC.md
 ##   make whaley-stream             Gray Whale, and next to it the stream of all that happens there. LOOK=beos is for that, too
 ##   make whaley-ask                asks the event log in this terminal: SQL="SELECT * FROM session". Without SQL it lists the objects of the
@@ -47,7 +52,7 @@ PROGRAMS := gray-whale-c-raylib gray-whale-c-text gray-whale-c-runs gray-whale-o
             gray-whale-scala-s2d whale-clooney whaley-ada
 
 .PHONY: help $(PROGRAMS) gray-whale-idris whaley2010 whaley-stream whaley-ask whaley-watch lagoon gray-whale-c-web gray-whale-scala-web \
-  whale-clooney-web FORCE
+  whale-clooney-web whaley-ada-web FORCE
 
 LOOK     ?=
 with_look = $(if $(LOOK),--look $(LOOK))
@@ -97,6 +102,9 @@ gray-whale-scala-web: whaley-pages
 
 whale-clooney-web: whale-clooney-pages
 	$(call show,build/pages)
+
+whaley-ada-web: whaley-ada-pages
+	$(call show,build/whaley-ada-pages)
 
 # ---- Building them ----
 #
@@ -158,6 +166,17 @@ build/bin/whaley-ada: FORCE
 	cmake --build build/ada-raylib --parallel --target $(@F)
 	$(call into_bin,../ada-raylib/$(@F))
 
+# From its source in Vendor. The desks have the command Timeline if it is there, and take the one that is named here before any other.
+build/bin/fossil: FORCE
+	@[ -e $@ ] || echo "Vendor/fossil is compiled, which takes a while the first time."
+	@$(MAKE) -s -f Ada/fossil.mk --no-print-directory -j$$(getconf _NPROCESSORS_ONLN) TO=build/fossil
+	$(call into_bin,../fossil/$(@F))
+
+fossil: build/bin/fossil
+
+FOSSIL ?= $(if $(wildcard build/bin/fossil),$(CURDIR)/build/bin/fossil)
+export FOSSIL
+
 # The original of 2010 without a display, on Linux only
 build/bin/gray-whale-objc-headless: FORCE
 	$(MAKE) -C Objective-C/Harness
@@ -171,14 +190,18 @@ build/bin/gray-whale-objc-headless: FORCE
 ##   make gray-whale-c-pages        only builds the page: build/gray-whale-c-pages
 ##   make whaley-pages              ... of the Scala version: Scala/target/pages
 ##   make whale-clooney-pages       ... of Ms Gray Whale-Clooney: build/pages
+##   make whaley-ada-pages          ... of Ada Lovelace teaches SQL: build/whaley-ada-pages, and the same for GitHub Pages in an archive,
+##                                  build/whaley-ada-pages.zip
 ##   make whaley-pages-publish      tests the page of the Scala version, and puts it on GitHub Pages
 ##   make web-server                serves the Scala version at http://localhost:9000, from Docker
+##   make fossil                    builds Fossil, from Vendor. With it make whaley-ada has a command more: Timeline, in the Builder, opens
+##                                  the checkpoints of the interface in a browser. The app for a Mac brings it along.
 ##   make format                    formats the Swift
 ##   make format-objc               ... and the Objective-C of the Swift package
 ##
 # ======================================================================================================================
 
-.PHONY: gray-whale-c-pages whaley-pages whale-clooney-pages wasm whaley-pages-publish web-server format format-objc
+.PHONY: gray-whale-c-pages whaley-pages whale-clooney-pages whaley-ada-pages wasm whaley-pages-publish web-server fossil format format-objc
 
 gray-whale-c-pages:
 	$(call needs,emcmake,brew install emscripten)
@@ -205,6 +228,19 @@ whale-clooney-pages:
 	cp build/whale-clooney-web/whale-clooney.js build/whale-clooney-web/whale-clooney.wasm \
 		build/whale-clooney-web/whale-clooney.data build/pages/
 	touch build/pages/.nojekyll
+
+# The first time, Emscripten fetches SQLite. A.mp3 and B.mp3 are Gray Whale's music, which the browser streams from beside the page.
+whaley-ada-pages:
+	$(call needs,emcmake,brew install emscripten)
+	emcmake cmake -S Ada -B build/ada-web -DCMAKE_BUILD_TYPE=Release -DPLATFORM=Web -DBUILD_TESTING=OFF
+	cmake --build build/ada-web --parallel --target whaley-ada
+	mkdir -p build/$@
+	cp build/ada-web/whaley-ada.html build/$@/index.html
+	cp build/ada-web/whaley-ada.js build/ada-web/whaley-ada.wasm build/ada-web/whaley-ada.data Assets/A.mp3 Assets/B.mp3 build/$@/
+	cp LICENSE-THIRD-PARTY build/$@/LICENSE-THIRD-PARTY.txt
+	touch build/$@/.nojekyll
+	cd build/$@ && cmake -E tar cf ../$@.zip --format=zip -- \
+		index.html whaley-ada.js whaley-ada.wasm whaley-ada.data A.mp3 B.mp3 LICENSE-THIRD-PARTY.txt .nojekyll
 
 whaley-pages-publish: test-pages
 	"$(PYTHON)" python/whaley.py web publish
@@ -355,10 +391,11 @@ reading-room: build/bin/whaley-ada
 ##   make try-music SONGS="a.mid"   ... or these songs. It can be as many as there are.
 ##   make try-music MELODY="Bb4 G5 F5 Gb5 F5 Eb5 Bb4 G5"
 ##                                  where that melody is, in whatever key, with one mistake in it at most, or MISTAKES=2
+##   make deep-river                Cullen/deep-river.mid again, after a change to its score, Cullen/deep-river.ly
 ##
 # ======================================================================================================================
 
-.PHONY: try-music
+.PHONY: try-music deep-river
 
 build/bin/ada-music: FORCE
 	$(call needs,cmake,brew install cmake)
@@ -368,6 +405,9 @@ build/bin/ada-music: FORCE
 
 try-music: build/bin/ada-music
 	build/bin/ada-music build/music.sqlite $(if $(MELODY),--melody "$(MELODY)") $(if $(MISTAKES),--mistakes $(MISTAKES)) $(SONGS)
+
+deep-river:
+	"$(PYTHON)" python/whaley.py score Cullen/deep-river.ly
 
 # ======================================================================================================================
 ##
@@ -431,7 +471,10 @@ hub-git: build/bin/hub
 ##   make test-scala                ... in Scala: on the JVM, on Node and native
 ##   make test-idris                ... in Idris, with its proofs
 ##   make test-postgres             what is asked at Countee Cullen's desk, at Postgres as well: whether it says the same. For that it takes
-##                                  Postgres 16 or later, on this machine and only as long as it lasts. "make test" goes without it.
+##                                  Postgres 16 or later, on this machine and only as long as it lasts. "make test-ada" has this too, and
+##                                  goes without Postgres where there is none.
+##   make test-fossil               the checkpoints of the interface, which "make test-ada" reads by Fossil's documents, in Fossil itself: it
+##                                  shows them, also as pages, and checks something in that the desk then has
 ##   make test-engine               Ada's machine. Whether the one in Idris does the same is asked by make test-idris.
 ##   make test-python               the Python tools, and that raylib and S2D are complete
 ##   make test-hub                  the hub's tool, and whether everything is as POTSLOP/SLOP.MD says
@@ -448,7 +491,7 @@ hub-git: build/bin/hub
 ##
 # ======================================================================================================================
 
-EVERYWHERE := python c ada clooney apps objfw swift swift-stadium idris scala
+EVERYWHERE := python c ada fossil clooney apps objfw swift swift-stadium idris scala
 ON_LINUX   := $(EVERYWHERE) objc
 ON_A_MAC   := $(EVERYWHERE) ios xcode
 ON_LINUX   += engine hub
@@ -486,6 +529,12 @@ test-postgres:
 	cmake --build build/ada --parallel --target cullen_pairs
 	"$(PYTHON)" Cullen/tests/postgres.py build/ada/cullen_pairs
 
+test-fossil: build/bin/fossil
+	$(call needs,cmake,brew install cmake)
+	cmake -S Ada -B build/ada -DCMAKE_BUILD_TYPE=Release -DPLATFORM=Memory
+	cmake --build build/ada --parallel --target checkpoint_test
+	"$(PYTHON)" Ada/tests/fossil.py build/ada/checkpoint_test build/bin/fossil
+
 test-objfw:
 	$(MAKE) -C ObjFW check
 
@@ -519,11 +568,13 @@ test-apps:
 	cmake -S Apps -B build/apps
 	cmake --build build/apps --parallel
 	ctest --test-dir build/apps --output-on-failure
+	cmake -S Ada -B build/apps-desks -DPLATFORM=UIKit -DBUILD_TESTING=OFF
+	cmake --build build/apps-desks --parallel --target whaley-ada
 	cmake -S Whale-Clooney/Engine -B build/apps-stadium -DPLATFORM=UIKit -DSTADIUM_FRONTEND=ON -DBUILD_TESTING=OFF
-	cmake --build build/apps-stadium --parallel --target whale-clooney whaley-ada
+	cmake --build build/apps-stadium --parallel --target whale-clooney
 	cmake -S C -B build/apps-whale -DPLATFORM=UIKit -DWHALEY_FRONTEND=ON -DBUILD_TESTING=OFF
 	cmake --build build/apps-whale --parallel --target gray-whale-c-raylib
-	sh Apps/tests/games.sh build/apps-stadium build/apps-whale
+	sh Apps/tests/games.sh build/apps-desks build/apps-stadium build/apps-whale
 
 test-clooney:
 	$(call needs,cmake,brew install cmake)

@@ -17,6 +17,15 @@
     },
   ],
   "files": [
+    {
+      "path": "LICENSE-THIRD-PARTY",
+      "target-membership": [
+        "Whaley2010ObjFW/resources",
+        "WhaleyAda/resources",
+        "WhaleyClooney/resources",
+        "WhaleyRaylib/resources",
+      ],
+    },
     { "path": "Local.xcconfig" },
     { "path": "Localizable.xcstrings" },
     { "path": "Raylib.xcconfig" },
@@ -29,6 +38,8 @@
       "path": "Ada",
       "children": [
         { "path": "embed.sh" },
+        { "path": "fossil.mk" },
+        { "path": "fossil.sh" },
         {
           "kind": "group",
           "path": "lovelace",
@@ -77,7 +88,9 @@
             },
             { "kind": "folder", "path": "schemas" },
           ],
-        }, {
+        },
+        { "kind": "folder", "path": "web" },
+        {
           "kind": "folder",
           "path": "whaley",
           "target-membership": [
@@ -89,6 +102,7 @@
               "target": "WhaleyRaylib",
               "exclusions": [
                 "beos.json",
+                "clooney_play.c",
                 "four-coins.txt",
                 "log.cmake",
                 "notes.json",
@@ -101,12 +115,19 @@
                 "whaley26.json",
                 "whaley_moments.c",
                 "whaley_pictures.c",
+                "whaley_play.c",
                 "whaley_tables.c",
+              ],
+            }, {
+              "target": "WhaleyAda",
+              "inclusions": [
+                "clooney_play.c",
               ],
             }, {
               "target": "desks",
               "exclusions": [
                 "beos.json",
+                "clooney_play.c",
                 "four-coins.txt",
                 "log.cmake",
                 "notes.json",
@@ -127,6 +148,14 @@
       "path": "Apps",
       "children": [
         {
+          "kind": "group",
+          "path": "Icons",
+          "children": [
+            { "path": "WhaleyAda.xcassets", "target-membership": [ "WhaleyAda/resources" ] },
+            { "path": "WhaleyClooney.xcassets", "target-membership": [ "WhaleyClooney/resources" ] },
+            { "path": "WhaleyRaylib.xcassets", "target-membership": [ "WhaleyRaylib/resources" ] },
+          ],
+        }, {
           "kind": "folder",
           "path": "UIKit",
           "target-membership": [
@@ -170,17 +199,26 @@
         }, {
           "target": "WhaleyAda",
           "inclusions": [
+            "A.mp3",
+            "B.mp3",
             "Default-568h@2x.png",
+            "bg01.mp3",
+            "bounce01.wav",
             "bubble01.png",
             "coin.png",
+            "coin01.wav",
             "credits.png",
             "dust.png",
             "flame01.png",
+            "flame01.wav",
             "flame02.png",
             "frame.png",
             "game_font.png",
             "goal01.png",
+            "goal01.wav",
             "infinite_bubble.png",
+            "jump01.wav",
+            "knock.mp3",
             "level1-568h.png",
             "level1.png",
             "level2-568h.png",
@@ -194,6 +232,7 @@
             "level6-568h.png",
             "level6.png",
             "meta_tileset.png",
+            "pause01.wav",
             "player-win.png",
             "player.png",
             "scanlines-568h.png",
@@ -286,6 +325,7 @@
                 {
                   "target": "WhaleyRaylib",
                   "exclusions": [
+                    "music.js",
                     "shell.html",
                     "web.js",
                   ],
@@ -293,6 +333,7 @@
                   "target": "WhaleyAda",
                   "inclusions": [
                     "painter.c",
+                    "sounds.c",
                   ],
                 }, {
                   "target": "WhaleyClooney",
@@ -333,8 +374,9 @@
         { "path": "cullen.c", "target-membership": [ "desks/compile-sources" ] },
         { "path": "cullen.h" },
         { "path": "cullen.schema.json" },
+        { "path": "deep-river.ly" },
+        { "path": "deep-river.mid" },
         { "path": "evening.txt" },
-        { "path": "mood-indigo.mid" },
         { "path": "notes.json" },
         { "path": "postgres.sql" },
         { "path": "proof.c", "target-membership": [ "desks/compile-sources" ] },
@@ -344,6 +386,7 @@
         { "path": "shelf.c", "target-membership": [ "desks/compile-sources" ] },
         { "path": "shelf.h" },
         { "path": "shelf.xcfilelist" },
+        { "path": "tanner-angels.jpg" },
         { "path": "texts.c", "target-membership": [ "desks/compile-sources" ] },
         { "path": "visits.c", "target-membership": [ "desks/compile-sources" ] },
         { "path": "visits.h" },
@@ -424,26 +467,56 @@
           "kind": "group",
           "path": "Assets",
           "children": [
-            { "path": "billboard", "type": "folder", "target-membership": [ "WhaleyClooney/resources" ] },
-            { "path": "field", "type": "folder", "target-membership": [ "WhaleyClooney/resources" ] },
-            { "path": "mascots", "type": "folder", "target-membership": [ "WhaleyClooney/resources" ] },
-            { "path": "phone", "type": "folder", "target-membership": [ "WhaleyClooney/resources" ] },
-            { "path": "shapes", "type": "folder", "target-membership": [ "WhaleyClooney/resources" ] },
+            {
+              "path": "field",
+              "type": "folder",
+              "target-membership": [
+                "WhaleyAda/resources",
+                "WhaleyClooney/resources",
+              ],
+            }, {
+              "path": "mascots",
+              "type": "folder",
+              "target-membership": [
+                "WhaleyAda/resources",
+                "WhaleyClooney/resources",
+              ],
+            }, {
+              "path": "phone",
+              "type": "folder",
+              "target-membership": [
+                "WhaleyAda/resources",
+                "WhaleyClooney/resources",
+              ],
+            }, {
+              "path": "shapes",
+              "type": "folder",
+              "target-membership": [
+                "WhaleyAda/resources",
+                "WhaleyClooney/resources",
+              ],
+            },
           ],
         }, {
           "kind": "group",
           "path": "Engine",
           "children": [
-            { "kind": "folder", "path": "assets", "target-membership": [ "WhaleyClooney" ] },
-            { "kind": "folder", "path": "core", "target-membership": [ "WhaleyClooney" ] },
+            { "kind": "folder", "path": "assets", "target-membership": [ "WhaleyAda", "WhaleyClooney" ] },
+            { "kind": "folder", "path": "core", "target-membership": [ "WhaleyAda", "WhaleyClooney" ] },
             {
               "kind": "folder",
               "path": "frontend",
               "target-membership": [
+                "WhaleyAda",
                 "WhaleyClooney",
               ],
               "membership-exceptions": [
                 {
+                  "target": "WhaleyAda",
+                  "exclusions": [
+                    "shell.html",
+                  ],
+                }, {
                   "target": "WhaleyClooney",
                   "exclusions": [
                     "shell.html",
@@ -451,13 +524,11 @@
                 },
               ],
             },
-            { "kind": "folder", "path": "presentation", "target-membership": [ "WhaleyClooney" ] },
-            { "path": "tools/desks.c", "target-membership": [ "WhaleyClooney/compile-sources" ] },
-            { "path": "tools/desks.h" },
+            { "kind": "folder", "path": "presentation", "target-membership": [ "WhaleyAda", "WhaleyClooney" ] },
             { "path": "tools/play.c", "target-membership": [ "WhaleyClooney/compile-sources" ] },
           ],
         },
-        { "kind": "folder", "path": "Sources/FieldConstruction", "target-membership": [ "WhaleyClooney" ] },
+        { "kind": "folder", "path": "Sources/FieldConstruction", "target-membership": [ "WhaleyAda", "WhaleyClooney" ] },
       ],
     }, {
       "kind": "group",
@@ -520,7 +591,6 @@
           "path": "<SDK>/usr/lib/libsqlite3.tbd",
           "target-membership": [
             "WhaleyAda/frameworks",
-            "WhaleyClooney/frameworks",
             "WhaleyRaylib/frameworks",
           ],
         },
@@ -534,16 +604,8 @@
         { "path": "<PRODUCTS>/WhaleyClooney.app", "id": "51E9BCD4ED5DC16C4F04246B", "type": "wrapper.application", "index": false },
         { "path": "<PRODUCTS>/Whaley2010ObjFW.app", "id": "39DAE7DF9085FCD359062A77", "type": "wrapper.application", "index": false },
         { "path": "<PRODUCTS>/WhaleyAda.app", "id": "7CCB5A3D08F8D97F628DE870", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/libdesks.a", "id": "6BA607589182AA5D5AC31B3B", "type": "archive.ar", "index": false, "target-membership": [ "WhaleyAda/frameworks" ] },
         {
-          "path": "<PRODUCTS>/libdesks.a",
-          "id": "6BA607589182AA5D5AC31B3B",
-          "type": "archive.ar",
-          "index": false,
-          "target-membership": [
-            "WhaleyAda/frameworks",
-            "WhaleyClooney/frameworks",
-          ],
-        }, {
           "path": "<PRODUCTS>/libraylib.a",
           "id": "3C0E3E607D161A6C008E81B9",
           "type": "archive.ar",
@@ -702,9 +764,26 @@
         "compile-sources",
         "frameworks",
         "resources",
+        {
+          "kind": "script",
+          "name": "Build Fossil into the app for a Mac",
+          "input-paths": [
+            "$(SRCROOT)/Ada/fossil.mk",
+            "$(SRCROOT)/Ada/fossil.sh",
+            "$(SRCROOT)/Vendor/fossil/UPSTREAM.sha256",
+          ],
+          "output-paths": [
+            "$(FOSSIL_IN_THE_APP)",
+          ],
+          "shell": "/bin/sh",
+          "script": "sh \"$SRCROOT/Ada/fossil.sh\"",
+        },
       ],
       "build-settings": {
-        "GCC_C_LANGUAGE_STANDARD": "c99",
+        "ENABLE_USER_SCRIPT_SANDBOXING": "NO",
+        "FOSSIL_IN_THE_APP": "$(DERIVED_FILE_DIR)/no-fossil",
+        "FOSSIL_IN_THE_APP[sdk=macosx*]": "$(TARGET_BUILD_DIR)/$(EXECUTABLE_FOLDER_PATH)/fossil",
+        "GCC_C_LANGUAGE_STANDARD": "c11",
         "GCC_PREPROCESSOR_DEFINITIONS": [
           "$(inherited)",
           "ADA_GAME=<whaley_ada.h>",
@@ -717,11 +796,17 @@
           "$(SRCROOT)/Ada/whaley",
           "$(SRCROOT)/C/core",
           "$(SRCROOT)/C/frontends/common",
+          "$(SRCROOT)/C/frontends/raylib",
           "$(SRCROOT)/C/presentation",
           "$(SRCROOT)/Cullen",
+          "$(SRCROOT)/Whale-Clooney/Engine/assets/include",
+          "$(SRCROOT)/Whale-Clooney/Engine/core/include",
+          "$(SRCROOT)/Whale-Clooney/Engine/frontend/include",
+          "$(SRCROOT)/Whale-Clooney/Engine/presentation/include",
+          "$(SRCROOT)/Whale-Clooney/Sources/FieldConstruction/include",
         ],
         "INFOPLIST_KEY_CFBundleDisplayName": "Ada Lovelace teaches SQL",
-        "PRODUCT_BUNDLE_IDENTIFIER": "com.muttniks.whaleyada",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.muttniks.counteeada",
       },
     }, {
       "name": "WhaleyClooney",
@@ -733,7 +818,6 @@
         { "name": "Release", "file": "RaylibUIKit.xcconfig" },
       ],
       "dependencies": [
-        "desks",
         "raylib",
       ],
       "build-phases": [
@@ -749,15 +833,8 @@
       ],
       "build-settings": {
         "GCC_C_LANGUAGE_STANDARD": "c11",
-        "GCC_PREPROCESSOR_DEFINITIONS": [
-          "$(inherited)",
-          "STADIUM_DESKS",
-        ],
         "HEADER_SEARCH_PATHS": [
           "$(inherited)",
-          "$(SRCROOT)/Ada/lovelace/core",
-          "$(SRCROOT)/Ada/lovelace/frontend/raylib",
-          "$(SRCROOT)/Ada/lovelace/log",
           "$(SRCROOT)/C/core",
           "$(SRCROOT)/C/frontends/raylib",
           "$(SRCROOT)/C/presentation",
@@ -897,8 +974,9 @@
             "$(SRCROOT)/Cullen/visits.txt",
             "$(SRCROOT)/Cullen/proofs.txt",
             "$(SRCROOT)/Cullen/evening.txt",
-            "$(SRCROOT)/Cullen/mood-indigo.mid",
+            "$(SRCROOT)/Cullen/deep-river.mid",
             "$(SRCROOT)/Cullen/countee-cullen.png",
+            "$(SRCROOT)/Cullen/tanner-angels.jpg",
             "$(SRCROOT)/Ada/embed.sh",
           ],
           "input-file-list-paths": [
@@ -936,7 +1014,7 @@
             "$(DERIVED_FILE_DIR)/plain_ttf.h",
             "$(DERIVED_FILE_DIR)/plain_bold_ttf.h",
             "$(DERIVED_FILE_DIR)/star_otf.h",
-            "$(DERIVED_FILE_DIR)/dazzle_ships_png.h",
+            "$(DERIVED_FILE_DIR)/african_setting_png.h",
             "$(DERIVED_FILE_DIR)/creation_png.h",
             "$(DERIVED_FILE_DIR)/omnibus_png.h",
             "$(DERIVED_FILE_DIR)/meninas_png.h",
@@ -955,8 +1033,9 @@
             "$(DERIVED_FILE_DIR)/cullen_visits_txt.h",
             "$(DERIVED_FILE_DIR)/proofs_txt.h",
             "$(DERIVED_FILE_DIR)/evening_txt.h",
-            "$(DERIVED_FILE_DIR)/mood_indigo_mid.h",
+            "$(DERIVED_FILE_DIR)/deep_river_mid.h",
             "$(DERIVED_FILE_DIR)/countee_cullen_png.h",
+            "$(DERIVED_FILE_DIR)/tanner_angels_jpg.h",
           ],
           "shell": "/bin/sh",
           "script": "sh \"$SRCROOT/Ada/embed.sh\"",

@@ -100,8 +100,8 @@ void draw_leaf(Rectangle r, const leaf *l, const dress *d, bool here, bool touch
     if (l->place.control != CONTROL_SLIDER) box(indent, r.y + r.height - 1, right - indent, 1, Fade(d->faint, 0.5f));
 }
 
-/* The button under them has a row of its own. */
-static float leaves_height(const entry *it) { return LEAF * (float)it->n + 46; }
+/* The button under them has a row of its own, at a desk that has the Builder. */
+static float leaves_height(const play *p, const entry *it) { return LEAF * (float)it->n + (has_icon(p, SCREEN_BUILDER) ? 46 : 8); }
 
 /* A tap or a scrub on one of them changes the list that the entry is in. */
 static void draw_leaves(play *p, float x, float y, float width, int index, const dress *d, Rectangle view)
@@ -134,7 +134,7 @@ static void draw_leaves(play *p, float x, float y, float width, int index, const
             return;
         }
     }
-    {
+    if (has_icon(p, SCREEN_BUILDER)) {
         const Rectangle r = {x + 14, y + LEAF * (float)it->n + 8, button_width(p, LOCAL(COMMAND_EDIT), "E"), 32};
         const bool out = !inside(view, p->x, p->y), keep = p->under;
         bool edit;
@@ -275,7 +275,7 @@ static void draw_pages(play *p, Rectangle r)
     explorer_leaves(&a->explorer, a->db, &a->look, a->entry);
     {
         const Rectangle view = {c.x, c.y + high + 4, c.width, c.height - high - 10};
-        top = view.y - scrolled(p, SCROLL_LEAVES, view, leaves_height(&e->list[a->entry]), false);
+        top = view.y - scrolled(p, SCROLL_LEAVES, view, leaves_height(p, &e->list[a->entry]), false);
         clip(view);
         draw_leaves(p, c.x + 6, top, c.width - 12, a->entry, &d, view);
         clip_end();
@@ -298,7 +298,7 @@ static void draw_explorer_windows(play *p, Rectangle r)
     bool sql, filter, clear, stream, before = false, after = false;
     char all_of_them[80];
     window_close(p, &w);
-    sql = window_command(p, &w, THING(ON_BUTTON, 10), LOCAL(COMMAND_SQL), "S");
+    sql = has_icon(p, SCREEN_ENGINE) && window_command(p, &w, THING(ON_BUTTON, 10), LOCAL(COMMAND_SQL), "S");
     filter = window_command(p, &w, THING(ON_BUTTON, 11), LOCAL(COMMAND_FILTER), "F");
     stream = window_command(p, &w, THING(ON_BUTTON, 13), LOCAL(COMMAND_STREAM), "T");
     clear = e->filtered && window_command(p, &w, THING(ON_BUTTON, 12), LOCAL(COMMAND_CLEAR), "C");
@@ -339,7 +339,7 @@ static void draw_explorer_windows(play *p, Rectangle r)
         explorer_leaves(e, a->db, &a->look, a->entry);
         view = window_scroll(p, SCROLL_LEAVES, rest, false);
         clip(view);
-        draw_leaves(p, view.x, view.y - scrolled(p, SCROLL_LEAVES, view, leaves_height(&e->list[a->entry]), false), view.width, a->entry, &of, view);
+        draw_leaves(p, view.x, view.y - scrolled(p, SCROLL_LEAVES, view, leaves_height(p, &e->list[a->entry]), false), view.width, a->entry, &of, view);
         clip_end();
         return;
     }
@@ -350,7 +350,7 @@ static void draw_explorer_windows(play *p, Rectangle r)
             const float h = e->list[i].title ? height_of(p, i, view.width) : 54;
             if (i == a->entry && p->upright) {
                 explorer_leaves(e, a->db, &a->look, i);
-                open_h = leaves_height(&e->list[i]) + 6;
+                open_h = leaves_height(p, &e->list[i]) + 6;
                 all += open_h;
             }
             if (i == a->entry && p->look_at_entry) scroll_to(p, SCROLL_LOG, all - open_h - 8, all + h + 8, view.height);
@@ -387,12 +387,12 @@ static void draw_explorer_windows(play *p, Rectangle r)
         float high;
         Rectangle in;
         explorer_leaves(e, a->db, &a->look, a->entry);
-        high = fminf(r.height, leaves_height(&e->list[a->entry]) + window_head(p) + 6);
+        high = fminf(r.height, leaves_height(p, &e->list[a->entry]) + window_head(p) + 6);
         w = window_open(p, WINDOW_PROPERTIES, (Rectangle){r.x + list_w + gap, r.y, r.width - list_w - gap, high});
         window_title(p, &w, LOCAL(WINDOW_PROPERTIES_NAME));
         in = window_scroll(p, SCROLL_LEAVES, w.in, false);
         clip(in);
-        draw_leaves(p, in.x, in.y - scrolled(p, SCROLL_LEAVES, in, leaves_height(&e->list[a->entry]), false), in.width, a->entry, &of, in);
+        draw_leaves(p, in.x, in.y - scrolled(p, SCROLL_LEAVES, in, leaves_height(p, &e->list[a->entry]), false), in.width, a->entry, &of, in);
         clip_end();
     }
 }
@@ -438,7 +438,7 @@ void draw_explorer(play *p, Rectangle r)
             const float h = e->list[i].title ? height_of(p, i, list_w) : 54;
             if (i == a->entry && p->upright) {
                 explorer_leaves(e, a->db, &a->look, i);
-                open_h = leaves_height(&e->list[i]) + 2;
+                open_h = leaves_height(p, &e->list[i]) + 2;
                 all += open_h;
             }
             if (i == a->entry && p->look_at_entry) scroll_to(p, SCROLL_LOG, all - open_h - 8, all + h + 8, room.height);
@@ -478,11 +478,11 @@ void draw_explorer(play *p, Rectangle r)
             const dress d = dress_beside(&p->now, look_of(&a->look, e->list[a->entry].game));
             Rectangle c;
             explorer_leaves(e, a->db, &a->look, a->entry);
-            c = (Rectangle){x, room.y + 2, w, fminf(room.height - 6, leaves_height(&e->list[a->entry]) + 18)};
+            c = (Rectangle){x, room.y + 2, w, fminf(room.height - 6, leaves_height(p, &e->list[a->entry]) + 18)};
             card(c, &d, false, false);
             {
                 const Rectangle inner = {c.x, c.y + 8, c.width, c.height - 16};
-                const float top = inner.y - scrolled(p, SCROLL_LEAVES, inner, leaves_height(&e->list[a->entry]), false);
+                const float top = inner.y - scrolled(p, SCROLL_LEAVES, inner, leaves_height(p, &e->list[a->entry]), false);
                 clip(inner);
                 draw_leaves(p, c.x + 4, top, c.width - 8, a->entry, &d, inner);
                 clip_end();
@@ -504,11 +504,11 @@ void explorer_keys(play *p)
         ada_choose(a, true);
         return;
     }
-    if (key(p, KEY_S)) {
+    if (key(p, KEY_S) && has_icon(p, SCREEN_ENGINE)) {
         ada_take_sql(a);
         return;
     }
-    if (key(p, KEY_E) && !stream_ahead(p)) {
+    if (key(p, KEY_E) && has_icon(p, SCREEN_BUILDER) && !stream_ahead(p)) {
         ada_build(a);
         return;
     }
