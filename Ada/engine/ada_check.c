@@ -15,7 +15,17 @@
 /* ---- what there is without declaring it: package Standard, and the two that a program can have with `with` ---- */
 
 static const char *const truths[] = { "False", "True" }, *const sides[] = { "Left", "Right" };
-static const char *const packages[] = { "", "Whaley", "Ada.Text_IO" };
+
+/* What a package is called, or NULL if this program can't have it */
+static const char *package_name(const translator *t, int package)
+{
+	return package == TEXT_IO ? "Ada.Text_IO" : package == OWN ? t->own ? t->own->name : NULL : t->own ? NULL : "Whaley";
+}
+
+static bool not_here(translator *t, const word *at)
+{
+	return ada_complain(t, at, "This package is not in this part of Ada. %.70s and Ada.Text_IO are.", package_name(t, t->own ? OWN : WHALEY));
+}
 
 enum { INTEGER, NATURAL, POSITIVE, BOOLEAN, SIDE, SUBTYPES };
 
@@ -24,6 +34,35 @@ static entity *add(translator *t, entity is)
 	entity *e = &t->entities[t->entity_count++];
 	*e = is;
 	return e;
+}
+
+/* A type by its name: Integer and those like it, or a list of the game's own */
+static const ada_subtype *subtype_called(const translator *t, const char *name)
+{
+	for (int i = 0; i < t->subtype_count; i++)
+		if (name && ada_same(t->subtypes[i].name, name)) return &t->subtypes[i];
+	return NULL;
+}
+
+/* What the game brings along: 8.4, as if the program had it with `with`. A type that there isn't is a mistake of the game's, and then that
+ * one is missing. */
+static void bring(translator *t)
+{
+	for (int i = 0; i < t->own->list_count; i++) {
+		const ada_list *list = &t->own->lists[i];
+		ada_type *type = &t->types[t->type_count++];
+		*type = (ada_type){ TYPE_LIST, list->name, 0, list->count - 1, list->values, OWN };
+		const ada_subtype all = t->subtypes[t->subtype_count++] = (ada_subtype){ type, 0, list->count - 1, list->name, true };
+		add(t, (entity){ .kind = IS_TYPE, .name = list->name, .package = OWN, .subtype = all });
+		for (int n = 0; n < list->count; n++) add(t, (entity){ .kind = IS_VALUE, .name = list->values[n], .package = OWN, .subtype = all, .value = n });
+	}
+	for (int i = 0; i < t->own->thing_count; i++) {
+		const ada_thing *thing = &t->own->things[i];
+		const ada_subtype *type = subtype_called(t, thing->type);
+		if (!type && (thing->asks || thing->type)) continue;
+		add(t, (entity){ .kind = thing->asks ? IS_FUNCTION : IS_PROCEDURE, .name = thing->name, .package = OWN, .takes = type ? thing->takes : NULL,
+		                 .subtype = type ? *type : (ada_subtype){ .type = NULL }, .card = thing->asks ? CARD_ASK : CARD_TELL, .value = thing->number });
+	}
 }
 
 static void begin(translator *t)
@@ -59,6 +98,7 @@ static void begin(translator *t)
 	subtype[SIDE] = (ada_subtype){ &type[3], 0, 1, "Side", true };
 	t->subtype_count = SUBTYPES;
 	for (size_t i = 0; i < sizeof given / sizeof *given; i++) {
+		if (given[i].package == WHALEY && t->own) continue;
 		entity *e = add(t, (entity){ .kind = given[i].kind, .name = given[i].name, .package = given[i].package, .takes = given[i].takes });
 		if (e->kind == IS_EXCEPTION) e->raised = given[i].value;
 		else if (given[i].subtype >= 0) e->subtype = subtype[given[i].subtype];
@@ -66,6 +106,7 @@ static void begin(translator *t)
 		if (e->kind == IS_FUNCTION || e->kind == IS_PROCEDURE) e->card = (engine_kind)given[i].value;
 		if (!e->package) t->visible[t->visible_count++] = e;
 	}
+	if (t->own) bring(t);
 	t->given = t->entity_count;
 }
 
@@ -143,10 +184,11 @@ static void unknown(translator *t, const word *name, int package)
 	const char *best = NULL;
 	size_t distance = SIZE_MAX;
 	for (int p = WHALEY; p < PACKAGES && !package; p++) {
-		if (!mean(t, name->text, p, (wish){ NULL, false }).count) continue;
-		if (t->with[p]) ada_complain(t, name, "%.70s is in %s, and that is not used here: \"use %s;\", or else %s.%.70s.", name->text, packages[p],
-		                             packages[p], packages[p], name->text);
-		else ada_complain(t, name, "%.70s is in %s: \"with %s; use %s;\" at the top.", name->text, packages[p], packages[p], packages[p]);
+		const char *is = package_name(t, p);
+		if (!is || !mean(t, name->text, p, (wish){ NULL, false }).count) continue;
+		if (t->with[p]) ada_complain(t, name, "%.70s is in %.70s, and that is not used here: \"use %.70s;\", or else %.70s.%.70s.", name->text, is, is,
+		                             is, name->text);
+		else ada_complain(t, name, "%.70s is in %.70s: \"with %.70s; use %.70s;\" at the top.", name->text, is, is, is);
 		return;
 	}
 	for (size_t i = 0; i < sizeof beyond / sizeof *beyond; i++)
@@ -164,14 +206,16 @@ static void unknown(translator *t, const word *name, int package)
 		const entity *e = &t->entities[i];
 		if (e->package && (package ? e->package == package : t->use[e->package])) consider(name->text, e->name, &best, &distance);
 	}
-	if (package) ada_complain(t, name, best ? "There is no %.70s in %s. Perhaps it is %.70s." : "There is no %.70s in %s.", name->text, packages[package], best);
+	if (package) ada_complain(t, name, best ? "There is no %.70s in %.70s. Perhaps it is %.70s." : "There is no %.70s in %.70s.", name->text,
+	                          package_name(t, package), best);
 	else ada_complain(t, name, best ? "There is no %.70s here. Perhaps it is %.70s." : "There is no %.70s here.", name->text, best);
 }
 
-/* Which package a name is that of, whether or not the program has it: Whaley, or Ada.Text_IO. 0 is none of them. */
-static int package_called(const tree *n)
+/* Which package a name is that of, whether or not the program has it: Ada.Text_IO, and Whaley or that of the game. 0 is none of them. */
+static int package_called(const translator *t, const tree *n)
 {
-	if (n->kind == TREE_NAME) return ada_same(n->at->text, "Whaley") ? WHALEY : NO_PACKAGE;
+	const int game = t->own ? OWN : WHALEY;
+	if (n->kind == TREE_NAME) return ada_same(n->at->text, package_name(t, game)) ? game : NO_PACKAGE;
 	if (n->kind != TREE_SELECTED || n->a->kind != TREE_NAME) return NO_PACKAGE;
 	return ada_same(n->a->at->text, "Ada") && ada_same(n->name->text, "Text_IO") ? TEXT_IO : NO_PACKAGE;
 }
@@ -191,12 +235,12 @@ static int package_of(translator *t, const tree *n, bool quiet)
 {
 	const word *at = first(n);
 	const meaning hides = mean(t, at->text, 0, (wish){ NULL, false });
-	const int package = n->kind == TREE_NAME || n->kind == TREE_SELECTED ? package_called(n) : NO_PACKAGE;
+	const int package = n->kind == TREE_NAME || n->kind == TREE_SELECTED ? package_called(t, n) : NO_PACKAGE;
 	if (package && !hides.count && t->with[package]) return package;
 	if (quiet) return NO_PACKAGE;
 	if (hides.count) ada_complain(t, at, "%.70s is %s, and there is nothing to choose in it.", at->text, what(hides.is));
-	else if (package) ada_complain(t, at, "\"with %s;\" is missing at the top.", packages[package]);
-	else ada_complain(t, at, "This package is not in this part of Ada. Whaley and Ada.Text_IO are.");
+	else if (package) ada_complain(t, at, "\"with %.70s;\" is missing at the top.", package_name(t, package));
+	else not_here(t, at);
 	return NO_PACKAGE;
 }
 
@@ -215,8 +259,8 @@ static meaning mean_quietly(translator *t, const tree *n, wish wanted)
 static entity *resolve(translator *t, tree *n, wish wanted)
 {
 	const word *name = last_name(n);
-	if (package_called(n) && !mean(t, first(n)->text, 0, wanted).count) {
-		ada_complain(t, first(n), "%s is a package, and this has to be something in it.", packages[package_called(n)]);
+	if (package_called(t, n) && !mean(t, first(n)->text, 0, wanted).count) {
+		ada_complain(t, first(n), "%.70s is a package, and this has to be something in it.", package_name(t, package_called(t, n)));
 		return NULL;
 	}
 	const int package = n->kind == TREE_SELECTED ? package_of(t, n->a, false) : NO_PACKAGE;
@@ -227,7 +271,7 @@ static entity *resolve(translator *t, tree *n, wish wanted)
 	} else if (m.is->begun) {
 		ada_complain(t, name, "%.70s is what is being declared here, and can't be used before that is over.", name->text);
 	} else if (m.count > 1 && m.fit != 1) {
-		ada_complain(t, name, "%.70s has several meanings here. A type before it says which, such as Side'(Left).", name->text);
+		ada_complain(t, name, "%.70s has several meanings here. A type before it says which%s.", name->text, t->own ? "" : ", such as Side'(Left)");
 	} else {
 		return n->is = m.is;
 	}
@@ -577,7 +621,7 @@ static bool can_see(translator *t, const word *operator, const ada_type *type)
 {
 	return !type->package || t->use[type->package]
 	       || ada_complain(t, operator, "%s for %s is in %s, and that is not used here: \"use %s;\".", ada_shown(t, operator), type->name,
-	                       packages[type->package], packages[type->package]);
+	                       package_name(t, type->package), package_name(t, type->package));
 }
 
 /* Both sides of an operator, which have the same type. If they don't say themselves which, only Integer comes into question. */
@@ -964,8 +1008,8 @@ static void type(translator *t, tree *n)
 static void clause(translator *t, tree *n)
 {
 	for (tree *name = n->a; name && !t->failed; name = name->next) {
-		const int package = package_called(name);
-		if (!package) ada_complain(t, first(name), "This package is not in this part of Ada. Whaley and Ada.Text_IO are.");
+		const int package = package_called(t, name);
+		if (!package) not_here(t, first(name));
 		else if (n->kind == TREE_WITH) t->with[package] = true;
 		else if (package_of(t, name, false)) t->use[package] = true;
 	}
@@ -1226,9 +1270,9 @@ static void statements(translator *t, tree *n)
 /* A program can't have the name of a package that is there already. These are the ones without a point in it. */
 static void check_name(translator *t, const word *name)
 {
-	static const char *const taken[] = { "Whaley", "Ada", "Interfaces", "System" };
+	const char *const taken[] = { package_name(t, t->own ? OWN : WHALEY), "Ada", "Interfaces", "System" };
 	for (size_t i = 0; i < sizeof taken / sizeof *taken; i++)
-		if (ada_same(name->text, taken[i])) ada_complain(t, name, "%s is a package, and the program needs another name.", taken[i]);
+		if (ada_same(name->text, taken[i])) ada_complain(t, name, "%.70s is a package, and the program needs another name.", taken[i]);
 }
 
 void ada_check(translator *t, tree *program)

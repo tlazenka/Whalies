@@ -27,7 +27,7 @@ typedef struct {
 
 static struct {
     Texture2D tiles[PATTERNS], dots, rings, grain, ada, signs;
-    float zoom, high;
+    float zoom, high, dense;
     bool quiet, open;
     Rectangle clip[CLIPS];                         /* in pixels, each within the one before */
     int clips;
@@ -453,7 +453,7 @@ bool paint_open(void)
     SetTextureFilter(brush.ada, brush.ada.mipmaps > 1 ? TEXTURE_FILTER_TRILINEAR : TEXTURE_FILTER_BILINEAR);
     SetTextureWrap(brush.ada, TEXTURE_WRAP_CLAMP);
     UnloadImage(ada);
-    brush.zoom = 1;
+    brush.zoom = brush.dense = 1;
     return brush.open = brush.dots.id && brush.ada.id;
 }
 
@@ -471,7 +471,11 @@ void paint_close(void)
     memset(&brush, 0, sizeof brush);
 }
 
-void paint_zoom(float pixels) { brush.zoom = pixels; }
+void paint_zoom(float pixels, float density)
+{
+    brush.zoom = pixels;
+    brush.dense = roundf(density);
+}
 void paint_high(float pixels) { brush.high = pixels; }
 void paint_quiet(bool quiet)
 {
@@ -527,10 +531,13 @@ void paint_picture(Texture2D what, Rectangle from, Rectangle to, Color c)
     if (!brush.quiet) put((stroke){.what = what, .from = from, .to = to, .c = {c}});
 }
 
-void paint_drawn(Texture2D what, Rectangle to)
+void paint_drawn_part(Texture2D what, Rectangle part, Rectangle to)
 {
-    if (!brush.quiet) put((stroke){.what = what, .from = {0, 0, (float)what.width, -(float)what.height}, .to = to, .c = {WHITE}, .whole = true});
+    const Rectangle from = {part.x, (float)what.height - part.y - part.height, part.width, -part.height};
+    if (!brush.quiet) put((stroke){.what = what, .from = from, .to = to, .c = {WHITE}, .whole = true});
 }
+
+void paint_drawn(Texture2D what, Rectangle to) { paint_drawn_part(what, (Rectangle){0, 0, (float)what.width, (float)what.height}, to); }
 
 void paint_layer(int layer)
 {
@@ -597,6 +604,21 @@ void frame(Rectangle r, float wide, Color c)
     box(r.x, r.y + r.height - wide, r.width, wide, c);
     box(r.x, r.y, wide, r.height, c);
     box(r.x + r.width - wide, r.y, wide, r.height, c);
+}
+
+/* Line by line: what is between the two circles at the left, and at the right */
+void hoop(Rectangle r, float wide, Color c)
+{
+    const float outer = r.width / 2, inner = outer - wide, x = r.x + outer, y = r.y + r.height / 2, line = fmaxf(1 / brush.zoom, 0.5f);
+    if (brush.quiet || outer <= 0) return;
+    for (float at = -outer; at < outer; at += line) {
+        const float middle = at + line / 2, out = sqrtf(fmaxf(0, outer * outer - middle * middle)), in = fabsf(middle) < inner ? sqrtf(inner * inner - middle * middle) : 0;
+        if (in <= 0) box(x - out, y + at, out * 2, line, c);
+        else {
+            box(x - out, y + at, out - in, line, c);
+            box(x + in, y + at, out - in, line, c);
+        }
+    }
 }
 
 void plate(Rectangle r, Color c)
@@ -687,10 +709,11 @@ static Color thread(const dress *d, pattern p)
     return d->thread.a ? mixed(plain, own, (float)d->thread.a / 255) : plain;
 }
 
-/* Its dots are whole pixels, or there would be waves in it. */
+/* Its dots are whole pixels, or there would be waves in it. None is smaller than a point, or larger than three pixels: a launch screen can't know
+ * more of a phone than how many pixels it has to a point, and Apps/launch.py draws them there. */
 void stipple(Rectangle r, Color c)
 {
-    const float dot = fmaxf(1, roundf(brush.zoom)), x = roundf(r.x * brush.zoom), y = roundf(r.y * brush.zoom), w = roundf(r.width * brush.zoom), h = roundf(r.height * brush.zoom);
+    const float dot = fminf(3, fmaxf(brush.dense, roundf(brush.zoom))), x = roundf(r.x * brush.zoom), y = roundf(r.y * brush.zoom), w = roundf(r.width * brush.zoom), h = roundf(r.height * brush.zoom);
     if (brush.quiet) return;
     SetTextureFilter(brush.tiles[PATTERN_STIPPLE], TEXTURE_FILTER_POINT);
     paint_picture(brush.tiles[PATTERN_STIPPLE], (Rectangle){fmodf(x / dot, 2), fmodf(y / dot, 2), w / dot, h / dot},

@@ -1,0 +1,26 @@
+# The boxes in a window, where they are to the part of a cell: what is seen of a row, where it hits, and where it can
+# be hurt. And one of them changed while the game runs, which the window shows with the next tick.
+#
+#     build/bin/trial-window-headless --script tests/trial/windows/boxes.txt --words --scale 2 --shots /tmp
+
+key b               # the boxes: a tick of the window's clock goes with every key
+shot boxes
+
+# A trap that nips in less of its cell: the red in it is smaller in the next picture.
+sql UPDATE box SET x = 6, y = 6, w = 4, h = 4 WHERE component = 'trap' AND kind = 'hit' AND state = 'snapping'
+wait 1
+shot smaller
+
+# One that snaps beyond what is seen of it would not be generous, and the file does not take it.
+sql UPDATE box SET x = -4, y = -4, w = 24, h = 24 WHERE component = 'trap' AND kind = 'hit' AND state = 'snapping'
+
+# Paused, which the line at the top says: the clock of the window goes on, and the game's does not. Its keys do
+# nothing meanwhile.
+key p
+wait 5
+key right
+look
+shot paused
+key p
+key right
+look

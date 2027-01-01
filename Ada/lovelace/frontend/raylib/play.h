@@ -109,6 +109,25 @@ typedef struct {
 } moments;
 void play_moments(play *p, const moments *m, bool at_once);
 
+/* A scene from the world of a game, for the Builder, which can change the sizes in it: always the same one, as the game draws it with those sizes.
+ *
+ * `show` gets the name of the document, and what that has under "x-world", as JSON. It draws the scene, upside down as above, and says which part
+ * of the picture there is to see, and what is in it. Places are points of the picture, from its top left. Returns how many things there are. */
+enum { WORLD_THINGS = 32 };
+typedef struct {
+    const char *thing, *size;                      /* "bubble", as it is called in the document, and "expanded" for the size that this one shows */
+    bool round;
+    Rectangle seen;                                /* where it is, */
+    struct { const char *size; Rectangle at; } met[2];             /* and where it is met, with the size that decides about that: "hitbox" */
+    int met_n;
+} world_thing;
+typedef struct {
+    void *(*open)(eventlog *log);                  /* NULL if it can't */
+    void (*close)(void *it);
+    int (*show)(void *it, const char *document, const char *sizes, world_thing *things, int most, Texture2D *picture, Rectangle *part);
+} world_scene;
+void play_world(play *p, const world_scene *w);
+
 /* Chopin's Nocturne in E flat, op. 9 no. 2, which is hers */
 extern const tune ada_nocturne;
 

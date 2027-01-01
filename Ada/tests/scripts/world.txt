@@ -1,0 +1,95 @@
+# The world of a game in the Builder: how large its things are, and where they are met. Gray Whale is played by these sizes.
+click Builder
+wait 40
+click Whaley26
+wait 20
+click World
+wait 20
+see Bubble
+see Expanded size
+see Touch area
+not Hitbox for flames
+shot world
+# While a thumb is dragged, the scene goes along. The document has it once somebody lets go.
+down 584 218
+move 24 0
+wait 2
+sql SELECT count(*) = 0 FROM main.ui WHERE document <> shipped
+sql SELECT json_extract(document, '$."x-world".bubble.expanded') > 170 FROM ui WHERE id = 'whaley26'
+see '$."x-world".bubble.expanded'
+shot world_dragged
+move -6 0
+release
+wait 5
+sql SELECT count(*) = 1 FROM main.ui WHERE document <> shipped
+sql SELECT json_extract(document, '$."x-world".bubble.expanded') BETWEEN 150 AND 180 FROM main.ui WHERE id = 'whaley26'
+sql SELECT count(*) = 1 AND min(json_extract(properties, '$.part')) = 'bubble' AND min(json_extract(properties, '$.attribute')) = 'expanded' FROM analytics WHERE event = 'interface_edited'
+# The signs are for one more or less, and so are the keys.
+sql SELECT json_extract(document, '$."x-world".bubble.size') = 44 FROM ui WHERE id = 'whaley26'
+at 671 156
+wait 5
+at 671 156
+wait 5
+at 504 156
+wait 5
+sql SELECT json_extract(document, '$."x-world".bubble.size') = 45 FROM ui WHERE id = 'whaley26'
+key left
+key left
+key left
+wait 5
+sql SELECT json_extract(document, '$."x-world".bubble.size') = 42 FROM ui WHERE id = 'whaley26'
+click Undo
+wait 5
+sql SELECT json_extract(document, '$."x-world".bubble.size') = 43 FROM ui WHERE id = 'whaley26'
+# The thing itself can be chosen in the scene, and the larger bubble is the one that is held.
+at 267 178
+wait 5
+see Hitbox, left and right
+see Hitbox for flames
+not Expanded size
+at 372 247
+wait 5
+see Expanded size
+key right
+wait 5
+sql SELECT json_extract(document, '$."x-world".bubble.expanded') > 150 AND json_extract(document, '$."x-world".bubble.size') = 43 FROM ui WHERE id = 'whaley26'
+at 228 97
+wait 5
+see Coin
+not Touch area
+at 226 166
+wait 5
+see Flame
+shot world_flame
+# The game of 2010 has a world of its own.
+sql SELECT document = shipped FROM ui WHERE id = 'whaley10'
+# Whoever plays gets the sizes as they are now, and with them the game can be played again.
+user Whaley
+wait 40
+goes Gray Whale
+at 67 240
+wait 200
+user Ada Lovelace
+wait 40
+sql SELECT count(*) = 2 FROM input WHERE session = (SELECT max(id) FROM session WHERE game = 'whaley26') AND kind IN ('bubble.size', 'bubble.expanded') AND tick = 0
+sql SELECT x = 43 FROM input WHERE session = (SELECT max(id) FROM session WHERE game = 'whaley26') AND kind = 'bubble.size'
+# What there was at first can be had again.
+click Builder
+wait 40
+click Whaley26
+wait 20
+click World
+wait 20
+click 1st Restore
+wait 5
+click Yes
+wait 20
+sql SELECT count(*) = 0 FROM main.ui WHERE document <> shipped
+# On a phone all of the scene is seen at once, above what can be changed.
+size 390 844
+wait 30
+see Expanded size
+shot world_phone
+look beos
+wait 30
+shot world_beos

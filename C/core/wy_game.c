@@ -15,7 +15,7 @@
 /* WhaleyScene.m constants */
 #define ReallySmallScale 0L               /* const NSInteger ReallySmallScale = 0.1; */
 #define CloseBubbleDivisor 16
-#define TouchBubbleFudgeOffset 5
+/* TouchBubbleFudgeOffset 5 is in the world: WHALEY_WORLD_BUBBLE_REACH */
 #define BackgroundZorder 1
 #define CoinZorder 0
 #define FlameZorder 3
@@ -63,6 +63,7 @@ bool wy_rect_intersects_circle(wrc rect, wrc circle, long radiusOffset, long rec
 	cgf distanceX = circleMiddleX - closestX;
 	cgf distanceY = circleMiddleY - closestY;
 	cgf distanceSquared = (distanceX * distanceX) + (distanceY * distanceY);
+	if (radius < -1) return false;            /* only in a world of somebody's own: here it is at least -1, for a bubble that has just been made */
 	return distanceSquared < (radius * radius);
 }
 
@@ -384,7 +385,7 @@ static wn *game_layer_new(whaley *g, wy_level *level, long gameMode)
 		const wy_object *o = &map->objects[i];
 		if (o->kind == WY_OBJ_BUBBLE) {
 			long bubbleX = o->x, bubbleY = o->y;
-			wn *bubble = projectile_new(g, gm->bubbleTex, true, SmallSize, false, gm->defaultBounces);
+			wn *bubble = projectile_new(g, gm->bubbleTex, true, SmallSize(g), false, gm->defaultBounces);
 			wy_set_position(bubble, wp(bubbleX + (scaledWidth(bubble) / 2), bubbleY + (scaledHeight(bubble) / 2)));
 			if (!gm->hasInfiniteBubbles) wy_set_color(bubble, COLOR_PURPLE);
 			wy_add_child(self, bubble, BubbleZorder, bubble->tag);
@@ -565,14 +566,23 @@ static bool is_at_wall(wy_game *gm, wpt position, long dx, long dy)
 /* -isAtFlame:withDx:withDy:withPhase: */
 static bool is_at_flame(wy_game *gm)
 {
+	const int *world = gm->layer->g->world;   /* -4, -2, -2 */
+	const long beside = world[WHALEY_WORLD_WHALE_FLAMES];
 	wrc playerRect = wy_sprite_rectangle(gm->player);
 	for (int i = 0; i < gm->nhazards; i++) {
 		wn *hazard = gm->hazards[i];
 		if (HAZ(hazard)->isActive &&
-		    wy_rect_intersects_circle(playerRect, wy_sprite_rectangle(hazard), -4, -2, -2))
+		    wy_rect_intersects_circle(playerRect, wy_sprite_rectangle(hazard), world[WHALEY_WORLD_FLAME_HITBOX], beside, beside))
 			return true;
 	}
 	return false;
+}
+
+/* The bubbles, the coins and the goal: -1, -1, 0 */
+static bool whale_meets(const wy_game *gm, wrc playerRect, wrc circle, long hitbox)
+{
+	const int *world = gm->layer->g->world;
+	return wy_rect_intersects_circle(playerRect, circle, hitbox, world[WHALEY_WORLD_WHALE_SIDES], world[WHALEY_WORLD_WHALE_ENDS]);
 }
 
 static bool is_projectile_at_flame(wy_game *gm, wn *projectile)
@@ -664,6 +674,7 @@ static void switch_phase(wn *self, double dt)
 /* -checkTouchedProjectile: */
 static bool check_touched_projectile(wy_game *gm, wpt touchLocation)
 {
+	whaley *g = gm->layer->g;
 	bool result = false;
 	wrc touchRect = wr(touchLocation.x, touchLocation.y, 1, 1);
 
@@ -677,18 +688,19 @@ static bool check_touched_projectile(wy_game *gm, wpt touchLocation)
 		wy_projectile *p = PROJ(projectile);
 		if (!p->isBeingMoved) {
 			wrc projectileRect = wy_sprite_rectangle(projectile);
-			if (wy_rect_intersects_circle(touchRect, projectileRect, TouchBubbleFudgeOffset, 0, 0)) {
+			if (wy_rect_intersects_circle(touchRect, projectileRect, g->world[WHALEY_WORLD_BUBBLE_REACH], 0, 0)) {
 				if (p->bouncesLeft < 0) p->bouncesLeft = 2;
 				p->isBeingMoved = true;
 
-				/* UseRelativeProjectileOffset */
-				p->relativeOffset = wp((touchLocation.x - projectile->position.x) / SmallSize,
-				                       (touchLocation.y - projectile->position.y) / SmallSize);
+				/* UseRelativeProjectileOffset.  The original divides by SmallSize alone, as NormalSize is 1. */
+				const cgf small = SmallSize(g) / NormalSize(g);
+				p->relativeOffset = wp((touchLocation.x - projectile->position.x) / small,
+				                       (touchLocation.y - projectile->position.y) / small);
 				wpt projectileDestination = wp(touchLocation.x - p->relativeOffset.x,
 				                               touchLocation.y - p->relativeOffset.y);
 				wy_run_action(projectile, wy_move_to(0.1f, projectileDestination));
 
-				wy_run_action(projectile, wy_sequence2(wy_scale_to(0.1f, (float)NormalSize),
+				wy_run_action(projectile, wy_sequence2(wy_scale_to(0.1f, (float)NormalSize(g)),
 				                                       wy_call_func_n(gm->layer, enlarge_projectile_or_remove)));
 				result = true;
 				break;
@@ -735,13 +747,13 @@ static bool game_touch_began(wn *self, wpt ui)
 	wpt playerCenter = wy_sprite_center(gm->player);
 
 	if ((!touchSwallowed) && (touchLocation.y < (gm->player->position.y + scaledHeight(gm->player)))) {
-		wn *projectile = projectile_new(g, gm->bubbleTex, false, SmallSize, false, gm->defaultBounces);
+		wn *projectile = projectile_new(g, gm->bubbleTex, false, SmallSize(g), false, gm->defaultBounces);
 		wy_projectile *p = PROJ(projectile);
 
 		/* projectile.sizeMode = SmallSize; */
-		p->sizeMode = SmallSize;
-		projectile->scaleX = (float)SmallSize;
-		projectile->scaleY = (float)SmallSize;
+		p->sizeMode = SmallSize(g);
+		projectile->scaleX = (float)SmallSize(g);
+		projectile->scaleY = (float)SmallSize(g);
 
 		cgf projectileDestinationY = touchLocation.y;
 
@@ -791,11 +803,11 @@ static bool game_touch_began(wn *self, wpt ui)
 		wpt projectileDestination = wp(projectileDestinationX, projectileDestinationY);
 
 		if (animate) {
-			wy_run_action(projectile, wy_sequence3(wy_scale_to(0.1f, (float)SmallSize),
+			wy_run_action(projectile, wy_sequence3(wy_scale_to(0.1f, (float)SmallSize(g)),
 			                                       wy_move_to(0.1f, projectileDestination),
 			                                       wy_call_func_n(self, projectile_move_done)));
 		} else {
-			wy_run_action(projectile, wy_scale_to(0.1f, (float)SmallSize));
+			wy_run_action(projectile, wy_scale_to(0.1f, (float)SmallSize(g)));
 			wy_set_position(projectile, projectileDestination);
 			projectile_move_done(self, projectile);
 		}
@@ -831,25 +843,48 @@ static void game_touch_moved(wn *self, wpt ui)
 /* -ccTouchEnded:withEvent: */
 static void game_touch_ended(wn *self, wpt ui)
 {
+	whaley *g = self->g;
 	wy_game *gm = GAME(self);
+	const cgf shrinks = 1 - SmallSize(g) / NormalSize(g);          /* NormalSize - SmallSize, as NormalSize is 1 */
 	(void)ui;
 	gm->touchSustained = false;
 	for (int i = 0; i < gm->nprojectiles; i++) {
 		wn *projectile = gm->projectiles[i];
 		wy_projectile *p = PROJ(projectile);
 		if (p->isFrozen && p->isBeingMoved) {
-			wpt projectileDestination = wp(projectile->position.x + (p->relativeOffset.x * (NormalSize - SmallSize)),
-			                               projectile->position.y + (p->relativeOffset.y * (NormalSize - SmallSize)));
+			wpt projectileDestination = wp(projectile->position.x + (p->relativeOffset.x * shrinks),
+			                               projectile->position.y + (p->relativeOffset.y * shrinks));
 			wy_run_action(projectile, wy_move_to(0.1f, projectileDestination));
 			p->isBeingMoved = false;
 			if (gm->hud) wy_hud_set_warning(gm->hud, false);
 			/* -shrinkProjectile:withDestination: */
-			wy_run_action(projectile, wy_scale_to(0.1f, (float)SmallSize));
+			wy_run_action(projectile, wy_scale_to(0.1f, (float)SmallSize(g)));
 		}
 	}
 }
 
 static const wy_touch_vt game_touch = { game_touch_began, game_touch_moved, game_touch_ended };
+
+/* Not in the original: the world has another size for its bubbles. */
+static void rescale_bubbles(wn *scene)
+{
+	if (!scene) return;
+	if (scene->kind == WN_TRANSITION) {
+		rescale_bubbles(scene->inScene);
+		rescale_bubbles(scene->outScene);
+	}
+	for (int i = 0; i < scene->nkids; i++) {
+		if (!scene->kids[i] || scene->kids[i]->cls != WC_GAME) continue;
+		const wy_game *gm = GAME(scene->kids[i]);
+		for (int k = 0; k < gm->nprojectiles; k++) {
+			wn *bubble = gm->projectiles[k];
+			PROJ(bubble)->sizeMode = SmallSize(bubble->g);
+			wy_rescale(bubble, (float)(PROJ(bubble)->isBeingMoved ? NormalSize(bubble->g) : SmallSize(bubble->g)));
+		}
+	}
+}
+
+void wy_game_world_changed(whaley *g) { rescale_bubbles(g->runningScene); }
 
 static void player_dead(wn *self, wn *sender)
 {
@@ -1059,7 +1094,7 @@ static void game_loop(wn *self, double dt)
 		for (int i = 0; i < g->nexternal; i++) {
 			const whaley_external_bubble *b = &g->external[i];
 			if (b->remaining_uses <= 0 || !(b->diameter > 0)) continue;
-			wn *proxy = projectile_new(g, gm->bubbleTex, true, NormalSize, b->moved, b->remaining_uses);
+			wn *proxy = projectile_new(g, gm->bubbleTex, true, 1.0, b->moved, b->remaining_uses);
 			PROJ(proxy)->serial = b->id;
 			PROJ(proxy)->lasts = b->fixed;
 			wy_set_content_size(proxy, ws(b->diameter, b->diameter));
@@ -1078,7 +1113,7 @@ static void game_loop(wn *self, double dt)
 			cgf diffx = playerCenter2.x - projectileCenter.x;
 			cgf diffy = playerCenter2.y - projectileCenter.y;
 
-			if (wy_rect_intersects_circle(playerRect, projectileRect, -1, -1, 0)) {
+			if (whale_meets(gm, playerRect, projectileRect, g->world[WHALEY_WORLD_BUBBLE_HITBOX])) {
 				if ((fabs(diffx) <= (scaledWidth(player) / CloseBubbleDivisor))
 				    && (fabs(diffy) <= (scaledHeight(player) / CloseBubbleDivisor))) {
 					if (i < local) remove_projectile(gm, projectile);
@@ -1168,7 +1203,7 @@ static void game_loop(wn *self, double dt)
 		for (int i = 0; i < n; i++) {
 			wn *collectible = tempFrozenCollectibles[i];
 			wrc collectibleRect = wy_sprite_rectangle(collectible);
-			if (wy_rect_intersects_circle(playerRect, collectibleRect, -1, -1, 0)) {
+			if (whale_meets(gm, playerRect, collectibleRect, g->world[WHALEY_WORLD_COIN_HITBOX])) {
 				wy_sound_play(g, gm->collectibleSound);
 				gm->level->totalCollectibles++;
 				gm->coinsTaken++;
@@ -1182,7 +1217,7 @@ static void game_loop(wn *self, double dt)
 		temp_release(tempFrozenCollectibles, n);
 
 		wrc goalRect = wy_sprite_rectangle(gm->goal);
-		if (wy_rect_intersects_circle(playerRect, goalRect, -1, -1, 0)) {
+		if (whale_meets(gm, playerRect, goalRect, -1)) {
 			wy_set_position(gm->spout, wp(player->position.x, player->position.y + scaledHeight(player) - 1));
 			gm->spoutSpriteSheet->visible = true;
 			pl->hasWon = true;
@@ -1330,4 +1365,36 @@ static int level_views(wn *scene, whaley_level_view *views, int n, int max)
 int whaley_level_views(whaley *g, whaley_level_view *views, int max)
 {
 	return level_views(g->runningScene, views, 0, max);
+}
+
+/* ---- where things are met ---- */
+
+/* The same as wy_rect_intersects_circle() goes by: the middle of a circle may be one point less far to the right, and up. */
+static whaley_hitbox around_whale(const whaley_level_view *v, int meets, double beside, double above)
+{
+	return (whaley_hitbox){ meets, 0, 0, v->x - 16 - beside, v->y - 16 - above, 32 + 2 * beside - 1, 32 + 2 * above - 1 };
+}
+
+static whaley_hitbox around(int meets, int index, double x, double y, double radius)
+{
+	radius = radius < -1 ? 0 : fabs(radius);                    /* the rules take its square */
+	return (whaley_hitbox){ meets, index, 1, x - radius, y - radius, radius * 2, radius * 2 };
+}
+
+int whaley_hitboxes(const whaley *g, const whaley_level_view *v, whaley_hitbox *boxes, int max)
+{
+	const int *world = g->world;
+	int n = 0;
+#define ADD(box) do { if (n < max) boxes[n] = (box); n++; } while (0)
+	ADD(around_whale(v, WHALEY_MEETS_WHALE, world[WHALEY_WORLD_WHALE_SIDES], world[WHALEY_WORLD_WHALE_ENDS]));
+	ADD(around_whale(v, WHALEY_MEETS_WHALE_FLAMES, world[WHALEY_WORLD_WHALE_FLAMES], world[WHALEY_WORLD_WHALE_FLAMES]));
+	for (int i = 0; i < v->nbubbles; i++) {
+		const whaley_bubble_view *b = &v->bubbles[i];
+		ADD(around(WHALEY_MEETS_BUBBLE, i, b->x, b->y, b->radius + world[WHALEY_WORLD_BUBBLE_HITBOX]));
+		ADD(around(WHALEY_MEETS_FINGER, i, b->x, b->y, b->radius + world[WHALEY_WORLD_BUBBLE_REACH]));
+	}
+	for (int i = 0; i < v->ncoins; i++) ADD(around(WHALEY_MEETS_COIN, i, v->coins[i].x, v->coins[i].y, 16 + world[WHALEY_WORLD_COIN_HITBOX]));
+	for (int i = 0; i < v->nflames; i++) ADD(around(WHALEY_MEETS_FLAME, i, v->flames[i].x, v->flames[i].y, 12 + world[WHALEY_WORLD_FLAME_HITBOX]));
+#undef ADD
+	return n < max ? n : max;
 }

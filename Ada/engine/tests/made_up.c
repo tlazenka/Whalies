@@ -158,6 +158,7 @@ static bool plain(int kind)
 			pen_write(&to, pick(2) ? " TRUE" : " FALSE");
 		} else {
 			if (*w == 'L') a = NUMBER;
+			if (kind == CARD_ASK || kind == CARD_TELL) n = in_a_hundred(97) ? pick(3) : 3;           /* the game has three of each */
 			if (w > kinds[kind].written && n < INT64_MAX - 100) n += 100;          /* the end of a range */
 			pen_write(&to, " %" PRId64, n);
 		}
@@ -289,9 +290,9 @@ static void expression(int type, int deep)
 static void truth(void)
 {
 	static const int compare[] = { CARD_LESS_THAN_INTEGER, CARD_GREATER_THAN_INTEGER, CARD_NOT_EQUALS_INTEGER };
-	static const int changes[] = { CARD_ACROSS, CARD_HEIGHT, CARD_COINS };
+	static const int changes[] = { CARD_ACROSS, CARD_HEIGHT, CARD_COINS, CARD_ASK };
 	if (in_a_hundred(50)) { expression(TRUTH, 2); return; }
-	plain(changes[pick(3)]);
+	plain(changes[pick(4)]);
 	literal(pick(20));
 	plain(compare[pick(3)]);
 }

@@ -38,6 +38,7 @@ data Kind
   | AllocateReference | LoadIndirectValue | StoreIndirectValue
   | PutInteger | PutText | NewLine
   | Tap | Wait | Across | Height | Coins
+  | Ask | Tell
 
 ||| What is written on a card beside its name
 public export
@@ -114,6 +115,8 @@ card (MkThings n t a b r f cs xs ys s zs) = \case
   Across                     => ("ACROSS",                         [],                 [],      [n])     -- where the whale is, in tiles
   Height                     => ("HEIGHT",                         [],                 [],      [n])
   Coins                      => ("COINS",                          [],                 [],      [n])     -- that are left
+  Ask                        => ("ASK",                            [ANumber],          [],      [n])     -- a game of one's own: which question
+  Tell                       => ("TELL",                           [ANumber],          [n],     [])      -- what it is to do, and with what
 
 ||| Whether the next card can come after this one. After these it never does.
 public export

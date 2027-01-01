@@ -127,6 +127,16 @@ void session_set_invincible(session *s, bool on)
 	whaley_set_invincible(s->game, on);
 }
 
+void session_set_world(session *s, int which, int points)
+{
+	const whaley_world_size *size = whaley_world_info(which);
+	if (!size) return;
+	points = points < size->least ? size->least : points > size->most ? size->most : points;
+	if (points == whaley_world(s->game, which)) return;
+	note(s, (session_note){ .what = NOTED_INPUT, .kind = size->name, .x = points });
+	whaley_set_world(s->game, which, points);
+}
+
 bool session_app(session *s, const char *what)
 {
 	static const char *const known[] = { "resign", "activate", "background", "foreground", "timechange" };
@@ -384,6 +394,7 @@ bool session_again(session *s, const char *kind, double x, double y)
 	else if (!strcmp(kind, "ended")) session_touch(s, 'e', 0, 0);
 	else if (!strcmp(kind, "cancelled")) session_touch(s, 'c', 0, 0);
 	else if (!strcmp(kind, "invincible") || !strcmp(kind, "mortal")) session_set_invincible(s, *kind == 'i');
+	else if (whaley_world_find(kind) >= 0) session_set_world(s, whaley_world_find(kind), (int)x);
 	else return session_app(s, kind);
 	return true;
 }

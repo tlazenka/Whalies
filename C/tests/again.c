@@ -3,7 +3,9 @@
  * there is of it, and all that is drawn. And somebody can play it on from any of them. With what the recording has it goes as the recording
  * does, and with anything else it is a game of its own, which can be played again just as well.
  *
- *     whaley_again TRACE...
+ * With --sizes, those in the game's world change now and then while the recording is played. So it is another game, which is the same again, too.
+ *
+ *     whaley_again [--sizes] TRACE...
  */
 #include <stdint.h>
 #include <stdlib.h>
@@ -20,6 +22,7 @@ typedef struct { again_input *list; int n, room; } inputs;
 static inputs given, heard;                      /* what the recording has, and what was noted of a game that somebody has played on */
 static digest *was;                              /* after 0 refreshes, after 7, after 14 and so on */
 static long most;
+static bool sizes;
 
 static uint64_t more(uint64_t h, const void *p, size_t n)
 {
@@ -93,13 +96,19 @@ static void look_at(session *s, int drew)
 {
 	const long i = s->refreshes / EACH;
 	(void)drew;
-	if (s->refreshes % EACH) return;
-	if (i >= most) {
-		most = most ? most * 2 : 4096;
-		was = realloc(was, sizeof *was * (size_t)most);
-		if (!was) abort();
+	if (s->refreshes % EACH == 0) {
+		if (i >= most) {
+			most = most ? most * 2 : 4096;
+			was = realloc(was, sizeof *was * (size_t)most);
+			if (!was) abort();
+		}
+		see(&was[i], s->game, s->look);
 	}
-	see(&was[i], s->game, s->look);
+	if (sizes && s->refreshes % 97 == 11) {
+		const int which = rand() % WHALEY_WORLD_COUNT;
+		const whaley_world_size *size = whaley_world_info(which);
+		session_set_world(s, which, rand() % 4 ? size->least + rand() % (size->most - size->least + 1) : size->original);
+	}
 }
 
 static int same(again *a, long i, const char *path)
@@ -190,6 +199,11 @@ int main(int argc, char **argv)
 	int wrong = 0;
 	long all = 0, jumps = 0, left = 0;
 	srand(7);
+	if (argc > 1 && !strcmp(argv[1], "--sizes")) {
+		sizes = true;
+		argv++;
+		argc--;
+	}
 	for (int i = 1; i < argc; i++) {
 		whaley_config cfg, start;
 		session s;

@@ -11,6 +11,7 @@
 #include "whaley_pictures.h"
 #include "whaley_play.h"
 #include "whaley_tables.h"
+#include "whaley_world.h"
 
 #define ada_game_program "whaley-ada"
 #define ada_game_path whaley_log_path
@@ -18,6 +19,7 @@
 #define ada_game_pictures whaley_pictures, WHALEY_PICTURES
 #define ada_game_map whaley_tiles, WHALEY_TILES
 #define ada_game_moments &whaley_moments
+#define ada_game_world &whaley_world_scene
 #define ada_game_tables whaley_tables
 #define ada_game_colleague &countee_cullen
 #define ada_game_player &whaley_playable

@@ -37,24 +37,28 @@ bool ada_complain_after(translator *t, const word *at, const char *format, ...)
 	return false;
 }
 
-/* There is room for all that so many words can make. */
+/* There is room for all that so many words can make, and for what the game brings along. */
 static bool make_room(translator *t)
 {
-	const size_t n = (size_t)t->word_count + 64;
+	size_t n = (size_t)t->word_count + 64;
 	t->tree_room = t->word_count + 64;
 	t->trees = malloc(sizeof *t->trees * n);
+	t->scratch = malloc(sizeof *t->scratch * n);
+	for (int i = 0; t->own && i < t->own->list_count; i++) n += (size_t)t->own->lists[i].count + 1;
+	if (t->own) n += (size_t)t->own->thing_count;
 	t->entities = malloc(sizeof *t->entities * n);
 	t->visible = malloc(sizeof *t->visible * n);
 	t->types = malloc(sizeof *t->types * n);
 	t->subtypes = malloc(sizeof *t->subtypes * n);
 	t->values = malloc(sizeof *t->values * n);
-	t->scratch = malloc(sizeof *t->scratch * n);
 	return t->trees && t->entities && t->visible && t->types && t->subtypes && t->values && t->scratch;
 }
 
-ada_translation *ada_translate(const char *source, ada_complaint *wrong)
+ada_translation *ada_translate(const char *source, ada_complaint *wrong) { return ada_translate_for(NULL, source, wrong); }
+
+ada_translation *ada_translate_for(const ada_package *package, const char *source, ada_complaint *wrong)
 {
-	translator t = { .source = source, .wrong = wrong };
+	translator t = { .source = source, .own = package, .wrong = wrong };
 	ada_translation *result = calloc(1, sizeof *result);
 	*wrong = (ada_complaint){ .at = { 0, 0, 0 } };
 	bool good = result && ada_scan(&t) && make_room(&t);

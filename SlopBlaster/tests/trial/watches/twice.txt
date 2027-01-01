@@ -1,0 +1,30 @@
+# Goes through the game that scripts/twice.txt has played. What the log had come to, and what the game went by, is
+# said for the tick that is shown, or for the line: as it was then, and not as the file has it now. Then it puts the
+# game as it was before the first nip into a file of its own, to be played on from there.
+#
+#     make trial-text ARGS="mine.sqlite --script tests/trial/scripts/twice.txt"
+#     make trial-text ARGS="mine.sqlite --watch --script tests/trial/watches/twice.txt --words"
+#     make trial-text ARGS="twice-again.sqlite --script tests/trial/retries/twice-again.txt --words"
+
+to 14        # the swimmer is beside the trap, and nothing has happened to it
+tally
+next 2       # the nip is the second line of tick 15: it counts from that line on, and the tick is not over
+lines
+tally
+
+to 20        # the game looks at its log before tick 21: until then a nip costs what it is tuned to,
+tuned
+next         # and the first line of tick 21 is the game's own
+lines
+tuned
+
+to 202       # the second nip, which cost 150
+look
+tuned
+tally
+
+# The file is asked as it is now, wherever the view is.
+sql SELECT name, value FROM tally WHERE name IN ('ticks', 'nips')
+
+to 14
+into twice-again.sqlite

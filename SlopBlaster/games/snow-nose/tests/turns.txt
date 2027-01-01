@@ -1,0 +1,21 @@
+island          north      north_of_island
+island          east       east_of_island
+island          west       west_of_island
+north_of_island east       east_of_island
+north_of_island south      island
+north_of_island west       west_of_island
+west_of_island  north      north_of_island
+west_of_island  east       island
+west_of_island  west       west_bank at times
+east_of_island  north      north_of_island
+east_of_island  east       east_bank at times
+east_of_island  west       island
+west_bank       north      north_bank
+west_bank       east       west_of_island
+north_bank      south      north_of_island
+north_bank      west       west_bank
+north_bank      call       inside at times
+east_bank       north      east_of_island
+east_bank       south      east_of_island
+east_bank       west       east_of_island
+524 worlds, of which 8 are an end, and 7860 commands.  None is further than 16 from the beginning.

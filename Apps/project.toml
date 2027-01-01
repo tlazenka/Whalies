@@ -57,6 +57,34 @@ url     = "https://developer.apple.com/documentation/xcode/creating-your-app-ico
 archive = "https://web.archive.org/web/20261124223327/https://developer.apple.com/documentation/Xcode/creating-your-app-icon-using-icon-composer"
 says    = "One file with layers for every device and appearance since iOS 26, from which Xcode makes the pictures for earlier systems as well."
 
+# ---- the launch screens ----
+
+[resource.dots-at-launch]
+kind   = "asset"
+medium = "art"
+title  = "The dots on WhaleyAda's launch screen"
+basis  = "agent"
+files  = ["Apps/Icons/WhaleyAda.xcassets/Launch.imageset/Launch-iphone@3x.png"]
+paths  = ["Apps/Icons/WhaleyAda.xcassets/Launch.imageset"]
+says   = "Every other one is black, as on the desktop behind the windows. Apps/launch.py draws them."
+
+[resource.launching]
+kind    = "guideline"
+title   = "Human Interface Guidelines: Launching"
+author  = "Apple"
+url     = "https://developer.apple.com/design/human-interface-guidelines/launching"
+archive = "https://web.archive.org/web/20261127093231/https://developer.apple.com/design/human-interface-guidelines/launching"
+says    = "A launch screen is nearly the same as the first picture of the app, and has no text."
+
+[resource.optimizing-app-launch]
+kind    = "documentation"
+title   = "Optimizing App Launch (WWDC 2019)"
+author  = "Apple"
+year    = 2019
+url     = "https://developer.apple.com/videos/play/wwdc2019/423/"
+archive = "https://web.archive.org/web/20261107063527/https://developer.apple.com/videos/play/wwdc2019/423/"
+says    = "How long an app may take until its first picture, and what can wait until after it."
+
 # ---- what raylib draws with ----
 
 [resource.opengl-es]

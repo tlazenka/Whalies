@@ -1,0 +1,64 @@
+You are Whaley, on an island in a pond, with a toy on your back. To the north,
+across the water, is a door.
+Island
+There is water to the north, east and west. There is a plant here.
+
+> west
+West of Island
+The water between the island, to the east, and a high bank, to the west.
+
+> east
+Island
+There is water to the north, east and west. There is a plant here.
+You shake yourself. The toy flies off your back, into the water.
+It drifts to the foot of the west bank.
+
+> west
+West of Island
+The water between the island, to the east, and a high bank, to the west.
+The toy is here.
+
+> stand on the toy
+You are standing on the toy.
+
+> west
+West Bank
+A path leads north. To the east is the water.
+The toy is in the water, at the foot of the bank.
+
+> take the toy
+Taken.
+
+> north
+North Bank
+To the north is a door. There is a plant to the west of it, and a plant to the
+east. A path leads west. To the south is the water.
+
+> mark the west plant
+Marked.
+
+> mark the east plant
+Marked.
+
+> call
+You call. The door opens, and you go in.
+Nobody comes after you.
+
+> look
+The game is over.
+
+> undo
+You call. The door opens, and you go in.
+Nobody comes after you.
+
+> undo
+Marked.
+
+> look
+North Bank
+To the north is a door. There is a plant to the west of it, and a plant to the
+east. A path leads west. To the south is the water.
+The west plant is marked.
+The east plant is marked.
+
+> 

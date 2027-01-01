@@ -1,0 +1,15 @@
+# Plays on in the file that watches/trap.txt has put the game into, from the tick in which the swimmer got beside the trap.
+# This time it waits there until the trap rests, which is the end of the trap, and has the food behind it.
+#
+#     make trial-text ARGS="trap-again.sqlite --script tests/trial/retries/trap-again.txt --words"
+
+look
+wait 86      # the trap snaps until tick 100, and then it rests, with a swimmer beside it
+look
+right 2      # through to the food
+look
+
+# The file says where the game was gone back to, of how many ticks that had been played, and by whom. And its log has
+# what happened in this game and no other.
+sql SELECT retry.tick, retry.played, actor.name FROM retry LEFT JOIN actor ON actor.id = retry.actor
+sql SELECT tick, kind FROM event WHERE kind IN ('nip', 'chase')

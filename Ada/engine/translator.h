@@ -42,6 +42,35 @@ typedef struct {
 	int variable;                  /* the last one that is on the stack before this card, or -1 */
 } ada_origin;
 
+/* ---- a package of the game's own ---- */
+
+/* A type with names: the first one is 0 on the stack, and so on. */
+typedef struct {
+	const char *name;
+	const char *const *values;
+	int count;
+} ada_list;
+
+/* Something that can be asked of the game, or that it can be told. For a program it is a function or a procedure. */
+typedef struct {
+	const char *name;
+	bool asks;                     /* a function that gives one of this type. Otherwise a procedure, which takes one. */
+	const char *type;              /* one of the lists, Integer, Natural or Positive, and for a function Boolean, too. NULL: it takes nothing. */
+	const char *takes;             /* what the value is called that a procedure takes */
+	int number;                    /* what is on the card ASK or TELL */
+} ada_thing;
+
+/* What a game brings along for programs of its own. They have this package instead of Whaley. */
+typedef struct {
+	const char *name;
+	const ada_list *lists;
+	int list_count;
+	const ada_thing *things;
+	int thing_count;
+} ada_package;
+
+/* ---- what comes of it ---- */
+
 typedef struct {
 	char *cards;                   /* one in a line, with the Ada that they are for beside them: for engine_read() */
 	ada_origin *lines;             /* what each of these lines is for, and after them one for the end of the program */
@@ -51,6 +80,9 @@ typedef struct {
 } ada_translation;
 
 ada_translation *ada_translate(const char *source, ada_complaint *wrong);
+
+/* The same for a game that brings a package along. It has to be there as long as the translation is. */
+ada_translation *ada_translate_for(const ada_package *package, const char *source, ada_complaint *wrong);
 void ada_translation_free(ada_translation *translation);
 
 #endif

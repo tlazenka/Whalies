@@ -1,0 +1,34 @@
+# How small the boxes of Trial are, what that comes to when the game runs, and what becomes of it when somebody
+# chooses otherwise.
+#
+#     make trial-text ARGS="--script tests/trial/scripts/sizes.txt --words"
+
+look boxes
+
+# A swimmer can be hurt in a quarter of what is seen of it, across and down, and no more. The file does not take the box
+# that a swimmer had before boxes had to be small, which was three quarters, nor the one that a thorn had, which was
+# more than the half that something may hit in.
+sql UPDATE box SET x = 2, y = 2, w = 12, h = 12 WHERE component = 'swimmer' AND kind = 'hurt' AND state = 'swimming'
+sql UPDATE box SET x = 3, y = 3, w = 10, h = 10 WHERE component = 'thorn' AND kind = 'hit'
+
+# What the boxes come to: for every rule about a hit, how near the two rows have to be, and in which cells that is.
+sql SELECT says FROM meeting
+
+# A trap that rests is got from the cell on either side of it, and not from above it or from past its corners. So a
+# swimmer that waits beside it while it snaps, and swims up a tick before it rests, has not got to it ...
+right 14            # beside the trap, which snaps until tick 100
+wait 84
+up                  # past its corner
+wait 2
+look
+right               # ... and nor has one that is above it.
+look
+
+# Somebody decides that it is to be got from as far above and below as from its sides, and the file says what that
+# comes to: the cells at its corners as well, which a box that reaches every way takes in.
+sql UPDATE box SET y = -4, h = 24 WHERE component = 'trap' AND kind = 'hurt' AND state = 'resting'
+sql SELECT says FROM meeting WHERE rule = 'chase'
+
+# And that is what the game does with its next tick. The swimmer is above the trap, and has got to it now.
+wait 1
+look

@@ -1,22 +1,63 @@
 #:schema ../Hub/project.schema.json
 
 title     = "SlopBlaster"
-says      = "Games whose world, saved games and state machines are written down once, in Scala, which writes their SQL, C and Idris. Lagoon is the first."
-owns      = ["SlopBlaster", "POTSLOP/SLOPBLASTER.md"]
-languages = ["C", "Scala 3.10", "SQL", "Idris"]
+says      = "Games whose world, saved games and state machines are written down once, in Scala, which writes their SQL, C and Idris. Snow Nose is the first."
+owns      = ["SlopBlaster", "POTSLOP/SLOPBLASTER.md", "POTSLOP/SNOW-NOSE.md"]
+languages = ["C", "Ada", "Scala 3.10", "SQL", "Idris"]
 platforms = ["macOS", "Ubuntu"]
 libraries = ["SQLite", "raylib"]
 tools     = ["JDK", "pkgconf"]
+
+[strings]
+first = "snow"
+C     = "SlopBlaster/games/snow-nose/story/localizable"
 
 [configuration]
 make  = ["SlopBlaster/Makefile"]
 idris = ["SlopBlaster/slop.ipkg"]
 
-[game.Lagoon]
-says = "C, raylib, SQLite"
-make = "lagoon"
+[game."Snow Nose"]
+says = "C, Ada, SQLite"
+make = "snow-nose"
+
+# ---- what it is after ----
+
+[resource.snow-nose]
+kind   = "spec"
+title  = "snow-nose: a kit for a game on an island in a pond"
+author = "Tony Lazenka"
+year   = 2026
+basis  = "developer"
+url    = "https://github.com/tlazenka/llm-specs/tree/main/snow-nose"
+says   = "Who is in Snow Nose and where, its rules, and 135 recordings that they are held to. It is in a private repository."
+
+[resource.zork-1979]
+kind    = "genre"
+title   = "Zork: A Computerized Fantasy Simulation Game"
+author  = "P. David Lebling, Marc S. Blank and Timothy A. Anderson"
+year    = 1979
+url     = "https://doi.org/10.1109/MC.1979.1658697"
+says    = "Games that are told, by those who have made Zork: Snow Nose is played in this way."
+
+[resource.z-machine]
+kind    = "documentation"
+title   = "The Z-Machine Standards Document, version 1.1"
+author  = "Graham Nelson and others"
+year    = 2014
+url     = "https://inform-fiction.org/zmachine/standards/current/index.html"
+archive = "https://web.archive.org/web/20251215022735/https://www.inform-fiction.org/zmachine/standards/current/index.html"
+says    = "The machine that Zork's story file runs on."
 
 # ---- what the review before a merge has found ----
+
+[resource.if-card]
+kind    = "guideline"
+title   = "How to Play Interactive Fiction"
+author  = "Andrew Plotkin, with a design by Lea Albaugh"
+year    = 2010
+url     = "https://pr-if.org/doc/play-if-card/"
+archive = "https://web.archive.org/web/20261223133233/http://pr-if.org/doc/play-if-card/"
+says    = "The commands that somebody can expect to work in a game that is told."
 
 [resource.scumm]
 kind    = "sample code"

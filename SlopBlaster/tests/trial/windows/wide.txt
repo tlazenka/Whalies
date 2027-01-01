@@ -1,0 +1,22 @@
+# A window that is wider and higher than its picture: the picture is in the middle of it, two pixels to a part, and
+# begins at the pixel 116, 90. What the mouse points at is counted from there, so the cell x, y of the world has its
+# middle at the pixel 116 + 32x + 16, 90 + 32y + 48.
+#
+#     build/bin/trial-window-headless --script tests/trial/windows/wide.txt --words --shots /tmp
+
+size 1000 700
+press 292 170       # the cell 5, 1, which is two to the right of the swimmer
+wait 4
+look
+move 60 350         # beside the picture: nobody is led there,
+wait 2
+move 500 40         # nor above it,
+wait 2
+move 500 640        # nor in the story under the world
+wait 2
+look
+move 324 170        # the cell 6, 1
+wait 3
+shot wide
+release
+look

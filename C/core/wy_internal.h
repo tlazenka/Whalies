@@ -220,6 +220,7 @@ wact *wy_turn_off_tiles(double d, int cols, int rows);
 wact *wy_stop_grid(void);
 void wy_run_action(wn *n, wact *a);                          /* -runAction: */
 void wy_stop_all_actions(wn *n);
+void wy_rescale(wn *n, float s);                             /* not in cocos2d: this is its scale now, or what it is on its way to */
 
 /* ------------------------------------------------------------------
  * director, touch dispatch, events
@@ -330,6 +331,7 @@ struct whaley {
 	wsz winSize;
 	bool isiPhone5;
 	bool invincible;
+	int world[WHALEY_WORLD_COUNT];        /* the sizes that the rules go by */
 	bool embedded;
 	whaley_external_bubble *external;
 	int nexternal, capexternal;

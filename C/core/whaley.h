@@ -122,6 +122,32 @@ void whaley_app_significant_time_change(whaley *g);
 void whaley_set_invincible(whaley *g, int on);
 int whaley_invincible(const whaley *g);
 
+/* ---- the sizes in the game's world ---------------------------------------
+ * How large a bubble is, and where things meet: a hitbox is a little less than what there is to see.  At first they are the original's, and
+ * then the game is, too.  Somebody who makes the game can change them, in whole points, and a change counts at once.
+ *
+ * A hitbox is given by how far it goes beyond the edge of what is seen, and less than 0 is inside of that. */
+enum {
+	WHALEY_WORLD_BUBBLE_SIZE,      /* how wide a bubble is, */
+	WHALEY_WORLD_BUBBLE_EXPANDED,  /* and while a finger has hold of it */
+	WHALEY_WORLD_BUBBLE_REACH,     /* A finger takes hold of it from so far beside it. */
+	WHALEY_WORLD_BUBBLE_HITBOX,    /* for the whale, */
+	WHALEY_WORLD_COIN_HITBOX,      /* likewise, */
+	WHALEY_WORLD_FLAME_HITBOX,
+	WHALEY_WORLD_WHALE_SIDES,      /* and of the whale: to the left and the right, */
+	WHALEY_WORLD_WHALE_ENDS,       /* above and below, */
+	WHALEY_WORLD_WHALE_FLAMES,     /* and for flames all around */
+	WHALEY_WORLD_COUNT
+};
+typedef struct {
+	const char *name;              /* "bubble.size": what it is of, and what it is */
+	int original, least, most;
+} whaley_world_size;
+const whaley_world_size *whaley_world_info(int which);         /* NULL if there is none of that number */
+int whaley_world_find(const char *name);                       /* its number, or -1 */
+int whaley_world(const whaley *g, int which);
+void whaley_set_world(whaley *g, int which, int points);       /* or as near to that as it can be */
+
 /* ---- drawing ---------------------------------------------------------
  * After every drawn frame the core holds the list of things the original
  * drew for it, back to front. */
@@ -210,6 +236,15 @@ typedef struct { double x, y; int id; } whaley_coin_view;               /* its c
 /* Its centre again.  A finger that takes hold of a bubble makes it swell from a radius of 22 to 64; `bounces` is how often
  * the whale can still jump off it. */
 typedef struct { double x, y, radius; int id, held, bounces; } whaley_bubble_view;
+/* Where a thing is met: a rectangle, or a circle that is just as wide.  The whale has one for flames, and one for all else; a bubble has one
+ * for the whale, and one for a finger. */
+enum { WHALEY_MEETS_WHALE, WHALEY_MEETS_WHALE_FLAMES, WHALEY_MEETS_BUBBLE, WHALEY_MEETS_FINGER, WHALEY_MEETS_COIN, WHALEY_MEETS_FLAME };
+typedef struct {
+	int meets;                 /* one of these */
+	int index;                 /* which bubble, coin or flame of the level's view */
+	int round;
+	double x, y, w, h;         /* its corner at the bottom left, and how wide and high it is */
+} whaley_hitbox;
 /* the whale met a bubble: from which side (-1: it was left of it) and whether it jumped off it */
 typedef struct {
 	int bubble, side, jumped;
@@ -243,6 +278,9 @@ typedef struct {
  * follows another), and returns how many there are.  What they point at is
  * good until the next call that takes the game. */
 int whaley_level_views(whaley *g, whaley_level_view *views, int max);
+
+/* The hitboxes of everything in such a level. Fills in up to `max`, and returns how many there are. */
+int whaley_hitboxes(const whaley *g, const whaley_level_view *v, whaley_hitbox *boxes, int max);
 
 /* ---- a game's memory ----------------------------------------------------
  * comes from malloc(). While a region is in use it comes from there, and what was in it can be put back, to the same place. So a game that
