@@ -1,0 +1,16 @@
+# The whole way, with both plants beside the door marked: nobody comes after Whaley.
+west
+east
+west
+stand on the toy
+west
+take the toy
+north
+mark the west plant
+mark the east plant
+call
+# And this is the end: nothing more can be done but to go back.
+look
+undo
+undo
+look

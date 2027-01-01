@@ -15,8 +15,10 @@
 #define FastXspd 4
 #define NumLevels 6
 #define HighlightOverlayTag 3334
-#define SmallSize (44 / 128.0)
-#define NormalSize 1.0
+/* SmallSize (44 / 128.0) and NormalSize 1.0 are in the world: a bubble's picture is 128 points wide. */
+#define BUBBLE_PICTURE 128.0
+#define SmallSize(g) ((g)->world[WHALEY_WORLD_BUBBLE_SIZE] / BUBBLE_PICTURE)
+#define NormalSize(g) ((g)->world[WHALEY_WORLD_BUBBLE_EXPANDED] / BUBBLE_PICTURE)
 #define COLOR_RED wc(255, 44, 56)
 #define COLOR_PURPLE wc(153, 153, 255)
 #define COLOR_MAGENTA wc(211, 24, 149)
@@ -129,6 +131,7 @@ bool wy_rect_contains_point(wrc r, wpt p);           /* CGRectContainsPoint */
 /* Player.m / Collectible.m */
 wn *wy_player_new(whaley *g);                        /* +[Player initDefaults:] */
 wn *wy_collectible_new(whaley *g);                   /* +[Collectible initWithFile:@"coin1.png"] */
+void wy_game_world_changed(whaley *g);               /* the bubbles that are there get the size that they have now */
 
 int wy_whale_frame(int frame);                       /* which of its animation's three frames a WY_FRAME_* is */
 

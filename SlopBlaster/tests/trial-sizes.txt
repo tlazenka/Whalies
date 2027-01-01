@@ -1,0 +1,76 @@
+tick 0
+........................
+...X....................
+..................!o....
+........................
+...o....................
+.......!........!.......
+........................
+........................
+...o.........!......o...
+........................
+...o..........o.........
+........................
+! hits, o can be hurt, X both. A cell has 16 parts. id | whose | state | kind | x | y | w | h
+2 | food | adrift | hurt | 0 | 0 | 16 | 16
+5 | goal | waiting | hurt | 0 | 0 | 16 | 16
+8 | thorn | rising | hit | 4 | 4 | 8 | 8
+9 | thorn | sinking | hit | 4 | 4 | 8 | 8
+12 | trap | snapping | hit | 4 | 4 | 8 | 8
+15 | trap | resting | hurt | -4 | 0 | 24 | 16
+20 | swimmer | swimming | hit | 0 | 0 | 16 | 16
+24 | swimmer | swimming | hurt | 6 | 6 | 4 | 4
+no: a box has to stay generous: inside what is seen, with 2 to spare, and no more than one part in 4 of it each way where the player can be hurt, or one in 2 where others hit; and around what is seen where the player hits and where others can be hurt
+no: a box has to stay generous: inside what is seen, with 2 to spare, and no more than one part in 4 of it each way where the player can be hurt, or one in 2 where others hit; and around what is seen where the player hits and where others can be hurt
+sting, thorn rising and swimmer swimming: the thorn hits in 8 x 8 of the 16 x 16 that is seen of it, and the swimmer can be hurt in 4 x 4 of 16 x 16. It counts when the swimmer is nearer than 6 parts to the left of the thorn, 6 above, 6 to the right and 6 below, where what is seen of them meets at 16, 16, 16 and 16. On the grid that is the same cell and no other.
+sting, thorn sinking and swimmer swimming: the thorn hits in 8 x 8 of the 16 x 16 that is seen of it, and the swimmer can be hurt in 4 x 4 of 16 x 16. It counts when the swimmer is nearer than 6 parts to the left of the thorn, 6 above, 6 to the right and 6 below, where what is seen of them meets at 16, 16, 16 and 16. On the grid that is the same cell and no other.
+eat, swimmer swimming and food adrift: the swimmer hits in 16 x 16 of the 16 x 16 that is seen of it, and the food can be hurt in 16 x 16 of 16 x 16. It counts when the food is nearer than 16 parts to the left of the swimmer, 16 above, 16 to the right and 16 below, where what is seen of them meets at 16, 16, 16 and 16. On the grid that is the same cell and no other.
+welcome, swimmer swimming and goal waiting: the swimmer hits in 16 x 16 of the 16 x 16 that is seen of it, and the goal can be hurt in 16 x 16 of 16 x 16. It counts when the goal is nearer than 16 parts to the left of the swimmer, 16 above, 16 to the right and 16 below, where what is seen of them meets at 16, 16, 16 and 16. On the grid that is the same cell and no other.
+nip, trap snapping and swimmer swimming: the trap hits in 8 x 8 of the 16 x 16 that is seen of it, and the swimmer can be hurt in 4 x 4 of 16 x 16. It counts when the swimmer is nearer than 6 parts to the left of the trap, 6 above, 6 to the right and 6 below, where what is seen of them meets at 16, 16, 16 and 16. On the grid that is the same cell and no other.
+chase, swimmer swimming and trap resting: the swimmer hits in 16 x 16 of the 16 x 16 that is seen of it, and the trap can be hurt in 24 x 16 of 16 x 16. It counts when the trap is nearer than 20 parts to the left of the swimmer, 16 above, 20 to the right and 16 below, where what is seen of them meets at 16, 16, 16 and 16. On the grid that is 3 cells: as far as 1 to the left, 0 above, 1 to the right and 0 below.
+tick 101
+#~~~~~~~~~~~~~~~~~~~~~~#
+#            t   s #####
+#      t####      w*####
+####       #   #########
+#  *       #           #
+#          #           #
+#    #######    t      #
+#                 #    #
+#  *              # *  #
+#      ####       #    #
+#  G      #   *        #
+########################
+air 24  food 0
+tick 102
+#~~~~~~~~~~~~~~~~~~~~~~#
+#            t    s#####
+#      t####      w*####
+####       #   #########
+#  *       #           #
+#          #           #
+#    #######    t      #
+#                 #    #
+#  *              # *  #
+#      ####       #    #
+#  G      #   *        #
+########################
+air 24  food 0
+chase, swimmer swimming and trap resting: the swimmer hits in 16 x 16 of the 16 x 16 that is seen of it, and the trap can be hurt in 24 x 24 of 16 x 16. It counts when the trap is nearer than 20 parts to the left of the swimmer, 20 above, 20 to the right and 20 below, where what is seen of them meets at 16, 16, 16 and 16. On the grid that is 9 cells: as far as 1 to the left, 1 above, 1 to the right and 1 below.
+0:05 The y of box 15 is -4 now, and was 0.
+0:05 The h of box 15 is 24 now, and was 16.
+0:05 A trap is gone.
+tick 103
+#~~~~~~~~~~~~~~~~~~~~~~#
+#            t    s#####
+#      t####       *####
+####       #   #########
+#  *       #           #
+#          #           #
+#    #######    t      #
+#                 #    #
+#  *              # *  #
+#      ####       #    #
+#  G      #   *        #
+########################
+air 24  food 0

@@ -1,0 +1,19 @@
+# Trial from the start to the goal in a window, with the keys: the walk of tests/trial/scripts/walk.txt, which
+# says why it is this one.
+#
+#     build/bin/trial-window-headless --script tests/trial/windows/walk.txt --words --scale 2 --shots /tmp
+
+key right 16
+key left 5
+key down 2
+key right 6
+key down 6
+key left 6
+key up 2
+key left 11
+key up 4
+key down 6
+look
+shot home           # how the game has ended is said across the world
+key right           # and nothing is played after that
+look

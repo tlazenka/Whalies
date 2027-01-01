@@ -133,7 +133,7 @@ static void add(text *t, const char *format, ...)
 	for (;;) {
 		va_list values;
 		va_start(values, format);
-		int n = vsnprintf(t->s + t->n, t->cap - t->n, format, values);
+		int n = vsnprintf(t->s ? t->s + t->n : NULL, t->cap - t->n, format, values);
 		va_end(values);
 		if (n < 0) abort();
 		if ((size_t)n < t->cap - t->n) {
@@ -455,8 +455,8 @@ static const slop_table *table_named(const slop_game *game, const char *name, si
 	return NULL;
 }
 
-/* What a line of the log does to a world, if it is one of a change: "calf:x" gives a row a number, which the line
- * carries, "calf+" and "calf-" put a row into the world and take one out, "tune:breath" tunes, and "calf.home", which
+/* What a line of the log does to a world, if it is one of a change: "swimmer:x" gives a row a number, which the line
+ * carries, "swimmer+" and "swimmer-" put a row into the world and take one out, "tune:breath" tunes, and "swimmer.home", which
  * is the line of a state, gives a row that state.  `before` gets the number that was there.  False, and why, if this is
  * no such line, or if there is nothing in the world that it could change. */
 static bool change(const slop_game *game, void *world, int kind, int64_t entity, int64_t a, int64_t *before, char *why, size_t size)

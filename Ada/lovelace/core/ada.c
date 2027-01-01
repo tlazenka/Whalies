@@ -968,13 +968,14 @@ static void built(ada *a)
     builder_load(&a->builder, a->db, &a->look);
 }
 
-/* What a part is called in the log: hit.damage, hit, or the id of a card */
+/* What a part is called in the log: hit.damage, hit, the id of a card, or a thing */
 static void part_name(const ada *a, char *name, size_t size)
 {
     const builder *b = &a->builder;
     const scene *s = b->scene >= 0 ? &b->scenes[b->scene] : NULL;
-    const char *key = b->part.key[0] ? strrchr(b->part.key, '.') + 1 : "";
+    const char *dot = strrchr(b->part.key, '.'), *key = dot ? dot + 1 : "";
     if (!s) snprintf(name, size, "nothing");
+    else if (s->kind == SCENE_WORLD) snprintf(name, size, "%s", b->part.key);
     else if (key[0]) snprintf(name, size, "%s%s%s", !strcmp(b->part.document, "event") ? "" : s->key, !strcmp(b->part.document, "event") ? "" : ".", key);
     else snprintf(name, size, "%s", s->kind == SCENE_LOOK ? "theme" : s->kind == SCENE_CARD ? b->card.id : s->key);
 }

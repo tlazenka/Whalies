@@ -117,6 +117,7 @@
                 "whaley_pictures.c",
                 "whaley_play.c",
                 "whaley_tables.c",
+                "whaley_world.c",
               ],
             }, {
               "target": "WhaleyAda",
@@ -170,6 +171,30 @@
               },
               "exclusions": [
                 "Info.plist",
+              ],
+            },
+          ],
+        }, {
+          "kind": "group",
+          "path": "WhaleyAdaLaunch",
+          "children": [
+            { "path": "LaunchScreen.storyboard", "target-membership": [ "WhaleyAda/resources" ] },
+          ],
+        }, {
+          "kind": "group",
+          "path": "WhaleyClooneyLaunch",
+          "children": [
+            { "path": "LaunchScreen.storyboard", "target-membership": [ "WhaleyClooney/resources" ] },
+          ],
+        }, {
+          "kind": "group",
+          "path": "WhaleyLaunch",
+          "children": [
+            {
+              "path": "LaunchScreen.storyboard",
+              "target-membership": [
+                "Whaley2010/resources",
+                "WhaleyRaylib/resources",
               ],
             },
           ],
@@ -446,7 +471,6 @@
               ],
             },
             { "path": "Info.plist" },
-            { "path": "<PROJECT>/Apps/WhaleyLaunch/LaunchScreen.storyboard", "target-membership": [ "Whaley2010/resources" ] },
             {
               "kind": "group",
               "path": "Resources",

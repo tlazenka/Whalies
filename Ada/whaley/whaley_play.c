@@ -51,6 +51,7 @@ static void rest(void *it, bool rests)
 	if (rests && g->touched) session_touch(&g->session, 'c', 0, 0);
 	g->touched = false;
 	session_app(&g->session, rests ? "resign" : "activate");
+	if (!rests) whaley_log_world(g->log, &g->session);         /* Somebody may have been in the Builder meanwhile. */
 	whaley_sounds_hold(g->sounds, rests);
 }
 
@@ -87,7 +88,10 @@ static void *enter(eventlog *log)
 	cfg.save_data = saved;
 	session_start(&g->session, &cfg, true, false);
 	g->log = eventlog_beside(log);
-	if (g->log && whaley_log_watch(g->log, &g->session, &cfg)) session_tell(&g->session);
+	if (g->log && whaley_log_watch(g->log, &g->session, &cfg)) {
+		whaley_log_world(g->log, &g->session);
+		session_tell(&g->session);
+	}
 	free(saved);
 	g->target = LoadRenderTexture(whaley_screen_width(g->session.game), whaley_screen_height(g->session.game));
 	SetTextureFilter(g->target.texture, TEXTURE_FILTER_BILINEAR);

@@ -141,7 +141,7 @@ static void watch_update(whaley_story *story, whaley *g, level *l, const whaley_
 		b->touched = v->updates;
 		if (again && !c->jumped) continue;
 		whaley_happening *h = tell(story, g, v, c->jumped ? WHALEY_BUBBLE_BOUNCE : WHALEY_BUBBLE_COLLISION);
-		double x = b->x, radius = 22;                  /* where it was, if that was the last time and it is gone */
+		double x = b->x, radius = whaley_world(g, WHALEY_WORLD_BUBBLE_SIZE) / 2.0;     /* where it was, if that was the last time and it is gone */
 		for (int k = 0; k < v->nbubbles; k++) {
 			if (v->bubbles[k].id != c->bubble) continue;
 			x = v->bubbles[k].x;

@@ -62,15 +62,15 @@ CREATE TABLE run (
 	refreshes INTEGER NOT NULL DEFAULT 0          -- how long it was
 ) STRICT;
 
--- All that the game was given: a finger, and what iOS would tell an app
+-- All that the game was given: a finger, what iOS would tell an app, and another size in its world, such as bubble.size
 CREATE TABLE input (
 	run     INTEGER NOT NULL REFERENCES run (id) ON DELETE CASCADE,
 	n       INTEGER NOT NULL,                     -- in this order
 	refresh INTEGER NOT NULL,                     -- after this one, and before the next
 	kind    TEXT    NOT NULL CHECK (kind IN ('began', 'moved', 'ended', 'cancelled',
 	                                         'resign', 'activate', 'background', 'foreground', 'timechange',
-	                                         'invincible', 'mortal')),
-	x       REAL,                                 -- on the screen
+	                                         'invincible', 'mortal') OR kind LIKE '%.%'),
+	x       REAL,                                 -- on the screen. Of a size it is what that is from then on.
 	y       REAL,
 	who     TEXT,                                 -- if it wasn't the player: the guard
 	PRIMARY KEY (run, n),

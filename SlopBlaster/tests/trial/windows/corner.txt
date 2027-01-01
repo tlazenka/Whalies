@@ -1,0 +1,19 @@
+# Led around a corner, and not led against rock for long. The second food is three cells under the swimmer, with rock
+# between them: a step down, and one more that moves nothing, and then no more are sent for as long as the swimmer is
+# where it is. With the mouse on the cell beside the food, the way down is the longer one, but it has moved nothing
+# from here, so the swimmer takes the other one, to the right, and from there the way down is free.
+#
+#     build/bin/trial-window-headless --script tests/trial/windows/corner.txt --words --scale 2
+
+press 112 176       # the food, 3, 4
+wait 20
+look
+sql SELECT tick, kind FROM event WHERE actor IS NOT NULL ORDER BY seq
+move 144 176        # the cell beside it, 4, 4
+wait 8
+look
+move 112 176        # and the food again, from beside it
+wait 2
+look
+release
+sql SELECT tick, kind FROM event WHERE actor IS NOT NULL ORDER BY seq

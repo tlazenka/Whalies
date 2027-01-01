@@ -6,6 +6,7 @@
  *
  *     session_start(&s, &cfg, ...);
  *     eventlog *log = whaley_log_play(NULL, &s, &cfg);
+ *     whaley_log_world(log, &s);                          if somebody plays it
  *     session_tell(&s);
  *     ... play ...
  *     session_end(&s);
@@ -42,8 +43,13 @@ bool whaley_log_watch(eventlog *log, session *s, const whaley_config *cfg);
 int64_t whaley_log_diverge(eventlog *log, again *a, int64_t from, long tick, int64_t first);
 void whaley_log_go_on(again *a);               /* It is the same one, at its end, and nobody has been told of it meanwhile: again_tell(). */
 
-/* Both, for a front end: the log of `path`, or if that is NULL the one that whaley_log_path() says. "none" is for none. If it can't
- * be opened, the standard error says why, and the game goes on without it. */
+/* The sizes in the world of this game, as its document in the table ui has them under "x-world": somebody can have changed them in the Builder.
+ * The game goes by them from now on. What is different from before is in the table input, so the game can be played again as it was. This is for
+ * somebody who plays. A script or a recording is from the world of the original. Without a log it does nothing. */
+void whaley_log_world(eventlog *log, session *s);
+
+/* Opens the log, and watches, for a front end: the log of `path`, or if that is NULL the one that whaley_log_path() says. "none" is for none. If it
+ * can't be opened, the standard error says why, and the game goes on without it. */
 eventlog *whaley_log_play(const char *path, session *s, const whaley_config *cfg);
 
 #endif

@@ -4,7 +4,8 @@ title     = "The hub"
 says      = "What all games have in common: the rules, the list of what they are made with, the libraries in Vendor, and the tool that looks after them."
 owns      = [
     "Hub", "Vendor", "hub.toml", "README.MD", "AGENTS.md", "LICENSE", "LICENSE-THIRD-PARTY", "Localizable.xcstrings",
-    "POTSLOP/SLOP.MD", "POTSLOP/PLANS.md", "POTSLOP/TODO.md", "POTSLOP/STRINGS.md",
+    "POTSLOP/SLOP.MD", "POTSLOP/PLANS.md", "POTSLOP/TODO.md", "POTSLOP/STRINGS.md", "POTSLOP/OTHER-REPOSITORIES.md", "POTSLOP/SCRIPTS.md",
+    "POTSLOP/REMOTE.md",
     "Makefile", "Brewfile", "Whaley.xcodeproj", "Signing.xcconfig", "Raylib.xcconfig", "Dockerfile.tests", "docker-compose.yml",
     ".github", ".gitattributes", ".gitignore", ".dockerignore", ".editorconfig", ".clang-format",
 ]
@@ -211,3 +212,260 @@ author  = "Unicode CLDR"
 url     = "https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html"
 archive = "https://web.archive.org/web/20200421214554/http://www.unicode.org:80/cldr/charts/latest/supplemental/language_plural_rules.html"
 says    = "Which forms the words beside a number have in each language, and for which numbers."
+
+# ---- what a game from another repository goes by: POTSLOP/OTHER-REPOSITORIES.md ----
+
+[resource.submodules]
+kind    = "documentation"
+title   = "gitsubmodules: Mounting one repository inside another"
+author  = "The Git project"
+url     = "https://git-scm.com/docs/gitsubmodules"
+archive = "https://web.archive.org/web/20261216002206/https://git-scm.com/docs/gitsubmodules"
+says    = "How a repository has another one in it: an address in .gitmodules, and a commit in the place of a folder."
+
+[resource.fetchcontent]
+kind    = "documentation"
+title   = "FetchContent"
+author  = "Kitware"
+url     = "https://cmake.org/cmake/help/latest/module/FetchContent.html"
+archive = "https://web.archive.org/web/20261202134341/https://cmake.org/cmake/help/latest/module/FetchContent.html"
+says    = "How CMake gets the source of something else before it builds. It advises to name a commit, and takes a folder on the disk instead if it is told to."
+
+[resource.package-dependency]
+kind    = "documentation"
+title   = "Package.Dependency"
+author  = "Apple"
+url     = "https://developer.apple.com/documentation/packagedescription/package/dependency"
+archive = "https://web.archive.org/web/20260719090043/https://developer.apple.com/documentation/packagedescription/package/dependency"
+says    = "How a Swift package names another one: by its address, and a version, a branch or a commit."
+
+[resource.wasm2c]
+kind    = "documentation"
+title   = "wasm2c: Convert wasm files to C source and header"
+author  = "The WebAssembly community group"
+url     = "https://github.com/WebAssembly/wabt/blob/main/wasm2c/README.md"
+archive = "https://web.archive.org/web/20261122132415/https://github.com/WebAssembly/wabt/blob/main/wasm2c/README.md"
+licence = "Apache-2.0"
+says    = "It makes C99 of a file of WebAssembly, for a program that has no machine for one. It is part of WABT, which Ubuntu and Homebrew have. Nothing of it is here."
+
+[resource.wasm-4]
+kind    = "influence"
+title   = "WASM-4"
+author  = "Bruno Garcia"
+url     = "https://wasm4.org/docs/"
+archive = "https://web.archive.org/web/20261001024745/https://wasm4.org/docs/"
+says    = "A console that nobody has built, for games that are one small file of WebAssembly each."
+
+[resource.quake-3-machine]
+kind    = "influence"
+title   = "Quake 3 Source Code Review: Virtual Machine"
+author  = "Fabien Sanglard"
+year    = 2012
+url     = "https://fabiensanglard.net/quake3/qvm.php"
+archive = "https://web.archive.org/web/20261122135149/https://fabiensanglard.net/quake3/qvm.php"
+says    = "The rules of the game are C that is compiled for a small machine. The program around them gives them what they ask for."
+
+[resource.handmade-hero]
+kind    = "influence"
+title   = "Handmade Hero, Day 23: Looped Live Code Editing"
+author  = "Casey Muratori"
+year    = 2014
+url     = "https://guide.handmadehero.org/code/day023/"
+archive = "https://web.archive.org/web/20260512065035/https://guide.handmadehero.org/code/day023/"
+says    = "The program has the memory of the game and its input. It keeps both, and plays the same piece again and again."
+
+[resource.app-review]
+kind    = "guideline"
+title   = "App Review Guidelines"
+author  = "Apple"
+url     = "https://developer.apple.com/app-store/review/guidelines/"
+archive = "https://web.archive.org/web/20261229103915/https://developer.apple.com/app-store/review/guidelines/"
+says    = "2.5.2 is about code that an app fetches or runs, and 4.7 about small games that are not part of it."
+
+# ---- what scripts that take turns go by: POTSLOP/SCRIPTS.md ----
+
+[resource.scumm-reference]
+kind    = "documentation"
+title   = "SCUMM/Technical Reference"
+author  = "The ScummVM team"
+url     = "https://wiki.scummvm.org/index.php/SCUMM/Technical_Reference"
+archive = "https://web.archive.org/web/20260420094201/https://wiki.scummvm.org/index.php/SCUMM/Technical_Reference"
+says    = "What a game for SCUMM is made of, and the codes of its scripts."
+
+[resource.gilbert-scumm]
+kind    = "influence"
+title   = "SCUMM Script"
+author  = "Ron Gilbert, in a comment that Michael Steil has posted"
+year    = 2011
+url     = "https://www.pagetable.com/?p=614"
+archive = "https://web.archive.org/web/20260716232216/https://www.pagetable.com/?p=614"
+says    = "How its language came about: it was going to be based on Lisp, and scripts that run side by side were better than state machines."
+
+[resource.uncharted-scripts]
+kind    = "influence"
+title   = "State-Based Scripting in Uncharted 2: Among Thieves"
+author  = "Jason Gregory"
+year    = 2009
+url     = "https://www.gameenginebook.com/resources/gdc09-statescripting-uncharted2.pdf"
+archive = "https://web.archive.org/web/20260101134850/https://www.gameenginebook.com/resources/gdc09-statescripting-uncharted2.pdf"
+says    = "Scripts on PLT Scheme, in states with tracks that wait, and why it was Scheme: it is easy to read for a program, and has macros."
+
+[resource.lua-grim-fandango]
+kind    = "influence"
+title   = "How Lua Brought the Dead to Life"
+author  = "Bret Mogilefsky"
+year    = 2005
+url     = "https://www.lua.org/wshop05/Mogul.pdf"
+archive = "https://web.archive.org/web/20261111062921/https://www.lua.org/wshop05/Mogul.pdf"
+says    = "How Lua took the place of SCUMM for Grim Fandango, with scripts that take turns, and a state that could be saved."
+
+[resource.r6rs]
+kind    = "documentation"
+title   = "Revised6 Report on the Algorithmic Language Scheme"
+author  = "Michael Sperber, R. Kent Dybvig, Matthew Flatt and Anton van Straaten"
+year    = 2009
+url     = "https://www.r6rs.org/"
+archive = "https://doi.org/10.1017/S0956796809990074"
+says    = "The language that the compiler of the trial keeps to, so that Chez Scheme and Guile both have it."
+
+[resource.chez-scheme]
+kind    = "documentation"
+title   = "Chez Scheme"
+author  = "Cisco Systems"
+url     = "https://github.com/cisco/ChezScheme"
+archive = "https://web.archive.org/web/20260820042121/https://github.com/cisco/ChezScheme"
+licence = "Apache-2.0"
+says    = "The Scheme that comes with Idris 2, where it runs, and where its machine code can't."
+
+[resource.guile]
+kind    = "documentation"
+title   = "Guile Reference Manual"
+author  = "The Guile developers"
+url     = "https://www.gnu.org/software/guile/manual/html_node/index.html"
+archive = "https://web.archive.org/web/20260517004624/https://www.gnu.org/software/guile/manual/html_node/index.html"
+says    = "Guile has a machine of its own, and takes other languages as well. It is under the LGPL, so it is for the workshop, and not for a game."
+
+[resource.hoot]
+kind    = "documentation"
+title   = "Hoot: Scheme on WebAssembly"
+author  = "Spritely Institute"
+url     = "https://spritely.institute/hoot/"
+archive = "https://web.archive.org/web/20261203122150/https://spritely.institute/hoot/"
+licence = "Apache-2.0"
+says    = "How Scheme gets into a browser with Guile. It needs one that has a garbage collector and tail calls for WebAssembly."
+
+[resource.s7]
+kind    = "library"
+title   = "s7"
+author  = "Bill Schottstaedt"
+url     = "https://ccrma.stanford.edu/software/s7/s7.html"
+archive = "https://web.archive.org/web/20261125095416/https://ccrma.stanford.edu/software/s7/s7.html"
+licence = "0BSD"
+says    = "A Scheme for a program in C, in two files. Nothing of it is here."
+
+[resource.chibi-scheme]
+kind    = "library"
+title   = "Chibi-Scheme"
+author  = "Alex Shinn"
+url     = "https://github.com/ashinn/chibi-scheme"
+archive = "https://web.archive.org/web/20260624102557/https://github.com/ashinn/chibi-scheme"
+licence = "BSD-3-Clause"
+says    = "A Scheme for a program in C, with threads, for iOS, Android and browsers as well. Nothing of it is here."
+
+[resource.ribbit]
+kind    = "paper"
+title   = "A Small Scheme VM, Compiler, and REPL in 4K"
+author  = "Samuel Yvon and Marc Feeley"
+year    = 2021
+url     = "https://github.com/udem-dlteam/ribbit"
+archive = "https://doi.org/10.1145/3486606.3486783"
+says    = "How small a machine for Scheme can be, and how it gets into other languages."
+
+[resource.pre-scheme]
+kind    = "documentation"
+title   = "Pre-Scheme"
+author  = "NLnet Foundation"
+url     = "https://nlnet.nl/project/Pre-Scheme/"
+archive = "https://web.archive.org/web/20261115115045/https://nlnet.nl/project/Pre-Scheme/"
+says    = "A part of Scheme that becomes C. The machine of Scheme 48 is written in it."
+
+# ---- POTSLOP/REMOTE.md: a log that nobody can change unnoticed ----
+
+[resource.securing-mobile-databases]
+kind    = "paper"
+title   = "Towards Securing Databases on Mobile Devices: A Log-based Approach"
+author  = "Subhasish Mazumdar and Anand Paturi"
+year    = 2012
+basis   = "developer"
+url     = "https://infonomics-society.org/wp-content/uploads/ijisr/published-papers/volume-2-2012/Towards-Securing-Databases-on-Mobile-Devices-A-Log-Based-Approach.pdf"
+archive = "https://doi.org/10.20533/ijisr.2042.4639.2012.0023"
+says    = "What the logs in SQLite are held to. Its secret doesn't help against whoever holds the device, and that part of the log is somewhere else does."
+
+[resource.tamper-detection]
+kind    = "paper"
+title   = "Tamper Detection in Audit Logs"
+author  = "Richard T. Snodgrass, Shilong Stanley Yao and Christian Collberg"
+year    = 2004
+basis   = "developer"
+licence = "LicenseRef-VLDB-2004"
+url     = "https://www.vldb.org/conf/2004/RS13P1.PDF"
+archive = "https://doi.org/10.1016/B978-012088469-8.50046-2"
+files   = ["snodgrass-yao-collberg-2004.pdf"]
+says    = "A chain of hashes, and a notary who gets its last value now and then. Its notice allows copies without a fee, as long as they are not for direct commercial advantage."
+
+[resource.accountable-machines]
+kind    = "paper"
+title   = "Accountable Virtual Machines"
+author  = "Andreas Haeberlen, Paarijaat Aditya, Rodrigo Rodrigues and Peter Druschel"
+year    = 2010
+url     = "https://www.usenix.org/conference/osdi10/accountable-virtual-machines"
+archive = "https://web.archive.org/web/20240808223449/https://www.usenix.org/conference/osdi10/accountable-virtual-machines"
+says    = "Cheats in a game are found by a chain of hashes and by playing the game again from its log. Both together are the plan in POTSLOP/REMOTE.md."
+
+[resource.tamper-evident-logging]
+kind    = "paper"
+title   = "Efficient Data Structures for Tamper-Evident Logging"
+author  = "Scott A. Crosby and Dan S. Wallach"
+year    = 2009
+url     = "https://www.usenix.org/conference/usenixsecurity09/technical-sessions/presentation/efficient-data-structures-tamper-evident"
+archive = "https://web.archive.org/web/20261120121123/https://www.usenix.org/conference/usenixsecurity09/technical-sessions/presentation/efficient-data-structures-tamper-evident"
+says    = "A tree of hashes in place of a chain, for a log that has become long."
+
+[resource.proof-of-play]
+kind    = "paper"
+title   = "All Proof of Work But No Proof of Play"
+author  = "Hayder Tirmazi"
+year    = 2025
+url     = "https://arxiv.org/abs/2506.23435"
+archive = "https://doi.org/10.48550/arXiv.2506.23435"
+says    = "What a log can't show: whether a person has played."
+
+[resource.ggpo]
+kind    = "library"
+title   = "GGPO"
+author  = "Tony Cannon and others"
+url     = "https://github.com/pond3r/ggpo"
+archive = "https://web.archive.org/web/20261004015248/https://github.com/pond3r/ggpo"
+licence = "MIT"
+says    = "A game for two over a network: each side guesses what the other does, and goes back if that was wrong. Nothing of it is here."
+
+# ---- what is to be built ----
+
+[resource.bulletml]
+kind    = "documentation"
+title   = "BulletML Reference, version 0.21"
+author  = "Kenta Cho"
+url     = "https://www.asahi-net.or.jp/~cs8k-cyu/bulletml/bulletml_ref_e.html"
+archive = "https://web.archive.org/web/20260515181002/https://www.asahi-net.or.jp/~cs8k-cyu/bulletml/bulletml_ref_e.html"
+says    = "A language in XML for what bullets do in a game. The developer has put it on the list in POTSLOP/TODO.md."
+
+[resource.bulletml-ocaml]
+kind    = "sample code"
+title   = "bulletml: tools to manipulate BulletML in OCaml"
+author  = "Etienne Millon"
+year    = 2014
+basis   = "developer"
+url     = "https://github.com/emillon/bulletml"
+archive = "https://web.archive.org/web/20220926151058/https://github.com/emillon/bulletml"
+licence = "BSD-2-Clause"
+says    = "A reader, a writer and an interpreter for it, with tests. What is built here goes by them."

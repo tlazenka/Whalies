@@ -492,15 +492,50 @@ bool window_button(play *p, uint32_t thing, Rectangle r, const char *label, cons
 
 /* ---- undo and redo ---- */
 
+int draw_thumb(play *p, uint32_t thing, Rectangle r, int step, int steps, bool done)
+{
+    const dress *d = &p->now;
+    const float wide = 11, left = r.x + wide / 2, room = r.width - wide;
+    const Rectangle track = {r.x, r.y + r.height / 2 - 4, r.width, 8}, reach = {r.x - 4, r.y, r.width + 8, r.height};
+    int to = -1;
+    if (room < 24) return to;
+    if (d->tabs) tabs_trough(p, track, steps > 0);
+    else {
+        box(track.x, track.y, track.width, track.height, steps ? d->ink : d->faint);
+        box(track.x + 1, track.y + 1, track.width - 2, track.height - 2, d->paper);
+    }
+    if (!steps) return to;
+    {
+        const float at = left + room * (float)step / (float)steps;
+        const bool on = p->down && p->on == thing;
+        if (d->tabs) {
+            if (room / (float)steps >= 5)
+                for (int i = 0; i <= steps; i++) box(left + room * (float)i / (float)steps - 0.5f, track.y + track.height + 2, 1, 3, d->faint);
+            tabs_button(p, (Rectangle){at - wide / 2, r.y + 4, wide, r.height - 8}, true, false, false);
+        } else {
+            if (done) stipple((Rectangle){track.x + 1, track.y + 1, at - track.x - 1, track.height - 2}, d->ink);
+            if (room / (float)steps >= 5)
+                for (int i = 0; i <= steps; i++) box(left + room * (float)i / (float)steps - 0.5f, track.y, 1, track.height, d->ink);
+            box(at - wide / 2, r.y + 4, wide, r.height - 8, d->ink);
+            box(at - wide / 2 + 1, r.y + 5, wide - 2, r.height - 10, on ? mixed(d->paper, d->ink, 0.3f) : d->paper);
+        }
+        if (!p->under && p->pressed && inside(reach, p->x, p->y) && on_top(p, p->x, p->y)) take_hold(p, thing);
+        if (!p->under && p->down && p->on == thing) {
+            const int there = (int)lroundf(fmaxf(0, fminf(1, (p->x - left) / room)) * (float)steps);
+            p->pulls_x = p->pulls_y = SCROLLS;     /* nothing scrolls meanwhile */
+            if (there != step) to = there;
+        }
+    }
+    return to;
+}
+
 int draw_steps_back(play *p, uint32_t which, Rectangle r, int step, int steps)
 {
     const char *const ends[2] = {LOCAL(COMMAND_UNDO), LOCAL(COMMAND_REDO)};
     const dress *d = &p->now;
     const uint32_t thing = THING(ON_STEPS, which * 4);
-    const float side = 7, wide = fmaxf(type_width(FACE_LABEL, SMALL, ends[0], -1), type_width(FACE_LABEL, SMALL, ends[1], -1)) + side * 2, thumb = 11;
-    const Rectangle track = {r.x + wide + 14, r.y + r.height / 2 - 4, r.width - wide * 2 - 28, 8}, reach = {track.x - 4, r.y, track.width + 8, r.height};
-    const float left = track.x + thumb / 2, room = track.width - thumb;
-    int to = -1;
+    const float side = 7, wide = fmaxf(type_width(FACE_LABEL, SMALL, ends[0], -1), type_width(FACE_LABEL, SMALL, ends[1], -1)) + side * 2;
+    int to = -1, there;
     for (int k = 0; k < 2; k++) {
         const bool can = k ? step < steps : step > 0, on = can && held(p, thing + (uint32_t)k);
         const Rectangle at = {k ? r.x + r.width - wide - 5 : r.x + 5, r.y + 3, wide, r.height - 6};
@@ -513,36 +548,10 @@ int draw_steps_back(play *p, uint32_t which, Rectangle r, int step, int steps)
         type_draw(FACE_LABEL, SMALL, ends[k], -1, at.x + (wide - type_width(FACE_LABEL, SMALL, ends[k], -1)) / 2, at.y + (at.height + type_cap(FACE_LABEL, SMALL)) / 2, on ? d->paper : can ? d->ink : d->soft);
         if (tap(p, thing + (uint32_t)k, (Rectangle){at.x, r.y, at.width, r.height}) && can) to = step + (k ? 1 : -1);
     }
-    if (room < 24) return to;
     /* what has been done is behind the thumb, and what can be done again is before it */
-    if (d->tabs) tabs_trough(p, track, steps > 0);
-    else {
-        box(track.x, track.y, track.width, track.height, steps ? d->ink : d->faint);
-        box(track.x + 1, track.y + 1, track.width - 2, track.height - 2, d->paper);
-    }
-    if (!steps) return to;
-    {
-        const float at = left + room * (float)step / (float)steps;
-        const bool on = p->down && p->on == thing + 2;
-        if (d->tabs) {
-            if (room / (float)steps >= 5)
-                for (int i = 0; i <= steps; i++) box(left + room * (float)i / (float)steps - 0.5f, track.y + track.height + 2, 1, 3, d->faint);
-            tabs_button(p, (Rectangle){at - thumb / 2, r.y + 4, thumb, r.height - 8}, true, false, false);
-        } else {
-            stipple((Rectangle){track.x + 1, track.y + 1, at - track.x - 1, track.height - 2}, d->ink);
-            if (room / (float)steps >= 5)
-                for (int i = 0; i <= steps; i++) box(left + room * (float)i / (float)steps - 0.5f, track.y, 1, track.height, d->ink);
-            box(at - thumb / 2, r.y + 4, thumb, r.height - 8, d->ink);
-            box(at - thumb / 2 + 1, r.y + 5, thumb - 2, r.height - 10, on ? mixed(d->paper, d->ink, 0.3f) : d->paper);
-        }
-        if (!p->under && p->pressed && inside(reach, p->x, p->y) && on_top(p, p->x, p->y)) take_hold(p, thing + 2);
-        if (!p->under && p->down && p->on == thing + 2) {
-            const int there = (int)lroundf(fmaxf(0, fminf(1, (p->x - left) / room)) * (float)steps);
-            p->pulls_x = p->pulls_y = SCROLLS;     /* nothing scrolls meanwhile */
-            if (there != step) to = there;
-            say(p, LOCAL(SAYS_STEP), (long long)there, (long long)steps);
-        }
-    }
+    there = draw_thumb(p, thing + 2, (Rectangle){r.x + wide + 14, r.y, r.width - wide * 2 - 28, r.height}, step, steps, true);
+    if (there >= 0) to = there;
+    if (!p->under && p->down && p->on == thing + 2) say(p, LOCAL(SAYS_STEP), (long long)(there >= 0 ? there : step), (long long)steps);
     return to;
 }
 

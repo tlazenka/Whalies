@@ -84,7 +84,7 @@ file(GLOB ada_core CONFIGURE_DEPENDS lovelace/core/*.c)
 file(GLOB ada_picture CONFIGURE_DEPENDS lovelace/frontend/raylib/*.c)
 list(FILTER ada_picture EXCLUDE REGEX "/main\\.c$")
 # The game in letters is what the terminal has: ../C/frontends/text.
-add_library(ada STATIC ${ada_core} ${ada_picture} whaley/whaley_pictures.c whaley/whaley_moments.c whaley/whaley_play.c whaley/whaley_tables.c
+add_library(ada STATIC ${ada_core} ${ada_picture} whaley/whaley_pictures.c whaley/whaley_moments.c whaley/whaley_play.c whaley/whaley_tables.c whaley/whaley_world.c
     ../C/frontends/text/letters.c ../C/frontends/text/screen.c ../Cullen/cullen.c ../Cullen/visits.c ${ada_headers})
 target_include_directories(ada PUBLIC lovelace/core lovelace/frontend/raylib "${ada_made}" PRIVATE ../C/frontends/text)
 set_source_files_properties(../C/frontends/text/screen.c PROPERTIES COMPILE_DEFINITIONS "_POSIX_C_SOURCE=200809L;_DEFAULT_SOURCE;_DARWIN_C_SOURCE")

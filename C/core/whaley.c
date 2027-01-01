@@ -16,6 +16,7 @@ static whaley *create_game(const whaley_config *cfg, bool embedded)
 		g->cfg.screen_width = 320;
 		g->cfg.screen_height = 568;
 	}
+	for (int i = 0; i < WHALEY_WORLD_COUNT; i++) g->world[i] = whaley_world_info(i)->original;
 	g->winSize = ws(g->cfg.screen_width, g->cfg.screen_height);
 	g->isiPhone5 = g->winSize.h >= 568;           /* +[Helpers isiPhone5] */
 	g->dispatchEvents = true;
@@ -86,6 +87,34 @@ void whaley_destroy(whaley *g)
 
 void whaley_set_invincible(whaley *g, int on) { g->invincible = on != 0; }
 int whaley_invincible(const whaley *g) { return g->invincible; }
+
+/* None of them can be so small that nothing is left of it: a coin has 16 points to each side of its middle, a flame 12, and the whale 16. */
+static const whaley_world_size sizes[WHALEY_WORLD_COUNT] = {
+	{ "bubble.size", 44, 8, 256 }, { "bubble.expanded", 128, 8, 256 }, { "bubble.reach", 5, 0, 64 }, { "bubble.hitbox", -1, -64, 64 },
+	{ "coin.hitbox", -1, -15, 64 }, { "flame.hitbox", -4, -11, 64 },
+	{ "whale.sides", -1, -15, 64 }, { "whale.ends", 0, -15, 64 }, { "whale.flames", -2, -15, 64 }
+};
+
+const whaley_world_size *whaley_world_info(int which) { return which >= 0 && which < WHALEY_WORLD_COUNT ? &sizes[which] : NULL; }
+
+int whaley_world_find(const char *name)
+{
+	for (int i = 0; i < WHALEY_WORLD_COUNT; i++)
+		if (!strcmp(sizes[i].name, name)) return i;
+	return -1;
+}
+
+int whaley_world(const whaley *g, int which) { return whaley_world_info(which) ? g->world[which] : 0; }
+
+void whaley_set_world(whaley *g, int which, int points)
+{
+	const whaley_world_size *size = whaley_world_info(which);
+	if (!size) return;
+	points = points < size->least ? size->least : points > size->most ? size->most : points;
+	if (g->world[which] == points) return;
+	g->world[which] = points;
+	wy_game_world_changed(g);
+}
 
 void whaley_set_mover(whaley *g, whaley_mover move, void *context)
 {

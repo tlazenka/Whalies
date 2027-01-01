@@ -3,8 +3,9 @@ package slop
 import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Path}
 
-/** What "make gen" runs: it checks the worlds, and writes the SQL and the C of each into games/NAME/gen, and its Idris
-  * into idris/NAME: its boxes and its rules about hits, and what those come to when the game runs.
+/** What "make gen" runs: it checks the worlds, and writes the SQL and the C of each into gen, beside where it is written
+  * down. If it has boxes its Idris goes into idris/NAME: its boxes and its rules about hits, and what those come to when
+  * the game runs.
   */
 object Generator:
 
@@ -24,13 +25,16 @@ object Generator:
         case List("write", root) =>
           var written = 0
           for world <- worlds do
-            val folder = Path.of(root, "games", world.id, "gen")
+            val folder = Path.of(root, world.source).resolveSibling("gen")
             Files.createDirectories(folder)
             written += write(folder.resolve(world.id + ".sql"), Write.sqlFile(world))
             written += write(folder.resolve(world.id + ".h"), Write.header(world))
             written += write(folder.resolve(world.id + ".c"), Write.source(world))
             // Its Idris is two modules of the package in idris/, so each goes where a module of that name has to be.
-            for (name, text) <- List((Write.idrisModule(world), Write.idris(world)), (Write.idrisMeetingsModule(world), Write.idrisMeetings(world))) do
+            val modules =
+              if Boxes.of(world).isEmpty then Nil
+              else List((Write.idrisModule(world), Write.idris(world)), (Write.idrisMeetingsModule(world), Write.idrisMeetings(world)))
+            for (name, text) <- modules do
               val module = name.split("\\.").toList
               val file = Path.of(root, ("idris" :: module.init)*).resolve(module.last + ".idr")
               Files.createDirectories(file.getParent)

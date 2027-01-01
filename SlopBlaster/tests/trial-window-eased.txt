@@ -1,0 +1,17 @@
+0:00 A trap nips the swimmer.
+0:00 Food 1 is eaten.
+0:01 A nip costs a swimmer less for each nip of the last minute: the game adds -50 to fright now, and added 0 before.
+tick 21
+#~~~~~~~~~~~~~~~~~~~~~~#
+#                  #####
+#      t####      Ws####
+####       #   #########
+#  *       #           #
+#          #    t      #
+#    #######           #
+#                 #    #
+#  *              # *  #
+#      ####       #    #
+#  G      #  t*        #
+########################
+air 18  food 1

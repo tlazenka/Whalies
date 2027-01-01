@@ -99,9 +99,10 @@ sections (card :: cards)                     = mapFst (card ::) (sections cards)
 
 ||| There is no whale in this one, only what a program can get to know of it. A tap on the left lifts it by three tiles and takes it to
 ||| the right by one. One on the right lifts it by two, and takes it to the left by one, and to a coin. In half a second it sinks by one.
-||| There is a flame at the twentieth tile, and one for whoever waits too long. Ada/engine/tests/same.c has the same.
+||| There is a flame at the twentieth tile, and one for whoever waits too long. Asked for, it says the way, whether it is high up, and how
+||| high. Told something, it goes a tile to the right or to the left, comes down, or pays coins. Ada/engine/tests/same.c has the same.
 pretend : IORef (Integer, Integer, Integer) -> Game IO
-pretend whale = MkGame put tap wait (fst <$> readIORef whale) (fst . snd <$> readIORef whale) (snd . snd <$> readIORef whale)
+pretend whale = MkGame put tap wait (fst <$> readIORef whale) (fst . snd <$> readIORef whale) (snd . snd <$> readIORef whale) answer tell
   where
     put : String -> IO ()
     put "\n" = putStrLn "  ends the line"
@@ -120,6 +121,26 @@ pretend whale = MkGame put tap wait (fst <$> readIORef whale) (fst . snd <$> rea
       putStrLn ("  waits " ++ show ticks)
       modifyIORef whale (mapSnd (mapFst (\up => max 0 (up - ticks `div` 30))))
       pure (toMaybe (ticks > 1000) Burnt)
+
+    answer : Integer -> IO (Either Exception Integer)
+    answer which = do
+      putStrLn ("  is asked " ++ show which)
+      (across, up, _) <- readIORef whale
+      pure (case which of
+        0 => Right (across `mod` 2)
+        1 => Right (if up > 4 then 1 else 0)
+        2 => Right up
+        _ => Left ProgramError)
+
+    tell : Integer -> Integer -> IO (Maybe Exception)
+    tell which what = do
+      putStrLn ("  is told " ++ show which ++ " " ++ show what)
+      (across, up, coins) <- readIORef whale
+      case which of
+        0 => Nothing <$ writeIORef whale (if what == 0 then across + 1 else across - 1, up, coins)
+        1 => Nothing <$ writeIORef whale (across, 0, coins)
+        2 => if what > coins then pure (Just Burnt) else Nothing <$ writeIORef whale (across, up, coins - what)
+        _ => pure (Just ProgramError)
 
 ||| Runs a program, and says what is on the stack after every card, and how it has ended.
 runs : Limits -> List String -> IO ()
@@ -149,8 +170,15 @@ programs limits cards = do
 --------------------------------------------------------------------------------------------------------- the translator
 
 ||| From a program in Ada to one for the machine, whose type says that every card finds what it takes. Or what is wrong with it.
-translate : String -> Refused Program
-translate text = grown text >>= check >>= mapFst (const "a variable that may have no value yet") . punch
+translate : Maybe Brought -> String -> Refused Program
+translate brought text = grown text >>= check brought >>= mapFst (const "a variable that may have no value yet") . punch
+
+||| The package that the game above brings along
+errand : Brought
+errand = MkBrought "errand"
+  [("ways", ["east", "west"]), ("places", ["here", "there", "west"])]
+  [("way", "ways"), ("high", "boolean"), ("steps", "natural")]
+  [("go", Just ("to", "ways")), ("land", Nothing), ("pay", Just ("coins", "positive"))]
 
 ||| What is on a card
 onCard : (ops : List Operand) -> All (Written signatures places captured a other rest after) ops -> List String
@@ -174,22 +202,22 @@ cardsOf (Do kind on :: code) = unwords (name kind :: onCard (operands kind) on) 
 write : Program -> IO ()
 write (MkProgram _ (MkBody code :: _)) = traverse_ putStrLn (cardsOf code)
 
-||| The programs in Ada come one after the other: "ada" with how many lines it has, and then these. The machine in C writes them, and goes
-||| through them in the same way: Ada/engine/tests/same.c.
+||| The programs in Ada come one after the other: "ada" with how many lines it has, and then these. With "errand" it is one that has the
+||| package above. The machine in C writes them, and goes through them in the same way: Ada/engine/tests/same.c.
 translations : (n : Nat) -> IO ()
 translations n = do
     line <- getLine
-    let ["ada", many] = words line | _ => pure ()
+    let [which, many] = words line | _ => pure ()
     lines <- traverse (const getLine) (replicate (fromMaybe 0 (parsePositive many)) ())
     putStrLn "program \{show n}"
-    either (const (putStrLn "refused")) write (translate (unlines lines))
+    either (const (putStrLn "refused")) write (translate (toMaybe (which == "errand") errand) (unlines lines))
     translations (S n)
 
 ||| One program, and what is wrong with it if something is
 translateFile : String -> IO ()
 translateFile path = do
   Right text <- readFile path | Left e => die (path ++ ": " ++ show e)
-  either (\why => die (path ++ ": " ++ why ++ ".")) write (translate text)
+  either (\why => die (path ++ ": " ++ why ++ ".")) write (translate Nothing text)
 
 main : IO ()
 main = getArgs >>= \case

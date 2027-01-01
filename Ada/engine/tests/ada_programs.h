@@ -8,6 +8,8 @@
 #ifndef ADA_ENGINE_ADA_PROGRAMS_H
 #define ADA_ENGINE_ADA_PROGRAMS_H
 
+#include "translator.h"
+
 typedef struct { const char *declared, *does, *comes; } ada_program;
 
 static const ada_program programs[] = {
@@ -964,6 +966,42 @@ static const ada_program punched[] = {
 	{ "", "if Boolean'(Height > 3 and then Coins = 0) then Tap (Left); end if;",
 	  "HEIGHT;LOAD_LITERAL 3;GREATER_THAN_INTEGER;BRANCH_IF_FALSE 10;COINS;LOAD_LITERAL 0;EQUALS_INTEGER;BRANCH_IF_FALSE 10;LOAD_LITERAL 0;TAP;" },
 	{ "", "declare A : Integer; begin A := 7; end;", "LOAD_LITERAL 0;LOAD_LITERAL 7;STORE_VALUE 0;POP_STACK;" },
+};
+
+/* ---- programs for a game that brings a package along ---- */
+
+/* The package. Idris/src/Engine/Main.idr has the same. */
+static const char *const ways[] = { "East", "West" }, *const places[] = { "Here", "There", "West" };
+static const ada_list errand_lists[] = { { "Ways", ways, 2 }, { "Places", places, 3 } };
+static const ada_thing errand_things[] = {
+	{ "Way", true, "Ways", NULL, 0 }, { "High", true, "Boolean", NULL, 1 }, { "Steps", true, "Natural", NULL, 2 },
+	{ "Go", false, "Ways", "To", 0 }, { "Land", false, NULL, NULL, 1 }, { "Pay", false, "Positive", "Coins", 2 },
+};
+static const ada_package errand = { "Errand", errand_lists, 2, errand_things, 6 };
+
+/* Its answers are West, True and 5. */
+static const ada_program errands[] = {
+	{ "", "Go (East); Go (To => West); Land; Pay (3); Errand.Land;", "[go 0][go 1][land][pay 3][land]" },
+	{ "", "case Way is when East => Put (\"e\"); when West => Put (\"w\"); end case;", "w" },
+	{ "", "if High then Put (\"high\"); end if; if not High or else Steps > 9 then Put (\"no\"); end if;", "high" },
+	{ "H : constant Boolean := High; N : Natural := Steps;", "Put (H'Image & N'Image); N := N - 1; Pay (N);", "TRUE 5[pay 4]" },
+	{ "P : Places := West; W : Ways := West;", "Put (P'Image & Integer'Image (Places'Pos (P)) & Integer'Image (Ways'Pos (W))); Go (W);", "WEST 2 1[go 1]" },
+	{ "", "if Way = West and Way in West .. West then Put (Ways'Image (Way)); end if;", "WEST" },
+	{ "", "Put_Line (Ways'Image (Ways'Pred (Way))); for P in Places loop Put (P'Image); end loop;", "EAST/HERETHEREWEST" },
+	{ "", "Pay (Steps - 5);", " CONSTRAINT_ERROR at 5:12 CHECK_RANGE" },
+	{ "", "Pay (0);", " CONSTRAINT_ERROR at 5:6 CHECK_RANGE" },
+	{ "subtype Elsewhere is Places range There .. West;", "for P in reverse Elsewhere loop Put (P'Image); end loop; Put (Boolean'Image (Here in Elsewhere));", "WESTTHEREFALSE" },
+};
+
+static const ada_program wrong_errands[] = {
+	{ "", "Tap (Left);", "5:1: There is no Tap here." },
+	{ "", "Go (Here);", "5:5: This has the type Places, and it has to be Ways." },
+	{ "", "Go;", "5:3: Go takes a value in brackets: Ways." },
+	{ "", "Land (3);", "5:6: Land takes nothing in this part of Ada." },
+	{ "", "Steps;", "5:1: Steps is a function. Its value has to be used somewhere." },
+	{ "", "Put (Boolean'Image (West = West));", "5:21: West has several meanings here. A type before it says which." },
+	{ "", "Whaley.Tap (Left);", "5:1: This package is not in this part of Ada. Errand and Ada.Text_IO are." },
+	{ "", "Errand.Tap;", "5:8: There is no Tap in Errand." },
 };
 
 #endif

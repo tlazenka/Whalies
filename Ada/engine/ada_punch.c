@@ -94,6 +94,15 @@ static void put_literal(punch *p, int64_t value, bool truth)
 
 static void put_place(punch *p, engine_kind kind, int slot) { put(p, kind)->first = slot; }
 
+/* What a package has: a card of its own, or one that has the number of what the game brings along. A truth comes from there as 0 or 1. */
+static void put_thing(punch *p, const entity *e)
+{
+	put(p, e->card)->first = e->value;
+	if (e->card != CARD_ASK || e->subtype.type->kind != TYPE_TRUTH) return;
+	put_literal(p, 0, false);
+	put(p, CARD_NOT_EQUALS_INTEGER);
+}
+
 static void put_range(punch *p, engine_kind kind, int64_t low, int64_t high)
 {
 	card *c = put(p, kind);
@@ -338,7 +347,7 @@ static void value(punch *p, const tree *n)
 	}
 	switch (n->kind) {
 	case TREE_NAME: case TREE_SELECTED:
-		if (n->is->kind == IS_FUNCTION) { put(p, n->is->card); break; }
+		if (n->is->kind == IS_FUNCTION) { put_thing(p, n->is); break; }
 		load(p, n->is);
 		if (n->is->kind == IS_COUNTER) to_truth(p, n);
 		break;
@@ -505,9 +514,11 @@ static void call(punch *p, const tree *n)
 	} else if (e->takes) {
 		load_values(p, n->b);
 		put_all(p, n->b);
+	} else if (e->card == CARD_TELL) {
+		put_literal(p, 0, false);                                                  /* it takes nothing, and the card takes a number */
 	}
 	p->at = word_of(who);
-	if (e->card != CARD_PUT_TEXT) put(p, e->card);
+	if (e->card != CARD_PUT_TEXT) put_thing(p, e);
 }
 
 static void if_statement(punch *p, tree *n)
@@ -739,7 +750,7 @@ static void write_operands(pen *to, const punch *p, const card *c)
 		if (c->truth) pen_write(to, c->first ? "TRUE" : "FALSE");
 		else pen_write(to, "%" PRId64, c->first);
 		break;
-	case CARD_LOAD_VALUE: case CARD_STORE_VALUE: pen_write(to, "%" PRId64, c->first); break;
+	case CARD_LOAD_VALUE: case CARD_STORE_VALUE: case CARD_ASK: case CARD_TELL: pen_write(to, "%" PRId64, c->first); break;
 	case CARD_CHECK_RANGE: case CARD_IN_INTEGER: pen_write(to, "%" PRId64 " %" PRId64, c->first, c->second); break;
 	case CARD_RAISE: pen_write(to, "%s", engine_exception_name((engine_exception)c->first)); break;
 	case CARD_PUT_TEXT:

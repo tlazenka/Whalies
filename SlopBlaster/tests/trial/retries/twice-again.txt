@@ -1,0 +1,27 @@
+# Plays on in the file that watches/twice.txt has put the game into, from before the first nip. A game that was gone
+# back to gives its swimmer more air, and whoever tunes the game decides how much: what is tuned by hand stays as it is
+# tuned, and the game adds to that.
+#
+#     make trial-text ARGS="twice-again.sqlite --script tests/trial/retries/twice-again.txt --words"
+
+tally        # the game was gone back to once, which the file knows,
+tuned        # and has not looked at its log since
+wait 7       # before tick 21 it does
+tuned
+look
+
+# Somebody wants more of that, and a swimmer that has less air to begin with.
+sql UPDATE tunable SET value = 250 WHERE name = 'ease'
+sql UPDATE tunable SET value = 400 WHERE name = 'breath'
+wait 20
+tuned
+sql SELECT tunable, wants, adds, comes_to FROM difficulty
+
+# And then none of it.
+sql UPDATE tunable SET value = 0 WHERE name = 'ease'
+wait 20
+tuned
+look
+
+# The log has all of it: what was tuned, by whom, and what the game added. So the file plays again from it.
+sql SELECT event.tick, event.kind, event.a, event.b, coalesce(actor.name, 'the game') FROM event LEFT JOIN actor ON actor.id = event.actor WHERE event.kind LIKE 'adjust:%' OR event.kind LIKE 'tune:%'

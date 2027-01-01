@@ -1,0 +1,23 @@
+# A press that is let go of at once is one step towards the cell that was pressed, and no more, wherever the mouse
+# goes afterwards.
+#
+#     build/bin/trial-window-headless --script tests/trial/windows/tap.txt --words --scale 2
+
+press 560 112       # far to the right, and a cell down: the cell 17, 2
+release
+move 16 400         # and the mouse goes somewhere else, with its button up
+wait 4
+look                # one cell to the right
+press 144 240       # under where the swimmer is now, the cell 4, 6
+release
+wait 1
+look                # one cell down
+press 208 176       # as far to the right as down, the cell 6, 4: to the right first
+release
+wait 1
+look
+press 16 16         # the line at the top, which is no cell
+release
+wait 3
+look
+sql SELECT tick, kind FROM event WHERE actor IS NOT NULL ORDER BY seq

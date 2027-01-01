@@ -68,6 +68,55 @@
         }
       }
     },
+    "thing": {
+      "title": "Thing",
+      "description": "A thing in the world of a game. Its sizes are what the game is played by, in points. They are in the document under x-world.",
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "integer",
+          "minimum": 12,
+          "maximum": 128,
+          "x-ui": { "version": 1, "control": "slider", "label": "Size", "at": "size", "types": ["bubble"] }
+        },
+        "expanded": {
+          "type": "integer",
+          "minimum": 12,
+          "maximum": 256,
+          "x-ui": { "version": 1, "control": "slider", "label": "Expanded size", "at": "expanded", "types": ["bubble"] }
+        },
+        "reach": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 40,
+          "x-ui": { "version": 1, "control": "slider", "label": "Touch area", "at": "reach", "types": ["bubble"], "help": "Points beyond the edge." }
+        },
+        "hitbox": {
+          "type": "integer",
+          "minimum": -10,
+          "maximum": 30,
+          "x-ui": { "version": 1, "control": "slider", "label": "Hitbox", "at": "hitbox", "types": ["bubble", "coin", "flame"], "help": "Points beyond the edge. Less than 0 is inside." }
+        },
+        "sides": {
+          "type": "integer",
+          "minimum": -14,
+          "maximum": 30,
+          "x-ui": { "version": 1, "control": "slider", "label": "Hitbox, left and right", "at": "sides", "types": ["whale"], "help": "Points beyond the edge. Less than 0 is inside." }
+        },
+        "ends": {
+          "type": "integer",
+          "minimum": -14,
+          "maximum": 30,
+          "x-ui": { "version": 1, "control": "slider", "label": "Hitbox, top and bottom", "at": "ends", "types": ["whale"], "help": "Points beyond the edge. Less than 0 is inside." }
+        },
+        "flames": {
+          "type": "integer",
+          "minimum": -14,
+          "maximum": 30,
+          "x-ui": { "version": 1, "control": "slider", "label": "Hitbox for flames", "at": "flames", "types": ["whale"], "help": "Points beyond the edge. Less than 0 is inside." }
+        }
+      }
+    },
     "event": {
       "title": "Event",
       "description": "A kind of event in a game.",

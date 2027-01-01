@@ -8,6 +8,9 @@ package slop
   * what they write is what plays. So a transition is no function, but a description of one: its guard and what it sets
   * are expressions, which can be written out in any language. The numbers are whole numbers.
   *
+  * A game can also be played by a function in C that somebody has written. Then there are no machines and no rules here,
+  * only what the file and the log of the game have, and how it begins.
+  *
   * A world is put together from plain values, so that a program can write one as well as somebody at a keyboard.
   */
 
@@ -122,7 +125,7 @@ val itHitsMe: Expr = Expr.Touch(Row.Its, Row.Mine)
 
 /** A number that can be changed in the file of a game, without building the game again. */
 final case class Tunable(name: String, value: Long, says: String):
-  /** The game adds to it, or takes from it, because of what its log says: `Breath.follows("A calf has more air for each
+  /** The game adds to it, or takes from it, because of what its log says: `Breath.follows("A swimmer has more air for each
     * time that the game was gone back to.")(the(Ease) * goneBack).between(0, 300)`.
     */
   def follows(says: String)(adds: Expr): Follows = Follows(name, says, adds, 0L, 0L)
@@ -208,7 +211,7 @@ final case class Component(
   /** How its rows look in a terminal, if it has no states. */
   def shown(glyph: Char): Component = copy(glyph = glyph)
 
-  /** A transition of its machine, to be said more about: `Calf.on(Sting).from("swimming").to("stung")`. */
+  /** A transition of its machine, to be said more about: `Swimmer.on(Sting).from("swimming").to("stung")`. */
   def on(event: Event): Transition = Transition(this.name, event.name)
 
   /** What is seen of a row, if that is not the whole of its cell. Its boxes are measured from the edges of this. */
@@ -362,7 +365,11 @@ final case class World(
       */
     difficulty: List[Follows] = Nil,
     /** It looks at its log once in so many ticks, before the tick is played. */
-    looksEvery: Int = 0
+    looksEvery: Int = 0,
+    /** The function in C that plays the game, in place of machines and rules. It hears of everything that is sent, and of
+      * the clock, and changes the rows.
+      */
+    playedBy: String = ""
 ):
   def component(name: String): Component =
     components.find(c => c.name == name).getOrElse(throw IllegalArgumentException(id + " has no component " + name))

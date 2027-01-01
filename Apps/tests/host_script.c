@@ -19,6 +19,8 @@
  *     clipboard TEXT            is what was copied elsewhere
  *     opens TEXT                an address that begins like that is opened in the browser, within five seconds
  *     pixel X Y RRGGBB          at that point the last frame has to have about this colour
+ *     launch X Y WIDTH HEIGHT FILE                this part of the last frame is what the launch screen has there: the picture in FILE, again and
+ *                               again from the upper left of the view
  *     shot NAME                 the picture of the last frame, as NAME.png
  */
 #include "../UIKit/host.h"
@@ -92,6 +94,21 @@ static bool has_colour(float x, float y, unsigned wanted)
     return true;
 }
 
+/* Nothing may be seen of the change from the launch screen to the game: each pixel has to be the same. */
+static bool as_at_launch(const float *part, const char *path)
+{
+    Image picture = LoadImageFromScreen(), launch = LoadImage(path);
+    const int left = (int)(part[0] * view.density), top = (int)(part[1] * view.density), right = (int)((part[0] + part[2]) * view.density),
+              bottom = (int)((part[1] + part[3]) * view.density);
+    int off = launch.data && right <= picture.width && bottom <= picture.height ? 0 : -1;
+    for (int y = top; y < bottom && off >= 0; y++)
+        for (int x = left; x < right; x++) off += GetImageColor(picture, x, y).r != GetImageColor(launch, x % launch.width, y % launch.height).r;
+    UnloadImage(picture);
+    UnloadImage(launch);
+    if (off) fprintf(stderr, "At %g, %g it isn't %s: %d pixels are others.\n", part[0], part[1], path, off);
+    return !off;
+}
+
 /* What opens it may be another program, which takes its own time. */
 static bool opens(const char *address)
 {
@@ -111,7 +128,7 @@ static bool yes(const char *word) { return !strcmp(word, "yes") || !strcmp(word,
 static bool one_line(char *line)
 {
     char word[40] = "", what[40] = "";
-    float x = 0, y = 0, z = 0;
+    float x = 0, y = 0, z = 0, part[4];
     int n = 0, at = 0;
     unsigned usage = 0;
     line[strcspn(line, "\n")] = 0;
@@ -140,6 +157,7 @@ static bool one_line(char *line)
     } else if (!strcmp(word, "clipboard")) snprintf(copied, sizeof copied, "%s", line + at);
     else if (!strcmp(word, "opens")) return opens(line + at);
     else if (!strcmp(word, "pixel") && sscanf(line + at, "%f %f %x", &x, &y, &usage) == 3) return has_colour(x, y, usage);
+    else if (!strcmp(word, "launch") && sscanf(line + at, "%f %f %f %f %n", &part[0], &part[1], &part[2], &part[3], &n) == 4) return as_at_launch(part, line + at + n);
     else if (!strcmp(word, "shot") && sscanf(line + at, "%39s", what) == 1) shot(what);
     else {
         fprintf(stderr, "The script has a line that isn't one: %s\n", line);

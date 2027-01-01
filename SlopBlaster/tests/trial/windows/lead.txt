@@ -1,0 +1,27 @@
+# The mouse leads the swimmer: to the cell beside the trap, where it waits while the trap snaps, and on to the food
+# behind it when the trap has rested and is gone.
+#
+#     make build/bin/trial-window-headless
+#     build/bin/trial-window-headless --script tests/trial/windows/lead.txt --words --scale 2 --shots /tmp
+#
+# The window is twice as large as its picture here, as it is in the tests. So the cell x, y of the world has its middle
+# at the pixel 32x + 16, 32y + 48.
+
+look
+shot begins
+press 560 112       # the cell beside the trap, 17, 2: the button goes down, and stays down
+wait 30             # a step every other tick, fourteen of them to the right. The swimmer sinks by a cell on the way.
+look
+shot beside         # the cell that is pointed at has an edge around it
+wait 72             # the trap snaps until tick 100. Then it rests, with a swimmer beside it, and that is the end of it
+look
+move 624 112        # on to the food, 19, 2
+wait 5
+key b               # with the boxes: what is gone or eaten has none
+look
+shot food
+release
+wait 4              # nobody is led now
+
+# What the log has of the mouse is what it has of the keys: the inputs, each in its tick.
+sql SELECT kind, count(*), min(tick), max(tick) FROM event WHERE actor IS NOT NULL GROUP BY kind ORDER BY min(tick)
