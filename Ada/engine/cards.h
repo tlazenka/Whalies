@@ -72,6 +72,8 @@ CARD (WAIT,                           "",   "N",  "",   1)
 CARD (ACROSS,                         "",   "",   "N",  1)
 CARD (HEIGHT,                         "",   "",   "N",  1)
 CARD (COINS,                          "",   "",   "N",  1)
+CARD (ASK,                            "N",  "",   "N",  1)
+CARD (TELL,                           "N",  "N",  "",   1)
 
 RAISES (CONSTRAINT_ERROR)
 RAISES (PROGRAM_ERROR)

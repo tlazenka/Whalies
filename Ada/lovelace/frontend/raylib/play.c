@@ -1165,6 +1165,7 @@ void play_frame(play *p, const input *in, bool draw, bool live)
 
     if (draw) film_picture(p);
     games_picture(p);
+    world_picture(p);
     p->film.shown[0].session = p->film.shown[1].session = 0;       /* until the page wants to have them again */
     if (draw) BeginMode2D(camera);
     windows_begin(p);
@@ -1269,6 +1270,8 @@ void play_close(play *p)
     free(p->laid.tops);
     answer_free(&p->stream.summary);
     if (p->film.of) p->film.by->close(p->film.of);
+    if (p->world.of) p->world.by->close(p->world.of);
+    free(p->world.sizes);
     twin_free(&p->twin);
     free(p->twin_of);
     for (int i = 0; i < p->picture_count; i++) UnloadTexture(p->pictures[i].t);
@@ -1297,7 +1300,7 @@ void play_size(play *p, float width, float height, float density)
     p->h = height / zoom;
     p->keys_top = p->h;
     type_zoom(zoom);
-    paint_zoom(zoom);
+    paint_zoom(zoom, density);
     paint_high(height);
 }
 
@@ -1400,6 +1403,12 @@ void play_moments(play *p, const moments *m, bool at_once)
     p->film.of = m->open(p->a.log);
     p->film.by = p->film.of ? m : NULL;
     p->film.at_once = at_once;
+}
+
+void play_world(play *p, const world_scene *w)
+{
+    p->world.of = w->open(p->a.log);
+    p->world.by = p->world.of ? w : NULL;
 }
 
 void play_map(play *p, const map_tile *list, int n)

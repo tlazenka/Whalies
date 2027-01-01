@@ -205,8 +205,8 @@ static const char record[] =
 	"    session INTEGER NOT NULL REFERENCES session (id) ON DELETE CASCADE,\n"
 	"    id      INTEGER NOT NULL, -- in order\n"
 	"    tick    INTEGER NOT NULL, -- after this tick, and before the next\n"
-	"    kind    TEXT NOT NULL,    -- of the finger: began, moved, ended or cancelled. Others are from the system.\n"
-	"    x       REAL,             -- where the finger is, in points from the left\n"
+	"    kind    TEXT NOT NULL,    -- of the finger: began, moved, ended or cancelled. Others are from the system, or sizes such as bubble.size.\n"
+	"    x       REAL,             -- where the finger is, in points from the left, or what a size is from then on\n"
 	"    y       REAL,             -- and from the top\n"
 	"    PRIMARY KEY (session, id)\n"
 	") WITHOUT ROWID;\n"
@@ -373,10 +373,10 @@ static void write_down(watcher *w, session *s, const session_note *n)
 {
 	const long tick = n->refresh - w->began;
 	if (n->what == NOTED_INPUT) {
-		const bool somewhere = !strcmp(n->kind, "began") || !strcmp(n->kind, "moved");
+		const bool somewhere = !strcmp(n->kind, "began") || !strcmp(n->kind, "moved"), size = whaley_world_find(n->kind) >= 0;
 		eventlog_tick(w->log, tick);
 		eventlog_row(w->log, "INSERT INTO main.input (session, tick, id, kind, x, y) VALUES (?, ?, ?, ?, ?, ?)", "isdd", ++w->inputs, n->kind,
-		             somewhere ? n->x : NAN, somewhere ? n->y : NAN);
+		             somewhere || size ? n->x : NAN, somewhere ? n->y : NAN);
 	}
 	if (n->what != NOTED_REFRESH && n->what != NOTED_HAPPENING) return;
 	eventlog_tick(w->log, tick);
@@ -413,6 +413,18 @@ bool whaley_log_watch(eventlog *log, session *s, const whaley_config *cfg)
 	before = s->noted;
 	s->noted = noted;
 	return true;
+}
+
+void whaley_log_world(eventlog *log, session *s)
+{
+	static const char sql[] = "SELECT thing.key || '.' || size.key, size.value FROM main.ui, json_each(document, '$.\"x-world\"') AS thing, json_each(thing.value) AS size "
+	                          "WHERE ui.id = ?1 AND thing.type = 'object' AND size.type = 'integer'";
+	sqlite3_stmt *st = NULL;
+	if (!log || sqlite3_prepare_v2(eventlog_sqlite(log), sql, -1, &st, NULL) != SQLITE_OK) return;
+	sqlite3_bind_text(st, 1, s->look ? "whaley26" : "whaley10", -1, SQLITE_STATIC);
+	while (sqlite3_step(st) == SQLITE_ROW)
+		session_set_world(s, whaley_world_find((const char *)sqlite3_column_text(st, 0)), sqlite3_column_int(st, 1));
+	sqlite3_finalize(st);
 }
 
 static void look_at_goal(void *w, whaley *g, whaley_look *look)
@@ -568,6 +580,9 @@ eventlog *whaley_log_open(const char *path, char *error, size_t size)
 	if (!log) return NULL;
 	describe(log, "whaley10", whaley10_json);
 	describe(log, "whaley26", whaley26_json);
+	/* A document that somebody had changed before there were sizes in it stays as it is, and gets these. */
+	sqlite3_exec(db, "UPDATE main.ui SET document = json_set(document, '$.\"x-world\"', json_extract(shipped, '$.\"x-world\"')) "
+	                 "WHERE json_type(document, '$.\"x-world\"') IS NULL AND json_type(shipped, '$.\"x-world\"') = 'object'", NULL, NULL, NULL);
 	eventlog_describe(log, "star", star_json);
 	eventlog_describe(log, "beos", beos_json);
 	if (!has_world(db)) at_once(db, add_world);

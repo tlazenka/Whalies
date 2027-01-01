@@ -14,7 +14,7 @@
 #include "session.h"
 
 /* What a game was given, as a session_note of NOTED_INPUT says it: after so many refreshes, and before the next */
-typedef struct { long refresh; char kind[12]; double x, y; } again_input;
+typedef struct { long refresh; char kind[24]; double x, y; } again_input;
 
 typedef struct again again;
 

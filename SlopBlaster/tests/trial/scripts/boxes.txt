@@ -1,0 +1,27 @@
+# What the boxes of Trial do, and what becomes of the game when somebody changes one while it runs.
+#
+#     make trial-text ARGS="--script tests/trial/scripts/boxes.txt --words"
+
+look boxes
+right 14            # beside the trap, and a cell deeper on the way
+look
+
+# A trap snaps in front of the first food. It nips only where it is seen to be, so a swimmer beside it is safe. And a swimmer
+# bites as far as it is seen to reach, so from here the food is not eaten. With a bite that is two cells wider it is,
+# past the trap.
+sql UPDATE box SET x = -32, w = 80 WHERE component = 'swimmer' AND kind = 'hit' AND state = 'swimming'
+wait 1
+look boxes
+
+# A thorn that stings where it is not seen to be would not be generous, and the file does not take it. Nor a trap
+# that snaps beyond what is seen of it, nor one that is harder to get than it looks.
+sql UPDATE box SET x = 0, y = 0, w = 16, h = 16 WHERE component = 'thorn' AND kind = 'hit'
+sql UPDATE box SET x = 0, y = 0, w = 16, h = 16 WHERE component = 'trap' AND kind = 'hit' AND state = 'snapping'
+sql UPDATE box SET x = 2, y = 2, w = 12, h = 12 WHERE component = 'trap' AND kind = 'hurt' AND state = 'resting'
+
+# Nor is the log for anybody to change.
+sql DELETE FROM event
+
+# What was changed, and who has been what
+sql SELECT tick, actor, kind, entity, now, was FROM change
+sql SELECT actor.name, member.role FROM member JOIN actor ON actor.id = member.actor ORDER BY member.role

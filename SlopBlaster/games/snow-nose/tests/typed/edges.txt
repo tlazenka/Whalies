@@ -1,0 +1,65 @@
+# Where there is no way, and what cannot be done there
+south
+call
+take toy
+stand on toy
+mark west plant
+mark plant
+mark plant
+north
+north
+mark plant
+east
+east
+west
+# Out of the water on the east side: there is no current there, and the toy stays where it is.
+look
+take toy
+east
+look
+take toy
+take toy
+west
+east
+stand on toy
+stand on toy
+take toy
+look
+# From the toy there is a way onto the east bank. It leads nowhere, and the toy is out of reach.
+east
+take toy
+north
+west
+# The toy is left behind in the east, and the west bank cannot be reached without it.
+west
+west
+take toy
+# It is brought over to the current, which takes it to the west, and left below the bank: then nobody opens at the door.
+east
+east
+take toy
+north
+south
+west
+climb toy
+west
+look
+north
+north
+east
+call
+west
+take toy
+inventory
+take toy
+# With it on his back he can go into the water again, from either bank, and it is the same once more.
+north
+call
+undo
+south
+east
+north
+south
+west
+east
+inventory

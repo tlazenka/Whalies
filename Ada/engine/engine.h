@@ -119,7 +119,8 @@ int engine_write_layer(const engine_program *program, int layer, char *text, siz
 
 /* ---- running ---- */
 
-/* What the machine asks of the game. If one of the first two raises something, then the card does. */
+/* What the machine asks of the game. If one that returns an exception raises it, then the card does. The cards of a game that hasn't got
+ * one of these raise a Program_Error. */
 typedef struct {
 	engine_exception (*tap)(void *context, int side);                  /* on the left of the whale for 0, and on the right for 1 */
 	engine_exception (*wait)(void *context, int64_t ticks);            /* there are 60 in a second */
@@ -127,6 +128,9 @@ typedef struct {
 	int64_t (*coins)(void *context);                                   /* how many are left */
 	void (*put)(void *context, const char *text);
 	void *context;
+	/* For games with questions and things to do of their own: each has a number, which is on the card. */
+	engine_exception (*ask)(void *context, int64_t which, int64_t *answer);
+	engine_exception (*tell)(void *context, int64_t which, int64_t what);
 } engine_game;
 
 /* So much a program may use. A card takes one of the steam. In the heap is what has been captured and what there is a reference to, and

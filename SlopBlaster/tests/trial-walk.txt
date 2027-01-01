@@ -1,0 +1,24 @@
+0:00 A trap nips the swimmer.
+0:00 Food 1 is eaten.
+0:01 A nip costs a swimmer less for each nip of the last minute: the game adds -50 to fright now, and added 0 before.
+0:01 Food 4 is eaten.
+0:02 Food 5 is eaten.
+0:02 Food 3 is eaten.
+0:02 Food 2 is eaten.
+0:03 The swimmer is at the goal.
+0:03 The goal is reached.
+won: The swimmer is at the goal.
+tick 64
+#~~~~~~~~~~~~~~~~~~~~~~#
+#                  #####
+#       ####      W ####
+####       #   #########
+#      t   #           #
+#          # t         #
+#    #######           #
+#                 #    #
+#                 #    #
+#      ####       #    #
+#  s      #     t      #
+########################
+air 16  food 5

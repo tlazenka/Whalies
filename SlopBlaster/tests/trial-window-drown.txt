@@ -1,0 +1,17 @@
+0:00 breath is 30 now, and was 600.
+0:01 The swimmer has no air left.
+lost: The swimmer is gone.
+tick 31
+#~~~~~~~~~~~~~~~~~~~~~~#
+#      t           #####
+#  x    ####      W*####
+####       #   #########
+#  *       #           #
+#          #           #
+#    #######    t      #
+#                 #    #
+#  *              # *  #
+#      ####  t    #    #
+#  G      #   *        #
+########################
+air 0  food 0

@@ -92,6 +92,7 @@ enum {
     AT_BUILDER_IS_EVENT,
     AT_BUILDER_IS_LOOK,
     AT_BUILDER_IS_SCREEN,
+    AT_BUILDER_IS_THING,
     AT_BUILDER_LABELS,
     AT_BUILDER_LINES,
     AT_BUILDER_LOOK,
@@ -106,6 +107,7 @@ enum {
     AT_BUILDER_TEXT,
     AT_BUILDER_WITHOUT_EVENTS,
     AT_BUILDER_WITHOUT_STATISTICS,
+    AT_BUILDER_WORLD,
     AT_BUILDER_YES_OR_NO,
     AT_CHECKPOINT_IS_CURRENT,
     AT_CHECKPOINT_NO_CHANGES,
@@ -789,6 +791,7 @@ enum {
 #define TEXT_BUILDER_IS_EVENT AT_BUILDER_IS_EVENT, "Event of the game"
 #define TEXT_BUILDER_IS_LOOK AT_BUILDER_IS_LOOK, "Look of the game"
 #define TEXT_BUILDER_IS_SCREEN AT_BUILDER_IS_SCREEN, "Screen, for all games"
+#define TEXT_BUILDER_IS_THING AT_BUILDER_IS_THING, "Thing in the world of the game"
 #define TEXT_BUILDER_LABELS AT_BUILDER_LABELS, "Labels of the values"
 #define TEXT_BUILDER_LINES AT_BUILDER_LINES, "Lines"
 #define TEXT_BUILDER_LOOK AT_BUILDER_LOOK, "Look"
@@ -803,6 +806,7 @@ enum {
 #define TEXT_BUILDER_TEXT AT_BUILDER_TEXT, "Text"
 #define TEXT_BUILDER_WITHOUT_EVENTS AT_BUILDER_WITHOUT_EVENTS, "Without events:"
 #define TEXT_BUILDER_WITHOUT_STATISTICS AT_BUILDER_WITHOUT_STATISTICS, "Without statistics:"
+#define TEXT_BUILDER_WORLD AT_BUILDER_WORLD, "World"
 #define TEXT_BUILDER_YES_OR_NO AT_BUILDER_YES_OR_NO, "Yes or no"
 #define TEXT_CHECKPOINT_IS_CURRENT AT_CHECKPOINT_IS_CURRENT, "The interface is as in checkpoint %lld."
 #define TEXT_CHECKPOINT_NO_CHANGES AT_CHECKPOINT_NO_CHANGES, "No changes since checkpoint %lld."
@@ -1055,7 +1059,7 @@ enum {
 #define TEXT_HELP_SCENE_UP_DOWN AT_HELP_SCENE_UP_DOWN, "Select a part. With Shift, move a field."
 #define TEXT_HELP_SCENES_CLOSE AT_HELP_SCENES_CLOSE, "Closes the list."
 #define TEXT_HELP_SCENES_DELETE AT_HELP_SCENES_DELETE, "Removes a table or a chart, after a confirmation."
-#define TEXT_HELP_SCENES_IS AT_HELP_SCENES_IS, "What can be changed: the look of each game, its events, its tables and charts, and the screens. A dot marks what has been changed."
+#define TEXT_HELP_SCENES_IS AT_HELP_SCENES_IS, "What can be changed: the look of each game, the sizes in its world, its events, its tables and charts, and the screens. A dot marks what has been changed."
 #define TEXT_HELP_SCENES_NAME AT_HELP_SCENES_NAME, "Scenes"
 #define TEXT_HELP_SCENES_NEW_TABLE AT_HELP_SCENES_NEW_TABLE, "Adds a table to Scrubapped."
 #define TEXT_HELP_SCENES_RESTORE_ALL AT_HELP_SCENES_RESTORE_ALL, "Restores the originals of the whole game, after a confirmation."

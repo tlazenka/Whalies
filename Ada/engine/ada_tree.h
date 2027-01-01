@@ -86,7 +86,7 @@ typedef struct {
 	bool begun;                    /* its declaration isn't over yet */
 	ada_subtype subtype;
 	bool known;                    /* a constant, whose value is known before the program runs */
-	int64_t value;
+	int64_t value;                 /* or what is on the card of something that the game brings along */
 	engine_kind card;              /* which card does it, for what comes from a package */
 	int raised;                    /* which exception it is */
 	const char *takes;             /* the name of what a procedure takes. `subtype` is what that is, and has no type if it is a text. */
@@ -153,13 +153,15 @@ typedef struct tree {
 
 /* ---- the translator ---- */
 
-enum { NO_PACKAGE, WHALEY, TEXT_IO, PACKAGES };
+/* OWN is the one that the game brings along. Then WHALEY isn't there. */
+enum { NO_PACKAGE, WHALEY, TEXT_IO, OWN, PACKAGES };
 
 /* So many can be in one another: statements, brackets, and operators in a row */
 enum { DEEPEST = 200 };
 
 typedef struct {
 	const char *source;
+	const ada_package *own;        /* what the game brings along, or NULL */
 	ada_complaint *wrong;
 	bool failed;                   /* There is a complaint. The first one counts, and all goes on to the end of the program. */
 

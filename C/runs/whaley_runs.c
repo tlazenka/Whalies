@@ -317,13 +317,13 @@ static void noted(session *s, const session_note *n)
 {
 	whaley_runs *r = s->notes;
 	long long at = n->refresh;
-	bool somewhere = n->kind && (!strcmp(n->kind, "began") || !strcmp(n->kind, "moved"));
+	bool somewhere = n->kind && (!strcmp(n->kind, "began") || !strcmp(n->kind, "moved")), size = n->kind && whaley_world_find(n->kind) >= 0;
 	const whaley_happening *h = n->happening;
 	const char *name = h ? whaley_happening_name(h->kind) : "";
 	bool menu;
 	switch (n->what) {
 	case NOTED_INPUT:
-		add(r, ADD_INPUT, somewhere ? "iiittdd" : "iiitt--", r->run, ++r->inputs, at, n->kind, n->who, n->x, n->y);
+		add(r, ADD_INPUT, somewhere ? "iiittdd" : size ? "iiittd-" : "iiitt--", r->run, ++r->inputs, at, n->kind, n->who, n->x, n->y);
 		break;
 	case NOTED_WISH:
 		add(r, ADD_WISH, somewhere ? "iiitdd" : "iiit--", r->run, ++r->wishes, at, n->kind, n->x, n->y);
@@ -441,7 +441,7 @@ bool whaley_runs_start(whaley_runs *r, long long run, whaley_config *cfg)
 }
 
 /* What the session is given after that refresh */
-typedef struct { long long refresh; char kind[12], who[32]; double x, y; } given;
+typedef struct { long long refresh; char kind[24], who[32]; double x, y; } given;
 
 /* All of it at once, so that nobody else has to wait for the file while this is played.  At the end there is an "over". */
 static given *all_input(whaley_runs *r, long long run)

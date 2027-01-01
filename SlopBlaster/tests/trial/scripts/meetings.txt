@@ -1,0 +1,10 @@
+# What Trial's boxes come to when the game runs, as the file has it in numbers: for every rule about a hit, and every
+# state of the row that hits and of the row that is hurt in which both have a box, how near the two have to be for the
+# hit to count, where what is seen of them meets, and from how many cells of the grid it counts.
+#
+#     make trial-text ARGS="--script tests/trial/scripts/meetings.txt"
+#
+# Idris works the same out from the design, in idris/Trial/Meetings.idr, and "make test-idris" holds what it prints
+# to what this prints, line for line. sizes.txt has the same as sentences, and what a change of a box does to it.
+
+sql SELECT rule, hitter, hitter_state, hurt, hurt_state, from_left, from_above, from_right, from_below, seen_left, seen_above, seen_right, seen_below, cells_left, cells_above, cells_right, cells_below, cells FROM meeting ORDER BY id, hit_box, hurt_box

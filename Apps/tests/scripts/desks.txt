@@ -1,9 +1,19 @@
 # Ada's desk on an iPhone of 393 x 852 points with 3 pixels each. A finger opens a row of the result, a key the Explorer. The app goes to the
-# background and comes back, and then the phone is turned.
+# background and comes back, and then the phone is turned. Before that, the desktop is held to the launch screen: on this phone, turned, and on an
+# iPad of 820 x 1180 points.
 frames 30
 shot desks-first
 pixel 30 170 ffffff            # the statement
 pixel 200 830 2a1f41           # the painting that it finds
+launch 6 450 50 380 Apps/Icons/WhaleyAda.xcassets/Launch.imageset/Launch-iphone@3x.png
+view 852 393 3
+frames 5
+launch 20 260 400 100 Apps/Icons/WhaleyAda.xcassets/Launch.imageset/Launch-iphone@3x.png
+view 820 1180 2
+frames 5
+launch 10 600 140 500 Apps/Icons/WhaleyAda.xcassets/Launch.imageset/Launch-ipad@2x.png
+view 393 852 3
+frames 5
 touch began 1 200 400
 frames 2
 touch ended 1 200 400

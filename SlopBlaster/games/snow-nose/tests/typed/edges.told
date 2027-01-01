@@ -1,0 +1,242 @@
+You are Whaley, on an island in a pond, with a toy on your back. To the north,
+across the water, is a door.
+Island
+There is water to the north, east and west. There is a plant here.
+
+> south
+You can't go that way.
+
+> call
+You call. Nothing happens.
+
+> take toy
+You have it already.
+
+> stand on toy
+You are carrying a toy.
+
+> mark west plant
+It is not here.
+
+> mark plant
+Marked.
+
+> mark plant
+The plant is marked.
+
+> north
+North of Island
+The water between the island, to the south, and a high bank, to the north.
+
+> north
+The bank is too high.
+
+> mark plant
+It is not here.
+
+> east
+East of Island
+The water between the island, to the west, and a high bank, to the east.
+
+> east
+The bank is too high.
+
+> west
+Island
+There is water to the north, east and west. There is a plant here.
+The plant is marked.
+You shake yourself. The toy flies off your back, into the water.
+
+> look
+Island
+There is water to the north, east and west. There is a plant here.
+The plant is marked.
+
+> take toy
+It is not here.
+
+> east
+East of Island
+The water between the island, to the west, and a high bank, to the east.
+The toy is here.
+
+> look
+East of Island
+The water between the island, to the west, and a high bank, to the east.
+The toy is here.
+
+> take toy
+Taken.
+
+> take toy
+You have it already.
+
+> west
+Island
+There is water to the north, east and west. There is a plant here.
+The plant is marked.
+You shake yourself. The toy flies off your back, into the water.
+
+> east
+East of Island
+The water between the island, to the west, and a high bank, to the east.
+The toy is here.
+
+> stand on toy
+You are standing on the toy.
+
+> stand on toy
+You are standing on the toy.
+
+> take toy
+You are standing on the toy.
+
+> look
+East of Island
+The water between the island, to the west, and a high bank, to the east.
+You are standing on the toy.
+
+> east
+East Bank
+There is water to the north, south and west.
+
+> take toy
+It is not here.
+
+> north
+East of Island
+The water between the island, to the west, and a high bank, to the east.
+The toy is here.
+
+> west
+Island
+There is water to the north, east and west. There is a plant here.
+The plant is marked.
+
+> west
+West of Island
+The water between the island, to the east, and a high bank, to the west.
+
+> west
+The bank is too high.
+
+> take toy
+It is not here.
+
+> east
+Island
+There is water to the north, east and west. There is a plant here.
+The plant is marked.
+
+> east
+East of Island
+The water between the island, to the west, and a high bank, to the east.
+The toy is here.
+
+> take toy
+Taken.
+
+> north
+North of Island
+The water between the island, to the south, and a high bank, to the north.
+
+> south
+Island
+There is water to the north, east and west. There is a plant here.
+The plant is marked.
+You shake yourself. The toy flies off your back, into the water.
+It drifts to the foot of the west bank.
+
+> west
+West of Island
+The water between the island, to the east, and a high bank, to the west.
+The toy is here.
+
+> climb toy
+You are standing on the toy.
+
+> west
+West Bank
+A path leads north. To the east is the water.
+The toy is in the water, at the foot of the bank.
+
+> look
+West Bank
+A path leads north. To the east is the water.
+The toy is in the water, at the foot of the bank.
+
+> north
+North Bank
+To the north is a door. There is a plant to the west of it, and a plant to the
+east. A path leads west. To the south is the water.
+
+> north
+The door is shut.
+
+> east
+You can't go that way.
+
+> call
+You call. Nothing happens.
+
+> west
+West Bank
+A path leads north. To the east is the water.
+The toy is in the water, at the foot of the bank.
+
+> take toy
+Taken.
+
+> inventory
+You are carrying a toy.
+
+> take toy
+You have it already.
+
+> north
+North Bank
+To the north is a door. There is a plant to the west of it, and a plant to the
+east. A path leads west. To the south is the water.
+
+> call
+You call. The door opens, and you go in.
+A visitor comes across the water after you, and calls at the door.
+
+> undo
+North Bank
+To the north is a door. There is a plant to the west of it, and a plant to the
+east. A path leads west. To the south is the water.
+
+> south
+North of Island
+The water between the island, to the south, and a high bank, to the north.
+
+> east
+East of Island
+The water between the island, to the west, and a high bank, to the east.
+
+> north
+North of Island
+The water between the island, to the south, and a high bank, to the north.
+
+> south
+Island
+There is water to the north, east and west. There is a plant here.
+The plant is marked.
+You shake yourself. The toy flies off your back, into the water.
+It drifts to the foot of the west bank.
+
+> west
+West of Island
+The water between the island, to the east, and a high bank, to the west.
+The toy is here.
+
+> east
+Island
+There is water to the north, east and west. There is a plant here.
+The plant is marked.
+
+> inventory
+You are carrying nothing.
+
+> 

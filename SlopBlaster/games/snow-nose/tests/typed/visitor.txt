@@ -1,0 +1,23 @@
+# The same from the north side of the island, and with one plant marked. That is not enough, so a visitor comes.
+mark plant
+north
+south
+north
+west
+stand on toy
+west
+get toy
+n
+mark plant
+west plant
+call
+# From the beginning again: with no plant marked it is the same.
+restart
+n
+s
+w
+climb toy
+w
+take
+n
+call

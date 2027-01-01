@@ -1,0 +1,6 @@
+sting | thorn | rising | swimmer | swimming | 6 | 6 | 6 | 6 | 16 | 16 | 16 | 16 | 0 | 0 | 0 | 0 | 1
+sting | thorn | sinking | swimmer | swimming | 6 | 6 | 6 | 6 | 16 | 16 | 16 | 16 | 0 | 0 | 0 | 0 | 1
+eat | swimmer | swimming | food | adrift | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 0 | 0 | 0 | 0 | 1
+welcome | swimmer | swimming | goal | waiting | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 0 | 0 | 0 | 0 | 1
+nip | trap | snapping | swimmer | swimming | 6 | 6 | 6 | 6 | 16 | 16 | 16 | 16 | 0 | 0 | 0 | 0 | 1
+chase | swimmer | swimming | trap | resting | 20 | 16 | 20 | 16 | 16 | 16 | 16 | 16 | 1 | 0 | 1 | 0 | 3

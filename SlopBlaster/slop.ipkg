@@ -3,11 +3,11 @@
 -- has it checked, built and run, and POTSLOP/SLOPBLASTER.md tells about it. Slop.Hit, Slop.Unfair
 -- and Slop.Meet are written by hand; the two modules of a game are written by "make gen".
 --
--- What is built says what Lagoon's boxes come to. A second game takes a package of its own for that, or a module
--- that says both.
+-- So far that is only the world of the tests, tests/trial. What is built says what its boxes come to. Another world with
+-- boxes takes a package of its own for that, or a module that says both.
 package slop
 
 sourcedir  = "idris"
-modules    = Slop.Hit, Slop.Unfair, Slop.Meet, Lagoon.Boxes
-main       = Lagoon.Meetings
-executable = "lagoon-meetings"
+modules    = Slop.Hit, Slop.Unfair, Slop.Meet, Trial.Boxes
+main       = Trial.Meetings
+executable = "trial-meetings"

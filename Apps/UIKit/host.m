@@ -2,7 +2,8 @@
  * The app around a game on raylib: an iPhone's, an iPad's, or a Mac's with Catalyst (host.h). What a game takes of it is in uikit.h.
  *
  * There is one window with one view, which Metal draws on, and one thread. When the scene connects, the game's main() is called: it does all
- * until its first frame. From then on the display calls for each frame. What somebody does meanwhile is handed on as it comes.
+ * until its first frame. Until that can be seen, the picture of the launch screen stays in front. From then on the display calls for each frame.
+ * What somebody does meanwhile is handed on as it comes.
  */
 #import <Foundation/Foundation.h>
 #import <QuartzCore/QuartzCore.h>
@@ -23,6 +24,7 @@ enum { FINGERS = 10, FIRST_MODIFIER = 0xE0, LEFT_COMMAND = 0xE3, MODIFIERS = 8 }
 #define A_NOTCH 10                                 /* So many points of a trackpad are one of raylib's, which are those of a wheel. */
 #define TITLE_BAR 28                               /* points, that a Mac adds to a window */
 #define AT_ONCE 0.02                               /* seconds: nobody presses a key twice in that */
+#define SEEN 3                                     /* When the game draws its third frame, the first can be seen. */
 
 @interface GameView : UIView
 @end
@@ -44,6 +46,8 @@ static struct {
     bool started, whole;
     GameController *controller;
     GameView *view;
+    UIView *launch;                                /* what the launch screen shows, or nil once the game can be seen, */
+    int frames;                                    /* and so many it has drawn until then */
     CADisplayLink *link;
     host_view seen;                                /* The game knows of this size. */
     const void *fingers[FINGERS];                  /* the touches that are on the view, each with a number: its place here */
@@ -140,8 +144,29 @@ static void next_frame(void)
             uikit_resized();
         }
         if (!uikit_frame()) end();
+        if (app.launch && ++app.frames == SEEN) {
+            [app.launch removeFromSuperview];
+            app.launch = nil;
+        }
         if (rate && app.link.preferredFrameRateRange.preferred != (float)rate) app.link.preferredFrameRateRange = (CAFrameRateRange){ (float)rate, (float)rate, (float)rate };
     }
+}
+
+/* The launch screen's picture once more, in front of the game. On a Mac, which has no launch screen, it is in the window from the beginning. */
+static UIView *launch_picture(void)
+{
+    UIView *all;
+    if (![NSBundle.mainBundle pathForResource:@"LaunchScreen" ofType:@"storyboardc"]) return nil;
+    all = [[UIStoryboard storyboardWithName:@"LaunchScreen" bundle:nil] instantiateInitialViewController].view;
+    all.userInteractionEnabled = NO;
+#if TARGET_OS_MACCATALYST                          /* The dots of the desktop are laid side by side there, for a window of any size. */
+    UIImage *dots = [UIImage imageNamed:@"Launch"];
+    for (UIView *desktop in dots ? all.subviews : @[]) {
+        [desktop.subviews makeObjectsPerformSelector:@selector(removeFromSuperview)];
+        desktop.backgroundColor = [UIColor colorWithPatternImage:dots];
+    }
+#endif
+    return all;
 }
 
 static void start(void)
@@ -180,6 +205,11 @@ static void start(void)
     wheel.allowedTouchTypes = @[];                 /* Fingers are for the game. */
     [self.view addGestureRecognizer:hover];
     [self.view addGestureRecognizer:wheel];
+    app.launch = launch_picture();
+    if (!app.launch) return;
+    app.launch.frame = self.view.bounds;
+    app.launch.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    [self.view addSubview:app.launch];
 }
 
 - (void)viewDidLayoutSubviews

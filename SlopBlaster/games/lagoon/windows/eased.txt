@@ -1,9 +1,0 @@
-# What the game adds to what is tuned because of its log is told in the story, in a window as in a terminal: here that
-# a nip costs less for a minute after a nip. A sentence as long as that takes two lines of the window.
-#
-#     build/bin/lagoon-window-headless --script games/lagoon/windows/eased.txt --words --scale 2 --shots /tmp
-
-key right 16        # through the crab while it snaps: a nip
-wait 5              # before tick 21 the game looks at its log
-shot told
-look

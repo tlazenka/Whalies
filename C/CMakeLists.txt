@@ -279,6 +279,16 @@ if(BUILD_TESTING)
         target_link_options(whaley_again PRIVATE -sNODERAWFS=1 -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1048576)
     endif()
     add_test(NAME again COMMAND whaley_again ${whaley_unpacked})
+    add_test(NAME again.sizes COMMAND whaley_again --sizes ${whaley_unpacked})
+
+    # The sizes in the game's world, for whoever makes the game.
+    add_executable(whaley_world_test tests/world.c)
+    target_link_libraries(whaley_world_test PRIVATE whaley_core)
+    target_compile_options(whaley_world_test PRIVATE ${whaley_options})
+    if(EMSCRIPTEN)
+        target_link_options(whaley_world_test PRIVATE -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1048576)
+    endif()
+    add_test(NAME world COMMAND whaley_world_test)
 
     # What today's look goes by: the whale's faces, the dance of the flames, and what trails from a jump. These tests are
     # assertions, which a release build would leave out.

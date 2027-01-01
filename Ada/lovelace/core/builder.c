@@ -81,10 +81,12 @@ static void load_scenes(builder *b, sqlite3 *db)
         "  UNION ALL SELECT 1, it.id, '', title, json_extract(document, '$.\"x-ui\".theme') IS NOT json_extract(shipped, '$.\"x-ui\".theme') "
         "      OR json_extract(document, '$.title') IS NOT json_extract(shipped, '$.title'), 0"
         "  FROM it WHERE game "
-        "  UNION ALL SELECT 2, it.id, e.key, coalesce(json_extract(e.value, '$.title'), e.key), "
+        "  UNION ALL SELECT 2, it.id, '', ?1, json_extract(document, '$.\"x-world\"') IS NOT json_extract(shipped, '$.\"x-world\"'), 0"
+        "  FROM it WHERE game AND json_type(document, '$.\"x-world\"') = 'object' "
+        "  UNION ALL SELECT 3, it.id, e.key, coalesce(json_extract(e.value, '$.title'), e.key), "
         "    json_extract(e.value, '$') IS NOT json_extract(shipped, '$.\"$defs\".\"' || e.key || '\"'), e.id"
         "  FROM it, json_each(document, '$.\"$defs\"') AS e WHERE game "
-        "  UNION ALL SELECT 3, it.id, c.key, coalesce(json_extract(c.value, '$.title'), json_extract(c.value, '$.eyebrow'), json_extract(c.value, '$.id'), ''), "
+        "  UNION ALL SELECT 4, it.id, c.key, coalesce(json_extract(c.value, '$.title'), json_extract(c.value, '$.eyebrow'), json_extract(c.value, '$.id'), ''), "
         "    json_extract(c.value, '$') IS NOT (SELECT json_extract(was.value, '$') FROM json_each(shipped, '$.\"x-ui\".cards') AS was "
         "      WHERE json_extract(was.value, '$.id') IS json_extract(c.value, '$.id')), coalesce(json_extract(c.value, '$.order'), 100) + c.key / 1000.0"
         "  FROM it, json_each(document, '$.\"x-ui\".cards') AS c WHERE game) "
@@ -94,7 +96,8 @@ static void load_scenes(builder *b, sqlite3 *db)
     free(b->scenes);
     b->scenes = NULL;
     b->n = 0;
-    if (sqlite3_prepare_v2(db, sql, -1, &st, NULL) == SQLITE_OK)
+    if (sqlite3_prepare_v2(db, sql, -1, &st, NULL) == SQLITE_OK) {
+        sqlite3_bind_text(st, 1, LOCAL(BUILDER_WORLD), -1, SQLITE_STATIC);
         while (sqlite3_step(st) == SQLITE_ROW) {
             scene *it;
             if (!(b->n & (b->n - 1))) {
@@ -109,6 +112,7 @@ static void load_scenes(builder *b, sqlite3 *db)
             snprintf(it->title, sizeof it->title, "%s", column(st, 3));
             it->changed = sqlite3_column_int(st, 4) != 0;
         }
+    }
     sqlite3_finalize(st);
 }
 
@@ -285,7 +289,27 @@ static bool find_part(const builder *b, sqlite3 *db, const char *kind, const cha
         }
         return true;
     }
-    if (it->kind == SCENE_LOOK || !strcmp(kind, "theme")) {
+    if (it->kind == SCENE_WORLD) {
+        /* One of its things, and if nobody has said which, the first */
+        const char *const parameters[] = {it->document};
+        if (!key[0]) {
+            text = ask_text(db, "SELECT thing.key FROM ui, json_each(ui.document, '$.\"x-world\"') AS thing WHERE ui.id = ?1 ORDER BY thing.id LIMIT 1", 1, parameters);
+            snprintf(p->key, sizeof p->key, "%s", text ? text : "");
+            free(text);
+        }
+        snprintf(p->type, sizeof p->type, "%.23s", p->key);
+        snprintf(p->node, sizeof p->node, "$");
+        down(p->node, sizeof p->node, "x-world");
+        down(p->node, sizeof p->node, p->key);
+        if (!p->key[0] || !there(db, NOW, it->document, p->node)) return false;
+        {
+            char path[300];
+            snprintf(path, sizeof path, "%s.title", p->node);
+            text = stands(db, NOW, it->document, path);
+        }
+        snprintf(p->name, sizeof p->name, "%s", text ? text : p->key);
+        free(text);
+    } else if (it->kind == SCENE_LOOK || !strcmp(kind, "theme")) {
         snprintf(p->node, sizeof p->node, "$");
         text = stands(db, NOW, it->document, "$.title");
         if (text) snprintf(p->name, sizeof p->name, "%s", text);
@@ -370,7 +394,8 @@ static void read_attributes(builder *b, sqlite3 *db)
             snprintf(t->label, sizeof t->label, "%s", column(st, 2));
             snprintf(t->help, sizeof t->help, "%s", column(st, 3));
             snprintf(t->format, sizeof t->format, "%s", column(st, 5));
-            t->control = !strcmp(as, "picker") ? CONTROL_PICKER : !strcmp(as, "segmented") ? CONTROL_SEGMENTED : !strcmp(as, "stepper") ? CONTROL_STEPPER : CONTROL_TEXT;
+            t->control = !strcmp(as, "picker") ? CONTROL_PICKER : !strcmp(as, "segmented") ? CONTROL_SEGMENTED : !strcmp(as, "stepper") ? CONTROL_STEPPER
+                         : !strcmp(as, "slider") ? CONTROL_SLIDER : CONTROL_TEXT;
             t->whole = !strcmp(column(st, 6), "integer");
             t->least = sqlite3_column_type(st, 8) == SQLITE_NULL ? -1e9 : sqlite3_column_double(st, 8);
             t->most = sqlite3_column_type(st, 9) == SQLITE_NULL ? 1e9 : sqlite3_column_double(st, 9);
@@ -417,7 +442,7 @@ static void read_json(builder *b, sqlite3 *db)
 
 void builder_choose(builder *b, sqlite3 *db, const char *kind, const char *key, const char *which)
 {
-    static const char *const own_kinds[] = {"", "theme", "event", "card"};
+    static const char *const own_kinds[] = {"", "theme", "thing", "event", "card"};
     const scene *it = b->scene >= 0 ? &b->scenes[b->scene] : NULL;
     part p;
     if (!it) return;

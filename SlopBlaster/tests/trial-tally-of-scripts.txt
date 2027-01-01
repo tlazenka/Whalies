@@ -1,0 +1,7 @@
+ticks | 6 | 418 | 0 | 221 | Ticks that the game has been played for
+strokes | 6 | 130 | 0 | 64 | Strokes that the swimmer has swum
+food | 6 | 7 | 0 | 5 | Food that the swimmer has eaten
+nips | 6 | 4 | 0 | 2 | Times that a trap has nipped the swimmer
+traps | 6 | 1 | 0 | 1 | Traps that the swimmer has chased off
+stings | 6 | 0 | 0 | 0 | Times that a thorn has stung the swimmer
+back | 6 | 0 | 0 | 0 | Times that the game was gone back to, and played on from there

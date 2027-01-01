@@ -80,6 +80,7 @@
 #include "whaley_play.h"
 #include "clooney_play.h"
 #include "whaley_tables.h"
+#include "whaley_world.h"
 
 enum { SEEN = 4000 };
 typedef struct { char s[120]; float x, y, w, h; } text;
@@ -232,6 +233,7 @@ static void open_game(void)
     play_pictures(game, whaley_pictures, WHALEY_PICTURES);
     play_map(game, whaley_tiles, WHALEY_TILES);
     play_moments(game, &film, true);
+    play_world(game, &whaley_world_scene);
     play_colleague(game, &countee_cullen, pianos[1]);
     games[0] = whaley_playable;
     games[0].on = first_on;

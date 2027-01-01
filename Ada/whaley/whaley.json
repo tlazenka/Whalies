@@ -202,5 +202,11 @@
       "x-ui": { "version": 1, "story": "The stream diverges from session {from} after {seconds} seconds." }
     }
   },
+  "x-world": {
+    "bubble": { "title": "Bubble", "size": 44, "expanded": 128, "reach": 5, "hitbox": -1 },
+    "whale": { "title": "Whale", "sides": -1, "ends": 0, "flames": -2 },
+    "coin": { "title": "Coin", "hitbox": -1 },
+    "flame": { "title": "Flame", "hitbox": -4 }
+  },
   "x-ui": { "version": 1, "kind": "game" }
 }

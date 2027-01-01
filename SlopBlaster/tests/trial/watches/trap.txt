@@ -1,0 +1,19 @@
+# Goes back through the game that scripts/trap.txt has played, to before the swimmer was nipped, and puts the game as it
+# was then into a file of its own, to be played on from there.
+#
+#     make trial-text ARGS="mine.sqlite --script tests/trial/scripts/trap.txt"
+#     make trial-text ARGS="mine.sqlite --watch --script tests/trial/watches/trap.txt --words"
+#     make trial-text ARGS="trap-again.sqlite --script tests/trial/retries/trap-again.txt --words"
+
+look                # a view begins at the end: the trap has nipped the swimmer, and holds on
+previous outside    # the key that took the swimmer into the trap, with the world as it was when it was pressed
+lines
+look
+
+# Part of a tick is nothing to play on from, and a file that has a game in it is not written over.
+into trap-again.sqlite
+to 14               # the tick in which the swimmer got beside the trap
+into trap.sqlite
+
+look
+into trap-again.sqlite

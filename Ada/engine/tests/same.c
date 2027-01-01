@@ -12,7 +12,7 @@
  *
  *     same sources SEED HOW-MANY FILE ...     writes the programs of ada_programs.h, so many that are made up, the same with a mistake in each,
  *                                             and those in the files, and also some of them damaged. Before each is a line with "ada" and with
- *                                             how many lines it has.
+ *                                             how many lines it has. With "errand" it is one that has the package of that name.
  *     same translate < SOURCES                the cards of each, with numbers instead of the names of places, or "refused"
  */
 #include <inttypes.h>
@@ -28,7 +28,8 @@
 
 /* A game without a whale. A tap on the left lifts it by three tiles and takes it to the right by one. One on the right lifts it by two,
  * and takes it to the left by one, and to a coin. In half a second it sinks by one. There is a flame at the twentieth tile, and one for
- * whoever waits too long. */
+ * whoever waits too long. Asked for, it says the way, whether it is high up, and how high. Told something, it goes a tile to the right or
+ * to the left, comes down, or pays coins. */
 typedef struct { int64_t across, up, coins; } pretended;
 
 static engine_exception tap(void *context, int side)
@@ -60,6 +61,27 @@ static void put(void *context, const char *text)
 	else printf("  puts %s\n", text);
 }
 
+static engine_exception answer(void *context, int64_t which, int64_t *is)
+{
+	const pretended *whale = context;
+	printf("  is asked %" PRId64 "\n", which);
+	if (which < 0 || which > 2) return RAISED_PROGRAM_ERROR;
+	*is = which == 0 ? ((whale->across % 2) + 2) % 2 : which == 1 ? whale->up > 4 : whale->up;
+	return RAISED_NOTHING;
+}
+
+static engine_exception tell(void *context, int64_t which, int64_t what)
+{
+	pretended *whale = context;
+	printf("  is told %" PRId64 " %" PRId64 "\n", which, what);
+	if (which < 0 || which > 2) return RAISED_PROGRAM_ERROR;
+	if (which == 2 && what > whale->coins) return RAISED_BURNT;
+	if (which == 0) whale->across += what == 0 ? 1 : -1;
+	else if (which == 1) whale->up = 0;
+	else whale->coins -= what;
+	return RAISED_NOTHING;
+}
+
 static bool done[CARD_KINDS];
 
 static void run(const char *cards, const engine_limits *limits)
@@ -68,7 +90,7 @@ static void run(const char *cards, const engine_limits *limits)
 	engine_complaint wrong;
 	engine_program *program = engine_read(cards, &wrong);
 	pretended whale = { 1, 3, 5 };
-	engine_game game = { tap, wait_for, across, height, coins, put, &whale };
+	engine_game game = { tap, wait_for, across, height, coins, put, &whale, answer, tell };
 	engine e;
 	if (!program) {
 		if (wrong.card < 0) printf("a card that can't be read\n");
@@ -154,58 +176,61 @@ static int punch_made_up(unsigned from, int many)
 
 /* ---- the translator ---- */
 
-static void write_source(const char *text)
+static void write_source(const char *which, const char *text)
 {
 	const size_t n = strlen(text);
 	int lines = 0;
 	for (const char *c = text; *c; c++) lines += *c == '\n';
 	if (n && text[n - 1] != '\n') lines++;
-	printf("ada %d\n%s%s", lines, text, n && text[n - 1] != '\n' ? "\n" : "");
+	printf("%s %d\n%s%s", which, lines, text, n && text[n - 1] != '\n' ? "\n" : "");
 }
 
 /* So many times the same, each time with something else that is wrong with it. Sometimes it is still a program. */
-static void write_damaged(const char *text, int times)
+static void write_damaged(const char *which, const char *text, int times)
 {
 	static char damaged[110000];
 	static unsigned seed = 1;
 	for (; times > 0; times--) {
 		strcpy(damaged, text);
 		damage_ada(damaged, &seed);
-		write_source(damaged);
+		write_source(which, damaged);
 	}
 }
 
-static void write_list(const ada_program *list, size_t count)
+static void write_list(const char *which, const ada_program *list, size_t count)
 {
+	const char *package = strcmp(which, "ada") ? errand.name : "Whaley";
 	for (size_t i = 0; i < count; i++) {
 		static char text[5000];
-		snprintf(text, sizeof text, "with Whaley; use Whaley; with Ada.Text_IO; use Ada.Text_IO;\nprocedure Test is\n%s\nbegin\n%s\nend Test;\n",
-		         list[i].declared, list[i].does);
-		write_source(text);
-		write_damaged(text, 10);
+		snprintf(text, sizeof text, "with %s; use %s; with Ada.Text_IO; use Ada.Text_IO;\nprocedure Test is\n%s\nbegin\n%s\nend Test;\n",
+		         package, package, list[i].declared, list[i].does);
+		write_source(which, text);
+		write_damaged(which, text, 10);
 	}
 }
 
 static int write_sources(unsigned from, int many, char **paths, int count)
 {
 	static made_up_program made;
-	write_list(programs, sizeof programs / sizeof *programs);
-	write_list(mistakes, sizeof mistakes / sizeof *mistakes);
-	write_list(punched, sizeof punched / sizeof *punched);
-	for (size_t i = 0; i < sizeof whole / sizeof *whole; i++) write_source(whole[i].text);
+	write_list("ada", programs, sizeof programs / sizeof *programs);
+	write_list("ada", mistakes, sizeof mistakes / sizeof *mistakes);
+	write_list("ada", punched, sizeof punched / sizeof *punched);
+	write_list("errand", errands, sizeof errands / sizeof *errands);
+	write_list("errand", wrong_errands, sizeof wrong_errands / sizeof *wrong_errands);
+	for (size_t i = 0; i < sizeof whole / sizeof *whole; i++) write_source("ada", whole[i].text);
 	for (int i = 0; i < many; i++) {
 		make_up_ada(from + (unsigned)i, &made);
-		write_source(made.text);
-		write_damaged(made.text, 2);
+		write_source("ada", made.text);
+		write_damaged("ada", made.text, 2);
 		make_up_a_mistake(from + (unsigned)i, &made);
-		write_source(made.text);
+		write_source("ada", made.text);
 	}
 	for (int i = 0; i < count; i++) {
 		FILE *f = fopen(paths[i], "r");
 		if (!f) { perror(paths[i]); return 2; }
 		char *text = contents(f);
 		fclose(f);
-		if (text) write_source(text);
+		if (text) write_source("ada", text);
 		free(text);
 	}
 	return 0;
@@ -215,8 +240,9 @@ static int translate(char *text)
 {
 	static char cards[1000000];
 	int number = 0;
-	while (text && !strncmp(text, "ada ", 4)) {
-		int lines = atoi(text + 4);
+	while (text && (!strncmp(text, "ada ", 4) || !strncmp(text, "errand ", 7))) {
+		const ada_package *package = *text == 'e' ? &errand : NULL;
+		int lines = atoi(strchr(text, ' ') + 1);
 		char *source = text + strcspn(text, "\n"), *end;
 		ada_complaint wrong_ada;
 		engine_complaint wrong;
@@ -225,7 +251,7 @@ static int translate(char *text)
 		const char after = *end;
 		*end = 0;
 		printf("program %d\n", ++number);
-		ada_translation *translation = ada_translate(source, &wrong_ada);
+		ada_translation *translation = ada_translate_for(package, source, &wrong_ada);
 		engine_program *program = translation ? engine_read(translation->cards, &wrong) : NULL;
 		if (translation && !program) return 2;
 		if (!translation) printf("refused\n");

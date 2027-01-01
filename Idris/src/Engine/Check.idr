@@ -17,13 +17,25 @@ import Engine.Tree
 
 ----------------------------------------------------------------------------------------------------------------- types
 
+||| `Own` is the one that a game brings along.
 public export
-data Package = Whaley | TextIO
+data Package = Whaley | TextIO | Own
 
 Eq Package where
   Whaley == Whaley = True
   TextIO == TextIO = True
+  Own    == Own    = True
   _      == _      = False
+
+||| What a game brings along for programs of its own: lists of names as types, what can be asked of the game, and what it can be told. Such a
+||| program has this package instead of Whaley. On the cards ASK and TELL is which of them it is, from 0 on. Names are in small letters here.
+public export
+record Brought where
+  constructor MkBrought
+  package : String
+  lists   : List (String, List String)
+  asks    : List (String, String)                    -- a function, and its type: one of the lists, or one that Ada has
+  tells   : List (String, Maybe (String, String))    -- a procedure, and what it takes: its name, and the type
 
 data Sort = Universal                                -- a number that has no type of its own, such as 3
           | Counting | Listing | Deciding
@@ -68,8 +80,9 @@ side      = MkType (-3) Listing 0 1 ["left", "right"] (Just Whaley)
 whole : AdaType -> Subtype
 whole type = MkSubtype type type.low type.high True
 
-natural : Subtype
-natural = MkSubtype integer 0 2147483647 True
+natural, positive : Subtype
+natural  = MkSubtype integer 0 2147483647 True
+positive = MkSubtype integer 1 2147483647 True
 
 ||| Where only a number is wanted, any integer type does: 3.4.1 (7)
 fitsType : AdaType -> (wanted : AdaType) -> Bool
@@ -86,6 +99,7 @@ data Plain : Ty -> Type where
   AsTruth  : Plain Truth
 
 data Procedure = Taps | Waits | Puts Bool | EndsLine
+               | Tells Integer (Maybe (String, Subtype))
 
 data Entity : Shape -> Type where
   Begun    : Entity s                                -- its declaration isn't over yet
@@ -96,7 +110,7 @@ data Entity : Shape -> Type where
   Settled  : Subtype -> Integer -> Entity s          -- a constant whose value is known before the program runs
   ANumber  : Integer -> Entity s
   AValue   : AdaType -> Integer -> Entity s
-  Asks     : Step [] Number -> Entity s
+  Asks     : Subtype -> Step [] Number -> Entity s   -- a truth is a number here, and 0 is False
   Does     : Procedure -> Entity s
   Raises   : Exception -> Entity s
   Labels   : (loop : Bool) -> Entity s               -- the name of a loop or of a block
@@ -112,7 +126,7 @@ grown (Counter type v)        = Counter type (Under v)
 grown (Settled type n)        = Settled type n
 grown (ANumber n)             = ANumber n
 grown (AValue type n)         = AValue type n
-grown (Asks card)             = Asks card
+grown (Asks type card)        = Asks type card
 grown (Does what)             = Does what
 grown (Raises e)              = Raises e
 grown (Labels loop)           = Labels loop
@@ -126,27 +140,55 @@ record Names (s : Shape) where
   has     : List Package                             -- those that the program has with `with`, and those that are used
   uses    : List Package
   idle    : Bool                                     -- It is known that nobody ever gets here.
+  brought : Maybe Brought
 
 another : Names s -> Names (a :: s)
-another (MkNames visible region has uses idle) = MkNames (map (mapSnd (mapSnd grown)) visible) region has uses idle
+another (MkNames visible region has uses idle brought) = MkNames (map (mapSnd (mapSnd grown)) visible) region has uses idle brought
 
 standard : List (String, Nat, Entity s)
 standard = map (mapSnd (0,))
-  [ ("integer", AType (whole integer)), ("natural", AType natural), ("positive", AType (MkSubtype integer 1 2147483647 True))
+  [ ("integer", AType (whole integer)), ("natural", AType natural), ("positive", AType positive)
   , ("boolean", AType (whole truth)), ("false", AValue truth 0), ("true", AValue truth 1)
   , ("constraint_error", Raises ConstraintError), ("program_error", Raises ProgramError), ("storage_error", Raises StorageError) ]
 
 inPackages : List (Package, String, Entity s)
 inPackages =
   [ (Whaley, "side", AType (whole side)), (Whaley, "left", AValue side 0), (Whaley, "right", AValue side 1)
-  , (Whaley, "tap", Does Taps), (Whaley, "wait", Does Waits), (Whaley, "across", Asks (Do Across [])), (Whaley, "height", Asks (Do Height []))
-  , (Whaley, "coins", Asks (Do Coins [])), (Whaley, "burnt", Raises Burnt)
+  , (Whaley, "tap", Does Taps), (Whaley, "wait", Does Waits), (Whaley, "across", Asks natural (Do Across []))
+  , (Whaley, "height", Asks natural (Do Height [])), (Whaley, "coins", Asks natural (Do Coins [])), (Whaley, "burnt", Raises Burnt)
   , (TextIO, "put", Does (Puts False)), (TextIO, "put_line", Does (Puts True)), (TextIO, "new_line", Does EndsLine) ]
+
+numbered : List a -> List (Integer, a)
+numbered = from 0
+  where
+    from : Integer -> List b -> List (Integer, b)
+    from _ []        = []
+    from n (x :: xs) = (n, x) :: from (n + 1) xs
+
+||| The same for what a game brings along. A type that there isn't is a mistake of the game's, and then that one is missing.
+brings : Brought -> List (Package, String, Entity s)
+brings its = map (Own,) (concatMap listed types ++ mapMaybe asked (numbered its.asks) ++ mapMaybe told (numbered its.tells))
+  where
+    types : List (String, Subtype)
+    types = map (\(n, name, values) => (name, whole (MkType (-4 - n) Listing 0 (cast (length values) - 1) values (Just Own)))) (numbered its.lists)
+
+    called : String -> Maybe Subtype
+    called name = lookup name (types ++ [("integer", whole integer), ("natural", natural), ("positive", positive), ("boolean", whole truth)])
+
+    listed : (String, Subtype) -> List (String, Entity s)
+    listed (name, is) = (name, AType is) :: map (\(n, value) => (value, AValue is.type n)) (numbered is.type.names)
+
+    asked : (Integer, String, String) -> Maybe (String, Entity s)
+    asked (n, name, type) = (\is => (name, Asks is (Do Ask [n]))) <$> called type
+
+    told : (Integer, String, Maybe (String, String)) -> Maybe (String, Entity s)
+    told (n, name, Nothing)            = Just (name, Does (Tells n Nothing))
+    told (n, name, Just (takes, type)) = (\is => (name, Does (Tells n (Just (takes, is))))) <$> called type
 
 ||| These can share a name. Then the types say which of them is meant: 8.6
 shares : Entity s -> Bool
 shares (AValue _ _) = True
-shares (Asks _)     = True
+shares (Asks _ _)   = True
 shares (Does _)     = True
 shares _            = False
 
@@ -158,7 +200,7 @@ typeOf (Counter is _)    = Just is.type
 typeOf (Settled is _)    = Just is.type
 typeOf (ANumber _)       = Just universal
 typeOf (AValue type _)   = Just type
-typeOf (Asks _)          = Just integer
+typeOf (Asks is _)       = Just is.type
 typeOf _                 = Nothing
 
 ||| What is wanted of a name: a procedure, or anything else, and that of this type, if there is one
@@ -185,7 +227,7 @@ weigh wanted (MkMeaning is count fit) e =
 ||| The innermost declaration of a name hides the others, unless all of them can share it. One in a package that is used is hidden by any.
 ||| 8.3 and 8.4
 mean : Names s -> Maybe Package -> String -> Wish -> Meaning s
-mean names package name wanted = either id (inThese inPackages) (outwards (if isJust package then [] else names.visible) nobody)
+mean names package name wanted = either id (inThese (maybe [] brings names.brought ++ inPackages)) (outwards (if isJust package then [] else names.visible) nobody)
   where
     nobody : Meaning s
     nobody = MkMeaning Nothing 0 0
@@ -205,10 +247,12 @@ mean names package name wanted = either id (inThese inPackages) (outwards (if is
       else if so.count == 0 then MkMeaning (Just e) 1 1 else inThese es so
 
 ||| Which package a name is that of, whether or not the program has it
-packageCalled : Raw -> Maybe Package
-packageCalled (Called "whaley")              = Just Whaley
-packageCalled (Dot (Called "ada") "text_io") = Just TextIO
-packageCalled _                              = Nothing
+packageCalled : Names s -> Raw -> Maybe Package
+packageCalled names (Called name)              = case names.brought of
+  Nothing  => if name == "whaley" then Just Whaley else Nothing
+  Just its => if name == its.package then Just Own else Nothing
+packageCalled _     (Dot (Called "ada") "text_io") = Just TextIO
+packageCalled _     _                          = Nothing
 
 firstName : Raw -> Maybe String
 firstName (Called name) = Just name
@@ -219,7 +263,7 @@ firstName _             = Nothing
 packageOf : Names s -> Raw -> Maybe Package
 packageOf names a = do
   name    <- firstName a
-  package <- packageCalled a
+  package <- packageCalled names a
   if elem package names.has && (mean names Nothing name (Any Nothing)).count == 0 then Just package else Nothing
 
 ||| What a name means, whatever that is
@@ -603,7 +647,8 @@ mutual
     Variable is plain v => Right (fromStack is plain v)
     Constant is plain v => Right (fromStack is plain v)
     Counter is v       => Right ({ nominal := Just is } (between is.type is.low is.high (if is.type.sort == Deciding then Logical (fromNumber (Get v)) (Get v) else Numeric (Get v))))
-    Asks card          => Right ({ nominal := Just natural } (between integer natural.low natural.high (Numeric (Ask card))))
+    Asks is card       => Right ({ nominal := Just is } (between is.type is.low is.high (
+      if is.type.sort == Deciding then aTruth (Both (Do NotEqualsInteger []) (Ask card) (Known (N 0))) else Numeric (Ask card))))
     _                  => Left "a name of something else where a value has to be"
     where
       fromStack : Subtype -> Plain ty -> Var s ty -> Found s
@@ -709,7 +754,7 @@ enter names = { region $= S } names
 
 ||| The declaration of these is over, and this is what they stand for.
 settle : List String -> Entity s -> Names s -> Names s
-settle these e (MkNames visible region has uses idle) = MkNames (map finished visible) region has uses idle
+settle these e (MkNames visible region has uses idle brought) = MkNames (map finished visible) region has uses idle brought
   where
     finished : (String, Nat, Entity s) -> (String, Nat, Entity s)
     finished (name, where', Begun) = (name, where', if where' == region && elem name these then e else Begun)
@@ -739,7 +784,7 @@ clause : (use : Bool) -> Names s -> List Raw -> Refused (Names s)
 clause use names []        = Right names
 clause use names (a :: as) = if use
   then maybe (Left "a package that the program doesn't have") (\package => clause use ({ uses $= (package ::) } names) as) (packageOf names a)
-  else maybe (Left "a package that isn't in this part of Ada") (\package => clause use ({ has $= (package ::) } names) as) (packageCalled a)
+  else maybe (Left "a package that isn't in this part of Ada") (\package => clause use ({ has $= (package ::) } names) as) (packageCalled names a)
 
 ||| The smallest base range that a range of numbers fits into: 3.5.4
 baseRange : (low, high : Integer) -> (Integer, Integer)
@@ -935,6 +980,8 @@ mutual
       Does Waits        => takes "ticks" >>= \b => Give (Do Wait []) . inStack AsNumber natural <$> valueOf names integer b
       Does (Puts line)  => takes "item" >>= \b => (\pieces => Print pieces line) <$> text names b
       Does EndsLine     => if isJust taken then Left "a call with a value that isn't taken" else Right (Print [] True)
+      Does (Tells n (Just (what, is))) => takes what >>= \b => Give (Do Tell [n]) . inStack AsNumber is <$> valueOf names is.type b
+      Does (Tells n Nothing)           => if isJust taken then Left "a call with a value that isn't taken" else Right (Give (Do Tell [n]) (Known (N 0)))
       _                 => Left "no procedure where there has to be one"
     where
       takes : String -> Refused Raw
@@ -979,12 +1026,12 @@ mutual
 
 ------------------------------------------------------------------------------------------------------------- the program: 10
 
-||| The program with types, or what is wrong with it
+||| The program with types, or what is wrong with it. It can be one for a game that brings a package of its own.
 export
-check : Source -> Refused (Whole [])
-check (MkSource context name declares does) = do
-    names <- foldlM (\names, (use, packages) => clause use names packages) (MkNames standard 0 [] [] False) context
-    when (elem name ["whaley", "ada", "interfaces", "system"]) (Left "a program that has the name of a package")
+check : Maybe Brought -> Source -> Refused (Whole [])
+check brought (MkSource context name declares does) = do
+    names <- foldlM (\names, (use, packages) => clause use names packages) (MkNames standard 0 [] [] False brought) context
+    when (elem name (maybe ["whaley"] (\its => [its.package]) brought ++ ["ada", "interfaces", "system"])) (Left "a program that has the name of a package")
     names <- declare names name Itself
     let called = map fst (labels True does)
     when (length (nub called) /= length called) (Left "a name that two loops or blocks have")

@@ -854,6 +854,22 @@ void wy_run_action(wn *n, wact *a)
 }
 
 /* -removeAllActionsFromTarget: */
+/* Every change of scale in it ends there, also if it has begun already. */
+static void ends_at(wact *a, float s)
+{
+	for (int i = 0; i < 2; i++) if (a->a[i]) ends_at(a->a[i], s);
+	if (a->kind != WA_SCALE_TO) return;
+	a->f[0] = a->f[1] = s;
+	a->f[4] = s - a->f[2];
+	a->f[5] = s - a->f[3];
+}
+
+void wy_rescale(wn *n, float s)
+{
+	wy_set_scale(n, s);                   /* One that is still going on has it on its way again with the next step. */
+	for (unsigned i = 0; n->am && i < n->am->nactions; i++) ends_at(n->am->actions[i], s);
+}
+
 void wy_stop_all_actions(wn *n)
 {
 	whaley *g = n->g;

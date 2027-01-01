@@ -556,6 +556,7 @@ int main(int argc, char **argv)
 #if defined(WHALEY_RUNS)
 	bool somebody_plays = on_terminal && !script && !trace && !replay;
 	eventlog *log = log_path || somebody_plays ? whaley_log_play(log_path, &playing, &cfg) : NULL;
+	if (somebody_plays) whaley_log_world(log, &playing);
 #endif
 	if (on_terminal && !open_terminal()) { fprintf(stderr, "%s: there is no terminal to play on\n", argv[0]); return 1; }
 	if (colors < 0) {

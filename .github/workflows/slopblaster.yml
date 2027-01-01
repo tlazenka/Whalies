@@ -1,14 +1,15 @@
 name: SlopBlaster
 
-# Games that are written down once, in Scala, and whose C, SQL and Idris are made from that. First the schema, with
-# Java 25 and Scala 3.10: what it writes has to be what the repository has in SlopBlaster/games/*/gen and
-# SlopBlaster/idris, and its check has to refuse a design with a mistake in it. Then Idris 2, which takes a game only
-# if its boxes are generous to whoever plays and its rules are about hits that there can be, and which then says what
-# the boxes of the design come to when the game runs: the lines that the file of a game says. Then the games, which take
-# a C compiler and SQLite and nothing else: built with GCC and Clang, warnings as errors, held to what they are meant
-# to do and to their scripts in the terminal; then again under the address and undefined-behaviour sanitizers, and on
-# SQLite 3.25.0, the oldest that the SQL is written for. With them the window, on the raylib that is in the repository
-# as source, built for no display: its scripts, and the pictures that they take. And every milestone is tried by its
+# Games whose world is written down once, in Scala, and whose C, SQL and Idris are made from that. First the schema, with
+# Java 25 and Scala 3.10: what it writes has to be what the repository has in the folders gen and in SlopBlaster/idris,
+# and its check has to refuse a design with a mistake in it. Then Idris 2, which takes a world only if its boxes are
+# generous to whoever plays and its rules are about hits that there can be, and which then says what the boxes of the
+# design come to when the game runs: the lines that the file of a game says. Then the game, Snow Nose, and the world that
+# is there for the tests. They take a C compiler and SQLite and nothing else: built with GCC and Clang, warnings as errors,
+# held to what they are meant to do, to the recordings of the kit that the game follows, and to what is typed or played by
+# scripts in the terminal; then again under the address and undefined-behaviour sanitizers, and on SQLite 3.25.0, the
+# oldest that the SQL is written for. With them the window, on the raylib that is in the repository as source, built for
+# no display: its scripts, and the pictures that they take. And every milestone is tried by its
 # command, with a script in place of somebody at the keys: a command that POTSLOP/SLOPBLASTER.md has to name. Then the window
 # as it is built for a display, from the same source, with GLFW and OpenGL: on a display that is none, where Mesa draws
 # without a GPU, it plays the same scripts and is held to the same pictures. Linux only.
@@ -19,12 +20,16 @@ on:
       - "SlopBlaster/**"
       - "POTSLOP/SLOPBLASTER.md"
       - "Vendor/raylib/**"
+      - "Ada/engine/**"
+      - "Ada/lovelace/core/local.*"
       - ".github/workflows/slopblaster.yml"
   pull_request:
     paths:
       - "SlopBlaster/**"
       - "POTSLOP/SLOPBLASTER.md"
       - "Vendor/raylib/**"
+      - "Ada/engine/**"
+      - "Ada/lovelace/core/local.*"
       - ".github/workflows/slopblaster.yml"
 
 permissions:
@@ -51,7 +56,7 @@ jobs:
           key: slopblaster-scala-${{ runner.os }}-${{ hashFiles('SlopBlaster/versions.mk') }}
       - name: What this machine has
         run: make -C SlopBlaster doctor FETCH_SCALA=1
-      - name: Write games/*/gen and idris/ again, and compare
+      - name: Write the folders gen and idris/ again, and compare
         run: make -C SlopBlaster test-gen FETCH_SCALA=1
       - name: Does the check refuse a design with a mistake in it?
         run: make -C SlopBlaster test-schema FETCH_SCALA=1
@@ -62,6 +67,7 @@ jobs:
           name: slopblaster-gen
           path: |
             SlopBlaster/games/*/gen/
+            SlopBlaster/tests/*/gen/
             SlopBlaster/idris/
           if-no-files-found: ignore
 
@@ -96,7 +102,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: slopblaster-idris
-          path: SlopBlaster/build/tests/lagoon-meetings-by-idris.txt
+          path: SlopBlaster/build/tests/trial-meetings-by-idris.txt
           if-no-files-found: ignore
 
   games:
@@ -118,7 +124,7 @@ jobs:
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
-      - name: What every game is meant to do, its scripts in the terminal and in a window, and every milestone tried
+      - name: What the game and the world of the tests are meant to do, their scripts in the terminal and in a window, and every milestone tried
         run: make -C SlopBlaster test WERROR=1 ${{ matrix.options }}
       - name: Keep what the scripts printed and the pictures that they took, if a test has failed
         if: failure()
@@ -128,6 +134,7 @@ jobs:
           path: |
             SlopBlaster/build/**/tests/**/*.txt
             SlopBlaster/build/**/tests/**/*.png
+            SlopBlaster/build/**/tests/**/*.told
           if-no-files-found: ignore
 
   window:
@@ -139,10 +146,10 @@ jobs:
         run: >
           sudo apt-get update && sudo apt-get install -y --no-install-recommends
           libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1 libgl1-mesa-dri xvfb
-      - name: Build Lagoon for a window, from the raylib that is in the repository
-        run: make -C SlopBlaster build/bin/lagoon-window WERROR=1
+      - name: Build the window, from the raylib that is in the repository
+        run: make -C SlopBlaster build/bin/trial-window WERROR=1
       - name: Its scripts in that window, held to the pictures that raylib's own renderer drew
-        run: xvfb-run -a -s "-screen 0 1600x1200x24" make -C SlopBlaster test-lagoon-window-shown WERROR=1
+        run: xvfb-run -a -s "-screen 0 1600x1200x24" make -C SlopBlaster test-trial-window-shown WERROR=1
       - name: Keep what the scripts printed and the pictures that they took, if a test has failed
         if: failure()
         uses: actions/upload-artifact@v4

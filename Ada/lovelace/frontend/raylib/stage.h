@@ -236,6 +236,17 @@ struct play {
     } film;
 
     /* The Builder */
+    /* The scene from the world of a game: play_world() */
+    struct {
+        const world_scene *by;
+        void *of;                                  /* its own */
+        char document[48], *sizes;                 /* what it was drawn with last, */
+        uint32_t changes;                          /* and how much had been changed by then, */
+        Texture2D picture;                         /* and what came of it */
+        Rectangle part;
+        world_thing things[WORLD_THINGS];
+        int n;
+    } world;
     pane pane;
     spot spots[SPOTS];                             /* what is drawn last is on top */
     int spot_n;
@@ -247,6 +258,8 @@ struct play {
     bool look_at_checkpoint;                       /* it may be out of sight */
     float hue, vivid, bright;                      /* the colour that is chosen, */
     char hued[8];                                  /* as it was written when these were found */
+    int slider;                                    /* one more than the attribute whose thumb is dragged in this frame, or let go; or 0, */
+    char slid[32];                                 /* and the number that it is at now, or "" if it hasn't moved */
 
     /* What the game that she comes with has brought to look at: see play_pictures() */
     struct { const char *name; Texture2D t; } pictures[PICTURES];
@@ -347,6 +360,9 @@ void ask_first(play *p, decision what);            /* It asks, and what is meant
  * A press on either end is one step. Returns the step to go to, or -1. */
 int draw_steps_back(play *p, uint32_t which, Rectangle r, int step, int steps);
 #define STEPS_HIGH 24.0f                           /* so high is that */
+/* Only the thumb, at one of so many steps, from the first at the left to the last. Returns the one that somebody has dragged it to, or -1. What is
+ * behind it is dark if it has been `done`. */
+int draw_thumb(play *p, uint32_t thing, Rectangle r, int step, int steps, bool done);
 
 /* A button of paper on the backdrop, or one that is an outline on paper. `with` says which key does the same. On a phone there is no room
  * for that. Returns true if it has been pressed. */
@@ -453,6 +469,7 @@ void draw_vacant(play *p);                         /* what is there after its Ca
 /* game.c */
 void games_close(play *p);                         /* Whoever plays logs off. */
 void games_picture(play *p);                       /* before anything else is drawn */
+void world_picture(play *p);                       /* likewise: the scene of the Builder from the world of a game */
 void draw_games(play *p, Rectangle r);
 void games_on(play *p);                            /* at the end of a frame */
 void game_go(play *p, int which);                  /* Its window opens, or comes to the front. */

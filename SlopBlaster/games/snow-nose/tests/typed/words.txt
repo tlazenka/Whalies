@@ -1,0 +1,26 @@
+# What can be typed, and what not
+help
+  LOOK!
+l
+inventory
+i
+go to the west
+again
+g
+Jump north.
+swim south
+walk east
+pick up the toy
+pick it up
+plug
+open the door
+the
+to
+
+wait
+z
+undo
+undo
+mark, plant
+quit
+look
