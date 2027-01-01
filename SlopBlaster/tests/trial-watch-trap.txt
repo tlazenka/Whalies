@@ -1,0 +1,49 @@
+tick 15
+#~~~~~~~~~~~~~~~~~~~~~~#
+#                  #####
+#       ####      s*####
+####   t   #   #########
+#  *       #    t      #
+#          #           #
+#    #######           #
+#                 #    #
+#  *              # *  #
+#      ####       #    #
+#  G      #  t*        #
+########################
+air 19  food 0
+16 | tests | right | 0 | 0 | 0 | 0
+17 |  | nip | 1 | 0 | 0 | 0
+18 |  | nipped | 1 | 0 | 0 | 0
+19 |  | trap.nipping | 1 | 0 | 0 | 18
+tick 15, line 16
+#~~~~~~~~~~~~~~~~~~~~~~#
+#                  #####
+#       ####     sW*####
+####   t   #   #########
+#  *       #    t      #
+#          #           #
+#    #######           #
+#                 #    #
+#  *              # *  #
+#      ####       #    #
+#  G      #  t*        #
+########################
+air 29  food 0
+no: trap-again.sqlite: tick 15 is shown as far as line 16, and a game is played on from the end of a tick
+no: trap.sqlite: there is something in it already, and a game that is played on from a tick gets a file of its own
+tick 14
+#~~~~~~~~~~~~~~~~~~~~~~#
+#                  #####
+#       ####     sW*####
+####   t   #   #########
+#  *       #    t      #
+#          #           #
+#    #######           #
+#                 #    #
+#  *              # *  #
+#      ####       #    #
+#  G      #  t*        #
+########################
+air 29  food 0
+trap-again.sqlite: the game as it was after tick 14, to be played on.

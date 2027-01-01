@@ -1,0 +1,17 @@
+# A window that is smaller than its picture: a part is less than a pixel then, here 10 pixels to 13 parts, and the
+# picture begins at the pixel 2, 0. The cell 6, 1 has the parts from 96 to 111 across, which are the pixels from 76 to
+# 87, and its middle is at the pixel 82, 31.
+#
+#     build/bin/trial-window-headless --script tests/trial/windows/small.txt --words
+
+size 300 200
+press 82 31         # the cell 6, 1
+wait 6
+look
+move 76 31          # its first pixel: the swimmer stays
+wait 2
+look
+move 75 31          # the pixel before that is the cell 5, 1
+wait 2
+look
+release

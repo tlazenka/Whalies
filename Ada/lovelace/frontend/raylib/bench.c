@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "ask.h"
 #include "raylib.h"
 #include "stage.h"
 
@@ -28,7 +29,7 @@ static void put_spot(play *p, Rectangle r, const char *kind, const char *key, co
 /* What the scene is itself has no name on a spot, and the part has the one of 'x-ui'. */
 static bool same_part(const builder *b, const spot *s)
 {
-    static const char *const own[] = {"", "theme", "event", "card"};
+    static const char *const own[] = {"", "theme", "thing", "event", "card"};
     const scene *it = &b->scenes[b->scene];
     const char *kind = s->kind[0] ? s->kind : it->kind == SCENE_SCREEN ? it->key : own[it->kind];
     return !strcmp(kind, b->part.kind) && !strcmp(s->key, b->part.key);
@@ -225,6 +226,74 @@ static float draw_look_scene(play *p, Rectangle r, float y)
     return c.y + c.height + 62;
 }
 
+/* ---- the world of a game ---- */
+
+/* The game draws it before anything of this frame is drawn, and only if it has other sizes than the last time. */
+void world_picture(play *p)
+{
+    ada *a = &p->a;
+    const builder *b = &a->builder;
+    const scene *it = b->scene >= 0 && b->scene < b->n ? &b->scenes[b->scene] : NULL;
+    const char *parameters[1];
+    char *sizes;
+    if (!p->world.by || a->screen != SCREEN_BUILDER || !it || it->kind != SCENE_WORLD) return;
+    if (p->world.sizes && p->world.changes == a->changes && !strcmp(p->world.document, it->document)) return;
+    parameters[0] = it->document;
+    sizes = ask_text(a->db, "SELECT json_extract(document, '$.\"x-world\"') FROM ui WHERE id = ?1", 1, parameters);
+    p->world.changes = a->changes;
+    if (sizes && (!p->world.sizes || strcmp(p->world.sizes, sizes) || strcmp(p->world.document, it->document)))
+        p->world.n = p->world.by->show(p->world.of, it->document, sizes, p->world.things, WORLD_THINGS, &p->world.picture, &p->world.part);
+    snprintf(p->world.document, sizeof p->world.document, "%s", it->document);
+    free(p->world.sizes);
+    p->world.sizes = sizes;
+}
+
+/* On the picture of a game, so it is white, and black around that */
+static void draw_met(Rectangle r, bool round, bool strong)
+{
+    const float wide = strong ? 1.5f : 1, more = wide + 2;
+    const Rectangle around = {r.x - 1, r.y - 1, r.width + 2, r.height + 2};
+    (round ? hoop : frame)(around, more, strong ? BLACK : Fade(BLACK, 0.45f));
+    (round ? hoop : frame)(r, wide, strong ? WHITE : Fade(WHITE, 0.75f));
+}
+
+/* The scene as the game draws it, and where each thing is met. Of the one that is chosen it is what its size is about. */
+static float draw_world_scene(play *p, Rectangle r, float y)
+{
+    const builder *b = &p->a.builder;
+    const attribute *t = builder_attribute(b);
+    const Rectangle part = p->world.part;
+    Rectangle to = {r.x, y, r.width, 0};
+    float size;
+    if (!p->world.picture.id) {
+        card((Rectangle){r.x, y, r.width, 60}, &p->now, false, false);
+        type_draw(FACE_TEXT, EM, LOCAL(GAME_NOT_HERE), type_fit(FACE_TEXT, EM, LOCAL(GAME_NOT_HERE), -1, r.width - 40), r.x + 20, y + 35, p->now.ink);
+        return y + 60;
+    }
+    /* All of it can be seen at once, as what somebody changes is to be seen meanwhile. */
+    size = fminf(r.width / part.width, fmaxf(0.6f, (r.height - 6) / part.height));
+    to.width = roundf(part.width * size);
+    to.height = roundf(part.height * size);
+    to.x += roundf((r.width - to.width) / 2);
+    clip(to);
+    paint_drawn_part(p->world.picture, part, to);
+#define HERE(q) (Rectangle){to.x + ((q).x - part.x) * size, to.y + ((q).y - part.y) * size, (q).width * size, (q).height * size}
+    for (int round = 0; round < 2; round++)        /* what is chosen lies on top */
+        for (int i = 0; i < p->world.n; i++) {
+            const world_thing *it = &p->world.things[i];
+            const bool chosen = !strcmp(it->thing, b->part.key);
+            int which = 0;
+            if (chosen != (round == 1)) continue;
+            for (int k = 1; chosen && t && k < it->met_n; k++)
+                if (!strcmp(it->met[k].size, t->key)) which = k;
+            if (which < it->met_n) draw_met(HERE(it->met[which].at), it->round, chosen);
+        }
+    clip_end();
+    for (int i = 0; i < p->world.n; i++) put_spot(p, HERE(p->world.things[i].seen), "thing", p->world.things[i].thing, p->world.things[i].size);
+#undef HERE
+    return y + to.height;
+}
+
 static float draw_tab(play *p, Rectangle r, float y, const char *title)
 {
     const dress *d = &p->now;
@@ -334,6 +403,7 @@ static void draw_scene(play *p, Rectangle r)
     if (kind == SCENE_EVENT) end = draw_event_scene(p, r, top);
     else if (kind == SCENE_CARD) end = draw_card_scene(p, r, top);
     else if (kind == SCENE_LOOK) end = draw_look_scene(p, r, top);
+    else if (kind == SCENE_WORLD) end = draw_world_scene(p, r, top);
     else end = !strcmp(b->scenes[b->scene].key, "explorer") ? draw_explorer_scene(p, r, top) : draw_scrubapped_scene(p, r, top);
     if (!end || b->scene != before) {              /* a field has gone to another place, and the next frame has it there */
         clip_end();
@@ -347,7 +417,8 @@ static void draw_scene(play *p, Rectangle r)
     if (on >= 0 && on != chosen) draw_frame(p->spots[on].r, Fade(p->now.accent, 0.5f), BLANK, false);
     if (chosen >= 0 && !p->dragged[0]) {
         const bool on_paper = p->spots[chosen].kind[0] || strcmp(p->spots[chosen].attribute, "backdrop");
-        draw_frame(p->spots[chosen].r, on_paper ? p->now.accent : p->now.on_backdrop, on_paper ? WHITE : p->now.backdrop, p->pane == PANE_SCENE || !shows_choice(p));
+        /* In the world of a game it is the line around where a thing is met that says so. */
+        if (kind != SCENE_WORLD) draw_frame(p->spots[chosen].r, on_paper ? p->now.accent : p->now.on_backdrop, on_paper ? WHITE : p->now.backdrop, p->pane == PANE_SCENE || !shows_choice(p));
         if (p->look_at_part) scroll_to(p, SCROLL_SCENE, p->spots[chosen].r.y - top - 12, p->spots[chosen].r.y + p->spots[chosen].r.height - top + 12, view.height);
     }
     p->look_at_part = false;
@@ -399,7 +470,7 @@ static bool document_changed(const builder *b, const char *document)
 
 static int outline_rows(const play *p, row *rows)
 {
-    const char *const groups[] = {NULL, NULL, LOCAL(BUILDER_EVENTS), LOCAL(BUILDER_CHARTS)};
+    const char *const groups[] = {NULL, NULL, NULL, LOCAL(BUILDER_EVENTS), LOCAL(BUILDER_CHARTS)};
     const builder *b = &p->a.builder;
     const char *open = b->scenes[b->scene].document;
     int n = 0;
@@ -804,7 +875,7 @@ static void step_attribute(play *p, int which, int way)
     ada *a = &p->a;
     const attribute *t = &a->builder.attributes[which];
     char value[32];
-    if (t->control == CONTROL_STEPPER) {
+    if (t->control == CONTROL_STEPPER || t->control == CONTROL_SLIDER) {
         const double now = t->value ? atof(t->value) : !strcmp(t->key, "order") ? 100 : 0;
         const double to = fmin(t->most, fmax(t->least, now + t->step * way));
         snprintf(value, sizeof value, "%.10g", to);
@@ -831,23 +902,60 @@ static void step_attribute(play *p, int which, int way)
     }
 }
 
+/* The signs beside a number, for the one before it and the next */
+enum { LESS, MORE, SIGN_WIDE = 32, SIGN_HIGH = 30 };
+static bool sign_of(play *p, int which, int way, float x, float y, Rectangle view)
+{
+    const dress *d = &p->now;
+    const Rectangle at = {x, y, SIGN_WIDE, SIGN_HIGH};
+    const uint32_t thing = THING(ON_OPTION, 60 + which * 2 + way);
+    box(at.x, at.y, at.width, at.height, held(p, thing) || hover(p, at) ? mixed(d->paper, d->ink, 0.2f) : mixed(d->paper, d->faint, 0.45f));
+    box(at.x + 11, at.y + 14.25f, 10, 1.5f, d->ink);
+    if (way == MORE) box(at.x + 15.25f, at.y + 10, 1.5f, 10, d->ink);
+    if (!in_view(p, view) || !tap(p, thing, at)) return false;
+    step_attribute(p, which, way == MORE ? 1 : -1);
+    return true;
+}
+
 static float draw_steps(play *p, Rectangle r, float y, int which, Rectangle view)
 {
     const attribute *t = &p->a.builder.attributes[which];
     const dress *d = &p->now;
-    const float right = r.x + r.width, w = 32, base = y + 15 + type_cap(FACE_BOLD, EM) / 2;
-    for (int i = 0; i < 2; i++) {
-        const Rectangle at = {right - w * (float)(2 - i) - (i ? 0 : 4), y, w, 30};
-        box(at.x, at.y, at.width, at.height, held(p, THING(ON_OPTION, 60 + i)) || hover(p, at) ? mixed(d->paper, d->ink, 0.2f) : mixed(d->paper, d->faint, 0.45f));
-        box(at.x + 11, at.y + 14.25f, 10, 1.5f, d->ink);
-        if (i) box(at.x + 15.25f, at.y + 10, 1.5f, 10, d->ink);
-        if (in_view(p, view) && tap(p, THING(ON_OPTION, 60 + i), at)) {
-            step_attribute(p, which, i ? 1 : -1);
-            break;
-        }
-    }
+    const float right = r.x + r.width, base = y + 15 + type_cap(FACE_BOLD, EM) / 2;
     type_draw(t->value ? FACE_BOLD : FACE_TEXT, EM, t->value ? t->value : "none", -1, r.x, base, t->value ? d->ink : d->soft);
+    if (!sign_of(p, which, LESS, right - SIGN_WIDE * 2 - 4, y, view)) sign_of(p, which, MORE, right - SIGN_WIDE, y, view);
     return y + 38;
+}
+
+/* A number between two others has a thumb between the signs: every one on its way is tried, and the last one is kept. */
+static float draw_slide(play *p, Rectangle r, float y, int which, Rectangle view)
+{
+    const attribute *t = &p->a.builder.attributes[which];
+    const uint32_t thumb = THING(ON_OPTION, 200 + which);
+    const double step = t->step > 0 ? t->step : 1, least = t->least, now = fmin(t->most, fmax(least, t->value ? atof(t->value) : 0));
+    const float side = SIGN_WIDE + 10;
+    const bool keep = p->under, holds = p->on == thumb;
+    int to;
+    if (sign_of(p, which, LESS, r.x, y, view) || sign_of(p, which, MORE, r.x + r.width - SIGN_WIDE, y, view)) return y + 38;
+    p->under = keep || (!in_view(p, view) && !holds);
+    to = draw_thumb(p, thumb, (Rectangle){r.x + side, y + 3, r.width - side * 2, STEPS_HIGH}, (int)lround((now - least) / step), (int)lround((t->most - least) / step), false);
+    p->under = keep;
+    /* What comes of it is done when all of them have been drawn, as they are read anew then. */
+    if (to >= 0) snprintf(p->slid, sizeof p->slid, "%.10g", least + step * to);
+    if (to >= 0 || (holds && p->released)) p->slider = which + 1;
+    return y + 38;
+}
+
+static void let_slide(play *p)
+{
+    ada *a = &p->a;
+    if (!p->slider) return;
+    if (a->builder.attribute != p->slider - 1) ada_choose_attribute(a, p->slider - 1);
+    if (p->slid[0]) ada_try(a, p->slid);
+    if (p->released) ada_keep(a);
+    p->pane = PANE_ATTRIBUTES;
+    p->slider = 0;
+    p->slid[0] = 0;
 }
 
 static float draw_picks(play *p, Rectangle r, float y, int which, Rectangle view)
@@ -902,7 +1010,7 @@ static float draw_attribute(play *p, Rectangle r, float y, int which, Rectangle 
         swatch((Rectangle){right - 44, y + 5, 44, 20}, d, look_of(&a->look, b->part.document)->pattern);
     } else if (!strcmp(t->format, "lettering") && t->chosen >= 0) {
         type_draw(FACE_TEXT, 14, t->says[t->chosen], -1, right - type_width(FACE_TEXT, 14, t->says[t->chosen], -1), base, d->soft);
-    }
+    } else if (t->control == CONTROL_SLIDER && t->value) type_draw(FACE_BOLD, EM, t->value, -1, end + 10, base, d->ink);
     if (folds && in_view(p, view) && tap(p, THING(ON_ATTRIBUTE, which), head)) {
         ada_choose_attribute(a, which);
         p->pane = PANE_ATTRIBUTES;
@@ -923,6 +1031,7 @@ static float draw_attribute(play *p, Rectangle r, float y, int which, Rectangle 
     if (text) y = draw_text_attribute(p, r, y, which, view);
     else if (looks) y = draw_controls(p, r, y + 1, which, view);
     else if (t->control == CONTROL_STEPPER) y = draw_steps(p, r, y, which, view);
+    else if (t->control == CONTROL_SLIDER) y = draw_slide(p, r, y, which, view);
     else if (!folds) y = draw_picks(p, r, y, which, view);
     else if (here && a->writing) y = draw_text_attribute(p, r, y, which, view);
     else if (here && colour) y = draw_colour(p, r, y + 2, which, view);
@@ -946,6 +1055,7 @@ static void what_it_is(const builder *b, char *s, size_t size)
     } else if (!strcmp(b->part.kind, "event")) snprintf(s, size, "%s", LOCAL(BUILDER_IS_EVENT));
     else if (!strcmp(b->part.kind, "card")) snprintf(s, size, "%s", LOCAL(BUILDER_IS_CHART));
     else if (!strcmp(b->part.kind, "theme")) snprintf(s, size, "%s", LOCAL(BUILDER_IS_LOOK));
+    else if (!strcmp(b->part.kind, "thing")) snprintf(s, size, "%s", LOCAL(BUILDER_IS_THING));
     else snprintf(s, size, "%s", LOCAL(BUILDER_IS_SCREEN));
 }
 
@@ -1010,6 +1120,7 @@ static void draw_attributes(play *p, Rectangle r)
     }
     clip_end();
     if (a->changes == changes) p->attributes_h = y - top + 8;
+    let_slide(p);
 }
 
 /* On a desk a scene is in a window, and in there it looks as its game does. What a screen of all games looks like is the desk's. */

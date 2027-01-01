@@ -571,6 +571,7 @@ int main(int argc, char **argv)
 	if (record && !whaley_runs_record(runs, &playing, &cfg, player)) return 1;
 	bool somebody_plays = !script && !trace && !replay && still_at < 0;
 	event_log = log_path || somebody_plays ? whaley_log_play(log_path, &playing, &cfg) : NULL;
+	if (somebody_plays) whaley_log_world(event_log, &playing);
 	const bool log = event_log != NULL;
 #else
 	const bool log = false;

@@ -36,13 +36,30 @@ static int64_t height(void *context) { (void)context; return 5; }
 static int64_t coins(void *context) { (void)context; return 38; }
 static void put(void *context, const char *text) { (void)context; say(text); }
 
+/* Questions and things to do of a game's own: to the question 2 the answer is 20, and there are ten of each. */
+static engine_exception answer(void *context, int64_t which, int64_t *is)
+{
+	(void)context;
+	*is = which * 10;
+	return which < 0 || which > 9 ? RAISED_PROGRAM_ERROR : RAISED_NOTHING;
+}
+
+static engine_exception tell(void *context, int64_t which, int64_t what)
+{
+	char text[60];
+	(void)context;
+	snprintf(text, sizeof text, "[%" PRId64 ": %" PRId64 "]", which, what);
+	say(text);
+	return which < 0 || which > 9 ? RAISED_PROGRAM_ERROR : RAISED_NOTHING;
+}
+
 /* ---- what comes of a program ---- */
 
 /* What it has said, what is on the stack at the end, and how it has ended if it isn't done. If that was in a subprogram, its closure is
  * before the stack. Or what is wrong with it. A ; is for a new line. */
 static void play(const char *cards, char *comes, size_t size)
 {
-	static const engine_game game = { tap, wait_for, across, height, coins, put, NULL };
+	static const engine_game game = { tap, wait_for, across, height, coins, put, NULL, answer, tell };
 	static const engine_limits limits = { .steam = 100, .heap = 10, .calls = 5 };
 	engine_complaint wrong;
 	engine e;
@@ -151,6 +168,15 @@ static const struct { const char *cards, *comes; } programs[] = {
 
 	/* the game, and what is printed */
 	{ "LOAD_LITERAL 0; TAP; LOAD_LITERAL 1; TAP; LOAD_LITERAL 0; WAIT; LOAD_LITERAL 30; WAIT; ACROSS; HEIGHT; COINS", "[left][right][0][30] 3 5 38" },
+
+	/* questions and things to do that a game has of its own */
+	{ "ASK 2; TELL 1; ASK 0", "[1: 20] 0" },
+	{ "LOAD_LITERAL 7; TELL 3", "[3: 7]" },
+	{ "ASK 10", "PROGRAM_ERROR" },
+	{ "LOAD_LITERAL 7; TELL -1", "[-1: 7] 7 PROGRAM_ERROR" },
+	{ "ASK", "1: ASK needs a number." },
+	{ "TELL 1", "1: TELL takes a number from the stack, and finds nothing." },
+	{ "LOAD_LITERAL TRUE; TELL 1", "2: TELL takes a number from the stack, and finds a truth." },
 	{ "LOAD_LITERAL 2; TAP", "2 CONSTRAINT_ERROR" },
 	{ "LOAD_LITERAL -1; WAIT", "-1 CONSTRAINT_ERROR" },
 	{ "LOAD_LITERAL 13; WAIT", "[13] 13 BURNT" },
@@ -314,6 +340,29 @@ static void spoil(void)
 	}
 }
 
+/* A game that hasn't got what a card asks for: that raises a Program_Error, and everything is as it was before the card. */
+static void without(void)
+{
+	static const char *const cards[] = {
+		"LOAD_LITERAL 0\nTAP\n", "LOAD_LITERAL 1\nWAIT\n", "LOAD_LITERAL 1\nACROSS\n", "LOAD_LITERAL 1\nHEIGHT\n", "LOAD_LITERAL 1\nCOINS\n",
+		"LOAD_LITERAL 1\nASK 0\n", "LOAD_LITERAL 1\nTELL 0\n",
+	};
+	const engine_game game = { .put = put };
+	for (size_t i = 0; i < sizeof cards / sizeof *cards; i++) {
+		engine_complaint wrong;
+		engine_program *program = engine_read(cards[i], &wrong);
+		engine e;
+		if (!program || !engine_start(&e, program, &game, &engine_usual)) exit(2);
+		while (engine_step(&e) == ENGINE_RUNS) { }
+		if (e.raised != RAISED_PROGRAM_ERROR || e.now.next != 1 || e.now.height != 1) {
+			printf("FAIL  %s      without a game for it\n", cards[i]);
+			failures++;
+		}
+		engine_stop(&e);
+		engine_free(program);
+	}
+}
+
 int main(void)
 {
 	const size_t count = sizeof programs / sizeof *programs;
@@ -327,6 +376,7 @@ int main(void)
 		write_and_read(programs[i].cards);
 	}
 	spoil();
+	without();
 	printf("%zu programs, %d of them wrong\n", count, failures);
 	return failures != 0;
 }

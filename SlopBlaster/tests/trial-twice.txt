@@ -1,0 +1,89 @@
+sink_every | 12 | 0 | 12
+breath | 600 | 0 | 600
+drift_every | 8 | 0 | 8
+hunger | 5 | 0 | 5
+snap_every | 100 | 0 | 100
+fright | 200 | 0 | 200
+ease | 100 | 0 | 100
+calm | 50 | 0 | 50
+0:00 A trap nips the swimmer.
+0:00 Food 1 is eaten.
+tick 16
+#~~~~~~~~~~~~~~~~~~~~~~#
+#                  #####
+#       ####      Ws####
+####   t   #   #########
+#  *       #    t      #
+#          #           #
+#    #######           #
+#                 #    #
+#  *              # *  #
+#      ####       #    #
+#  G      #  t*        #
+########################
+air 19  food 1
+ticks | 16 | Ticks that the game has been played for
+strokes | 16 | Strokes that the swimmer has swum
+food | 1 | Food that the swimmer has eaten
+nips | 1 | Times that a trap has nipped the swimmer
+traps | 0 | Traps that the swimmer has chased off
+stings | 0 | Times that a thorn has stung the swimmer
+back | 0 | Times that the game was gone back to, and played on from there
+0:01 A nip costs a swimmer less for each nip of the last minute: the game adds -50 to fright now, and added 0 before.
+sink_every | 12 | 0 | 12
+breath | 600 | 0 | 600
+drift_every | 8 | 0 | 8
+hunger | 5 | 0 | 5
+snap_every | 100 | 0 | 100
+fright | 200 | -50 | 150
+ease | 100 | 0 | 100
+calm | 50 | 0 | 50
+breath | 0 | 0 | 600 | A swimmer has more air for each time that the game was gone back to.
+fright | -50 | -50 | 150 | A nip costs a swimmer less for each nip of the last minute.
+tick 200
+#~~~~~~~~~~~~~~~~~~~~~~#
+#      t           #####
+#       ####    s W ####
+####       #   #########
+#  *       #           #
+#          #           #
+#    #######           #
+#                 #    #
+#  *         t  t # *  #
+#      ####       #    #
+#  G      #   *        #
+########################
+air 10  food 1
+0:10 A trap nips the swimmer.
+tick 202
+#~~~~~~~~~~~~~~~~~~~~~~#
+#                  #####
+#      t####      s ####
+####       #   #########
+#  *       #           #
+#          #           #
+#    #######           #
+#            t  t #    #
+#  *              # *  #
+#      ####       #    #
+#  G      #   *        #
+########################
+air 2  food 1
+0:11 A nip costs a swimmer less for each nip of the last minute: the game adds -100 to fright now, and added -50 before.
+ticks | 221 | Ticks that the game has been played for
+strokes | 21 | Strokes that the swimmer has swum
+food | 1 | Food that the swimmer has eaten
+nips | 2 | Times that a trap has nipped the swimmer
+traps | 0 | Traps that the swimmer has chased off
+stings | 0 | Times that a thorn has stung the swimmer
+back | 0 | Times that the game was gone back to, and played on from there
+sink_every | 12 | 0 | 12
+breath | 600 | 0 | 600
+drift_every | 8 | 0 | 8
+hunger | 5 | 0 | 5
+snap_every | 100 | 0 | 100
+fright | 200 | -100 | 100
+ease | 100 | 0 | 100
+calm | 50 | 0 | 50
+21 | adjust:fright | -50 | 0
+221 | adjust:fright | -100 | -50

@@ -57,6 +57,26 @@ static int64_t height(void *context) { (void)context; return MADE_UP_HEIGHT; }
 static int64_t coins(void *context) { (void)context; return MADE_UP_COINS; }
 static void put(void *context, const char *text) { (void)context; say(strcmp(text, "\n") ? text : "/"); }
 
+/* And one that brings a package along: ada_programs.h has it, with what it answers. */
+static engine_exception answer(void *context, int64_t which, int64_t *is)
+{
+	static const int64_t answers[] = { 1, 1, 5 };
+	(void)context;
+	*is = answers[which];
+	return RAISED_NOTHING;
+}
+
+static engine_exception tell(void *context, int64_t which, int64_t what)
+{
+	char text[40];
+	(void)context;
+	snprintf(text, sizeof text, which == 1 ? "[land]" : which == 0 ? "[go %" PRId64 "]" : "[pay %" PRId64 "]", what);
+	say(text);
+	return RAISED_NOTHING;
+}
+
+static const ada_package *package;             /* what the programs are translated for: NULL is the game with the whale */
+
 /* ---- what comes of a program ---- */
 
 /* Translates it, and reads its cards. NULL: the complaint is in `comes`, or the one of the machine, which may never have one. */
@@ -64,7 +84,7 @@ static engine_program *load(const char *text, ada_translation **translation, cha
 {
 	ada_complaint wrong;
 	engine_complaint refused;
-	*translation = ada_translate(text, &wrong);
+	*translation = ada_translate_for(package, text, &wrong);
 	if (!*translation) {
 		snprintf(comes, size, "%d:%d: %s", wrong.at.line, wrong.at.column, wrong.words);
 		return NULL;
@@ -79,9 +99,10 @@ static engine_program *load(const char *text, ada_translation **translation, cha
 
 static engine_state run(engine *e, const engine_program *program, long steam, void *context)
 {
-	const engine_game game = { tap, wait_for, across, height, coins, put, context };
+	const engine_game whale = { tap, wait_for, across, height, coins, put, context, NULL, NULL };
+	const engine_game other = { .put = put, .context = context, .ask = answer, .tell = tell };
 	const engine_limits limits = { .steam = steam, .heap = 10, .calls = 5 };
-	if (!engine_start(e, program, &game, &limits)) exit(2);
+	if (!engine_start(e, program, package ? &other : &whale, &limits)) exit(2);
 	*said = 0;
 	said_length = 0;
 	while (engine_step(e) == ENGINE_RUNS) { }
@@ -112,8 +133,9 @@ static void play(const char *text, char *comes, size_t size)
 static const char *in_full(const ada_program *program)
 {
 	static char text[5000];
-	snprintf(text, sizeof text, "with Whaley; use Whaley; with Ada.Text_IO; use Ada.Text_IO;\nprocedure Test is\n%s\nbegin\n%s\nend Test;\n",
-	         program->declared, program->does);
+	const char *name = package ? package->name : "Whaley";
+	snprintf(text, sizeof text, "with %s; use %s; with Ada.Text_IO; use Ada.Text_IO;\nprocedure Test is\n%s\nbegin\n%s\nend Test;\n",
+	         name, name, program->declared, program->does);
 	return text;
 }
 
@@ -386,6 +408,10 @@ int main(int argc, char **argv)
 	}
 	try_all("programs", programs, sizeof programs / sizeof *programs);
 	try_all("mistakes", mistakes, sizeof mistakes / sizeof *mistakes);
+	package = &errand;
+	try_all("programs for a game with a package of its own", errands, sizeof errands / sizeof *errands);
+	try_all("mistakes in those", wrong_errands, sizeof wrong_errands / sizeof *wrong_errands);
+	package = NULL;
 	try_whole();
 	try_punched();
 	try_files(argv[1]);

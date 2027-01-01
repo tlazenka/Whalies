@@ -1,0 +1,6 @@
+turns | 4 | 91 | 9 | 58 | Turns that have been played
+shakes | 4 | 7 | 1 | 4 | Times that the toy has come off Whaley's back
+marks | 4 | 3 | 0 | 2 | Plants that are marked
+calls | 4 | 3 | 0 | 2 | Times that Whaley has called
+visits | 4 | 1 | 0 | 1 | Times that a visitor has come
+back | 4 | 6 | 1 | 2 | Times that the game was gone back to, and played on from there

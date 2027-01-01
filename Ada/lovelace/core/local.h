@@ -1,5 +1,5 @@
 /*
- * The texts that somebody reads at the desks, in the language of whoever reads them.
+ * The texts that somebody reads at the desks or in a game, in the language of whoever reads them.
  *
  *     LOCAL(COMMAND_CLOSE)                  "Close"
  *     LOCAL(MESSAGE_ROW), row               one in which something is filled in, for printf and whatever is like it
@@ -13,7 +13,8 @@
 
 #include <stddef.h>
 
-#include "localizable.h"
+/* Each project has its own, in the folder that the compiler looks into first: [strings] in its project.toml says where. */
+#include <localizable.h>
 
 /* So that a compiler looks into the English text for what a call has to fill in: `which` parameter is the text, and `from` the first of what goes
  * into it. */

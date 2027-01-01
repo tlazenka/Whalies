@@ -266,6 +266,11 @@ static void test_file(void)
 	IS(other, "SELECT count(*) FROM analytics", events);
 	IS(other, "SELECT count(*) FROM painting", 11);
 	IS(other, "SELECT title = 'Mine' FROM game WHERE name = 'whaley26'", 1);
+	/* If that was before there were sizes in it, it has them now, and the change is still there. */
+	CHECK(sqlite3_exec(eventlog_sqlite(other), "UPDATE ui SET document = json_remove(document, '$.\"x-world\"') WHERE id = 'whaley26'", NULL, NULL, NULL) == SQLITE_OK);
+	eventlog_close(other);
+	other = open_log(path);
+	IS(other, "SELECT json_extract(document, '$.\"x-world\".bubble.size') = 44 AND json_extract(document, '$.title') = 'Mine' FROM ui WHERE id = 'whaley26'", 1);
 	/* A log from before the paintings had more than a title, an artist and a year, and from before Idris was a guide, gets what is new. */
 	CHECK(sqlite3_exec(eventlog_sqlite(other), "DROP VIEW guided; DROP TABLE attempt; DROP TABLE player; DROP TABLE step; DROP TABLE hangs; DROP TABLE painting; "
 	      "CREATE TABLE painting (level INTEGER PRIMARY KEY, title TEXT NOT NULL, artist TEXT NOT NULL, year INTEGER NOT NULL); "
@@ -1001,6 +1006,77 @@ static void test_stream(eventlog *log)
 	eventlog_end(log);
 }
 
+/* ---- the sizes in the world of a game ---- */
+
+#define SIZES "SELECT count(*) FROM ui, json_each(document, '$.\"x-world\"') AS thing, json_each(thing.value) AS size WHERE size.type = 'integer' AND ui.id = "
+
+/* For so many ticks, with taps here and there. What there was to be seen is in `f`. */
+static void play_for(session *s, film *f, int ticks)
+{
+	for (int i = 0; i < ticks; i++) {
+		if (s->refreshes % EACH == 0) add_picture(f, s->game, s->look);
+		if (i % 37 == 4) session_touch(s, 'b', rand() % 320, 100 + rand() % 400);
+		if (i % 37 == 9 && i % 2) session_touch(s, 'm', rand() % 320, 100 + rand() % 400);
+		if (i % 37 == 14) session_touch(s, 'e', 0, 0);
+		session_refresh(s);
+	}
+}
+
+static void test_sizes(eventlog *log)
+{
+	const whaley_config cfg = { 320, 568, 1, WHALEY_MODE_EXTRA_BOUNCE, NULL, 0, whaley_current_titles }, first = { 320, 568, 1, WHALEY_MODE_EXTRA_BOUNCE, NULL, 0, NULL };
+	static session s, old;
+	static film f;
+	sqlite3 *db = eventlog_sqlite(log);
+	int64_t mine;
+	/* Both documents have all sizes that the game knows, and no others, and they are the original's. */
+	for (int i = 0; i < WHALEY_WORLD_COUNT; i++) {
+		const whaley_world_size *size = whaley_world_info(i);
+		char sql[300];
+		snprintf(sql, sizeof sql, "SELECT count(*) FROM ui WHERE id IN ('whaley10', 'whaley26') AND json_extract(document, '$.\"x-world\".%s') = %d", size->name, size->original);
+		IS(log, sql, 2);
+		/* Whoever changes one in the Builder gets no further than the game does. */
+		snprintf(sql, sizeof sql, "SELECT json_extract(document, '$.\"$defs\".thing.properties.%s.minimum') >= %d AND json_extract(document, '$.\"$defs\".thing.properties.%s.maximum') <= %d "
+		                          "FROM ui WHERE id = 'x-ui'", strchr(size->name, '.') + 1, size->least, strchr(size->name, '.') + 1, size->most);
+		IS(log, sql, 1);
+	}
+	IS(log, SIZES "'whaley10'", WHALEY_WORLD_COUNT);
+	IS(log, SIZES "'whaley26'", WHALEY_WORLD_COUNT);
+
+	CHECK(sqlite3_exec(db, "UPDATE ui SET document = json_set(document, '$.\"x-world\".bubble.size', 90, '$.\"x-world\".whale.flames', 6) WHERE id = 'whaley26'", NULL, NULL, NULL) == SQLITE_OK);
+	session_start(&s, &cfg, true, false);
+	CHECK(whaley_log_watch(log, &s, &cfg));
+	whaley_log_world(log, &s);
+	session_tell(&s);
+	mine = ask_number(db, "SELECT max(id) FROM session", 0);
+	CHECK(whaley_world(s.game, WHALEY_WORLD_BUBBLE_SIZE) == 90 && whaley_world(s.game, WHALEY_WORLD_WHALE_FLAMES) == 6 && whaley_world(s.game, WHALEY_WORLD_BUBBLE_EXPANDED) == 128);
+	IS(log, "SELECT count(*) FROM input WHERE session = (SELECT max(id) FROM session)", 2);
+	IS(log, "SELECT count(*) FROM input WHERE session = (SELECT max(id) FROM session) AND tick = 0 AND y IS NULL AND x = iif(kind = 'bubble.size', 90, iif(kind = 'whale.flames', 6, NULL))", 2);
+	f.n = 0;
+	play_for(&s, &f, 300);
+	/* It gets what is new, and only that. */
+	whaley_log_world(log, &s);
+	CHECK(sqlite3_exec(db, "UPDATE ui SET document = json_set(document, '$.\"x-world\".bubble.size', 30) WHERE id = 'whaley26'", NULL, NULL, NULL) == SQLITE_OK);
+	whaley_log_world(log, &s);
+	CHECK(whaley_world(s.game, WHALEY_WORLD_BUBBLE_SIZE) == 30);
+	play_for(&s, &f, 400);
+	eventlog_end(log);
+	session_end(&s);
+	IS(log, "SELECT count(*) FROM input WHERE session = (SELECT max(id) FROM session) AND kind LIKE '%.%'", 3);
+	IS(log, "SELECT tick FROM input WHERE session = (SELECT max(id) FROM session) AND kind = 'bubble.size' AND x = 30", 300);
+	is_there(log, mine, &f, __LINE__);
+
+	/* The game of 2010 has a world of its own. */
+	session_start(&old, &first, false, false);
+	CHECK(whaley_log_watch(log, &old, &first));
+	whaley_log_world(log, &old);
+	CHECK(whaley_world(old.game, WHALEY_WORLD_BUBBLE_SIZE) == 44);
+	IS(log, "SELECT count(*) FROM input WHERE session = (SELECT max(id) FROM session)", 0);
+	eventlog_end(log);
+	session_end(&old);
+	CHECK(sqlite3_exec(db, "UPDATE ui SET document = shipped WHERE id = 'whaley26'", NULL, NULL, NULL) == SQLITE_OK);
+}
+
 int main(int argc, char **argv)
 {
 	const bool told = argc > 2 && !strcmp(argv[2], "--told");
@@ -1023,6 +1099,7 @@ int main(int argc, char **argv)
 	test_going_back(log);
 	test_looks(log);
 	test_stream(log);
+	test_sizes(log);
 	/* Somebody has been at Countee Cullen's desk, where others were before. Her questions still have their answers. */
 	CHECK(countee_cullen.describe(log));
 	IS(log, "SELECT count(*) FROM (SELECT occurred_at < lag(occurred_at) OVER (ORDER BY id) AS back FROM analytics) WHERE back", 0);

@@ -124,6 +124,10 @@ object Check:
     if world.ticksPerSecond <= 0 then no("it has to tick at least once in a second")
     if world.cell <= 0 then no("a cell has to have at least one part")
     if world.grace < 1 then no("a box that lies inside what is seen has to keep at least one part away from its edges")
+    if world.playedBy.nonEmpty then
+      if !isName(world.playedBy) || takenByC.contains(world.playedBy) then no("\"" + world.playedBy + "\" is no name for a function in C")
+      if world.machines.nonEmpty || world.rules.nonEmpty then
+        no(world.playedBy + " plays it, and it has machines or rules as well: it is one or the other")
     if world.hurtIn < 1 || world.hitIn < 1 then
       no("a box that lies inside what is seen is no more than one part in so many of it, and that is 1 or more: with 1 it can be all that the edges leave")
 
@@ -341,7 +345,7 @@ object Check:
         if within < 0 then no(where + " counts the lines of fewer ticks than none")
         for kind <- kinds do
           if !counted.contains(kind) then
-            no(where + " counts \"" + kind + "\", and the log has no such line: an event is one, and a state that a row gets to, as in \"calf.stung\"")
+            no(where + " counts \"" + kind + "\", and the log has no such line: an event is one, and a state that a row gets to, as in \"swimmer.stung\"")
       case _ => no(where + " asks the log for something that is not made of numbers, the tick, and what the log counts")
     // What comes of it as long as nothing has happened: the log has no line, and the game has not been gone back to.
     def atTheStart(e: Expr): Long = e match

@@ -619,7 +619,14 @@ object Write:
       out += "\t" + g + "_" + c.name + " *" + c.name + ";"
       out += "\tbool " + c.name + "_changed;"
     if allBoxes.nonEmpty then out ++= List("\tint64_t nbox;", "\tslop_box *box;", "\tbool box_changed;")
-    out ++= List("} " + g + "_world;", "", "extern const slop_game " + g + "_game;", "", "#endif")
+    out ++= List("} " + g + "_world;", "", "extern const slop_game " + g + "_game;")
+    if world.playedBy.nonEmpty then
+      out ++= List(
+        "",
+        "/* What plays it.  Somebody has written this in C: it hears of everything that is sent, and of the clock. */",
+        "void " + world.playedBy + "(void *world, const slop_event *event, slop_out *out);"
+      )
+    out ++= List("", "#endif")
     out.mkString("\n") + "\n"
 
   /** The beginning of a loop over the rows of a component, each of which goes by `name`. */
@@ -802,13 +809,15 @@ object Write:
       val unused = if body.exists(line => line.contains("w->")) then Nil else List("\t(void)w;")
       first ++ unused ++ body ++ tail ++ List("}")
 
-    out ++= function(
-      "static void " + g + "_apply(void *world, const slop_event *event, slop_out *out)",
-      false,
-      (if apply.exists(line => line.contains("out")) then Nil else List("\t(void)out;")) ++
-        List("\tswitch (event->kind) {") ++ apply.toList ++ List("\tdefault:", "\t\tbreak;", "\t}"),
-      Nil
-    )
+    if world.playedBy.nonEmpty then out ++= List("", "/* " + world.playedBy + " plays it, and somebody has written that. */")
+    else
+      out ++= function(
+        "static void " + g + "_apply(void *world, const slop_event *event, slop_out *out)",
+        false,
+        (if apply.exists(line => line.contains("out")) then Nil else List("\t(void)out;")) ++
+          List("\tswitch (event->kind) {") ++ apply.toList ++ List("\tdefault:", "\t\tbreak;", "\t}"),
+        Nil
+      )
     out ++= function(
       "static void " + g + "_rules(void *world, slop_out *out)",
       true,
@@ -876,14 +885,14 @@ object Write:
       "\t" + world.looksEvery.toString + ", " + world.difficulty.length.toString + ", " + g + "_adjustments,",
       "\t" + world.outcomes.length.toString + ", " + g + "_outcomes,",
       "\tsizeof(" + g + "_world),",
-      "\t" + g + "_apply, " + g + "_rules, " + g + "_broken, " + g + "_outcome, " + g + "_status",
+      "\t" + (if world.playedBy.nonEmpty then world.playedBy else g + "_apply") + ", " + g + "_rules, " + g + "_broken, " + g + "_outcome, " + g + "_status",
       "};"
     )
     out.mkString("\n") + "\n"
 
   // ---- Idris: the boxes, and the rules about hits, as what the type checker holds them to
 
-  /** A name as Idris writes it: calf_fin is calfFin. */
+  /** A name as Idris writes it: swimmer_fin is swimmerFin. */
   def camel(name: String): String =
     val parts = name.split("_").toList.filter(part => part.nonEmpty)
     if parts.isEmpty then "" else parts.head + parts.tail.map(part => title(part)).mkString
@@ -910,7 +919,7 @@ object Write:
 
   def idrisModule(world: World): String = title(camel(world.id)) + ".Boxes"
 
-  /** What a box of a component is called in Idris: calfHurtSwimming. */
+  /** What a box of a component is called in Idris: swimmerHurtSwimming. */
   def boxName(c: Component, kind: String, state: String): String = camel(c.name) + title(kind) + title(camel(state))
 
   /** What is proved of a rule about a hit, for a state of the one that hits and a state of the one that is hurt: its
@@ -926,7 +935,7 @@ object Write:
       if a.around == b.around
     yield (camel(r.name) + title(camel(hs)) + title(camel(vs)) + (if a.around then "IsGot" else "IsSeen"), hs, vs, a, b)
 
-  /** What is seen of the rows of a component is called this in Idris: calfSeen. */
+  /** What is seen of the rows of a component is called this in Idris: swimmerSeen. */
   def seenName(c: Component): String = camel(c.name) + "Seen"
 
   /** Every name that the Idris of a world defines, in its two modules, of which the second takes all of the first. */

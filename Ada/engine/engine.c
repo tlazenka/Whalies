@@ -191,18 +191,35 @@ static engine_exception perform(engine *e, const engine_card *card)
 	case CARD_NEW_LINE: e->game.put(e->game.context, "\n"); break;
 
 	case CARD_TAP:
+		if (!e->game.tap) return RAISED_PROGRAM_ERROR;
 		if (s[top] < 0 || s[top] > 1) return wrong;
 		if ((raised = e->game.tap(e->game.context, (int)s[top])) != RAISED_NOTHING) return raised;
 		now->height--;
 		break;
 	case CARD_WAIT:
+		if (!e->game.wait) return RAISED_PROGRAM_ERROR;
 		if (s[top] < 0) return wrong;
 		if ((raised = e->game.wait(e->game.context, s[top])) != RAISED_NOTHING) return raised;
 		now->height--;
 		break;
-	case CARD_ACROSS: s[top + 1] = e->game.across(e->game.context); now->height++; break;
-	case CARD_HEIGHT: s[top + 1] = e->game.height(e->game.context); now->height++; break;
-	case CARD_COINS:  s[top + 1] = e->game.coins(e->game.context); now->height++; break;
+	case CARD_ACROSS: case CARD_HEIGHT: case CARD_COINS: {
+		int64_t (*const of)(void *) = card->kind == CARD_ACROSS ? e->game.across : card->kind == CARD_HEIGHT ? e->game.height : e->game.coins;
+		if (!of) return RAISED_PROGRAM_ERROR;
+		s[top + 1] = of(e->game.context);
+		now->height++;
+		break;
+	}
+
+	case CARD_ASK:
+		if (!e->game.ask) return RAISED_PROGRAM_ERROR;
+		if ((raised = e->game.ask(e->game.context, card->first, &s[top + 1])) != RAISED_NOTHING) return raised;
+		now->height++;
+		break;
+	case CARD_TELL:
+		if (!e->game.tell) return RAISED_PROGRAM_ERROR;
+		if ((raised = e->game.tell(e->game.context, card->first, s[top])) != RAISED_NOTHING) return raised;
+		now->height--;
+		break;
 
 	case CARD_KINDS: break;
 	}

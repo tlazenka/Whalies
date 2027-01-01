@@ -1,0 +1,118 @@
+tick 64
+#~~~~~~~~~~~~~~~~~~~~~~#
+#                  #####
+#       ####      W ####
+####       #   #########
+#      t   #           #
+#          # t         #
+#    #######           #
+#                 #    #
+#                 #    #
+#      ####       #    #
+#  s      #     t      #
+########################
+air 16  food 5
+86 | tests | down | 0 | 0 | 0 | 0
+87 |  | welcome | 1 | 0 | 0 | 0
+88 |  | reunite | 1 | 0 | 0 | 0
+89 |  | swimmer.home | 1 | 0 | 0 | 87
+90 |  | goal.reached | 1 | 0 | 0 | 88
+tick 0
+#~~~~~~~~~~~~~~~~~~~~~~#
+#  s               #####
+#       ####      W*####
+####       #   #########
+#  *       #           #
+#      t   #    t      #
+#    #######           #
+#                 #    #
+#  *         t    # *  #
+#      ####       #    #
+#  G      #   *        #
+########################
+air 30  food 0
+0:00 A trap nips the swimmer.
+0:00 Food 1 is eaten.
+20 | tests | right | 0 | 0 | 0 | 0
+21 |  | bite | 1 | 0 | 0 | 0
+22 |  | ate | 1 | 0 | 0 | 0
+23 |  | food.eaten | 1 | 0 | 0 | 21
+tick 16, line 23
+#~~~~~~~~~~~~~~~~~~~~~~#
+#                  #####
+#       ####      Ws####
+####   t   #   #########
+#  *       #    t      #
+#          #           #
+#    #######           #
+#                 #    #
+#  *              # *  #
+#      ####       #    #
+#  G      #  t*        #
+########################
+air 19  food 0
+tick 16, line 21
+#~~~~~~~~~~~~~~~~~~~~~~#
+#                  #####
+#       ####      Ws####
+####   t   #   #########
+#  *       #    t      #
+#          #           #
+#    #######           #
+#                 #    #
+#  *              # *  #
+#      ####       #    #
+#  G      #  t*        #
+########################
+air 19  food 0
+0:00 Food 1 is eaten.
+24 | tests | left | 0 | 0 | 0 | 0
+25 |  | thorn.rising | 3 | 0 | 0 | 0
+0:01 A nip costs a swimmer less for each nip of the last minute: the game adds -50 to fright now, and added 0 before.
+0:01 Food 4 is eaten.
+tick 40
+........................
+.......!................
+........................
+........................
+...o....................
+........................
+........................
+................!.......
+...o.........!..........
+........................
+...o..........oX........
+........................
+! hits, o can be hurt, X both. A cell has 16 parts. id | whose | state | kind | x | y | w | h
+2 | food | adrift | hurt | 0 | 0 | 16 | 16
+5 | goal | waiting | hurt | 0 | 0 | 16 | 16
+8 | thorn | rising | hit | 4 | 4 | 8 | 8
+9 | thorn | sinking | hit | 4 | 4 | 8 | 8
+12 | trap | snapping | hit | 4 | 4 | 8 | 8
+15 | trap | resting | hurt | -4 | 0 | 24 | 16
+20 | swimmer | swimming | hit | 0 | 0 | 16 | 16
+24 | swimmer | swimming | hurt | 6 | 6 | 4 | 4
+tick 30
+#~~~~~~~~~~~~~~~~~~~~~~#
+#      t           #####
+#       ####      W ####
+####       #   #########
+#  *       #           #
+#          #        s  #
+#    #######    t      #
+#                 #    #
+#  *              # *  #
+#      ####  t    #    #
+#  G      #   *        #
+########################
+air 18  food 1
+90
+no: whoever watches a game changes nothing in it: a statement can ask, and that is all
+tests | player
+tests | viewer
+0:01 Food 4 is eaten.
+0:02 Food 5 is eaten.
+0:02 Food 3 is eaten.
+0:02 Food 2 is eaten.
+0:03 The swimmer is at the goal.
+0:03 The goal is reached.

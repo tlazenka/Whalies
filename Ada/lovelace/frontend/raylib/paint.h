@@ -35,7 +35,7 @@ Color line_on(const dress *d);
 
 bool paint_open(void);
 void paint_close(void);
-void paint_zoom(float pixels);
+void paint_zoom(float pixels, float density);
 void paint_high(float pixels);                     /* what is drawn on is so high, which clip() has to know */
 void paint_quiet(bool quiet);                      /* a picture begins. If it is quiet, nothing is drawn. */
 
@@ -46,6 +46,7 @@ void paint_layers(const int *layers, int n);
 void paint_now(void);                              /* what has been drawn so far, since a texture that it is from is about to change */
 void paint_picture(Texture2D what, Rectangle from, Rectangle to, Color c);
 void paint_drawn(Texture2D what, Rectangle to);    /* all of one that raylib has drawn on, so it is upside down. What was drawn half through there isn't so here. */
+void paint_drawn_part(Texture2D what, Rectangle part, Rectangle to);           /* or only that part of it, as it is seen */
 
 #define box paint_box                              /* for the linker, as the stadium has a box() of its own */
 void box(float x, float y, float w, float h, Color c);
@@ -75,6 +76,7 @@ void draw_sign(sign s, float x, float y, float size, Color ink, Color paper);
 void paint_game_sign(sign s, const char *const *rows, int n);      /* what is on SIGN_GAME, or the next: n rows of dots, where # is black. It is to stay where it is. */
 void small_document(float x, float y, Color ink, Color paper);         /* 11 wide and 13 high, before a title */
 void frame(Rectangle r, float wide, Color c);
+void hoop(Rectangle r, float wide, Color c);       /* the same of a circle that is just as wide as r */
 void plate(Rectangle r, Color c);                  /* with round corners */
 
 void clip(Rectangle r);                            /* nothing is drawn outside of it until clip_end(). One can be in another. */

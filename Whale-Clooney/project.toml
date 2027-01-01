@@ -91,3 +91,12 @@ title   = "Eesti rahvarõivad: the men of Mihkli and Tori"
 url     = "https://rahvaroivad.ee/regioonid/laane-eesti/mihkli/mihkli-mees"
 archive = "https://web.archive.org/web/20260314081434/https://rahvaroivad.ee/regioonid/laane-eesti/mihkli/mihkli-mees"
 says    = "What Whaley wears in the Swift version is after these Estonian costumes."
+
+[resource.protothreads]
+kind    = "paper"
+title   = "Protothreads: Simplifying Event-Driven Programming of Memory-Constrained Embedded Systems"
+author  = "Adam Dunkels, Oliver Schmidt, Thiemo Voigt and Muneeb Ali"
+year    = 2006
+url     = "https://dl.acm.org/doi/10.1145/1182807.1182811"
+archive = "https://doi.org/10.1145/1182807.1182811"
+says    = "How a function in C can wait: a macro leaves it, and the next call goes on behind the macro. Most of the state machines in the programs that they looked at went away."

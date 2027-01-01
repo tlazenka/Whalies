@@ -220,12 +220,15 @@ record Program where
 ------------------------------------------------------------------------------------------------------------- the game
 
 ||| What the machine asks of it. A tap on the left of the whale is 0, and on the right it is 1. Of the ticks there are 60 in a second.
+||| The last two are for games of one's own: a question by its number, and something that the game is to do by its number, and with what.
 public export
 record Game (m : Type -> Type) where
   constructor MkGame
   put                   : String -> m ()
   tap, wait             : Integer -> m (Maybe Exception)
   across, height, coins : m Integer
+  answer                : Integer -> m (Either Exception Integer)
+  tell                  : Integer -> Integer -> m (Maybe Exception)
 
 ------------------------------------------------------------------------------------------------------- what a card does
 
@@ -352,6 +355,8 @@ does game me cells (Do Wait [])                          (x :: s)      = ask s (
 does game me cells (Do Across [])                        s             = (\n => Next (n :: s)) <$> game.across
 does game me cells (Do Height [])                        s             = (\n => Next (n :: s)) <$> game.height
 does game me cells (Do Coins [])                         s             = (\n => Next (n :: s)) <$> game.coins
+does game me cells (Do Ask [which])                      s             = either Raised (\n => Next (n :: s)) <$> game.answer which
+does game me cells (Do Tell [which])                     (x :: s)      = ask s True (game.tell which x)
 
 ---------------------------------------------------------------------------------------------------------- how it runs
 

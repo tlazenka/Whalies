@@ -1,0 +1,10 @@
+# A swimmer swims into the trap while it snaps, and is nipped, which costs it ten seconds of air.
+#
+#     make trial-text ARGS="--script tests/trial/scripts/trap.txt --words"
+#
+# watches/trap.txt goes back to before that, and retries/trap-again.txt does better from there.
+
+right 14     # beside the trap, which is in the way to the first food, and snaps
+look
+right        # and into it
+look

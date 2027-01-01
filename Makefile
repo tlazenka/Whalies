@@ -28,7 +28,7 @@ needs = @command -v $(1) >/dev/null || { echo "$(@F) needs $(1): $(2)" >&2; exit
 ##   make whaley2010                the original of 2010: opens the Xcode project, which has the raylib games as well
 ##   make whale-clooney             Ms Gray Whale-Clooney, in a window
 ##   make whale-clooney-web         ... in the browser
-##   make lagoon                    Lagoon, the first game of SlopBlaster, in a window: see POTSLOP/SLOPBLASTER.md
+##   make snow-nose                 Snow Nose, in this terminal: it is played by typing. See POTSLOP/SNOW-NOSE.md
 ##   make whaley-ada                Ada Lovelace teaches SQL, on what has happened in Whaley: see POTSLOP/ADA.md. End Session leads from
 ##                                  her desk to those of the other users
 ##   make whaley-ada-web            ... in the browser
@@ -51,7 +51,7 @@ ARGS     ?=
 PROGRAMS := gray-whale-c-raylib gray-whale-c-text gray-whale-c-runs gray-whale-objfw-raylib gray-whale-objfw-sdl \
             gray-whale-scala-s2d whale-clooney whaley-ada
 
-.PHONY: help $(PROGRAMS) gray-whale-idris whaley2010 whaley-stream whaley-ask whaley-watch lagoon gray-whale-c-web gray-whale-scala-web \
+.PHONY: help $(PROGRAMS) gray-whale-idris whaley2010 whaley-stream whaley-ask whaley-watch snow-nose gray-whale-c-web gray-whale-scala-web \
   whale-clooney-web whaley-ada-web FORCE
 
 LOOK     ?=
@@ -86,8 +86,10 @@ gray-whale-idris:
 whaley2010:
 	open Whaley.xcodeproj
 
-lagoon:
-	$(MAKE) -C SlopBlaster lagoon-window ARGS="$(ARGS)"
+# It is a game of SlopBlaster, whose Makefile builds it. What it prints is the game, so nothing is said of that.
+snow-nose:
+	@$(MAKE) --no-print-directory -s -C SlopBlaster build/bin/$@
+	@SlopBlaster/build/bin/$@ $(ARGS)
 
 # A page has to come from a server. This one is for this machine only, and goes on until Ctrl-C.
 PORT ?= 8000

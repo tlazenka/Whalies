@@ -6,9 +6,9 @@
  * (games/NAME/gen).  Here is the rest, which is the same for every game: the file, the log of all that happens, the
  * clock, and the check that a log leads to the world it is kept with.
  *
- *     slop_run *r = slop_open(&lagoon_game, "mine.sqlite", "somebody", "person", error, sizeof error);
+ *     slop_run *r = slop_open(&trial_game, "mine.sqlite", "somebody", "person", error, sizeof error);
  *     in every tick:
- *         slop_send(r, LAGOON_LEFT, 0, 0, 0);       if somebody has done something
+ *         slop_send(r, TRIAL_LEFT, 0, 0, 0);       if somebody has done something
  *         slop_tick(r);
  *         show slop_world(r)
  *     slop_close(r);
@@ -74,15 +74,15 @@ void slop_became(slop_out *out, int kind, int64_t entity);                      
 
 /* Where a kind of line in the log comes from: the clock, somebody who plays, the game, a row that gets to another
  * state, a change that somebody has made to the file from outside, or the game tuning something because of its log.
- * The lines of a change are called by what was changed: "calf:x" for a number of a row, with what it is now and what
- * it was, "calf+" and "calf-" for a row that was put into the world or taken out of it, "tune:breath" for something
- * that was tuned.  A state that was changed is the line of that state, "calf.home", with who did it.  What the game
+ * The lines of a change are called by what was changed: "swimmer:x" for a number of a row, with what it is now and what
+ * it was, "swimmer+" and "swimmer-" for a row that was put into the world or taken out of it, "tune:breath" for something
+ * that was tuned.  A state that was changed is the line of that state, "swimmer.home", with who did it.  What the game
  * adds to something that can be tuned is "adjust:breath", with what it adds now and what it added before, and nobody
  * did it. */
 enum { SLOP_CLOCK, SLOP_INPUT, SLOP_GAME, SLOP_STATE, SLOP_CHANGE, SLOP_DIFFICULTY };
 
 typedef struct {
-	const char *name;                  /* as the log has it: "left", "krill.eaten", "calf:x" */
+	const char *name;                  /* as the log has it: "left", "food.eaten", "swimmer:x" */
 	int source;                        /* SLOP_CLOCK and so on */
 	const char *says;                  /* a sentence for whoever reads along, with # for the row's number, $ for what the
 	                                      line carries and % for what was there before; "" for none */

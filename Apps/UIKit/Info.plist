@@ -26,9 +26,9 @@
 	<!-- A mouse or a trackpad is one, and not a finger. -->
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
-	<!-- Without a launch screen the app would get the size of an old phone. This one is empty. -->
-	<key>UILaunchScreen</key>
-	<dict/>
+	<!-- The background of the app's first picture. host.m leaves it there until that picture comes. -->
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
 	<key>UIStatusBarHidden</key>
 	<true/>
 	<key>UISupportedInterfaceOrientations</key>

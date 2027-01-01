@@ -6,6 +6,9 @@
  * A scene has parts, and the part that is chosen has attributes. Which these are, and how each is changed, is x-ui as
  * well, in the document 'x-ui' (schemas/x-ui.schema.json).
  *
+ * A game can also have sizes in its document that it is played by, as "x-world": how large a thing is, and where it is
+ * met. They are a scene as well, whose parts are these things.
+ *
  * What is only tried is seen like what is so, and is not in the file: a view temp.ui has the document that would come
  * of it. What is kept is one UPDATE, the same that somebody could ask of the Engine, and it can be undone.
  */
@@ -22,7 +25,7 @@
 #include "words.h"
 #include "wrapped.h"
 
-typedef enum { SCENE_SCREEN, SCENE_LOOK, SCENE_EVENT, SCENE_CARD } scene_kind;
+typedef enum { SCENE_SCREEN, SCENE_LOOK, SCENE_WORLD, SCENE_EVENT, SCENE_CARD } scene_kind;
 
 typedef struct {
     scene_kind kind;
@@ -37,7 +40,7 @@ typedef struct {
     char key[96];                                  /* of a field, its path in an event, as explorer.h has it */
     char document[48];
     char node[240], shipped[240];                  /* its path in the document, and in the one that came: "" if it isn't there */
-    char name[120], type[12];                      /* the type of a field, as its schema has it */
+    char name[120], type[24];                      /* the type of a field, as its schema has it, or which thing it is */
     bool moved;                                    /* a field that isn't where it came */
 } part;
 
@@ -99,7 +102,7 @@ int builder_find(const builder *b, scene_kind kind, const char *document, const 
 /* With the event of that number, or with 0 the last of its kind */
 void builder_show(builder *b, sqlite3 *db, const look *l, int which, int64_t event);
 
-/* A part of the scene: "field" with its path, or "" for what the scene is itself. With an attribute, that one. */
+/* A part of the scene: "field" with its path, "thing" with its name, or "" for what the scene is itself. With an attribute, that one. */
 void builder_choose(builder *b, sqlite3 *db, const char *kind, const char *key, const char *attribute);
 const attribute *builder_attribute(const builder *b);          /* the one that is chosen, or NULL */
 const attribute *builder_has(const builder *b, const char *key);

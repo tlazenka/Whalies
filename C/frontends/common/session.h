@@ -31,8 +31,8 @@
 typedef struct {
 	enum { NOTED_INPUT, NOTED_WISH, NOTED_REFRESH, NOTED_HAPPENING } what;
 	long refresh;                          /* after so many of them; for a happening, the first that shows it */
-	const char *kind;                      /* input and wishes: began, moved, ended, cancelled; what iOS would say; invincible, mortal */
-	double x, y;
+	const char *kind;                      /* input and wishes: began, moved, ended, cancelled; what iOS would say; invincible, mortal; a size */
+	double x, y;                           /* where the finger is. Of a size in the game's world, x is what it is from then on. */
 	const char *who;                       /* if it wasn't the player, else NULL */
 	int drew;                              /* a refresh: whether the game drew a frame for it */
 	const whaley_happening *happening;
@@ -79,6 +79,9 @@ void session_finger(session *s, char what, double x, double y);
 
 /* The extra that the original does not have: flames do nothing. */
 void session_set_invincible(session *s, bool on);
+
+/* A size in the game's world has another value from now on: whaley_world_find() in whaley.h. Nothing is noted if it has that already. */
+void session_set_world(session *s, int which, int points);
 
 /* What iOS would tell the app: resign, activate, background, foreground or timechange.  False if it is none of these. */
 bool session_app(session *s, const char *what);
