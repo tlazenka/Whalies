@@ -227,7 +227,7 @@ is '... beside what it had' 0 'developer  addition    The character Crab is adde
 is '... only once' 2 'Game has no character by the name of Crab' "$hub" remove Game character Crab --confirmed
 is '... and its source can go' 0 'are as POTSLOP/SLOP.MD says' "$hub" check
 sql() { # FILE STATEMENT, by whatever knows SQLite here
-    if command -v sqlite3 > /dev/null; then sqlite3 "$1" "$2"
+    if command -v sqlite3 > /dev/null; then sqlite3 "$1" "$2" || return 1      # Ubuntu's ends with the number of the error
     else python3 -c 'import sqlite3, sys; db = sqlite3.connect(sys.argv[1]); db.execute(sys.argv[2]); db.commit()' "$1" "$2"; fi
 }
 add='INSERT INTO analytics (occurred_at, event, properties, game, session, tick) VALUES (0,'
@@ -236,6 +236,62 @@ is '8: a request is no event' 1 'no event of this kind' sql Game/potslop.sqlite 
 is '7: an agent without a session does nothing' 1 'needs the address of its session' sql Game/potslop.sqlite "$add 'response', '{\"source\":\"agent\",\"says\":\"x\"}', 'Game', 1, 0)"
 is '10: an event stays' 1 'an event is not taken out again' sql Game/potslop.sqlite 'DELETE FROM analytics'
 is '... as it is' 1 'an event is not changed afterwards' sql Game/potslop.sqlite 'UPDATE analytics SET tick = 1'
+
+# 10: whoever gets around the triggers is found by what git has. An agent tells the developer the name of its commit, and told has it.
+around() { # TRIGGER BEFORE STATEMENT [PROJECT]
+    sql "${4:-Game}/potslop.sqlite" "DROP TRIGGER $1" && sql "${4:-Game}/potslop.sqlite" "$3" &&
+        sql "${4:-Game}/potslop.sqlite" "CREATE TRIGGER $1 BEFORE $2 ON analytics BEGIN SELECT RAISE(ABORT, 'no'); END"
+}
+fresh; git switch -q -c branch
+is '10: a repository that has no develop from elsewhere' 0 'git knows no origin/develop here, so the logs were not held to an earlier version' "$hub" check
+git update-ref refs/remotes/origin/develop develop
+is '... and one that has' 0 'events that the logs had at ' "$hub" check
+HUB_SESSION=$session "$hub" add Game character Crab --confirmed; HUB_SESSION=$session "$hub" respond Game < hub.toml; git commit -q -a -m 'More of them'
+told=$(git rev-parse HEAD)
+is '... more events are no fault' 0 'are in them as they were' "$hub" check
+is '... and what an agent has told can be looked up' 0 'Gone or changed since: none' "$hub" history "$told"
+is '... as far as git has it' 2 'git knows no 0123456 here' "$hub" history 0123456
+is '... nothing is gone' 0 'Gone or changed since: none' "$hub" history
+around event_stays DELETE "DELETE FROM analytics WHERE event = 'addition'"
+is '10: one that is taken out' 1 'Gone or changed since: 1' "$hub" history "$told"
+is '... is not missed by what never had it' 0 'are in them as they were' "$hub" check
+git add -A; git commit -q --amend -m 'Nobody would see it'
+is '... not even if git was written anew' 1 'addition    ' "$hub" history "$told"
+is '... which git remembers by itself' 1 'addition    ' "$hub" history
+git checkout -q "$told" -- Game/potslop.sqlite
+is '... until it is back' 0 'Gone or changed since: none' "$hub" history
+around event_stays_as_it_is UPDATE "UPDATE analytics SET properties = json_set(properties, '$.says', 'Something else') WHERE event = 'response'"
+is '10: one with other words' 1 'response    ' "$hub" history "$told"
+git checkout -q "$told" -- Game/potslop.sqlite; sql Game/potslop.sqlite "UPDATE session SET url = 'https://example.org/session/2' WHERE url IS NOT NULL"
+is '... or from another session' 1 'Gone or changed since: 2' "$hub" history "$told"
+rm Game/potslop.sqlite; "$hub" sync > /dev/null
+is '10: a log that was begun anew' 1 'Game: gone or changed since ' "$hub" check
+is '... which says how much of it' 1 'events of the log, the first ' "$hub" check
+git checkout -q "$told" -- Game/potslop.sqlite; sql Game/potslop.sqlite 'DROP TRIGGER event_stays'
+is '10: a log that lets go' 1 'Game: the log does not keep its events: it has no trigger event_stays' "$hub" check
+git checkout -q "$told" -- Game/potslop.sqlite
+sql Game/potslop.sqlite "$add 'response', '{\"source\":\"agent\",\"says\":\"It was said long ago.\"}', 'Game', (SELECT max(id) FROM session), 0)"; git commit -q -a -m 'As if'
+is '10: one that is put in later' 1 'Committed more than a day after the time that they have: 1' "$hub" history
+
+# 10: a project gets another name, and its folder with it, three days later. What the log has stays under the name that it had.
+fresh; git switch -q -c branch; git update-ref refs/remotes/origin/develop develop
+HUB_SESSION=$session "$hub" add Game character Crab --confirmed; HUB_SESSION=$session "$hub" respond Game < hub.toml
+HUB_SESSION=$session "$hub" suggest Game book improves Game/main.c 'It says how.'
+git add -A; git commit -q -m 'More of them'; told=$(git rev-parse HEAD)
+git mv Game Play; for file in hub.toml Play/project.toml; do swap $file 'Game' 'Play'; done
+GIT_COMMITTER_DATE="$(($(date +%s) + 259200)) +0000" git commit -q -a -m 'Another name'
+is '10: a log whose folder has another name' 0 'Gone or changed since: none' "$hub" history "$told"
+is '... has all that it ever had' 0 'Gone or changed since: none' "$hub" history
+is '... and nothing is late for that' 0 'Committed more than a day after the time that they have: none' "$hub" history
+is '... and is gone on with' 0 '' env HUB_SESSION=$session "$hub" sync
+is '... under the new name' 0 'are in them as they were' "$hub" check
+is '... with what was open' 0 'nothing is decided yet: book improves Game/main.c' "$hub" check
+is '... which is said again' 0 '' env HUB_SESSION=$session "$hub" suggest Play book improves Play/main.c 'It says how.'
+case $("$hub" check) in *'improves Game/main.c'*) report 1 '... in place of what it was' ;; *) report 0 '... in place of what it was' ;; esac
+is '... and can be decided' 0 '' "$hub" decide Play book yes
+case $("$hub" check) in *'nothing is decided'*) report 1 '... which ends it' ;; *) report 0 '... which ends it' ;; esac
+around event_stays DELETE "DELETE FROM analytics WHERE event = 'addition'" Play
+is '... but one that is taken out is missed there, too' 1 'Gone or changed since: 1' "$hub" history "$told"
 
 # 11 to 16: what may be used
 breaks '11: a licence that is not listed' 'hub.toml does not list the licence ISC of other'           'swap hub.toml "^licence = \"MIT\"" "licence = \"ISC\""'
@@ -271,6 +327,16 @@ is '... is put there' 0 '' "$hub" put Game book "$work/book.pdf"
 is '... and stays' 0 'are as POTSLOP/SLOP.MD says' "$hub" check
 mkdir out; is '... and can be taken out' 0 'out/book.pdf' "$hub" take Game book out
 is '... as it was' 0 '' cmp out/book.pdf "$work/book.pdf"
+
+# 17: what is about games
+game() { # LINE of a source about a game
+    printf '[resource.jump]\nkind  = "mechanic"\ntitle = "A jump"\nurl   = "https://doi.org/10.1000/2"\nsays  = "It is high."\n%s\n' "$1" >> Game/project.toml
+}
+breaks '17: a game from 2005'             'jump is about games, and from 2005. What is not the developer'  'game "year  = 2005"'
+breaks '17: one of an unknown year'       'jump is about games, and has no year'                       'game ""'
+leaves '17: an older one'                 'are as POTSLOP/SLOP.MD says'                                'game "year  = 2004"'
+leaves "17: one of the developer's own"   'are as POTSLOP/SLOP.MD says'                                'game "year  = 2026
+basis = \"developer\""'
 
 # 18 to 20: before a merge
 fresh; git switch -q -c branch
@@ -389,7 +455,7 @@ C     = "Game/localizable"\
 wrong() { worded; eval "$3" || exit 1; is "$1" 1 "$2" "$hub" check; }
 worded
 is '22: a game with texts' 0 'are as POTSLOP/SLOP.MD says' "$hub" check
-"${CC:-cc}" -std=c99 -Wall -Wextra -Werror -o "$work/walk" Game/main.c Game/local.c Game/localizable.c || exit 1
+"${CC:-cc}" -std=c99 -Wall -Wextra -Werror -IGame -o "$work/walk" Game/main.c Game/local.c Game/localizable.c || exit 1
 is '... in English' 0 'Walk: 1 coin, 0 coins, Salt in “Sea”' "$work/walk" en
 is '... in another language' 0 'Walk: 1 Münze, 0 Münzen, In „Sea“: Salt' "$work/walk" de
 is '... in that of a country' 0 'Walk: 1 Münze' "$work/walk" de-AT

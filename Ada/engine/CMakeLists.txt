@@ -30,7 +30,7 @@ if(WHALEY_SANITIZE)
 endif()
 
 # The machine by itself takes nothing but the C library, and neither does the translator.
-add_library(ada_engine STATIC engine.c look.c numbers.c reader.c types.c
+add_library(ada_engine STATIC engine.c look.c numbers.c reader.c types.c pc.c processor.c
             translator.c ada_scan.c ada_parse.c ada_check.c ada_punch.c)
 target_include_directories(ada_engine PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_options(ada_engine PRIVATE ${engine_options})
@@ -47,6 +47,13 @@ if(BUILD_TESTING)
     target_link_libraries(ada_engine_test PRIVATE ada_engine)
     target_compile_options(ada_engine_test PRIVATE ${engine_options})
     add_test(NAME cards COMMAND ada_engine_test)
+
+    # The processor of the PC against the one that this runs on
+    add_executable(ada_processor_test tests/processor.c)
+    target_link_libraries(ada_processor_test PRIVATE ada_engine)
+    target_compile_options(ada_processor_test PRIVATE ${engine_options})
+    target_compile_definitions(ada_processor_test PRIVATE _POSIX_C_SOURCE=200809L)      # sigaction
+    add_test(NAME processor COMMAND ada_processor_test)
 
     # Programs that are made up, in which every card there is gets done. What they do is for make -C Idris engine to look at.
     add_executable(ada_engine_same tests/same.c tests/made_up.c tests/made_up_ada.c)

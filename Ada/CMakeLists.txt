@@ -80,15 +80,38 @@ foreach(piece whaleland-tileset whaleland-tileset2 whaleland-tileset3 whaleland-
     ada_embed(../Assets/${piece}.png ${name}_png)
 endforeach()
 
+# Scripts for the whale are in Demandada: POTSLOP/DEMANDADA.md. This is the translator, with its units, and the machine that it writes cards for.
+ada_embed(../Demandada/scripts/WHALEY.PAS whaley_pas)
+ada_embed(../Demandada/scripts/CLIMB.PAS climb_pas)
+ada_embed(../Demandada/scripts/FOURCOIN.PAS fourcoin_pas)
+set(ada_own_headers ${ada_headers})
+set(ada_headers "")
+foreach(unit SYSTEM DOS POLYGONS SPRITES)
+    string(TOLOWER "${unit}_pas" name)
+    ada_embed(../Demandada/units/${unit}.PAS ${name})
+endforeach()
+set(ada_language ${ada_headers})
+set(ada_headers ${ada_own_headers})
+foreach(part translate scan declare say assemble punch units words script whaley_unit)
+    list(APPEND ada_language ../Demandada/${part}.c)
+endforeach()
+foreach(part engine look numbers reader types pc processor whale)
+    list(APPEND ada_language engine/${part}.c)
+endforeach()
+add_library(ada_scripts STATIC ${ada_language})
+target_include_directories(ada_scripts PUBLIC ../Demandada engine PRIVATE "${ada_made}")
+target_link_libraries(ada_scripts PUBLIC whaley_session)
+target_compile_options(ada_scripts PRIVATE ${ada_options})
+
 file(GLOB ada_core CONFIGURE_DEPENDS lovelace/core/*.c)
 file(GLOB ada_picture CONFIGURE_DEPENDS lovelace/frontend/raylib/*.c)
 list(FILTER ada_picture EXCLUDE REGEX "/main\\.c$")
 # The game in letters is what the terminal has: ../C/frontends/text.
-add_library(ada STATIC ${ada_core} ${ada_picture} whaley/whaley_pictures.c whaley/whaley_moments.c whaley/whaley_play.c whaley/whaley_tables.c whaley/whaley_world.c
+add_library(ada STATIC ${ada_core} ${ada_picture} whaley/whaley_pictures.c whaley/whaley_moments.c whaley/whaley_play.c whaley/whaley_script.c whaley/whaley_tables.c whaley/whaley_world.c
     ../C/frontends/text/letters.c ../C/frontends/text/screen.c ../Cullen/cullen.c ../Cullen/visits.c ${ada_headers})
 target_include_directories(ada PUBLIC lovelace/core lovelace/frontend/raylib "${ada_made}" PRIVATE ../C/frontends/text)
 set_source_files_properties(../C/frontends/text/screen.c PROPERTIES COMPILE_DEFINITIONS "_POSIX_C_SOURCE=200809L;_DEFAULT_SOURCE;_DARWIN_C_SOURCE")
-target_link_libraries(ada PUBLIC whaley_log cullen_shelf whaley_painter raylib)
+target_link_libraries(ada PUBLIC whaley_log cullen_shelf whaley_painter raylib PRIVATE ada_scripts)
 target_compile_options(ada PRIVATE ${ada_options})
 target_compile_definitions(ada PRIVATE "ADA_GAME=<whaley_ada.h>")
 if(EMSCRIPTEN)
@@ -204,6 +227,6 @@ if(BUILD_TESTING)
         endforeach()
 
         # And the program itself, as Xcode starts it: that adds the last two.
-        add_test(NAME program COMMAND whaley-ada --log "${CMAKE_CURRENT_BINARY_DIR}/program.sqlite" --mute --frames 5 -NSDocumentRevisionsDebugMode YES)
+        add_test(NAME program COMMAND whaley-ada --log "${CMAKE_CURRENT_BINARY_DIR}/program.sqlite" --mute --script --frames 5 -NSDocumentRevisionsDebugMode YES)
     endif()
 endif()

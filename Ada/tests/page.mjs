@@ -15,7 +15,7 @@
 import { browse } from '../../C/tests/tools/browser.mjs';
 
 const { tab, check, sleep, finish } = await browse('page', process.argv[2] || 'build/whaley-ada-pages', 'make whaley-ada-pages', { width: 1080, height: 720, density: 2 });
-const { open, page, evaluate, waitFor, lit, bare } = await tab();
+const { open, page, evaluate, waitFor, frames, lit, bare } = await tab();
 
 const typed = ' OR year = 1931';                 /* The first window has a query, and the caret is at its end. */
 const started = 'canvas.width !== 300';          /* The program has given the canvas a size. Until then it has that of any canvas. */
@@ -33,7 +33,7 @@ const kept = `new Promise((done) => {
 async function key(name, text) {
   const what = { key: name, code: name, windowsVirtualKeyCode: name === 'Enter' ? 13 : text.toUpperCase().charCodeAt(0) };
   await page('Input.dispatchKeyEvent', { type: 'keyDown', text, ...what });
-  await sleep(40);                               /* The desks look at the keys once per frame. */
+  await frames();                                /* A key that goes up before the desks look at it has not been there for them. */
   await page('Input.dispatchKeyEvent', { type: 'keyUp', ...what });
 }
 

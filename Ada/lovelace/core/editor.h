@@ -1,5 +1,5 @@
 /*
- * Where somebody writes SQL: a text, a cursor in it, what is selected, and the way back.
+ * Where somebody writes SQL, or a script: a text, a cursor in it, what is selected, and the way back.
  */
 #ifndef ADA_EDITOR_H
 #define ADA_EDITOR_H
@@ -26,6 +26,7 @@ typedef struct {
 void editor_set(editor *e, const char *s);         /* with no way back from there */
 void editor_replace(editor *e, const char *s);     /* and with one */
 void editor_type(editor *e, const char *s);        /* at the cursor, instead of what is selected */
+void editor_new_line(editor *e);                   /* there, too. It begins with as many spaces as this one. */
 
 /* A word from the keys: it stands for what is written from `from` to the cursor, and gets the space that it needs. */
 void editor_take(editor *e, const char *word, int from);

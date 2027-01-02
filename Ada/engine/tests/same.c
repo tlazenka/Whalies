@@ -82,7 +82,7 @@ static engine_exception tell(void *context, int64_t which, int64_t what)
 	return RAISED_NOTHING;
 }
 
-static bool done[CARD_KINDS];
+static bool done[CARD_KINDS_WITHOUT_A_STORE];
 
 static void run(const char *cards, const engine_limits *limits)
 {
@@ -291,7 +291,7 @@ int main(int argc, char **argv)
 	free(text);
 
 	int missing = 0;
-	for (int kind = 0; kind < CARD_KINDS; kind++)
+	for (int kind = 0; kind < CARD_KINDS_WITHOUT_A_STORE; kind++)
 		if (!done[kind] && kind != CARD_SUBPROGRAM) fprintf(stderr, "%s: no program has done %s\n", argv[0], engine_kind_name((engine_kind)kind)), missing = 1;
 	return missing;
 }

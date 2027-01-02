@@ -218,9 +218,9 @@ static void calculate(int type, int deep)
 		stack = with(stack, TRUTH);
 		return;
 	}
-	int kind = pick(CARD_KINDS);
+	int kind = pick(CARD_KINDS_WITHOUT_A_STORE);
 	while (!is_plain(kind) || strcmp(kinds[kind].leaves, leaves) || (kind == CARD_CHECK_RANGE && in_a_hundred(80)))
-		kind = (kind + 1) % CARD_KINDS;                                /* few numbers are in a range that is made up */
+		kind = (kind + 1) % CARD_KINDS_WITHOUT_A_STORE;                                /* few numbers are in a range that is made up */
 	for (size_t i = strlen(kinds[kind].takes); i-- > 0; ) expression(kinds[kind].takes[i] == 'N' ? NUMBER : TRUTH, deep - 1);
 	plain(kind);
 }
@@ -398,7 +398,7 @@ static void play(void)
 static void statements(int deep)
 {
 	for (int n = 1 + pick(5); n > 0; n--) {
-		int what = pick(100), kind = pick(CARD_KINDS), me = (int)(in - bodies);
+		int what = pick(100), kind = pick(CARD_KINDS_WITHOUT_A_STORE), me = (int)(in - bodies);
 		if (height(stack) > HIGHEST || in->count > MOST / 2) return;
 		if (deep && what < 10) choice(deep - 1);
 		else if (deep && what < 14) loop(deep - 1);
@@ -408,7 +408,7 @@ static void statements(int deep)
 		else if (what < 47) change();
 		else if (what < 70 && body_count > 1 && me != 1) call(1 + pick(me ? me - 1 : body_count - 1), 2);
 		else if (what < 87) expression(some_type(30, 2), 3);
-		else while (!is_plain(kind) || !plain(kind)) kind = (kind + 1) % CARD_KINDS;
+		else while (!is_plain(kind) || !plain(kind)) kind = (kind + 1) % CARD_KINDS_WITHOUT_A_STORE;
 	}
 }
 
@@ -423,7 +423,7 @@ static void spoil(void)
 		return;
 	}
 	if (!in->count) return;
-	int at = pick(in->count), other = pick(in->count), kind = pick(CARD_KINDS);
+	int at = pick(in->count), other = pick(in->count), kind = pick(CARD_KINDS_WITHOUT_A_STORE);
 	switch (pick(5)) {
 	case 0:                                                                /* a card is gone */
 		memmove(&in->cards[at], &in->cards[at + 1], sizeof *in->cards * (size_t)(--in->count - at));
@@ -432,7 +432,7 @@ static void spoil(void)
 		memmove(&in->cards[at + 1], &in->cards[at], sizeof *in->cards * (size_t)(in->count++ - at));
 		break;
 	case 2:                                                                /* or it is another one */
-		while (*kinds[kind].written) kind = (kind + 1) % CARD_KINDS;
+		while (*kinds[kind].written) kind = (kind + 1) % CARD_KINDS_WITHOUT_A_STORE;
 		in->cards[at].kind = kind;
 		in->cards[at].place = NONE;
 		*in->cards[at].on = 0;

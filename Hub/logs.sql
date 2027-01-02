@@ -50,10 +50,15 @@ FROM log.addition WHERE addition.resource IS NOT NULL AND NOT EXISTS (SELECT 1 F
     AND NOT EXISTS (SELECT 1 FROM log.analytics AS removal WHERE removal.event = 'removal' AND removal.id > addition.id
         AND json_extract(removal.properties, '$.kind') = addition.kind AND json_extract(removal.properties, '$.name') = addition.name)
 UNION ALL
+SELECT 10, self.project, 'the log does not keep its events: it has no trigger ' || needed.name, 0
+FROM self, (SELECT 'event_stays' AS name UNION ALL SELECT 'event_stays_as_it_is') AS needed
+WHERE NOT EXISTS (SELECT 1 FROM log.sqlite_master AS here WHERE here.type = 'trigger' AND here.name = needed.name)
+UNION ALL
 SELECT 16, kept.project, kept.path || ', of ' || kept.resource || ', is to be in the log, and is not there: hub put', 0
 FROM kept WHERE kept.project = (SELECT project FROM self) AND NOT kept.here AND NOT EXISTS (SELECT 1 FROM log.sqlar WHERE sqlar.name = kept.name)
 UNION ALL
 SELECT 20, suggestion.project, 'nothing is decided yet: ' || suggestion.resource || ' ' || suggestion.effect || ' ' || suggestion.about, 1
 FROM log.suggestion WHERE suggestion.taken IS NULL
     AND NOT EXISTS (SELECT 1 FROM log.suggestion AS later WHERE later.id > suggestion.id AND later.resource = suggestion.resource
-        AND later.effect = suggestion.effect AND later.about = suggestion.about);
+        -- the same thing is meant even if the project, and its folder with it, had another name then
+        AND later.effect = suggestion.effect AND replace(later.about, later.project, '') = replace(suggestion.about, suggestion.project, ''));

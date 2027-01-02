@@ -396,6 +396,8 @@ void eventlog_end(eventlog *log)
     log->session = 0;
 }
 
+int64_t eventlog_session(const eventlog *log) { return log ? log->session : 0; }
+
 void eventlog_tick(eventlog *log, int64_t tick)
 {
     if (!log || !log->session) return;

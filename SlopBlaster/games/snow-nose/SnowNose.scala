@@ -5,7 +5,7 @@ import slop.*
 /** Snow Nose, told: somebody types what Whaley is to do, and reads what comes of it. A tick of this world is a turn.
   *
   * Here is what its file and its log have: who and what is in the room, the commands, what has been told, and what is
-  * counted. What a command does is in C and in Ada. games/snow-nose/rules has the rules of the kit snow-nose of
+  * counted. What a command does is in C and in Demandada. games/snow-nose/rules has the rules of the kit snow-nose of
   * llm-specs, held to its recordings, and games/snow-nose/story the story, which gives orders by them.
   *
   * All of it is between two turns here: whoever stands still somewhere goes on from there. A cell has 16 parts.

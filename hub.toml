@@ -4,7 +4,7 @@
 # potslop.sqlite, its log. POTSLOP/SLOP.MD has the rules, and "make hub-check" holds the repository to them. All paths are from here.
 
 title    = "Gray Whale"
-projects = ["Ada", "Apps", "C", "Cullen", "Hub", "Idris", "ObjFW", "Objective-C", "Scala", "SlopBlaster", "Sources", "Whale-Clooney"]
+projects = ["Ada", "Apps", "C", "Cullen", "Demandada", "Hub", "Idris", "ObjFW", "Objective-C", "Scala", "SlopBlaster", "Sources", "Sprites", "Whale-Clooney"]
 
 # ---- licences ----
 #
@@ -103,6 +103,13 @@ licence = "MIT"
 allowed = true
 url     = "https://ada-rapporteur-group.github.io/ARM/Ada_2022/RM-TOC.html"
 says    = "The part of it that the translator in Ada/engine takes. The licence is that of this repository."
+
+[language.Demandada]
+version = "as POTSLOP/DEMANDADA.md has it"
+licence = "MIT"
+allowed = true
+url     = "https://turbopascal.org/wp-content/uploads/Turbo_Pascal_Version_7.0_Language_Guide_1992.pdf"
+says    = "Our variant of Pascal: the language of Turbo Pascal 7.0 with its assembler, as far as the translator in Demandada takes it. The licence is that of this repository."
 
 [language.Objective-C]
 version = "2.0"
@@ -452,6 +459,13 @@ licence = "Apache-2.0"
 url     = "https://docs.docker.com/compose/"
 macOS   = "https://docs.docker.com/desktop/setup/install/mac-install"
 Ubuntu  = "apt install docker-compose-v2"
+
+[tool.NumPy]
+licence = "BSD-3-Clause"
+url     = "https://numpy.org"
+macOS   = "pip install numpy"
+Ubuntu  = "apt install python3-numpy"
+says    = "Whoever makes the model for sprites anew takes it: Sprites/train.py. Nothing that runs does."
 
 [tool.PostgreSQL]
 oldest  = "16"

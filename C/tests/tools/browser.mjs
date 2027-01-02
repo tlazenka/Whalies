@@ -168,14 +168,16 @@ export async function browse(name, folder, command, { width, height, density = 1
       check(false, `${what} (waited ${seconds} s)`);
       return false;
     }
+    /* A program looks at the keys and at the pointer once per frame, and without a graphics card one can take a third of a second. */
+    const frames = () => evaluate('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done))))');
     async function click(x, y) {
       await page('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
       await page('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
-      await sleep(80);                           /* a game looks at the pointer once per frame */
+      await Promise.all([sleep(80), frames()]);
       await page('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
     }
     return {
-      page, evaluate, waitFor, click,
+      page, evaluate, waitFor, click, frames,
       open: (address) => page('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/${address}` }),
       lit: () => evaluate(litShare),
       bare: () => evaluate(bare),

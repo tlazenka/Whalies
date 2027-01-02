@@ -1,0 +1,34 @@
+name: The logs
+
+# Whether every event is still in the logs of the projects that was there before a push, as rule 10 in POTSLOP/SLOP.MD has it: also if that was a push
+# by force, and if the message of its last commit asks for no checks. For a pull request the program that compares is that of develop, so no pull
+# request can change it for itself. Of the pull request only the logs are taken, and nothing of it is run.
+on:
+  push:
+    branches: [develop]
+  pull_request_target:
+
+permissions:
+  contents: read
+
+jobs:
+  events:
+    runs-on: ubuntu-24.04
+    env:
+      BASE: ${{ github.event.pull_request.base.sha || github.sha }}
+      HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+      BEFORE: ${{ github.event.before }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build what compares
+        run: make build/bin/hub
+      - name: The logs of this push
+        run: git fetch --quiet origin "$HEAD" && git restore --source="$HEAD" --worktree -- '*/potslop.sqlite'
+      - name: Every event of the branch that it goes to
+        run: git fetch --quiet origin "$BASE" && build/bin/hub history "$(git merge-base "$BASE" "$HEAD")"
+      # There is one unless the pull request has just been opened. GitHub has it even if no branch has it any more.
+      - name: Every event from before this push
+        if: ${{ github.event.before }}
+        run: git fetch --quiet origin "$BEFORE" && build/bin/hub history "$BEFORE"

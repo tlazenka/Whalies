@@ -161,6 +161,7 @@ enum {
     AT_COMMAND_SUMMARY,
     AT_COMMAND_TIMELINE,
     AT_COMMAND_UNDO,
+    AT_COMMAND_UNIT,
     AT_COMMAND_USE_MINE,
     AT_COMMAND_USE_THEIRS,
     AT_COMMAND_YES,
@@ -361,6 +362,11 @@ enum {
     AT_HELP_SCENES_NEW_TABLE,
     AT_HELP_SCENES_RESTORE_ALL,
     AT_HELP_SCENES_UP_DOWN,
+    AT_HELP_SCRIPT_IS,
+    AT_HELP_SCRIPT_PREVIOUS,
+    AT_HELP_SCRIPT_RUN,
+    AT_HELP_SCRIPT_SQL,
+    AT_HELP_SCRIPT_UNIT,
     AT_HELP_SCRUBAPPED_ARROWS,
     AT_HELP_SCRUBAPPED_CLOSE,
     AT_HELP_SCRUBAPPED_EDIT,
@@ -685,6 +691,9 @@ enum {
     AT_SAYS_STREAM_LATEST,
     AT_SAYS_TEXTS_OF_A_BOOK,
     AT_SAYS_TWO_HAVE_CHANGED,
+    AT_SCRIPT_ICON,
+    AT_SCRIPT_LINE,
+    AT_SCRIPT_SAYS,
     AT_SESSION_WHICH,
     AT_SHELF_MORE_LINES,
     AT_SHELF_NO_WORD,
@@ -862,6 +871,7 @@ enum {
 #define TEXT_COMMAND_SUMMARY AT_COMMAND_SUMMARY, "Summary"
 #define TEXT_COMMAND_TIMELINE AT_COMMAND_TIMELINE, "Timeline"
 #define TEXT_COMMAND_UNDO AT_COMMAND_UNDO, "Undo"
+#define TEXT_COMMAND_UNIT AT_COMMAND_UNIT, "Unit"
 #define TEXT_COMMAND_USE_MINE AT_COMMAND_USE_MINE, "Use mine"
 #define TEXT_COMMAND_USE_THEIRS AT_COMMAND_USE_THEIRS, "Use theirs"
 #define TEXT_COMMAND_YES AT_COMMAND_YES, "Yes"
@@ -1064,6 +1074,11 @@ enum {
 #define TEXT_HELP_SCENES_NEW_TABLE AT_HELP_SCENES_NEW_TABLE, "Adds a table to Scrubapped."
 #define TEXT_HELP_SCENES_RESTORE_ALL AT_HELP_SCENES_RESTORE_ALL, "Restores the originals of the whole game, after a confirmation."
 #define TEXT_HELP_SCENES_UP_DOWN AT_HELP_SCENES_UP_DOWN, "Select a scene."
+#define TEXT_HELP_SCRIPT_IS AT_HELP_SCRIPT_IS, "A script in Demandada plays level 1 of Gray Whale. What it can use is in the unit WHALEY.PAS. What happens in the game is in the log."
+#define TEXT_HELP_SCRIPT_PREVIOUS AT_HELP_SCRIPT_PREVIOUS, "Shows the script before this one. Ctrl N goes forward again."
+#define TEXT_HELP_SCRIPT_RUN AT_HELP_SCRIPT_RUN, "Runs the script, from the beginning of the level."
+#define TEXT_HELP_SCRIPT_SQL AT_HELP_SCRIPT_SQL, "Opens a statement in the Engine that lists the events of the game."
+#define TEXT_HELP_SCRIPT_UNIT AT_HELP_SCRIPT_UNIT, "Shows the unit WHALEY.PAS again."
 #define TEXT_HELP_SCRUBAPPED_ARROWS AT_HELP_SCRUBAPPED_ARROWS, "Select a table or a chart."
 #define TEXT_HELP_SCRUBAPPED_CLOSE AT_HELP_SCRUBAPPED_CLOSE, "Closes the document."
 #define TEXT_HELP_SCRUBAPPED_EDIT AT_HELP_SCRUBAPPED_EDIT, "Opens it in the Builder."
@@ -1390,6 +1405,10 @@ enum {
 #define TEXT_SAYS_STREAM_LATEST AT_SAYS_STREAM_LATEST, "%1$s, of which these are the latest %2$lld. Scroll to go back in time."
 #define TEXT_SAYS_TEXTS_OF_A_BOOK AT_SAYS_TEXTS_OF_A_BOOK, "%1$s. %2$lld text. Select one to read it.", "%1$s. %2$lld texts. Select one to read it."
 #define TEXT_SAYS_TWO_HAVE_CHANGED AT_SAYS_TWO_HAVE_CHANGED, "Two readers have changed line %lld. Select which version to use."
+#define TEXT_SCRIPT_ICON AT_SCRIPT_ICON, "Scripts"
+#define TEXT_SCRIPT_LINE AT_SCRIPT_LINE, "Line %1$lld: %2$s"
+#define TEXT_SCRIPT_NAME -1, "Demandada"
+#define TEXT_SCRIPT_SAYS AT_SCRIPT_SAYS, "Enter a script in Demandada and run it in Gray Whale."
 #define TEXT_SESSION_WHICH AT_SESSION_WHICH, "Session %lld"
 #define TEXT_SHELF_MORE_LINES AT_SHELF_MORE_LINES, "%lld more line. More words find fewer.", "%lld more lines. More words find fewer."
 #define TEXT_SHELF_NO_WORD AT_SHELF_NO_WORD, "Enter at least one word."

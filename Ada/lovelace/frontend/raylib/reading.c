@@ -385,7 +385,7 @@ static void draw_search(play *p, Rectangle r)
     ada *a = &p->a;
     reader *it = &a->reader;
     const dress *d = &p->now;
-    const hand h = {FACE_CODE, 16, 24, 12, false, LOCAL(FIELD_WORDS), NULL};
+    const hand h = {FACE_CODE, 16, 24, 12, NULL, LOCAL(FIELD_WORDS), -1};
     const float field = 36, go_w = button_width(p, LOCAL(COMMAND_SEARCH), LOCAL(KEY_ENTER)), chips = p->keys_up < 0.5f && a->next.n ? 32 : 0;
     window w = window_open(p, WINDOW_SHELF, r);
     Rectangle in = w.in;

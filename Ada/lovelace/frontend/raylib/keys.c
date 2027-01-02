@@ -1,6 +1,6 @@
 /*
  * The keys on the screen, for SQL: letters, what SQL has of signs, and above them the words that may come next, so that
- * most of a statement is a tap for each of its words. The texts of the Builder have other signs. Every finger is a finger
+ * most of a statement is a tap for each of its words. The texts of the Builder have other signs, and so have scripts. Every finger is a finger
  * of its own here: the next letter can go down before the last is up. Whoever has real keys as well can use both at once:
  * with Shift down on the one, a letter of the other is a capital.
  */
@@ -13,7 +13,7 @@
 
 enum { ROWS = 4, ACROSS = 10 };
 
-typedef enum { KEY_TYPES, KEY_SHIFTS, KEY_DELETES, KEY_SIGNS, KEY_SPACE_BAR, KEY_RUNS, KEY_LEFTWARD, KEY_RIGHTWARD } key_does;
+typedef enum { KEY_TYPES, KEY_SHIFTS, KEY_DELETES, KEY_SIGNS, KEY_SPACE_BAR, KEY_RUNS, KEY_LEFTWARD, KEY_RIGHTWARD, KEY_NEW_LINE } key_does;
 typedef struct {
     const char *text;
     float wide;                                    /* in tenths of the keyboard */
@@ -41,8 +41,19 @@ static const cap plain_signs[ROWS][ACROSS + 1] = {
     {{"left", 1.25f, KEY_LEFTWARD}, {"right", 1.25f, KEY_RIGHTWARD}, {"+", 1, KEY_TYPES}, {"-", 1, KEY_TYPES}, {"/", 1, KEY_TYPES}, {"|", 1, KEY_TYPES}, {"&", 1, KEY_TYPES}, {"=", 1, KEY_TYPES}, {"delete", 1.5f, KEY_DELETES}},
     {{"abc", 1.4f, KEY_SIGNS}, {",", 1, KEY_TYPES}, {".", 1, KEY_TYPES}, {"space", 2.6f, KEY_SPACE_BAR}, {"{", 1, KEY_TYPES}, {"}", 1, KEY_TYPES}, {"Done", 2, KEY_RUNS}}};
 
+/* And where it is a script, which has lines */
+static const cap script_letters[ACROSS + 1] = {
+    {"1 :", 1.4f, KEY_SIGNS}, {";", 1, KEY_TYPES}, {"(", 1, KEY_TYPES}, {"space", 2.4f, KEY_SPACE_BAR}, {")", 1, KEY_TYPES}, {"enter", 1.2f, KEY_NEW_LINE}, {"Run", 2, KEY_RUNS}};
+static const cap script_signs[ROWS][ACROSS + 1] = {
+    {{NULL, 0, KEY_TYPES}},
+    {{":", 1, KEY_TYPES}, {"=", 1, KEY_TYPES}, {"<", 1, KEY_TYPES}, {">", 1, KEY_TYPES}, {"'", 1, KEY_TYPES}, {",", 1, KEY_TYPES}, {".", 1, KEY_TYPES}, {"+", 1, KEY_TYPES}, {"-", 1, KEY_TYPES}, {"*", 1, KEY_TYPES}},
+    {{"left", 1.25f, KEY_LEFTWARD}, {"right", 1.25f, KEY_RIGHTWARD}, {"[", 1, KEY_TYPES}, {"]", 1, KEY_TYPES}, {"{", 1, KEY_TYPES}, {"}", 1, KEY_TYPES}, {"_", 1, KEY_TYPES}, {"$", 1, KEY_TYPES}, {"delete", 1.5f, KEY_DELETES}},
+    {{"abc", 1.4f, KEY_SIGNS}, {";", 1, KEY_TYPES}, {"(", 1, KEY_TYPES}, {"space", 2.4f, KEY_SPACE_BAR}, {")", 1, KEY_TYPES}, {"enter", 1.2f, KEY_NEW_LINE}, {"Run", 2, KEY_RUNS}}};
+
 static const cap *row_of(const play *p, int row)
 {
+    if (p->a.screen == SCREEN_SCRIPT && p->signs && row) return script_signs[row];
+    if (p->a.screen == SCREEN_SCRIPT && !p->signs && row == ROWS - 1) return script_letters;
     const attribute *t = p->a.writing ? builder_attribute(&p->a.builder) : NULL;
     const bool plain = t && strcmp(t->format, "sql") != 0;
     if (plain && p->signs && row) return plain_signs[row];
@@ -95,7 +106,7 @@ void keys_follow(play *p)
     for (int i = 0; i < in->pressed; i++) {
         const int k = in->keys[i];
         if (k == KEY_BACKSPACE) light(p, KEY_DELETES, 0);
-        else if (k == KEY_ENTER || k == KEY_KP_ENTER) light(p, KEY_RUNS, 0);
+        else if (k == KEY_ENTER || k == KEY_KP_ENTER) light(p, p->a.screen == SCREEN_SCRIPT ? KEY_NEW_LINE : KEY_RUNS, 0);
         else if (k == KEY_LEFT) light(p, KEY_LEFTWARD, 0);
         else if (k == KEY_RIGHT) light(p, KEY_RIGHTWARD, 0);
     }
@@ -120,6 +131,7 @@ static void press(play *p, const cap *c, bool again)
     case KEY_DELETES: editor_back(e, false); break;
     case KEY_LEFTWARD: editor_step(e, -1, false, false); break;
     case KEY_RIGHTWARD: editor_step(e, 1, false, false); break;
+    case KEY_NEW_LINE: editor_new_line(e); break;
     case KEY_SHIFTS:
         if (!again) p->shifted = !p->shifted;
         break;
@@ -131,6 +143,7 @@ static void press(play *p, const cap *c, bool again)
         if (a->writing) written(p, true);
         else if (a->screen == SCREEN_SHELF) look_for(p);
         else if (a->screen == SCREEN_ROOM) room_writes(p);
+        else if (a->screen == SCREEN_SCRIPT) script_run(p);
         else run(p);
         return;
     }
@@ -215,6 +228,10 @@ static void draw_cap(const play *p, const cap *c, Rectangle r, bool down)
     } else if (c->does == KEY_LEFTWARD || c->does == KEY_RIGHTWARD) {
         const char *arrow = c->does == KEY_LEFTWARD ? "\xe2\x86\x90" : "\xe2\x86\x92";
         type_draw(FACE_TEXT, 20, arrow, -1, mx - type_width(FACE_TEXT, 20, arrow, -1) / 2, my + 6, ink);
+    } else if (c->does == KEY_NEW_LINE) {
+        box(mx + 8, my - 6, 1.6f, 9, ink);
+        box(mx - 8, my + 2, 17, 1.6f, ink);
+        for (int i = 0; i < 5; i++) box(mx - 9 + (float)i, my + 2 - (float)i, 1.4f, 1.6f + (float)i * 2, ink);
     } else if (c->does == KEY_SPACE_BAR) box(mx - k.width * 0.28f, my + 5, k.width * 0.56f, 1.5f, d->soft);
     else {
         char s[8];

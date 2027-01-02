@@ -20,6 +20,7 @@ typedef enum {
     HELP_SHELF, HELP_EXAMPLES, HELP_TEXT,
     HELP_SHEET, HELP_LINE, HELP_READERS,
     HELP_MUSIC,
+    HELP_SCRIPT,
     HELP_TOPICS
 } help_topic;
 

@@ -48,6 +48,7 @@ bool eventlog_describe(eventlog *log, const char *id, const char *document);
 /* A session of a game, which has to have been described. It ends the one before. */
 bool eventlog_begin(eventlog *log, const char *game);
 void eventlog_end(eventlog *log);
+int64_t eventlog_session(const eventlog *log);       /* the one that there is now, or 0 */
 
 /* The session has got to this tick, of which 60 make a second. Call it in every tick: it also writes what had to wait. */
 void eventlog_tick(eventlog *log, int64_t tick);

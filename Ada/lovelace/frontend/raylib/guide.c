@@ -33,11 +33,12 @@ static help_topic topic_of(const play *p, window_name which)
     case WINDOW_SAID: return HELP_QUOTATION;
     case WINDOW_QUESTION: return HELP_NOTE;
     case WINDOW_SQL: return p->a.screen == SCREEN_ENGINE ? HELP_ENGINE : HELP_SQL;
-    case WINDOW_ANSWER: return HELP_RESULT;
-    case WINDOW_STORE: return HELP_TABLES;
+    case WINDOW_SCRIPT: return HELP_SCRIPT;
+    case WINDOW_ANSWER: return p->a.screen == SCREEN_SCRIPT ? HELP_SCRIPT : HELP_RESULT;
+    case WINDOW_STORE: return p->a.screen == SCREEN_SCRIPT ? HELP_SCRIPT : HELP_TABLES;
     case WINDOW_LOG: return ada_view(&p->a) == AS_STREAM ? HELP_STREAM : HELP_EXPLORER;
     case WINDOW_SUMMARY: return HELP_STREAM;
-    case WINDOW_GAME: case WINDOW_STREAMS: return HELP_GAME;
+    case WINDOW_GAME: case WINDOW_STREAMS: return p->a.screen == SCREEN_SCRIPT ? HELP_SCRIPT : HELP_GAME;
     case WINDOW_SCORE: case WINDOW_ROLL: return HELP_MUSIC;
     case WINDOW_PROPERTIES: return p->a.screen == SCREEN_BUILDER ? HELP_PART : HELP_EVENT;
     case WINDOW_DOCUMENT: return HELP_SCRUBAPPED;
@@ -76,6 +77,7 @@ static help_topic topic_here(const play *p)
     case SCREEN_SHELF: return HELP_SHELF;
     case SCREEN_ROOM: return HELP_SHEET;
     case SCREEN_MUSIC: return HELP_MUSIC;
+    case SCREEN_SCRIPT: return HELP_SCRIPT;
     case SCREEN_GAME: return p->plays[p->played].by->help;
     case SCREEN_LOGON: return HELP_LOGON;
     default: return HELP_DESKTOP;
@@ -105,6 +107,7 @@ static bool there_is(const play *p, help_topic which)
     case HELP_SHEET: case HELP_LINE: case HELP_READERS: return has_icon(p, SCREEN_ROOM);
     case HELP_GAME: return has_icon(p, SCREEN_EXPLORER) && p->film.by;
     case HELP_MUSIC: return has_icon(p, SCREEN_MUSIC);
+    case HELP_SCRIPT: return has_icon(p, SCREEN_SCRIPT);
     case HELP_POSTGRES: return has_twin(p);
     case HELP_PAINTING: return p->picture_count > 0 && (has_icon(p, SCREEN_ENGINE) || has_icon(p, SCREEN_EXPLORER));
     case HELP_TUNE: return p->a.teacher->tunes != NULL;

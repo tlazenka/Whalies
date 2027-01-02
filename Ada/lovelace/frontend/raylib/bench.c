@@ -832,7 +832,7 @@ static float draw_text_attribute(play *p, Rectangle r, float y, int which, Recta
     const attribute *t = &b->attributes[which];
     const dress *d = &p->now;
     const bool writes = a->writing && b->attribute == which, sql = !strcmp(t->format, "sql"), beside = !strcmp(t->format, "option");
-    const hand h = sql ? (hand){FACE_CODE, 13, 18, 8, true, NULL, NULL} : (hand){FACE_TEXT, 15.5f, 21, 8, false, NULL, NULL};
+    const hand h = sql ? (hand){FACE_CODE, 13, 18, 8, words_of, NULL, -1} : (hand){FACE_TEXT, 15.5f, 21, 8, NULL, NULL, -1};
     const float left = beside ? r.width * 0.42f : 0, w = r.width - left;
     const char *s = writes ? a->field.now.s : t->value ? t->value : "";
     line lines[64];

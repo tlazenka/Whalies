@@ -1,0 +1,85 @@
+#:schema ../Hub/project.schema.json
+
+title     = "Demandada"
+says      = "Our variant of Pascal, with its assembler: the translator, the units that come along, scripts for a game, and Bubble and Bobble, two games in it."
+owns      = ["Demandada", "POTSLOP/DEMANDADA.md"]
+languages = ["C", "Demandada", "Python"]
+platforms = ["macOS", "Ubuntu", "Web", "iOS"]
+libraries = ["raylib"]
+tools     = ["CMake", "Emscripten", "Xcode"]
+
+[configuration]
+cmake = ["Demandada/CMakeLists.txt"]
+xcode = ["Whaley.xcodeproj"]
+
+[game.Bubble]
+says = "Demandada, C, raylib"
+make = "bubble"
+
+[game.Bobble]
+says = "Demandada, C, raylib"
+make = "bobble"
+
+# ---- what it is after ----
+
+[resource.sketches]
+kind   = "sample code"
+title  = "BUBBLE.PAS and BOBBLE.PAS"
+author = "Tony Lazenka"
+basis  = "developer"
+says   = "Sketches of two games in Turbo Pascal and its assembler. Demandada/games has them without the arrays of points for their pictures, and without music. The files themselves are not here."
+
+[resource.turbo-pascal-7]
+kind    = "documentation"
+title   = "Turbo Pascal, Version 7.0: Language Guide"
+author  = "Borland International"
+year    = 1992
+url     = "https://turbopascal.org/wp-content/uploads/Turbo_Pascal_Version_7.0_Language_Guide_1992.pdf"
+archive = "https://web.archive.org/web/20260719002124/https://turbopascal.org/wp-content/uploads/Turbo_Pascal_Version_7.0_Language_Guide_1992.pdf"
+says    = "What the words of the language mean, how it calculates, and how subprograms and the assembler get what they are given."
+
+[resource.iapx-286]
+kind    = "documentation"
+title   = "iAPX 286 Programmer's Reference Manual"
+author  = "Intel"
+year    = 1985
+url     = "http://bitsavers.org/components/intel/80286/210498-003_iAPX_286_Programmers_Reference_1985.pdf"
+archive = "https://web.archive.org/web/20240528081635/http://bitsavers.org/components/intel/80286/210498-003_iAPX_286_Programmers_Reference_1985.pdf"
+says    = "What each instruction does, and to which flags: Ada/engine/processor.c."
+
+[resource.ibm-bios]
+kind    = "documentation"
+title   = "Personal System/2 and Personal Computer BIOS Interface Technical Reference"
+author  = "IBM"
+year    = 1987
+url     = "http://www.bitsavers.org/pdf/ibm/pc/ps2/PS2_and_PC_BIOS_Interface_Technical_Reference_Apr87.pdf"
+archive = "https://web.archive.org/web/20251206203014/http://www.bitsavers.org/pdf/ibm/pc/ps2/PS2_and_PC_BIOS_Interface_Technical_Reference_Apr87.pdf"
+says    = "What the BIOS does for an interrupt, and where it keeps something: Ada/engine/pc.c."
+
+[resource.unix-utilities]
+kind   = "paper"
+title  = "An Empirical Study of the Reliability of UNIX Utilities"
+author = "Barton P. Miller, Lars Fredriksen and Bryan So"
+year   = 1990
+url    = "https://doi.org/10.1145/96267.96279"
+says   = "Programs are given input at random, to see which of them crash. Demandada/tests/language.c does that with the translator, and with programs that it changes at random."
+
+# ---- what the review before a merge has found ----
+
+[resource.free-pascal]
+kind    = "documentation"
+title   = "Free Pascal: User's Guide"
+author  = "Michaël Van Canneyt and Florian Klämpfl"
+year    = 2021
+url     = "https://www.freepascal.org/docs-html/current/user/user.html"
+archive = "https://web.archive.org/web/20260827232702/https://www.freepascal.org/docs-html/current/user/user.html"
+says    = "It has a mode for Turbo Pascal. So the small programs in Demandada/tests/language.c could be held to another compiler, where somebody has it."
+
+[resource.external-functions]
+kind    = "documentation"
+title   = "Free Pascal: Reference guide, External functions"
+author  = "Michaël Van Canneyt"
+year    = 2021
+url     = "https://www.freepascal.org/docs-html/3.2.2/ref/refse98.html"
+archive = "https://web.archive.org/web/20240919150647/https://www.freepascal.org/docs-html/current/ref/refse98.html"
+says    = "How a program names a subprogram that is in another library. A script names what its game does in the same way: Demandada/script.h."

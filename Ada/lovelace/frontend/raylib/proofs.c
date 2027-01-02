@@ -203,7 +203,7 @@ static const char *slip_says(const play *p, char *to, size_t size)
     return LOCAL(ROOM_THIS_IS_A_PROOF);
 }
 
-static hand on_slip(void) { return (hand){FACE_TEXT, EM, 24, 14, false, LOCAL(FIELD_LINE), NULL}; }
+static hand on_slip(void) { return (hand){FACE_TEXT, EM, 24, 14, NULL, LOCAL(FIELD_LINE), -1}; }
 
 static float slip_height(const play *p, float width)
 {

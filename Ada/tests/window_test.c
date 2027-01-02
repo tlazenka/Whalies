@@ -30,6 +30,7 @@
  *     wheel 0 -2
  *     key enter            a key of the keyboard: up, down, left, right, tab, backspace, f1, a letter, shift+enter, ...
  *     type SELECT 1        letters
+ *     paste a\r\n\tb        a text from another program, with these signs for the ends of its lines and for tabs
  *     wait 20              so many frames
  *     see TEXT             it has to be on the screen, and with `not` it must not be
  *     not TEXT
@@ -78,6 +79,7 @@
 #include "whaley_moments.h"
 #include "whaley_pictures.h"
 #include "whaley_play.h"
+#include "whaley_script.h"
 #include "clooney_play.h"
 #include "whaley_tables.h"
 #include "whaley_world.h"
@@ -234,6 +236,7 @@ static void open_game(void)
     play_map(game, whaley_tiles, WHALEY_TILES);
     play_moments(game, &film, true);
     play_world(game, &whaley_world_scene);
+    play_scripts(game, &whaley_scripting);
     play_colleague(game, &countee_cullen, pianos[1]);
     games[0] = whaley_playable;
     games[0].on = first_on;
@@ -605,6 +608,17 @@ static void do_line(char *line)
         }
         frame();
     } else if (!strcmp(line, "key")) press_key(rest);
+    else if (!strcmp(line, "paste")) {
+        char *to = rest;
+        for (const char *from = rest; *from; from++) {
+            const char *which = *from == '\\' && from[1] ? strchr("rnt", from[1]) : NULL;
+            *to++ = which ? *which == 'r' ? '\r' : *which == 'n' ? '\n' : '\t' : *from;
+            from += which != NULL;
+        }
+        *to = 0;
+        play_paste(game, rest);
+        frame();
+    }
     else if (!strcmp(line, "type")) {
         for (const char *s = rest; *s; s++) {
             in.letters[0] = *s;

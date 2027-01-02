@@ -167,9 +167,10 @@ says    = "Level 6."
 
 [resource.platformer]
 kind    = "genre"
-title   = "Platform game"
-url     = "https://en.wikipedia.org/wiki/Platformer"
-archive = "https://web.archive.org/web/20261118074841/https://en.wikipedia.org/wiki/Platformer"
+title   = "Genre and the Video Game, in The Medium of the Video Game"
+author  = "Mark J. P. Wolf"
+year    = 2001
+url     = "https://doi.org/10.7560/791480"
 says    = "A whale that jumps from ledge to ledge, collects coins, and reaches a goal."
 
 [resource.the-tap]
@@ -177,6 +178,7 @@ kind   = "mechanic"
 title  = "A tap beside the whale"
 author = "Tony Lazenka"
 year   = 2010
+basis  = "developer"
 says   = "Nobody steers the whale. A tap makes a bubble, and where it is under the whale decides which way and how high he jumps."
 
 # ---- a game played again ----

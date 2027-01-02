@@ -4,7 +4,7 @@ name: Gray Whale in C
 # warnings as errors, and under the address and undefined-behaviour sanitizers; and as WebAssembly. Then gray-whale-c-raylib:
 # headless on the software renderer, for a desktop window, whose pictures are compared with those, and in a browser. And Ada, who
 # teaches SQL on what happens in it, and Countee Cullen, who teaches full text search: her log, her Notes, his shelf, his lessons, his
-# reading room, and scripts that play both. Linux only.
+# reading room, scripts in Demandada for the whale, and scripts that play all of it. Linux only.
 on:
   push:
     branches: [develop]
@@ -13,6 +13,7 @@ on:
       - "C/**"
       - "Ada/**"
       - "Cullen/**"
+      - "Demandada/**"
       - "Assets/**"
       - "Recordings/**"
       - "Whale-Clooney/Engine/cmake/**"
@@ -24,6 +25,7 @@ on:
       - "C/**"
       - "Ada/**"
       - "Cullen/**"
+      - "Demandada/**"
       - "Assets/**"
       - "Recordings/**"
       - "Whale-Clooney/Engine/cmake/**"

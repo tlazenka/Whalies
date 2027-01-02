@@ -1,7 +1,7 @@
 /*
  * Ada Lovelace teaches SQL, in a window.
  *
- *     adalove [--log FILE] [--user NAME] [--room] [--stream] [--music] [--look NAME] [--language CODE] [--mute] [--size WIDTH HEIGHT] [--frames N] [--shot FILE.png]
+ *     adalove [--log FILE] [--user NAME] [--room] [--stream] [--music] [--script] [--look NAME] [--language CODE] [--mute] [--size WIDTH HEIGHT] [--frames N] [--shot FILE.png]
  *     adalove [--log FILE] --ask SQL [--every SECONDS]
  *
  *     --log FILE     the event log that it looks at and writes to: an SQLite file, which is made if it isn't there.
@@ -14,6 +14,7 @@
  *                    READING_ROOM in the environment names another file for it.
  *     --stream       begins with the events of the log as documents in order of time. What another program adds to it comes in at once.
  *     --music        begins with the music, note by note
+ *     --script       begins with a script, if the game that she comes with has a language for that
  *     --look NAME    the look of another document of the table ui for as long as this is open, such as "beos"
  *     --language CODE
  *                    the language of what is written on the desks, such as "de". Without it that is what LC_ALL, LC_MESSAGES or LANG says.
@@ -86,7 +87,7 @@ int main(int argc, char **argv)
 #endif
     long frames = -1;
     int wide = VISIT_WIDE, high = VISIT_HIGH, status = 1;
-    bool mute = false, room = false, stream = false, notes = false;
+    bool mute = false, room = false, stream = false, notes = false, script = false;
     visit *v;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--log") && i + 1 < argc) path = argv[++i];
@@ -97,6 +98,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--room")) room = true;
         else if (!strcmp(argv[i], "--stream")) stream = true;
         else if (!strcmp(argv[i], "--music")) notes = true;
+        else if (!strcmp(argv[i], "--script")) script = true;
         else if (!strcmp(argv[i], "--look") && i + 1 < argc) look = argv[++i];
         else if (!strcmp(argv[i], "--language") && i + 1 < argc) language = argv[++i];
 #ifndef ADA_HOST
@@ -109,7 +111,7 @@ int main(int argc, char **argv)
         } else if (!strncmp(argv[i], "-NS", 3) || !strncmp(argv[i], "-Apple", 6)) {
             i++;                                   /* Xcode's and macOS's: a setting for Cocoa, and its value */
         } else {
-            fprintf(stderr, "%s [--log FILE] [--user NAME] [--room] [--stream] [--music] [--look NAME] [--language CODE] [--mute] [--size WIDTH HEIGHT] [--frames N] [--shot FILE.png]\n"
+            fprintf(stderr, "%s [--log FILE] [--user NAME] [--room] [--stream] [--music] [--script] [--look NAME] [--language CODE] [--mute] [--size WIDTH HEIGHT] [--frames N] [--shot FILE.png]\n"
                             "%s [--log FILE] --ask SQL [--every SECONDS]\n", ada_game_program, ada_game_program);
             return 2;
         }
@@ -148,6 +150,7 @@ int main(int argc, char **argv)
         if (look) play_wear(visit_play(v), look);
         if (stream) play_show_stream(visit_play(v));
         if (notes) play_show_music(visit_play(v));
+        if (script) play_show_script(visit_play(v));
         if (room) play_go_to_room(visit_play(v));
         if (user && !play_log_on(visit_play(v), user)) fprintf(stderr, "There is no user %s.\n", user);
 #ifdef PLATFORM_UIKIT

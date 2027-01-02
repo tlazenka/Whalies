@@ -375,6 +375,23 @@ static const help_page pages[HELP_TOPICS] = {
             {{TEXT_HELP_THING_THE_KEYS}, NONE, {TEXT_HELP_MUSIC_THE_KEYS}, ALWAYS},
             {NONE, {TEXT_KEY_BACKSPACE}, {TEXT_HELP_MUSIC_BACKSPACE}, ALWAYS}},
         .near = {HELP_TUNE, HELP_ENGINE, HELP_STREAM}},
+
+    /* ---- scripts for the game ---- */
+
+    [HELP_SCRIPT] = {
+        .group = {TEXT_SCRIPT_ICON}, .name = {TEXT_SCRIPT_ICON},
+        .is = {TEXT_HELP_SCRIPT_IS},
+        .lines = {
+            {{TEXT_COMMAND_RUN}, {AS_IT_IS("F9")}, {TEXT_HELP_SCRIPT_RUN}, ALWAYS},
+            {{TEXT_COMMAND_STOP}, {AS_IT_IS("F9")}, {TEXT_HELP_ANY_STOP}, ALWAYS},
+            {{TEXT_COMMAND_PREVIOUS}, {TEXT_KEY_CTRL_P}, {TEXT_HELP_SCRIPT_PREVIOUS}, ALWAYS},
+            {{TEXT_COMMAND_CLEAR}, NONE, {TEXT_HELP_ENGINE_CLEAR}, ALWAYS},
+            {{TEXT_COMMAND_SQL}, NONE, {TEXT_HELP_SCRIPT_SQL}, ALWAYS},
+            {{TEXT_COMMAND_UNIT}, NONE, {TEXT_HELP_SCRIPT_UNIT}, ALWAYS},
+            {{TEXT_COMMAND_CLOSE}, {TEXT_KEY_ESC}, {TEXT_HELP_ANY_CLOSE}, ALWAYS},
+            {{TEXT_HELP_THING_WORDS}, {TEXT_KEY_TAB}, {TEXT_HELP_ANY_WORDS}, ALWAYS},
+            {NONE, {TEXT_KEY_ENTER}, {TEXT_HELP_ANY_NEW_LINE}, ALWAYS}},
+        .near = {HELP_ENGINE, HELP_GAME, HELP_UNDO, HELP_KEYBOARD}},
 };
 
 const help_page *help_about(help_topic which) { return &pages[which]; }

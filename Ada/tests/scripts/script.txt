@@ -1,0 +1,184 @@
+# A script for the whale, in Demandada: it is written at Ada's desk and run there, and the game beside it does what it says.
+key escape
+wait 5
+mouse Scripts
+see Enter a script in Demandada
+click Scripts
+wait 20
+see Demandada
+see WHALEY.PAS
+see Gray Whale
+not Result
+not Stop
+sql SELECT json_extract(properties, '$.screen') = 'script' FROM analytics WHERE event = 'screen_opened' ORDER BY id DESC LIMIT 1
+shot script
+# The first one climbs. What happens is a session of the game in the log, and the log of this desk knows which one.
+key f9
+wait 20
+see Stop
+see Result
+not WHALEY.PAS
+sql SELECT count(*) = 1 FROM session WHERE game = 'whaley26' AND ended_at IS NULL
+wait 100
+see 3 taps
+not Stop
+sql SELECT count(*) = 0 FROM session WHERE game = 'whaley26' AND ended_at IS NULL
+sql SELECT json_extract(properties, '$.name') = 'climb' AND json_extract(properties, '$.session') = (SELECT max(id) FROM session WHERE game = 'whaley26') FROM analytics WHERE event = 'script_run'
+sql SELECT json_extract(properties, '$.ended') = 'done' AND json_extract(properties, '$.ticks') = 108 FROM analytics WHERE event = 'script_ended'
+sql SELECT max(json_extract(properties, '$.up')) = 10 FROM analytics WHERE session = (SELECT max(id) FROM session WHERE game = 'whaley26')
+shot script_done
+sql SELECT count(*) = 1 FROM story WHERE line = 'The script climb ends after 108 ticks.'
+sql SELECT count(*) = 1 FROM story WHERE line = 'The script climb is run. The game is session ' || (SELECT max(id) FROM session WHERE game = 'whaley26') || '.'
+# The unit can be read again meanwhile.
+click Unit
+wait 5
+see WHALEY.PAS
+not Result
+click 2nd Close
+wait 5
+see Result
+# SQL goes on from there.
+click SQL
+wait 5
+see levelStarted
+see coinCollected
+sql SELECT json_extract(properties, '$.source') = 'script' FROM analytics WHERE event = 'sql_taken'
+shot script_sql
+# What has been there is there, and before it is the other example: the steps to the first four coins, as Idris has found them. The finger does
+# just what these say.
+click Scripts
+wait 5
+see 3 taps
+click Previous
+wait 5
+see fourcoin
+click Run
+wait 2300
+not Stop
+sql SELECT count(*) = 4 FROM analytics WHERE event = 'coinCollected' AND session = (SELECT max(id) FROM session WHERE game = 'whaley26')
+sql SELECT (SELECT group_concat(tick) FROM (SELECT tick FROM input WHERE kind = 'began' AND session = (SELECT max(id) FROM session WHERE game = 'whaley26') ORDER BY id)) = (SELECT group_concat(t) FROM (SELECT sum(waits + 6) OVER (ORDER BY id) - 6 AS t FROM step ORDER BY id))
+shot script_coins
+# Words that can come next: those of the language and of the unit, and names that the script has itself. In a comment there are none.
+key control+a
+type var highest : integer; begin hig
+see Tab
+key tab
+type  := he
+key tab
+type ; { he
+wait 3
+not Tab
+sql SELECT count(*) = 2 FROM analytics WHERE event = 'script_run'
+# What comes from another program can have two signs at the end of a line, and tabs.
+key control+a
+paste program pasted;\r\nbegin\r\n\twrite('a', chr(7), chr(9), 'b')\r\nend.
+key f9
+wait 5
+see a b
+sql SELECT json_extract(properties, '$.script') = 'program pasted;' || char(10) || 'begin' || char(10) || '  write(''a'', chr(7), chr(9), ''b'')' || char(10) || 'end.' FROM analytics WHERE event = 'script_run' ORDER BY id DESC LIMIT 1
+# Something is wrong with this one. The cursor is there, and the word is underlined.
+click Clear
+wait 5
+type program wrong;
+key enter
+type uses whaley;
+key enter
+type begin
+key enter
+type   tap(left);
+key enter
+# The line begins where the one before it does.
+type writeln(hight)
+key enter
+key home
+type end.
+key f9
+wait 5
+see Line 5: There is no hight.
+sql SELECT json_extract(properties, '$.line') = 5 AND json_extract(properties, '$.name') = 'wrong' AND json_extract(properties, '$.script') LIKE '%' || char(10) || '  writeln(hight)%' FROM analytics WHERE event = 'script_failed'
+sql SELECT count(*) = 3 FROM analytics WHERE event = 'script_run'
+shot script_wrong
+# The cursor is before the letter that is wrong, and with that the word is another one.
+key delete
+type he
+key f9
+wait 30
+not Line 5
+sql SELECT count(*) = 4 FROM analytics WHERE event = 'script_run'
+sql SELECT json_extract(properties, '$.ended') = 'done' FROM analytics WHERE event = 'script_ended' ORDER BY id DESC LIMIT 1
+# This one goes wrong while it runs.
+key control+a
+type program divides; uses whaley;
+key enter
+type begin writeln(coins); wait(10);
+key enter
+type writeln(1 div (coins - 38)) end.
+key f9
+wait 5
+see 38
+wait 20
+see Line 3: CONSTRAINT_ERROR.
+sql SELECT json_extract(properties, '$.ended') = 'raised' AND json_extract(properties, '$.line') = 3 AND json_extract(properties, '$.error') = 'CONSTRAINT_ERROR.' AND json_extract(properties, '$.ticks') = 10 FROM analytics WHERE event = 'script_ended' ORDER BY id DESC LIMIT 1
+shot script_raised
+# And this one has no end. It stands still while somebody is at another page, or has a question to answer, and then goes on.
+key control+a
+type program endless; uses whaley; begin repeat wait(60); write('.') until false end.
+key f9
+wait 65
+see .
+click SQL
+wait 200
+see levelStarted
+click Scripts
+wait 40
+sql SELECT ticks < 130 FROM session WHERE id = (SELECT max(id) FROM session WHERE game = 'whaley26')
+click Leave
+wait 200
+click No
+wait 5
+sql SELECT ticks < 130 FROM session WHERE id = (SELECT max(id) FROM session WHERE game = 'whaley26')
+key f9
+wait 2
+not Stop
+sql SELECT json_extract(properties, '$.ended') = 'stopped' AND json_extract(properties, '$.ticks') BETWEEN 100 AND 130 FROM analytics WHERE event = 'script_ended' ORDER BY id DESC LIMIT 1
+sql SELECT count(*) = 0 FROM session WHERE game = 'whaley26' AND ended_at IS NULL
+# Previous goes back through all of them, and forward again.
+key control+p
+wait 3
+see divides
+key control+p
+key control+p
+wait 3
+see wrong
+see hight
+key control+n
+wait 3
+see height
+# The help has every command of it.
+click 1st ?
+wait 5
+see What it can use is in
+shot script_help
+key escape
+wait 3
+# Somebody has made the bubbles larger in the Builder, and that counts here as well.
+click Engine
+wait 5
+key control+a
+type UPDATE ui SET document = json_set(document, '$."x-world".bubble.size', 48) WHERE id = 'whaley26'
+key enter
+wait 5
+click Scripts
+wait 5
+key f9
+wait 40
+sql SELECT count(*) = 1 AND min(x) = 48 FROM input WHERE kind = 'bubble.size' AND session = (SELECT max(id) FROM session WHERE game = 'whaley26')
+# Who logs off ends the script as well.
+key control+p
+key f9
+wait 5
+key control+l
+wait 5
+sql SELECT count(*) = 0 FROM session WHERE ended_at IS NULL
+sql SELECT count(DISTINCT json_extract(properties, '$.session')) = count(*) FROM analytics WHERE event = 'script_ended'
+sql SELECT (SELECT count(*) FROM analytics WHERE event = 'script_run') = (SELECT count(*) FROM analytics WHERE event = 'script_ended')

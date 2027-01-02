@@ -290,6 +290,42 @@ void suggest_words(sqlite3 *db, const char *typed, int cursor, suggestions *out)
     free(a);
 }
 
+void suggest_usual(const char *text, int cursor, bool whole, const char *const *usual, words_reader read, suggestions *out)
+{
+    const int most = (int)strlen(text) + 1;        /* A word has one letter at least. */
+    asking *a = calloc(1, sizeof *a);
+    word *words = malloc((size_t)most * sizeof *words);
+    bool closed = false;                           /* The cursor is in a text, in a remark, or behind a number that may not be whole. */
+    int n;
+    memset(out, 0, sizeof *out);
+    out->from = cursor;
+    n = a && words ? read(text, words, most) : 0;
+    for (int i = 0; i < n && words[i].at < cursor; i++) {
+        const word *w = &words[i];
+        const bool behind = w->at + w->n == cursor, name = w->kind == WORD_NAME || w->kind == WORD_KEYWORD;
+        if (w->at + w->n < cursor) continue;
+        closed = w->kind == WORD_OPEN || (behind ? w->kind == WORD_NUMBER && !whole : w->kind != WORD_SIGN && !name);
+        if (!name || (behind && whole) || cursor - w->at >= (int)sizeof a->half) continue;
+        snprintf(a->half, sizeof a->half, "%.*s", cursor - w->at, text + w->at);
+        out->from = w->at;
+    }
+    if (a && !closed) {
+        a->out = out;
+        for (; *usual; usual++) {
+            word one;
+            offer(a, read(*usual, &one, 1) ? one.kind : WORD_NAME, *usual);
+        }
+        for (int i = 0; i < n; i++) {
+            char name[64];
+            if (words[i].kind != WORD_NAME || words[i].n >= (int)sizeof name || (words[i].at < cursor && cursor <= words[i].at + words[i].n)) continue;
+            snprintf(name, sizeof name, "%.*s", words[i].n, text + words[i].at);
+            offer(a, WORD_NAME, name);
+        }
+    }
+    free(words);
+    free(a);
+}
+
 /* The event that the statement asks for with event = '...', as an SQL text without its quotes; "" if there is none */
 static void event_of(const char *sql, char *event, size_t size)
 {

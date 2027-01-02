@@ -284,6 +284,7 @@ int desk_icons(const play *p, icon list[ICONS])
     list[n++] = (icon){SCREEN_SCRUBAPPED, SIGN_CHART, l->scrubapped.title, LOCAL(ICON_SCRUBAPPED_SAYS), NULL, 0};
     list[n++] = (icon){SCREEN_BUILDER, SIGN_OPTIONS, LOCAL(HELP_GROUP_BUILDER), LOCAL(ICON_BUILDER_SAYS), NULL, 0};
     if (p->a.teacher->tunes && !p->a.winds && p->now.windows) list[n++] = (icon){SCREEN_MUSIC, SIGN_MUSIC, LOCAL(HELP_MUSIC_NAME), LOCAL(ICON_MUSIC_SAYS), NULL, 0};
+    if (p->script.by && p->a.scripts && !p->a.winds && p->now.windows) list[n++] = (icon){SCREEN_SCRIPT, SIGN_SCRIPT, local_of(p->script.by->icon), local_of(p->script.by->says), NULL, 0};
     return n;
 }
 
@@ -1008,7 +1009,9 @@ static bool sit_down(play *p, eventlog *log)
     const teacher *t = p->user == USER_ADA ? &ada_lovelace : p->user == USER_OTHER ? &p->other->teaches : &p->vacant;
     if (p->user == USER_OTHER && !p->other->describe(log)) return false;
     if (t->notes && !eventlog_begin(log, t->game)) return false;
-    return ada_open(&p->a, log, t, NULL, false);
+    if (!ada_open(&p->a, log, t, NULL, false)) return false;
+    if (p->user == USER_ADA && p->script.by) ada_scripts(&p->a, &p->script.by->is);
+    return true;
 }
 
 void log_on(play *p, user who)
@@ -1019,6 +1022,7 @@ void log_on(play *p, user who)
     user list[USERS];
     film_leave(p);
     games_close(p);
+    script_close(p);
     if (p->user == USER_ADA) snprintf(p->vacant_look, sizeof p->vacant_look, "%s", look);        /* It begins with her. */
     p->vacant = (teacher){.game = p->vacant_look, .look = p->vacant_look, .opens = who == USER_PLAYER ? SCREEN_GAME : SCREEN_LOGON};
     ada_close(&p->a);
@@ -1152,6 +1156,7 @@ void play_frame(play *p, const input *in, bool draw, bool live)
         else if (a->screen == SCREEN_SHELF) shelf_keys(p);
         else if (a->screen == SCREEN_ROOM) room_keys(p);
         else if (a->screen == SCREEN_MUSIC) music_keys(p);
+        else if (a->screen == SCREEN_SCRIPT) script_keys(p);
         else if (a->screen == SCREEN_GAME) game_keys(p);
     }
     /* A key that has led to another page does nothing on that one. */
@@ -1165,6 +1170,7 @@ void play_frame(play *p, const input *in, bool draw, bool live)
 
     if (draw) film_picture(p);
     games_picture(p);
+    script_picture(p);
     world_picture(p);
     p->film.shown[0].session = p->film.shown[1].session = 0;       /* until the page wants to have them again */
     if (draw) BeginMode2D(camera);
@@ -1188,6 +1194,7 @@ void play_frame(play *p, const input *in, bool draw, bool live)
     case SCREEN_SHELF: draw_shelf(p, room); break;
     case SCREEN_ROOM: draw_room(p, room); break;
     case SCREEN_MUSIC: draw_music(p, room); break;
+    case SCREEN_SCRIPT: draw_script(p, room); break;
     case SCREEN_GAME: draw_games(p, room); break;
     case SCREEN_LOGON: draw_logon(p, room); break;
     default: break;
@@ -1217,6 +1224,7 @@ void play_frame(play *p, const input *in, bool draw, bool live)
     if (a->screen != SCREEN_EXPLORER || ada_view(a) != AS_STREAM) film_leave(p);
     if (!p->down) ada_gone_back(a);
     games_on(p);
+    script_on(p);
     if (draw) EndMode2D();
     p->in = NULL;
 
@@ -1263,6 +1271,7 @@ void play_close(play *p)
 {
     if (!p) return;
     games_close(p);
+    script_close(p);
     ada_close(&p->a);
     page_free(&p->beside);
     passage_free(&p->passage);
@@ -1360,6 +1369,11 @@ void play_show_stream(play *p)
 
 void play_show_music(play *p) { show_music(p, NULL, 0); }
 
+void play_show_script(play *p)
+{
+    if (p->a.scripts) ada_show(&p->a, SCREEN_SCRIPT);
+}
+
 void play_go_to_room(play *p)
 {
     p->goes_to_room = p->other != NULL;
@@ -1405,6 +1419,12 @@ void play_moments(play *p, const moments *m, bool at_once)
     p->film.at_once = at_once;
 }
 
+void play_scripts(play *p, const scripting *s)
+{
+    p->script.by = s;
+    if (p->user == USER_ADA) ada_scripts(&p->a, &s->is);
+}
+
 void play_world(play *p, const world_scene *w)
 {
     p->world.of = w->open(p->a.log);
@@ -1435,8 +1455,19 @@ void play_map(play *p, const map_tile *list, int n)
 void play_paste(play *p, const char *text)
 {
     editor *e = ada_editor(&p->a);
+    char *plain, *to;
     if (!e || !text) return;
-    editor_type(e, text);
+    /* In a text from another system a line can end in two signs, and the second one is enough. In a script two spaces stand for a tab. */
+    plain = to = malloc(strlen(text) * 2 + 1);
+    if (!plain) return;
+    for (const char *from = text; *from; from++) {
+        const bool tab = *from == '\t' && p->a.screen == SCREEN_SCRIPT;
+        if (tab) *to++ = ' ';
+        if (*from != '\r') *to++ = tab ? ' ' : *from;
+    }
+    *to = 0;
+    editor_type(e, plain);
+    free(plain);
     ada_edited(&p->a);
 }
 

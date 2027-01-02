@@ -1,0 +1,68 @@
+# The same page on a phone, with a finger and the keys on the screen
+size 390 780
+wait 10
+tap Close
+wait 10
+tap Scripts
+wait 20
+see WHALEY.PAS
+not Result
+not Gray Whale
+shot script_phone
+# Most of a script is a tap for each of its words. They are spaced by themselves.
+tap climb
+wait 30
+not WHALEY.PAS
+tap Clear
+wait 3
+at 233 546
+at 56 594
+wait 3
+tap uses
+at 56 546
+at 198 594
+at 21 594
+wait 3
+tap whaley
+# ; and a new line
+at 70 690
+at 265 690
+tap begin
+at 265 690
+tap tap
+# ( left ) ;
+at 105 690
+tap left
+at 226 690
+at 70 690
+at 265 690
+tap end
+# The signs have a row for the full stop.
+at 27 690
+wait 3
+at 233 594
+wait 3
+shot script_phone_keys
+# Run
+at 321 690
+wait 30
+not Stop
+see Gray Whale
+see Result
+sql SELECT json_extract(properties, '$.script') = 'uses whaley;' || char(10) || 'begin' || char(10) || 'tap(left);' || char(10) || 'end.' AND json_extract(properties, '$.name') = 'noname' FROM analytics WHERE event = 'script_run'
+sql SELECT json_extract(properties, '$.ticks') = 6 FROM analytics WHERE event = 'script_ended'
+shot script_phone_done
+# Something wrong takes the place of the game.
+tap Previous
+wait 5
+tap climb
+wait 30
+type ?
+at 321 690
+wait 30
+see This sign is not in Demandada.
+not Gray Whale
+shot script_phone_wrong
+tap Unit
+wait 5
+see WHALEY.PAS

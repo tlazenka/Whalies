@@ -14,6 +14,9 @@
  *     engine_free(program);
  *
  * A program is looked through once before it runs. So while it does, nothing has to be checked but what the cards themselves say.
+ *
+ * Programs in Turbo Pascal want more than that: a store with addresses, and a PC around it. Their cards are in store.h, and the PC is in pc.h.
+ * For such a program e.pc is one, and then engine_run() goes on until the PC's clock is there.
  */
 #ifndef ADA_ENGINE_H
 #define ADA_ENGINE_H
@@ -22,13 +25,20 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "processor.h"
+
 /* ---- cards ---- */
 
 typedef enum {
 #define CARD(name, written, takes, leaves, follows) CARD_##name,
 #include "cards.h"
+#define CARD(name, written, takes, leaves, follows) CARD_##name,
+#include "store.h"
 	CARD_KINDS
 } engine_kind;
+
+/* Those of cards.h come first, and there are so many of them. */
+enum { CARD_KINDS_WITHOUT_A_STORE = CARD_LOAD_ADDRESS };
 
 typedef enum {
 	RAISED_NOTHING,
@@ -44,7 +54,7 @@ typedef struct {
 	engine_kind kind;
 	bool truth;                    /* the literal on it is TRUE or FALSE, which is 1 or 0 here */
 	int64_t first, second;         /* what is written on it: a literal, a range, an exception, or which variable, place or subprogram */
-	const char *text;              /* ... or a text */
+	const char *text;              /* ... or a text. An instruction is a text, and `first` says which of the program's it is. */
 	int line;                      /* of the program as it has been written, from 1 on */
 	const char *words;             /* what has been said beside it there, or NULL */
 } engine_card;
@@ -90,6 +100,8 @@ typedef struct {
 	engine_layer *layers;
 	int type_count, layer_count, room;
 	char *source;                  /* what the cards have their texts from */
+	instruction *instructions;     /* those of the processor, each where the first card is that has it */
+	int instruction_count;
 } engine_program;
 
 typedef struct {
@@ -166,6 +178,7 @@ typedef struct {
 	int64_t *stack;                /* from the bottom up, one frame on the other */
 	int64_t *heap;
 	int used;                      /* so much of it */
+	pc *pc;                        /* NULL if the program has none. Then the cards for it raise a Program_Error. */
 } engine;
 
 bool engine_start(engine *e, const engine_program *program, const engine_game *game, const engine_limits *limits);     /* false: no memory */
@@ -173,6 +186,9 @@ void engine_stop(engine *e);
 
 /* Does the next card, unless the program has ended. If that raises something, everything is as it was before. */
 engine_state engine_step(engine *e);
+
+/* Does cards until the clock of the PC is there, or the program has ended. What comes from the keyboard and the timer is done in between. */
+engine_state engine_run(engine *e, uint64_t until);
 
 /* What is so far up from the bottom of the stack of whoever is being done, with whatever is in it: -7, TRUE, ^0 for a reference to a 0,
  * and hop[^0] for a closure that has captured that. And the closure that is being done. As with snprintf, the result is how long that is. */

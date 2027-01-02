@@ -1,5 +1,5 @@
 /*
- * The words of SQL: what a statement is made of, and which word may come next.
+ * The words of SQL: what a statement is made of, and which word may come next. And what may come next in a script, whose language is the game's.
  */
 #ifndef ADA_WORDS_H
 #define ADA_WORDS_H
@@ -42,5 +42,9 @@ typedef struct {
 void suggest(sqlite3 *db, const char *sql, int cursor, bool whole, const char *const *writes, suggestions *out);
 /* The same for somebody who looks for words on a shelf: those that begin like the one before the cursor, and are there */
 void suggest_words(sqlite3 *db, const char *typed, int cursor, suggestions *out);
+/* And for a text in another language, which `read` cuts into words as words_of() does it with SQL: its usual words, the likeliest first and NULL after
+ * the last, and the names that are in the text already */
+typedef int (*words_reader)(const char *text, word *words, int cap);
+void suggest_usual(const char *text, int cursor, bool whole, const char *const *usual, words_reader read, suggestions *out);
 
 #endif

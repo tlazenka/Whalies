@@ -128,6 +128,24 @@ typedef struct {
 } world_scene;
 void play_world(play *p, const world_scene *w);
 
+/* A language in which somebody writes what happens in the game that she comes with. There is a page for it on her desktop then: a script, the game while
+ * that runs, and what it writes: script.c. What happens in the game is in the log, as a session of it. */
+typedef struct {
+    script_language is;                            /* its words: core/ada.h */
+    local_phrase name, icon, says;                 /* what it is called, the name on its icon, and what that is for, */
+    const char *unit, *unit_name;                  /* what a script can use, as a text in that language, and what this is called: "WHALEY.PAS" */
+    local_phrase game;                             /* what the game is called, */
+    float shape;                                   /* and the width of its picture, divided by the height */
+    void *(*open)(eventlog *log);                  /* NULL if it can't */
+    void (*close)(void *it);
+    const script_status *(*run)(void *it, const char *text);       /* from the beginning of the game. What this gives is kept up to date by the next two. */
+    void (*on)(void *it, int ticks);               /* so many more, as long as it runs */
+    void (*stop)(void *it);
+    const char *(*written)(void *it);              /* what the script has written, or the last of it */
+    void (*picture)(void *it, Texture2D *picture); /* draws what there is to see now. It is upside down, as above, and there is none if it has no pictures. */
+} scripting;
+void play_scripts(play *p, const scripting *s);
+
 /* Chopin's Nocturne in E flat, op. 9 no. 2, which is hers */
 extern const tune ada_nocturne;
 
@@ -186,7 +204,8 @@ bool play_strikes(play *p, int *pitch, int *loud, double *seconds);        /* or
 /* The look of a document of the table ui for both desks, whatever theirs say, for as long as this is open: "beos". NULL for their own */
 void play_wear(play *p, const char *look);
 void play_show_stream(play *p);                    /* begins with the events, as a stream, */
-void play_show_music(play *p);                     /* or with the music, note by note */
+void play_show_music(play *p);                     /* or with the music, note by note, */
+void play_show_script(play *p);                    /* or with a script, if there is a page for that */
 void play_go_to_room(play *p);                     /* It begins there, in his reading room. */
 
 /* Something that whoever plays should know, for the line at the top of the desktop: that the log can't be kept, for one. NULL for nothing. */

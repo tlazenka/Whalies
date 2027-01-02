@@ -28,8 +28,8 @@ comma := ,
 ##   ARGS="mine.sqlite" keeps the game in that file, and goes on with the one that is there.
 ##   ARGS="mine.sqlite --check" plays the file's log again, and says whether it leads to the file's world.
 ##   ARGS="mine.sqlite --sql STATEMENT" asks the file, or changes the world in it. ARGS="--tally FILE..." adds up several.
-##   ARGS="--story mine.adb" tells another story with the same package, such as a copy of games/snow-nose/story/snow_nose.adb.
-##   ARGS="--cards" prints what Ada's machine has of the story, and ARGS="--package" what a story can ask and tell.
+##   ARGS="--story mine.pas" tells another story with the same unit, such as a copy of games/snow-nose/story/SNOWNOSE.PAS.
+##   ARGS="--cards" prints what the machine has of the story. What it can ask and tell is in STORY.PAS, beside it.
 ##   make build/bin/snow-nose only builds it.
 ##
 ## THE WORLD OF THE TESTS has one of everything that a description can have. It can be played as well, in the two ways
@@ -280,24 +280,30 @@ endef
 $(foreach w,$(WORLDS),$(eval $(call world,$(w),tests/$(w))))
 
 # Snow Nose.  It is played by turns in C: games/snow-nose/rules has the rules of the kit, and games/snow-nose/story what
-# gives orders by them, which is a program in Ada.  That runs on the machine of Ada's desk, and the texts are found as they
-# are there.  The fractions in the rules are single ones, worked out one at a time, so a compiler must not contract them.
+# gives orders by them, which is a script in Demandada.  The machine for that is Ada's, and the texts are found as they are
+# at her desk.  The fractions in the rules are single ones, worked out one at a time, so a compiler must not contract them.
 snow        := games/snow-nose
 ada_engine  := ../Ada/engine
 ada_texts   := ../Ada/lovelace/core
+demandada   := ../Demandada
 snow_rules  := $(wildcard $(snow)/rules/*.c)
 snow_story  := $(addprefix $(snow)/,story/story.c story/orders.c story/localizable.c gen/snow_nose.c) $(ada_texts)/local.c \
-	$(addprefix $(ada_engine)/,engine.c look.c numbers.c reader.c types.c translator.c ada_scan.c ada_parse.c ada_check.c ada_punch.c)
-snow_needs  := $(snow_rules) $(snow_story) $(wildcard $(snow)/rules/*.h $(snow)/story/*.h $(snow)/gen/*.h $(ada_engine)/*.h) $(ada_texts)/local.h \
-	runtime/slop.h $(BUILD)/snow-nose/snow_nose_story.h
-snow_flags  := -ffp-contract=off -I$(snow)/story -I$(snow)/gen -Iruntime -I$(ada_engine) -I$(ada_texts) -I$(BUILD)/snow-nose
+	$(addprefix $(ada_engine)/,engine.c look.c numbers.c reader.c types.c pc.c processor.c) \
+	$(addprefix $(demandada)/,script.c translate.c scan.c declare.c say.c assemble.c punch.c units.c)
+snow_texts  := snow_nose_pas=$(snow)/story/SNOWNOSE.PAS story_pas=$(snow)/story/STORY.PAS \
+	$(foreach unit,system dos polygons sprites,$(unit)_pas=$(demandada)/units/$(shell echo $(unit) | tr a-z A-Z).PAS)
+snow_needs  := $(snow_rules) $(snow_story) $(wildcard $(snow)/rules/*.h $(snow)/story/*.h $(snow)/gen/*.h $(ada_engine)/*.h $(demandada)/*.h) $(ada_texts)/local.h \
+	runtime/slop.h $(foreach text,$(snow_texts),$(BUILD)/snow-nose/$(firstword $(subst =, ,$(text))).h)
+snow_flags  := -ffp-contract=off -I$(snow)/story -I$(snow)/gen -Iruntime -I$(ada_engine) -I$(demandada) -I$(ada_texts) -I$(BUILD)/snow-nose
 terminal    := -D_POSIX_C_SOURCE=200809L -D_DEFAULT_SOURCE -D_DARWIN_C_SOURCE
 
-# The story, letter by letter: a compiler does not have to take a string that is as long.
-$(BUILD)/snow-nose/snow_nose_story.h: $(snow)/story/snow_nose.adb
-	@mkdir -p $(@D)
-	@{ echo 'static const unsigned char snow_nose_story[] = {'; od -An -v -tu1 $< | sed -e 's/ *\([0-9][0-9]*\)/\1,/g'; echo '0 };'; } > $@.new \
-		&& mv $@.new $@
+# The story and the units get into the program as headers.
+define embedded
+$(BUILD)/snow-nose/$(1).h: $(2) ../Ada/embed.sh
+	@mkdir -p $$(@D)
+	@sh ../Ada/embed.sh $(2) $$@
+endef
+$(foreach text,$(snow_texts),$(eval $(call embedded,$(firstword $(subst =, ,$(text))),$(lastword $(subst =, ,$(text))))))
 
 $(BUILD)/bin/snow-nose: $(snow)/story/main.c text/told.c text/told.h text/text.c $(runtime) $(snow_needs) $(sqlite_needs)
 	@mkdir -p $(@D)
@@ -317,18 +323,15 @@ snow-nose: $(BUILD)/bin/snow-nose
 	@$(BUILD)/bin/snow-nose $(ARGS)
 
 # The rules are held to the recordings of the kit, frame by frame.  Then every command is given in everything that can come
-# of the game.  The package of a story is what its specification in Ada says, but for the remarks and where the lines end.
-# Then each game that is typed is held to what it told last time, and its file to its log.  Then what its logs say
-# together, and what has to be refused: a story with a mistake, and a file that was played with another story.  A
-# story that raises something says so, and the game goes on.  And a game that is kept in no file leaves none behind.
+# of the game.  Then each game that is typed is held to what it told last time, and its file to its log.  Then what its logs
+# say together, and what has to be refused: a story with a mistake, and a file that was played with another story.  A story
+# that raises something, or that never ends, says so, and the game goes on.  And a game that is kept in no file leaves none
+# behind.
 test-snow-nose: $(BUILD)/bin/snow-nose $(BUILD)/bin/snow-nose-recordings $(BUILD)/bin/snow-nose-turns
 	@rm -rf $(BUILD)/tests/snow-nose && mkdir -p $(BUILD)/tests/snow-nose
 	@tar -xzf $(snow)/tests/recordings.tar.gz -C $(BUILD)/tests/snow-nose
 	$(BUILD)/bin/snow-nose-recordings $(BUILD)/tests/snow-nose/recordings/*.json
 	$(BUILD)/bin/snow-nose-turns > $(BUILD)/tests/snow-nose/turns.txt && diff -u $(snow)/tests/turns.txt $(BUILD)/tests/snow-nose/turns.txt
-	@$(BUILD)/bin/snow-nose --package | tr 'A-Z' 'a-z' | tr -s ' \n' ' ' > $(BUILD)/tests/snow-nose/package.txt; \
-		sed -e 's/ *--.*//' $(snow)/story/story.ads | tr 'A-Z' 'a-z' | tr -s ' \n' ' ' | sed -e 's/^ //' | diff - $(BUILD)/tests/snow-nose/package.txt \
-			|| { echo "$(snow)/story/story.ads is not the package that a story has" >&2; exit 1; }
 	@for script in $(snow)/tests/typed/*.txt; do \
 		name=$$(basename $$script .txt); file=$(BUILD)/tests/snow-nose/$$name; echo "$$script"; \
 		$(BUILD)/bin/snow-nose $$file.sqlite --script $$script --player tests > $$file.told \
@@ -337,15 +340,19 @@ test-snow-nose: $(BUILD)/bin/snow-nose $(BUILD)/bin/snow-nose-recordings $(BUILD
 	done
 	$(BUILD)/bin/snow-nose --tally $(BUILD)/tests/snow-nose/*.sqlite > $(BUILD)/tests/snow-nose/tally.txt \
 		&& diff -u $(snow)/tests/tally.txt $(BUILD)/tests/snow-nose/tally.txt
-	@cd $(BUILD)/tests/snow-nose && snow=$(abspath $(BUILD))/bin/snow-nose story=$(abspath $(snow))/story/snow_nose.adb; \
-		sed 's/Tell (No_Answer);/Tell (No_Anser);/' $$story > mistake.adb; \
-		sed 's/Wait (Ticks => 60);/Wait (Ticks => (if Had then -1 else 60));/' $$story > raises.adb; \
-		if $$snow --story mistake.adb < /dev/null > mistake.txt 2>&1 || ! grep -q "^mistake.adb:[0-9]*:[0-9]*: There is no No_Anser here" mistake.txt; then \
+	@cd $(BUILD)/tests/snow-nose && snow=$(abspath $(BUILD))/bin/snow-nose story=$(abspath $(snow))/story/SNOWNOSE.PAS; \
+		sed 's/tell(no_answer)/tell(no_anser)/' $$story > mistake.pas; \
+		sed 's/let_pass(60)/let_pass(60 div ord(not had))/' $$story > raises.pas; \
+		sed 's/let_pass(60)/repeat until not had/' $$story > endless.pas; \
+		if $$snow --story mistake.pas < /dev/null > mistake.txt 2>&1 || ! grep -q "^mistake.pas:[0-9]*:[0-9]*: There is no no_anser\." mistake.txt; then \
 			cat mistake.txt >&2; echo "snow-nose has not said what is wrong with a story" >&2; exit 1; fi; \
-		printf 'wait\ninventory\n' | $$snow raises.sqlite --story raises.adb > raises.txt 2>&1; \
-		grep -q "^CONSTRAINT_ERROR, [0-9]" raises.txt && grep -q "^You are carrying a toy" raises.txt && $$snow raises.sqlite --story raises.adb --check > /dev/null \
-			|| { cat raises.txt >&2; echo "snow-nose has not said that its story has raised something, or has not gone on" >&2; exit 1; }; \
-		if $$snow alone.sqlite --story raises.adb < /dev/null > other.txt 2>&1 || ! grep -q "another version of Snow Nose" other.txt; then \
+		for wrong in raises:CONSTRAINT_ERROR endless:STORAGE_ERROR; do \
+			name=$${wrong%:*} line=$$(grep -n "60 div ord\|repeat until" $${wrong%:*}.pas | cut -d: -f1); \
+			printf 'wait\ninventory\n' | $$snow $$name.sqlite --story $$name.pas > $$name.txt 2>&1; \
+			grep -q "^$${wrong#*:}, $$line\$$" $$name.txt && grep -q "^You are carrying a toy" $$name.txt && $$snow $$name.sqlite --story $$name.pas --check > /dev/null \
+				|| { cat $$name.txt >&2; echo "snow-nose has not said what its story has raised and where, or has not gone on" >&2; exit 1; }; \
+		done; \
+		if $$snow alone.sqlite --story raises.pas < /dev/null > other.txt 2>&1 || ! grep -q "another version of Snow Nose" other.txt; then \
 			cat other.txt >&2; echo "snow-nose has gone on with a game of another story" >&2; exit 1; fi; \
 		mkdir -p empty && printf 'west\nundo\n' | TMPDIR=$$PWD/empty $$snow > /dev/null && test -z "$$(ls empty)" && test -z "$$(ls | grep undo)" \
 			|| { echo "snow-nose has left a file behind" >&2; exit 1; }
@@ -370,7 +377,7 @@ endif
 ##   make try-window                6  the same world in a window: with the keys, the mouse, or a finger
 ##   make try-sizes                 7  boxes as small as in the shooters of Cave, and what they come to in play
 ##   make try-tally                 8  what a game's log comes to, and how hard the game is because of it
-##   make try-story                 9  a game that is told, by a program in Ada: Snow Nose
+##   make try-story                 9  a game that is told, by a script in Demandada: Snow Nose
 ##
 ##   What is for somebody to play, to watch or to go back in is done by a script where there is no terminal, and for
 ##   the window where there is no display. SCRIPTED=1 has a script do it everywhere. make try says this list again.
@@ -634,7 +641,7 @@ try-tally: $(trial_text)
 try-story: $(snow_nose)
 	@$(call fresh,story)
 	@echo "Milestone 9: a game that is told, Snow Nose. Whaley gets to a door across the water. The game is kept in"
-	@echo "$(try_in)/story.sqlite. What a command does is in games/snow-nose/story/snow_nose.adb, a program in Ada."
+	@echo "$(try_in)/story.sqlite. What a command does is in games/snow-nose/story/SNOWNOSE.PAS, a script in Demandada."
 ifdef at_keys
 	@echo "Somebody plays it, by typing. help lists the commands, undo takes one back, and quit leaves."
 	$(snow_nose) $(try_in)/story.sqlite

@@ -44,6 +44,7 @@
  *     ada_game_map                                                           those of play_map(),
  *     ada_game_moments                                                       the second of play_moments(),
  *     ada_game_world                                                         that of play_world(),
+ *     ada_game_scripts                                                       that of play_scripts(),
  *     ada_game_colleague                                                     that of play_colleague(),
  *     ada_game_player                                                        that of play_player(), and
  *     bool ada_game_tables(sqlite3 *log);                                    which adds tables that aren't in the file, but are worked out */
@@ -252,6 +253,9 @@ visit *visit_open(const char *path)
 #endif
 #ifdef ada_game_world
     play_world(v->game, ada_game_world);
+#endif
+#ifdef ada_game_scripts
+    play_scripts(v->game, ada_game_scripts);
 #endif
 #ifdef ada_game_colleague
     {

@@ -21,7 +21,9 @@ on:
       - "POTSLOP/SLOPBLASTER.md"
       - "Vendor/raylib/**"
       - "Ada/engine/**"
+      - "Ada/embed.sh"
       - "Ada/lovelace/core/local.*"
+      - "Demandada/**"
       - ".github/workflows/slopblaster.yml"
   pull_request:
     paths:
@@ -29,7 +31,9 @@ on:
       - "POTSLOP/SLOPBLASTER.md"
       - "Vendor/raylib/**"
       - "Ada/engine/**"
+      - "Ada/embed.sh"
       - "Ada/lovelace/core/local.*"
+      - "Demandada/**"
       - ".github/workflows/slopblaster.yml"
 
 permissions:

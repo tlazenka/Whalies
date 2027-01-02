@@ -547,7 +547,6 @@ int main(int argc, char **argv)
 	if (!player) player = trace ? "recording" : script && !*playing.guard ? "script" : "person";
 	if (record && !whaley_runs_record(runs, &playing, &cfg, player)) return 1;
 #endif
-	free(saved_game);
 	session_set_invincible(&playing, invincible);
 	pictures = find_resources(res) != NULL;
 
@@ -558,6 +557,7 @@ int main(int argc, char **argv)
 	eventlog *log = log_path || somebody_plays ? whaley_log_play(log_path, &playing, &cfg) : NULL;
 	if (somebody_plays) whaley_log_world(log, &playing);
 #endif
+	free(saved_game);                        /* the log has it as well, as what the game began with */
 	if (on_terminal && !open_terminal()) { fprintf(stderr, "%s: there is no terminal to play on\n", argv[0]); return 1; }
 	if (colors < 0) {
 		const char *term = getenv("TERM"), *many = getenv("COLORTERM"), *none = getenv("NO_COLOR");

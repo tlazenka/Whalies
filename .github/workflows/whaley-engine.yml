@@ -2,13 +2,17 @@ name: Ada's machine
 
 # The machine that "Ada teaches Ada" runs on: what its cards do, programs with a whale and made-up ones, and somebody at a terminal,
 # with GCC and Clang, warnings as errors, and under the address and undefined-behaviour sanitizers. Whether the machine in Idris does
-# the same is asked by whaley-idris. Linux only.
+# the same is asked by whaley-idris. Then Demandada on it: the translator, Bubble and Bobble, which are
+# played to their end, and the small language model that writes sprites, in C, in Demandada and in Python. Linux only.
 on:
   push:
     branches: [develop]
     paths:
       - "Makefile"
       - "Ada/engine/**"
+      - "Ada/embed.*"
+      - "Demandada/**"
+      - "Sprites/**"
       - "C/CMakeLists.txt"
       - "C/core/**"
       - "C/presentation/**"
@@ -19,6 +23,9 @@ on:
     paths:
       - "Makefile"
       - "Ada/engine/**"
+      - "Ada/embed.*"
+      - "Demandada/**"
+      - "Sprites/**"
       - "C/CMakeLists.txt"
       - "C/core/**"
       - "C/presentation/**"
@@ -53,13 +60,23 @@ jobs:
         env:
           CC: ${{ matrix.compiler }}
         run: >
-          cmake -S Ada/engine -B build -DCMAKE_BUILD_TYPE=Debug
+          cmake -S Ada/engine -B build/tests -DCMAKE_BUILD_TYPE=Debug
           -DWHALEY_WARNINGS_AS_ERRORS=ON
           -DWHALEY_SANITIZE=${{ matrix.sanitize }}
       - name: Build
-        run: cmake --build build --parallel
+        run: cmake --build build/tests --parallel
       - name: Test
-        run: ctest --test-dir build --output-on-failure --parallel 4
+        run: ctest --test-dir build/tests --output-on-failure --parallel 4
       - name: Try it, as somebody who comes to it would
         if: matrix.sanitize == 'OFF'
         run: make try-engine try-closures SCRIPTED=1
+      # raylib's platform Memory has no window, and takes nothing from the system.
+      - name: Demandada
+        if: matrix.compiler == 'clang' || matrix.sanitize == 'ON'
+        env:
+          CC: ${{ matrix.compiler }}
+        run: |
+          cmake -S Demandada -B build/demandada -DCMAKE_BUILD_TYPE=Release -DPLATFORM=Memory \
+            -DWHALEY_WARNINGS_AS_ERRORS=ON -DWHALEY_SANITIZE=${{ matrix.sanitize }}
+          cmake --build build/demandada --parallel
+          ctest --test-dir build/demandada --output-on-failure --parallel 4

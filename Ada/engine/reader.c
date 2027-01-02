@@ -13,6 +13,8 @@
 static const char *const written_on[] = {
 #define CARD(name, written, takes, leaves, follows) written,
 #include "cards.h"
+#define CARD(name, written, takes, leaves, follows) written,
+#include "store.h"
 };
 
 /* A place in one of the subprograms */
@@ -143,11 +145,30 @@ static bool exception(reader *r, const char *word, engine_card *card)
 	return unknown(r, "exception", word, best);
 }
 
+/* An instruction of the processor. There is room for one on every card. */
+static bool read_instruction(reader *r, engine_card *card, char **rest)
+{
+	engine_program *p = r->program;
+	char wrong[200];
+	card->text = quoted(rest);
+	if (!card->text) return complain(r, "%s needs %s in quotes.", engine_kind_name(card->kind), card->kind == CARD_CONDITION ? "a question" : "an instruction");
+	if (card->kind == CARD_CONDITION) {
+		card->first = processor_question(card->text);
+		return card->first >= 0 || complain(r, "There is no question \"%s\" for the flags.", card->text);
+	}
+	card->first = p->instruction_count;
+	return processor_read(card->text, &p->instructions[p->instruction_count++], wrong, sizeof wrong) || complain(r, "%s", wrong);
+}
+
 static bool read_operands(reader *r, engine_card *card, char *rest)
 {
 	const char *name = engine_kind_name(card->kind);
 	int64_t *n = &card->first;
 	for (const char *w = written_on[card->kind]; *w; w++) {
+		if (*w == 'I') {
+			if (!read_instruction(r, card, &rest)) return false;
+			continue;
+		}
 		if (*w == 'S') {
 			if (!(card->text = quoted(&rest))) return complain(r, "%s needs a text in quotes.", name);
 			continue;
@@ -362,8 +383,9 @@ static engine_program *read_program(const char *text, bool so_far, engine_compla
 		p->source = malloc(size);
 		p->subprograms = calloc(lines + 1, sizeof *p->subprograms);
 		if (p->subprograms) p->subprograms->cards = malloc(sizeof *p->subprograms->cards * lines);
+		p->instructions = malloc(sizeof *p->instructions * lines);
 	}
-	bool good = p && p->source && p->subprograms && p->subprograms->cards && r.labels && types_room(p, 2);
+	bool good = p && p->source && p->subprograms && p->subprograms->cards && p->instructions && r.labels && types_room(p, 2);
 	if (good) {
 		memcpy(p->source, text, size);
 		type_of(p, 'N', 0, 0, 0);
@@ -395,6 +417,7 @@ void engine_free(engine_program *p)
 	free(p->types);
 	free(p->layers);
 	free(p->source);
+	free(p->instructions);
 	free(p);
 }
 
@@ -406,7 +429,7 @@ static void write_card(pen *to, const engine_program *p, const engine_card *card
 	pen_write(to, "%s", engine_kind_name(card->kind));
 	for (const char *w = written_on[card->kind]; *w; w++, number = &card->second) {
 		pen_write(to, " ");
-		if (*w == 'S') {
+		if (*w == 'S' || *w == 'I') {
 			pen_write(to, "\"");
 			for (const char *c = card->text; *c; c++) pen_write(to, *c == '"' ? "\"\"" : "%c", *c);
 			pen_write(to, "\"");
