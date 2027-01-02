@@ -1,0 +1,67 @@
+#:schema ../Hub/project.schema.json
+
+title     = "Sprites"
+says      = "A small language model that writes sprites as polygons. It is in the programs that use it, and takes no network."
+owns      = ["Sprites", "POTSLOP/SPRITES.md"]
+languages = ["C", "Python"]
+platforms = ["macOS", "Ubuntu"]
+tools     = ["CMake", "NumPy"]
+
+[configuration]
+cmake = ["Sprites/CMakeLists.txt"]
+
+# ---- the model ----
+
+[resource.sprites-rom]
+kind   = "asset"
+medium = "model"
+title  = "sprites.rom"
+author = "Claude"
+year   = 2027
+basis  = "agent"
+files  = ["Sprites/sprites.rom"]
+says   = "The model itself. Sprites/train.py has made it, by sprites that Sprites/shapes.py makes up. Nothing in it is from elsewhere."
+
+# ---- what it is after ----
+
+[resource.gated-unit]
+kind   = "paper"
+title  = "Learning Phrase Representations using RNN Encoder-Decoder for Statistical Machine Translation"
+author = "K. Cho, B. van Merrienboer, C. Gulcehre, D. Bahdanau, F. Bougares, H. Schwenk and Y. Bengio"
+year   = 2014
+url    = "https://doi.org/10.3115/v1/D14-1179"
+says   = "The gated recurrent unit: what stays of what is in mind, and what is looked at for what is new."
+
+[resource.quantized-networks]
+kind   = "paper"
+title  = "Quantized Neural Networks: Training Neural Networks with Low Precision Weights and Activations"
+author = "I. Hubara, M. Courbariaux, D. Soudry, R. El-Yaniv and Y. Bengio"
+year   = 2016
+url    = "https://doi.org/10.48550/arXiv.1609.07061"
+says   = "Learning with the rounded numbers, while what is learned goes to those with a point."
+
+[resource.gumbel-max]
+kind   = "paper"
+title  = "A* Sampling"
+author = "C. J. Maddison, D. Tarlow and T. Minka"
+year   = 2014
+url    = "https://doi.org/10.48550/arXiv.1411.0030"
+says   = "Choosing by probabilities with a random number for each sign and the largest sum: no powers, and no division."
+
+[resource.adam]
+kind   = "paper"
+title  = "Adam: A Method for Stochastic Optimization"
+author = "D. P. Kingma and J. Ba"
+year   = 2014
+url    = "https://doi.org/10.48550/arXiv.1412.6980"
+says   = "How much each number changes with a lesson: Sprites/train.py."
+
+# ---- what the review before a merge has found ----
+
+[resource.sketch-rnn]
+kind   = "paper"
+title  = "A Neural Representation of Sketch Drawings"
+author = "D. Ha and D. Eck"
+year   = 2017
+url    = "https://doi.org/10.48550/arXiv.1704.03477"
+says   = "A recurrent network that draws things by strokes. It can also finish a drawing that somebody has begun, and go from one to another."

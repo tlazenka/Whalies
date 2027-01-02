@@ -9,7 +9,7 @@
 
 #include "local.h"
 
-static const char *const screen_names[SCREENS] = {"desktop", "notes", "engine", "explorer", "scrubapped", "builder", "shelf", "room", "music", "game", "logon"};
+static const char *const screen_names[SCREENS] = {"desktop", "notes", "engine", "explorer", "scrubapped", "builder", "shelf", "room", "music", "script", "game", "logon"};
 
 static void written_so_far(ada *a);
 
@@ -140,6 +140,7 @@ static void begin_checkpoints(ada *a);
 static void look_at_checkpoints(ada *a);
 static void follow_checkpoint(ada *a);
 static void say_no_timeline(ada *a);
+static void recall_script(ada *a, int way);
 
 /* A desk can open with a statement that has been run already: `begins`, in the document of its look. Nobody has done that, so it isn't
  * logged. If there is none, or it gives no rows, there is only the desktop. */
@@ -388,6 +389,7 @@ editor *ada_editor(ada *a)
 {
     asking_card *c = ada_writing(a);
     if (a->screen == SCREEN_ROOM) return a->slip_line && !a->room.clash.line ? &a->slip : NULL;
+    if (a->screen == SCREEN_SCRIPT) return a->scripts ? &a->script : NULL;
     return c ? &c->text : a->screen == SCREEN_SHELF ? &a->reader.text : a->screen == SCREEN_BUILDER && a->writing ? &a->field : NULL;
 }
 
@@ -400,6 +402,12 @@ void ada_edited(ada *a)
         return;
     }
     if (a->screen == SCREEN_SHELF) suggest_words(a->db, a->reader.text.now.s, a->reader.text.now.cursor, &a->next);
+    if (a->screen == SCREEN_SCRIPT && a->scripts) {
+        const editor *e = &a->script;
+        suggest_usual(e->now.s, e->now.cursor, e->space, a->scripts->usual, a->scripts->words, &a->next);
+        if (!a->next.n && !e->space) suggest_usual(e->now.s, e->now.cursor, true, a->scripts->usual, a->scripts->words, &a->next);
+        return;
+    }
     if (c) suggest(a->db, c->text.now.s, c->text.now.cursor, c->text.space, a->teacher->writes, &a->next);
     /* Nothing longer begins like the word before the cursor, so it is whole, and something else comes next. */
     if (c && !a->next.n && !c->text.space && c->text.now.cursor) suggest(a->db, c->text.now.s, c->text.now.cursor, true, a->teacher->writes, &a->next);
@@ -527,6 +535,7 @@ void ada_recall(ada *a, int way)
     char number[16], *before;
     const char *const parameters[] = {number, a->teacher->game};
     const int to = a->recalled + way;
+    if (a->screen == SCREEN_SCRIPT) recall_script(a, way);
     if (!c || to < 0) return;
     if (!to) {
         a->recalled = 0;
@@ -541,6 +550,58 @@ void ada_recall(ada *a, int way)
     editor_replace(&c->text, before);
     ada_edited(a);
     free(before);
+}
+
+/* ---- scripts ---- */
+
+/* The script that was run at this desk before `this` one, or after it if `way` is -1. Before all of those come the examples. If that one was never run,
+ * the last one comes before it. NULL if there is none. */
+static char *script_beside(const ada *a, const char *this, int way)
+{
+    static const char sql[] = "WITH known (script, last) AS (SELECT json_extract(properties, '$.script'), id FROM analytics WHERE game = ?2 AND event IN ('script_run', 'script_failed') "
+                              "UNION ALL SELECT ?4, 0 UNION ALL SELECT ?5, -1), "
+                              "place (script, n) AS (SELECT script, row_number() OVER (ORDER BY max(last) DESC) FROM known WHERE script IS NOT NULL GROUP BY script) "
+                              "SELECT script FROM place WHERE n = coalesce((SELECT n FROM place WHERE script = ?3), 0) + ?1";
+    const char *const *examples = a->scripts->examples;
+    const char *const parameters[] = {way < 0 ? "-1" : "1", a->teacher->game, this, examples[0], examples[0] ? examples[1] : NULL};
+    return ask_text(a->db, sql, 5, parameters);
+}
+
+static void recall_script(ada *a, int way)
+{
+    char *other = a->scripts ? script_beside(a, a->script.now.s, way) : NULL;
+    if (!other) return;
+    editor_replace(&a->script, other);
+    editor_go(&a->script, 0, false);
+    ada_edited(a);
+    free(other);
+}
+
+void ada_scripts(ada *a, const script_language *language)
+{
+    char *last;
+    a->scripts = language;
+    last = script_beside(a, "", 1);
+    editor_set(&a->script, last ? last : "");
+    editor_go(&a->script, 0, false);
+    free(last);
+}
+
+void ada_script_ran(ada *a, const script_status *is)
+{
+    memcpy(a->script_ran, a->script.now.s, sizeof a->script_ran);
+    a->script_is = *is;
+    a->script.space = a->script.taken = false;
+    if (is->state == SCRIPT_RUNS) tell(a, "script_run", "name:s script:s session:l", is->name, a->script_ran, is->session);
+    else tell(a, "script_failed", "name:s script:s line:i error:s", is->name, a->script_ran, is->line, is->error);
+    ada_edited(a);
+}
+
+void ada_script_ended(ada *a, const script_status *is)
+{
+    a->script_is = *is;
+    if (is->state == SCRIPT_RAISED) tell(a, "script_ended", "name:s session:l ticks:l ended:s line:i error:s", is->name, is->session, is->ticks, "raised", is->line, is->error);
+    else tell(a, "script_ended", "name:s session:l ticks:l ended:s", is->name, is->session, is->ticks, is->state == SCRIPT_DONE ? "done" : "stopped");
 }
 
 /* ---- the Explorer ---- */
@@ -669,6 +730,11 @@ void ada_take_sql(ada *a)
     else if (a->screen == SCREEN_NOTES && a->note >= 0) sql = copy_of(a->notes.text.now.s);
     else if (a->screen == SCREEN_SHELF) sql = reader_sql(&a->reader);
     else if (a->screen == SCREEN_BUILDER && a->builder.sql) sql = copy_of(a->builder.sql);
+    else if (a->screen == SCREEN_SCRIPT && a->script_is.session) {
+        char events[120];
+        snprintf(events, sizeof events, "SELECT tick, event, properties\nFROM analytics\nWHERE session = %lld\nORDER BY id", (long long)a->script_is.session);
+        sql = copy_of(events);
+    }
     if (!sql) return;
     done = a->screen == SCREEN_BUILDER;
     tell(a, "sql_taken", "source:s", screen_names[a->screen]);

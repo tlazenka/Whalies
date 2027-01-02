@@ -2,8 +2,10 @@
  * The hub: what hub.toml and every project's project.toml say, held to the rules in POTSLOP/SLOP.MD, and written into the logs.
  *
  *     hub                                      the games, and what starts them
- *     hub check [--merge BASE]                 whether everything is as POTSLOP/SLOP.MD says. With --merge also whether an agent has reviewed what has
- *                                              changed since BASE
+ *     hub check [--merge BASE]                 whether everything is as POTSLOP/SLOP.MD says, and every event is still in the logs as it was when this
+ *                                              left BASE. With --merge also whether an agent has reviewed what has changed since then
+ *     hub history [COMMIT]                     whether every event is still in the logs as it was at a commit, or else in any version of a log that git
+ *                                              has here, and whether one came in long after its time
  *     hub sync                                 writes what the toml files say into the logs, what agents have suggested into POTSLOP/TODO.md, and
  *                                              the texts of Localizable.xcstrings for C
  *     hub log PROJECT|FILE                     a log as text
@@ -33,6 +35,7 @@
 #endif
 #include <ctype.h>
 #include <errno.h>
+#include <glob.h>
 #include <regex.h>
 #include <sqlite3.h>
 #include <stdarg.h>
@@ -52,6 +55,7 @@
 #define PAGES "POTSLOP/"
 
 static sqlite3 *db;                    /* what the toml files say. The log at hand is attached to it as "log" */
+static const char develop[] = "origin/develop";
 
 /* ---- small things ---- */
 
@@ -715,7 +719,7 @@ static void find_undecided(void)
             "|| ' ' || suggestion.effect || ' `' || suggestion.about || '`. ' || replace(suggestion.says, char(10), ' ') "
             "FROM log.suggestion JOIN log.resource ON resource.project = suggestion.project AND resource.id = suggestion.resource WHERE suggestion.taken IS NULL "
             "AND NOT EXISTS (SELECT 1 FROM log.suggestion AS later WHERE later.id > suggestion.id AND later.resource = suggestion.resource "
-            "AND later.effect = suggestion.effect AND later.about = suggestion.about)");
+            "AND later.effect = suggestion.effect AND replace(later.about, later.project, '') = replace(suggestion.about, suggestion.project, ''))");
         detach("log");
     }
 }
@@ -893,6 +897,98 @@ static int sync_logs(void)
     return 0;
 }
 
+/* ---- what the logs had before ---- */
+
+/* The triggers in log.sql keep an event as it is, but whoever can write the file can get around them. Git has every version of a log that was ever
+ * committed, and makes the name of a commit from all that is in it and before it. So whoever has that name from elsewhere, as from what an agent has
+ * told the developer, can hold the log of today to it, even if the history of git was written anew since. */
+
+/* The place of a log today. Until December 30, 2026 it was called project.sqlite. */
+#define LOG_OF_TODAY "substr(path, 1, instr(path, '/')) || 'potslop.sqlite'"
+#define IS_A_LOG "(path LIKE '%%/potslop.sqlite' OR path LIKE '%%/project.sqlite') AND path NOT LIKE '%%/%%/%%'"
+
+/* An event of then is there if a log of today has it with all that it had. */
+#define IS_THERE "EXISTS (SELECT 1 FROM log.analytics AS here JOIN log.session AS own ON own.id = here.session " \
+    "WHERE here.occurred_at = was.occurred_at AND here.event = was.event AND here.game = was.game AND here.tick = was.tick AND here.properties = was.properties " \
+    "AND own.url IS its.url)"
+
+/* A project can get another name, and its folder with it. So where there is no such log any more, its events can be in any other one of today. */
+static void look_in_all_logs(const char *path)
+{
+    glob_t logs;
+    if (glob("*""/potslop.sqlite", 0, NULL, &logs)) return;
+    for (size_t i = 0; i < logs.gl_pathc; i++) {
+        if (!attach(logs.gl_pathv[i], "log", false)) continue;
+        run("DELETE FROM gone WHERE path = %Q AND EXISTS (SELECT 1 FROM \"then\".analytics AS was JOIN \"then\".session AS its ON its.id = was.session "
+            "WHERE was.occurred_at = gone.occurred_at AND was.event = gone.event AND was.properties = gone.properties AND " IS_THERE ")", path);
+        detach("log");
+    }
+    globfree(&logs);
+}
+
+/* A version of a log, as git has it, beside the log of today. What that hasn't got, or not as it was, goes into gone. Says how many events there were.
+ * In ever is each event once, and when it was committed first. */
+static long long held_to(const char *version, const char *path, const char *called, long long committed)
+{
+    char then[] = "/tmp/hub.XXXXXX", command[1400];
+    const int file = mkstemp(then);
+    long long events;
+    if (file < 0) stop("%s: %s", then, strerror(errno));
+    close(file);
+    if (strchr(path, '\'')) stop("%s is no place for a log", path);
+    snprintf(command, sizeof command, "git cat-file blob '%s' > %s", version, then);
+    if (system(command) || !attach(then, "then", false)) stop("git does not have %s", version);
+    if (attach(path, "log", false)) {
+        run("INSERT OR IGNORE INTO gone SELECT %Q, %Q, was.occurred_at, was.event, was.properties FROM \"then\".analytics AS was "
+            "JOIN \"then\".session AS its ON its.id = was.session WHERE NOT " IS_THERE, called, path);
+        detach("log");
+    } else {
+        run("INSERT OR IGNORE INTO gone SELECT %Q, %Q, occurred_at, event, properties FROM \"then\".analytics", called, path);
+        look_in_all_logs(path);
+    }
+    run("INSERT INTO ever SELECT %Q, occurred_at, event, properties, %lld FROM \"then\".analytics WHERE true ON CONFLICT DO UPDATE SET committed = min(committed, excluded.committed)",
+        path, committed);
+    events = number("SELECT count(*) FROM \"then\".analytics");
+    detach("then");
+    remove(then);
+    return events;
+}
+
+static void begin_to_compare(void)
+{
+    run("CREATE TABLE gone (version TEXT, path TEXT, occurred_at REAL, event TEXT, properties TEXT, PRIMARY KEY (path, occurred_at, event, properties)) WITHOUT ROWID;"
+        "CREATE TABLE ever (path TEXT, occurred_at REAL, event TEXT, properties TEXT, committed INTEGER, PRIMARY KEY (occurred_at, event, properties)) WITHOUT ROWID;");
+}
+
+static char compared[700];             /* what came of it */
+
+/* The logs of a commit beside those of today. Says how many events there were. */
+static long long compare_with(const char *since, const char *called)
+{
+    char command[700], version[300], path[1000];
+    long long events = 0;
+    run("DELETE FROM changed");
+    snprintf(command, sizeof command, "git ls-tree -r -z --name-only %s 2>/dev/null", since);
+    if (!names_from(command, "changed")) stop("git knows no %s here", since);
+    begin_to_compare();
+    for (const char *one = next_project("SELECT path || ' ' || " LOG_OF_TODAY " FROM changed WHERE " IS_A_LOG " ORDER BY path"); one; one = next_project(NULL)) {
+        const size_t n = strcspn(one, " ");
+        snprintf(version, sizeof version, "%s:%.*s", since, (int)n, one);
+        snprintf(path, sizeof path, "%s", one + n + 1);
+        events += held_to(version, path, called, 0);
+    }
+    return events;
+}
+
+/* Rule 10: every event that the logs have at a commit is in the logs of today */
+static void check_events(const char *since, const char *called)
+{
+    const long long events = compare_with(since, called);
+    run("INSERT INTO finding (rule, project, what) SELECT 10, substr(path, 1, instr(path, '/') - 1), 'gone or changed since ' || %Q || ': ' || count(*) || "
+        "CASE WHEN count(*) = 1 THEN ' event of the log, ' ELSE ' events of the log, the first ' END || min(datetime(occurred_at, 'unixepoch') || ', ' || event) FROM gone GROUP BY path", called);
+    if (!number("SELECT count(*) FROM gone")) snprintf(compared, sizeof compared, "All %lld events that the logs had at %s are in them as they were.", events, called);
+}
+
 /* ---- what is not as POTSLOP/SLOP.MD says ---- */
 
 /* What has changed since a commit, and whose it is. False if git knows no such commit. */
@@ -945,12 +1041,14 @@ static int show_findings(void)
         printf("  %2d  %s\n", rule, word(st, 1));
     }
     if (rule) puts("");
+    if (*compared) puts(compared);
     if (!broken) printf("%lld projects with %lld games are as POTSLOP/SLOP.MD says.\n", number("SELECT count(*) FROM project"), number("SELECT count(*) FROM game"));
     return broken ? 1 : 0;
 }
 
 static int check(const char *base)
 {
+    const char *since;
     sqlite3_stmt *st = ask("SELECT kind, word FROM unknown_word");
     while (next(st)) stop("Hub/%s.schema.json has a word that hub doesn't know: %s", word(st, 0), word(st, 1));
     st = ask("SELECT doc.path || ':' || coalesce(line.line, 1), unfit.place, unfit.why FROM unfit JOIN doc ON doc.name = unfit.doc "
@@ -968,6 +1066,14 @@ static int check(const char *base)
     check_todo();
     texts(false);
     if (base) check_reviews(base);
+    since = said_by("git merge-base %s HEAD 2>/dev/null", commit(base ? base : develop));
+    if (*since) {
+        char called[300];
+        snprintf(called, sizeof called, "%.12s, where this left %s,", since, base ? base : develop);
+        check_events(since, called);
+    } else {
+        snprintf(compared, sizeof compared, "git knows no %s here, so the logs were not held to an earlier version.", base ? base : develop);
+    }
     return show_findings();
 }
 
@@ -1051,6 +1157,65 @@ static int show_log(const char *name)
             if (*word(st, i)) printf("      %s%s\n", i == 9 ? "in the repository: " : i == 10 ? "in the log: " : "", word(st, i));
     }
     return 0;
+}
+
+/* Events, a line each: when, of which project, and what */
+static void list_events(const char *from)
+{
+    sqlite3_stmt *st = ask("SELECT datetime(occurred_at, 'unixepoch'), substr(path, 1, instr(path, '/') - 1), event, extra, "
+                           "replace(substr(coalesce(json_extract(properties, '$.says'), json_extract(properties, '$.title'), json_extract(properties, '$.name'), ''), 1, 60), char(10), ' ') "
+                           "FROM %s ORDER BY occurred_at, path", from);
+    while (next(st)) {
+        printf("  %s  ", word(st, 0));
+        column(word(st, 1), 15);
+        column(word(st, 2), 12);
+        printf("%s  %s\n", word(st, 3), word(st, 4));
+    }
+    puts("");
+}
+
+static bool any_gone(void)
+{
+    const long long gone = number("SELECT count(*) FROM gone");
+    printf("Gone or changed since: %s", gone ? "" : "none\n");
+    if (gone) printf("%lld. Beside each is the first commit that had it.\n\n", gone), list_events("(SELECT *, version AS extra FROM gone)");
+    return gone;
+}
+
+/* Every version of a log that git has here. One that no branch has any more is among them, as long as git remembers that a branch had it. */
+static int history(void)
+{
+    /* Two lines of this are the name of a commit with its time, and ":100644 100644 BEFORE AFTER M<tab>Ada/potslop.sqlite" */
+    FILE *in = popen("git log --all --reflog --reverse -m --raw --no-abbrev --no-renames --format='%H %ct' -- '*/potslop.sqlite' '*/project.sqlite' 2>/dev/null", "r");
+    char *all = in ? read_all(in, NULL) : NULL, called[100] = "", name[100], path[1000];
+    long long late, committed = 0, commits = 0;
+    bool gone;
+    if (!in) stop("%s", strerror(errno));
+    pclose(in);
+    run("CREATE TABLE version (name TEXT, path TEXT, called TEXT, committed INTEGER, PRIMARY KEY (name, path))");
+    for (const char *line = strtok(all, "\n"); line; line = strtok(NULL, "\n"))
+        if (*line != ':') commits += sscanf(line, "%12s%*s %lld", called, &committed) == 2;
+        else if (sscanf(line, ":%*s %*s %*s %99s %*s %999[^\n]", name, path) == 2 && name[strspn(name, "0")])
+            run("INSERT INTO version VALUES (%Q, %Q, %Q, %lld) ON CONFLICT DO UPDATE SET committed = min(committed, excluded.committed)", name, path, called, committed);
+    free(all);
+    if (!number("SELECT count(*) FROM version")) stop("git has no log here");
+    begin_to_compare();
+    for (const char *one = next_project("SELECT name || ' ' || called || ' ' || committed || ' ' || " LOG_OF_TODAY " FROM version WHERE " IS_A_LOG " ORDER BY rowid"); one; one = next_project(NULL))
+        if (sscanf(one, "%99s %99s %lld %999[^\n]", name, called, &committed, path) == 4) held_to(name, path, called, committed);
+    printf("In %lld commits git has %lld versions of the logs here, with %lld events in all.\n", commits, number("SELECT count(*) FROM version"), number("SELECT count(*) FROM ever"));
+    gone = any_gone();
+    /* Something that is put in later under an earlier time takes nothing away, but it wasn't there at that time either. */
+    run("CREATE VIEW late AS SELECT *, 'committed ' || datetime(committed, 'unixepoch') AS extra FROM ever WHERE committed - occurred_at > 86400");
+    late = number("SELECT count(*) FROM late");
+    printf("Committed more than a day after the time that they have: %s", late ? "" : "none\n");
+    if (late) printf("%lld\n\n", late), list_events("late");
+    return gone || late ? 1 : 0;
+}
+
+static int history_since(const char *since)
+{
+    printf("At %s the logs had %lld events.\n", since, compare_with(commit(since), since));
+    return any_gone() ? 1 : 0;
 }
 
 static int show_answer(const char *sql)
@@ -1333,7 +1498,6 @@ static int help(void)
 
 int main(int argc, char **argv)
 {
-    static const char develop[] = "origin/develop";
     const char *what = argc > 1 ? argv[1] : "";
     const int n = argc - 2;                    /* what comes after the command */
     char **with = argv + 2;
@@ -1343,6 +1507,7 @@ int main(int argc, char **argv)
     if (!*what) return show_games();
     if (!strcmp(what, "check") && !n) return check(NULL);
     if (!strcmp(what, "check") && n <= 2 && !strcmp(with[0], "--merge")) return check(n > 1 ? with[1] : develop);
+    if (!strcmp(what, "history") && n <= 1) return n ? history_since(with[0]) : history();
     if (!strcmp(what, "sync") && !n) return sync_logs();
     if (!strcmp(what, "log") && n == 1) return show_log(with[0]);
     if (!strcmp(what, "sql") && n == 1) return show_answer(with[0]);

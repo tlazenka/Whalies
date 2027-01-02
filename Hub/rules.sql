@@ -289,6 +289,13 @@ FROM owned WHERE owned.path NOT LIKE 'Vendor/%' AND owned.path NOT LIKE '%/tests
     AND NOT EXISTS (SELECT 1 FROM kept WHERE kept.path = owned.path)
     AND NOT EXISTS (SELECT 1 FROM source, json_each(source.paths) AS one WHERE one.value = owned.path OR substr(owned.path, 1, length(one.value) + 1) = one.value || '/')
 
+-- 17: nothing from 2005 or later about commercial video games. A genre and a mechanic are always about games. With the other kinds it is for the
+-- review to see.
+UNION ALL
+SELECT 17, source.project, source.id || ' is about games, and ' || CASE WHEN source.year IS NULL THEN 'has no year' ELSE 'from ' || source.year END
+    || '. What is not the developer''s own has to be from before 2005', 0
+FROM source WHERE source.kind IN ('genre', 'mechanic') AND source.basis IS NOT 'developer' AND coalesce(source.year, 2005) >= 2005
+
 -- 21: what somebody reads is in POTSLOP, and README.MD leads there. AGENTS.md is for a tool, which looks for it at the top.
 UNION ALL
 SELECT 21, document.project, document.path || ' is not in POTSLOP', 0 FROM document

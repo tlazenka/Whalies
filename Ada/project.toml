@@ -2,7 +2,7 @@
 
 title     = "Ada Lovelace teaches SQL"
 says      = "Ten lessons with fifty questions, on paintings, on what happens in front of them, and on a log of players. Under Ada/engine is the machine for Ada teaches Ada."
-owns      = ["Ada", "POTSLOP/ADA.md", "POTSLOP/ADA-TEACHES-ADA.md", "POTSLOP/LOOKS.md", "POTSLOP/MUSIC.md"]
+owns      = ["Ada", "POTSLOP/ADA.md", "POTSLOP/ADA-TEACHES-ADA.md", "POTSLOP/PASCAL.md", "POTSLOP/LOOKS.md", "POTSLOP/MUSIC.md"]
 languages = ["Ada", "C", "JavaScript", "Python", "SQL"]
 platforms = ["macOS", "Ubuntu", "Web", "iOS"]
 libraries = ["raylib", "SQLite", "fossil", "zlib"]
@@ -21,7 +21,7 @@ xcode = ["Whaley.xcodeproj"]
 says   = "C, raylib, SQLite"
 make   = "whaley-ada"
 xcode  = "WhaleyAda"
-web    = "https://tlazenka.github.io/CounteeAda/"
+web    = "https://tlazenka.github.io/CounteeAda-Teaches-SQL/"
 header = "Ada/lovelace/frontend/raylib/visit.h"
 holds  = ["Counter and Countee", "WhaleyRaylib", "WhaleyClooney"]
 
@@ -312,6 +312,59 @@ url     = "http://www.ada-auth.org/acats.html"
 archive = "https://web.archive.org/web/20261126092143/http://www.ada-auth.org/acats.html"
 says    = "Among them are programs with mistakes that a compiler has to find. The translator was tried with those about this part of Ada. They come with a grant of unlimited rights."
 
+[resource.ada-83]
+kind    = "documentation"
+title   = "Reference Manual for the Ada Programming Language, 1.3: Design Goals and Sources"
+author  = "U.S. Department of Defense"
+year    = 1983
+url     = "http://archive.adaic.com/standards/83lrm/html/lrm-01-03.html"
+archive = "https://web.archive.org/web/20260522233725/http://archive.adaic.com/standards/83lrm/html/lrm-01-03.html"
+says    = "Where Ada comes from: Pascal, and the languages that were made from it, among them Mesa."
+
+[resource.pascal]
+kind    = "paper"
+title   = "The Programming Language Pascal"
+author  = "N. Wirth"
+year    = 1971
+url     = "https://doi.org/10.1007/BF00264291"
+says    = "The ancestor of Ada, and by its P-code of the machine as well. POTSLOP/PASCAL.md has the move to it."
+
+[resource.p4]
+kind    = "documentation"
+title   = "Pascal Implementation: The P4 Compiler and Interpreter"
+author  = "Steven Pemberton and Martin Daniels"
+year    = 1982
+url     = "https://homepages.cwi.nl/~steven/pascal/book/10pcode.html"
+archive = "https://web.archive.org/web/20261202023942/https://homepages.cwi.nl/~steven/pascal/book/10pcode.html"
+says    = "The codes of the machine for Pascal, which the cards of Ada's machine are compared with. The compiler itself is in the public domain."
+
+[resource.turbo-pascal-users-guide]
+kind    = "documentation"
+title   = "Turbo Pascal, Version 7.0: User's Guide"
+author  = "Borland International"
+year    = 1992
+url     = "https://turbopascal.org/wp-content/uploads/Turbo_Pascal_Version_7.0_Users_Guide_1992.pdf"
+archive = "https://web.archive.org/web/20250920020040/http://turbopascal.org/wp-content/uploads/Turbo_Pascal_Version_7.0_Users_Guide_1992.pdf"
+says    = "Where somebody writes a program, an error is named, and the cursor is on its line: pages 47 and 48. So it is on the desk's page for scripts."
+
+[resource.karel]
+kind    = "paper"
+title   = "Karel the Robot: A Gentle Introduction to the Art of Programming"
+author  = "Richard E. Pattis"
+year    = 1981
+url     = "https://www.cs.mtsu.edu/~untch/karel/book.html"
+archive = "https://web.archive.org/web/20230530021222/https://www.cs.mtsu.edu/~untch/karel/book.html"
+says    = "A robot in a small world does what a program says, in a language that is close to Pascal. So does the whale on the desk's page for scripts, which isn't made after it."
+
+[resource.z-code]
+kind    = "paper"
+title   = "How to Fit a Large Program Into a Small Machine, in Creative Computing, July 1980"
+author  = "Marc S. Blank and S. W. Galley"
+year    = 1980
+url     = "https://mud.co.uk/richard/htflpism.htm"
+archive = "https://web.archive.org/web/20261005152045/https://mud.co.uk/richard/htflpism.htm"
+says    = "The makers of Zork on their Z-code, and how it is like Pascal's P-code."
+
 [resource.hac]
 kind    = "sample code"
 title   = "HAC Ada Compiler"
@@ -409,15 +462,6 @@ author = "W. Keith Edwards and Elizabeth D. Mynatt"
 year   = 1997
 url    = "https://doi.org/10.1145/258549.258710"
 says   = "Timelines that part and go on by themselves, while it stays known how they belong together. The streams of a game do that in film.c."
-
-[resource.tastudio]
-kind    = "sample code"
-title   = "TAStudio, in BizHawk"
-author  = "The BizHawk team"
-url     = "https://github.com/TASEmulators/BizHawk"
-archive = "https://web.archive.org/web/20261220081550/https://github.com/TASEmulators/BizHawk"
-licence = "MIT"
-says    = "A game that is put together touch by touch, with branches. Each has all that was given until then, a picture of its last moment, and a text that somebody can write. Only the front end is under the MIT licence, so this is a source of ideas and not of code."
 
 [resource.undo-skip-redo]
 kind   = "paper"
@@ -614,14 +658,6 @@ url     = "https://developer.apple.com/design/human-interface-guidelines/accessi
 archive = "https://web.archive.org/web/20261209215719/https://developer.apple.com/design/human-interface-guidelines/accessibility"
 says    = "How large something has to be that can be touched, and how much letters have to differ from what is behind them."
 
-[resource.another-world]
-kind    = "sample code"
-title   = "Another World: Bytecode Interpreter"
-author  = "Fabien Sanglard, after Gregory Montoir's rawgl"
-url     = "https://github.com/fabiensanglard/Another-World-Bytecode-Interpreter"
-archive = "https://web.archive.org/web/20260606014010/https://github.com/fabiensanglard/Another-World-Bytecode-Interpreter"
-says    = "The machine that the game of 1991 runs on: 64 threads, each of which runs once in a frame until it pauses by itself. It is under the GPL, so it is a source of ideas and not of code."
-
 [resource.tiny-sound-font]
 kind    = "library"
 title   = "TinySoundFont and TinyMidiLoader"
@@ -695,15 +731,6 @@ archive = "https://web.archive.org/web/20261203035426/https://worrydream.com/Lea
 says    = "Whoever changes a number sees at once what comes of it, and over which time. The sizes in the world of a game are changed like that in the Builder."
 
 # ---- libraries for the interface, to be looked at: POTSLOP/TODO.md ----
-
-[resource.libretro]
-kind    = "documentation"
-title   = "Developing Libretro Cores"
-author  = "The libretro team"
-url     = "https://docs.libretro.com/development/cores/developing-cores/"
-archive = "https://web.archive.org/web/20261208083225/https://docs.libretro.com/development/cores/developing-cores/"
-licence = "MIT"
-says    = "An interface in C for a game that another program shows: it begins, runs for one frame, takes input, gives a picture and sound, is saved, and ends. The interface is under the MIT licence, and RetroArch, the best known program for it, under the GPL. Nothing of either is here."
 
 [resource.clay]
 kind    = "library"

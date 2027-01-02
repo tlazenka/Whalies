@@ -113,22 +113,15 @@ url     = "https://reuse.software/spec-3.3/"
 archive = "https://web.archive.org/web/20261202100211/https://reuse.software/spec-3.3/"
 says    = "Whose each file is and its licence, in a form that other programs read as well."
 
-[resource.scummvm-guidelines]
-kind    = "guideline"
-title   = "Guidelines for AI Usage in the ScummVM Project"
-author  = "The ScummVM team"
-url     = "https://github.com/scummvm/scummvm/blob/master/AI-GUIDELINES.md"
-archive = "https://web.archive.org/web/20261216194720/https://github.com/scummvm/scummvm/blob/master/AI-GUIDELINES.md"
-says    = "The rules of another project: the use of AI is disclosed, whoever submits something answers for it, and AI makes no art."
-
 [resource.zork]
 kind    = "sample code"
 title   = "Zork I: The Great Underground Empire"
 author  = "Infocom"
+year    = 1980
 url     = "https://github.com/historicalsource/zork1"
 archive = "https://web.archive.org/web/20261229105417/https://github.com/historicalsource/zork1"
 licence = "MIT"
-says    = "The source of the game, and its story file for the Z-machine, which is 87 KB. MojoZork plays such files, in one file of C under the zlib licence: https://github.com/icculus/mojozork."
+says    = "The source of the game, and its story file for the Z-machine, which is 87 KB."
 
 # ---- to be looked at: POTSLOP/TODO.md ----
 
@@ -256,24 +249,6 @@ url     = "https://wasm4.org/docs/"
 archive = "https://web.archive.org/web/20261001024745/https://wasm4.org/docs/"
 says    = "A console that nobody has built, for games that are one small file of WebAssembly each."
 
-[resource.quake-3-machine]
-kind    = "influence"
-title   = "Quake 3 Source Code Review: Virtual Machine"
-author  = "Fabien Sanglard"
-year    = 2012
-url     = "https://fabiensanglard.net/quake3/qvm.php"
-archive = "https://web.archive.org/web/20261122135149/https://fabiensanglard.net/quake3/qvm.php"
-says    = "The rules of the game are C that is compiled for a small machine. The program around them gives them what they ask for."
-
-[resource.handmade-hero]
-kind    = "influence"
-title   = "Handmade Hero, Day 23: Looped Live Code Editing"
-author  = "Casey Muratori"
-year    = 2014
-url     = "https://guide.handmadehero.org/code/day023/"
-archive = "https://web.archive.org/web/20260512065035/https://guide.handmadehero.org/code/day023/"
-says    = "The program has the memory of the game and its input. It keeps both, and plays the same piece again and again."
-
 [resource.app-review]
 kind    = "guideline"
 title   = "App Review Guidelines"
@@ -284,40 +259,13 @@ says    = "2.5.2 is about code that an app fetches or runs, and 4.7 about small 
 
 # ---- what scripts that take turns go by: POTSLOP/SCRIPTS.md ----
 
-[resource.scumm-reference]
-kind    = "documentation"
-title   = "SCUMM/Technical Reference"
-author  = "The ScummVM team"
-url     = "https://wiki.scummvm.org/index.php/SCUMM/Technical_Reference"
-archive = "https://web.archive.org/web/20260420094201/https://wiki.scummvm.org/index.php/SCUMM/Technical_Reference"
-says    = "What a game for SCUMM is made of, and the codes of its scripts."
-
-[resource.gilbert-scumm]
-kind    = "influence"
-title   = "SCUMM Script"
-author  = "Ron Gilbert, in a comment that Michael Steil has posted"
-year    = 2011
-url     = "https://www.pagetable.com/?p=614"
-archive = "https://web.archive.org/web/20260716232216/https://www.pagetable.com/?p=614"
-says    = "How its language came about: it was going to be based on Lisp, and scripts that run side by side were better than state machines."
-
-[resource.uncharted-scripts]
-kind    = "influence"
-title   = "State-Based Scripting in Uncharted 2: Among Thieves"
-author  = "Jason Gregory"
-year    = 2009
-url     = "https://www.gameenginebook.com/resources/gdc09-statescripting-uncharted2.pdf"
-archive = "https://web.archive.org/web/20260101134850/https://www.gameenginebook.com/resources/gdc09-statescripting-uncharted2.pdf"
-says    = "Scripts on PLT Scheme, in states with tracks that wait, and why it was Scheme: it is easy to read for a program, and has macros."
-
-[resource.lua-grim-fandango]
-kind    = "influence"
-title   = "How Lua Brought the Dead to Life"
-author  = "Bret Mogilefsky"
-year    = 2005
-url     = "https://www.lua.org/wshop05/Mogul.pdf"
-archive = "https://web.archive.org/web/20261111062921/https://www.lua.org/wshop05/Mogul.pdf"
-says    = "How Lua took the place of SCUMM for Grim Fandango, with scripts that take turns, and a state that could be saved."
+[resource.coroutines-in-lua]
+kind    = "paper"
+title   = "Coroutines in Lua"
+author  = "Ana Lúcia de Moura, Noemi Rodriguez and Roberto Ierusalimschy"
+year    = 2004
+url     = "https://doi.org/10.3217/jucs-010-07-0910"
+says    = "Functions that stop in the middle, and go on from there later, in a small language that is made to be part of a program."
 
 [resource.r6rs]
 kind    = "documentation"
@@ -389,7 +337,23 @@ url     = "https://nlnet.nl/project/Pre-Scheme/"
 archive = "https://web.archive.org/web/20261115115045/https://nlnet.nl/project/Pre-Scheme/"
 says    = "A part of Scheme that becomes C. The machine of Scheme 48 is written in it."
 
-# ---- POTSLOP/REMOTE.md: a log that nobody can change unnoticed ----
+# ---- a log that nobody can change unnoticed: POTSLOP/SLOP.MD for the projects, and POTSLOP/REMOTE.md for the games ----
+
+[resource.time-stamps]
+kind    = "paper"
+title   = "How to Time-Stamp a Digital Document"
+author  = "Stuart Haber and W. Scott Stornetta"
+year    = 1991
+url     = "https://doi.org/10.1007/BF00196791"
+says    = "Each stamp has a hash of the ones before it, so none of them can be put in later or taken out. The commits of git are linked in the same way, and the developer has the names of some."
+
+[resource.secure-audit-logs]
+kind    = "paper"
+title   = "Secure Audit Logs to Support Computer Forensics"
+author  = "Bruce Schneier and John Kelsey"
+year    = 1999
+url     = "https://doi.org/10.1145/317087.317089"
+says    = "A log on a machine that nobody trusts: what was written before somebody took the machine over can't be changed unnoticed."
 
 [resource.securing-mobile-databases]
 kind    = "paper"
@@ -413,15 +377,6 @@ archive = "https://doi.org/10.1016/B978-012088469-8.50046-2"
 files   = ["snodgrass-yao-collberg-2004.pdf"]
 says    = "A chain of hashes, and a notary who gets its last value now and then. Its notice allows copies without a fee, as long as they are not for direct commercial advantage."
 
-[resource.accountable-machines]
-kind    = "paper"
-title   = "Accountable Virtual Machines"
-author  = "Andreas Haeberlen, Paarijaat Aditya, Rodrigo Rodrigues and Peter Druschel"
-year    = 2010
-url     = "https://www.usenix.org/conference/osdi10/accountable-virtual-machines"
-archive = "https://web.archive.org/web/20240808223449/https://www.usenix.org/conference/osdi10/accountable-virtual-machines"
-says    = "Cheats in a game are found by a chain of hashes and by playing the game again from its log. Both together are the plan in POTSLOP/REMOTE.md."
-
 [resource.tamper-evident-logging]
 kind    = "paper"
 title   = "Efficient Data Structures for Tamper-Evident Logging"
@@ -431,23 +386,29 @@ url     = "https://www.usenix.org/conference/usenixsecurity09/technical-sessions
 archive = "https://web.archive.org/web/20261120121123/https://www.usenix.org/conference/usenixsecurity09/technical-sessions/presentation/efficient-data-structures-tamper-evident"
 says    = "A tree of hashes in place of a chain, for a log that has become long."
 
-[resource.proof-of-play]
-kind    = "paper"
-title   = "All Proof of Work But No Proof of Play"
-author  = "Hayder Tirmazi"
-year    = 2025
-url     = "https://arxiv.org/abs/2506.23435"
-archive = "https://doi.org/10.48550/arXiv.2506.23435"
-says    = "What a log can't show: whether a person has played."
+[resource.pull-request-target]
+kind    = "documentation"
+title   = "Securely using pull_request_target"
+author  = "GitHub"
+url     = "https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target"
+archive = "https://web.archive.org/web/20261219062518/https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target"
+says    = "With this event GitHub takes the workflow and the code from the default branch, whatever the pull request has changed in them. logs.yml compares in this way, and runs nothing of the pull request."
 
-[resource.ggpo]
-kind    = "library"
-title   = "GGPO"
-author  = "Tony Cannon and others"
-url     = "https://github.com/pond3r/ggpo"
-archive = "https://web.archive.org/web/20261004015248/https://github.com/pond3r/ggpo"
-licence = "MIT"
-says    = "A game for two over a network: each side guesses what the other does, and goes back if that was wrong. Nothing of it is here."
+[resource.revirt]
+kind    = "paper"
+title   = "ReVirt: Enabling Intrusion Analysis through Virtual-Machine Logging and Replay"
+author  = "George W. Dunlap, Samuel T. King, Sukru Cinar, Murtaza A. Basrai and Peter M. Chen"
+year    = 2002
+url     = "https://doi.org/10.1145/1060289.1060309"
+says    = "A machine is run again from a log of all that it was given, so whatever somebody has done to it can be seen. POTSLOP/REMOTE.md has that in mind for a game."
+
+[resource.virtual-time]
+kind    = "paper"
+title   = "Virtual Time"
+author  = "David R. Jefferson"
+year    = 1985
+url     = "https://doi.org/10.1145/3916.3988"
+says    = "Each part of a simulation goes ahead without waiting for the others, and goes back if something arrives that it should have known. Two devices with one game could do it like that."
 
 # ---- what is to be built ----
 

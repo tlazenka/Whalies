@@ -79,8 +79,8 @@ class Terminal:
     def text(self):
         return '\n'.join(''.join(row).rstrip() for row in self.cells)
 
-    def wait_for(self, what, seconds=15):
-        """until this is on the screen, or a function says so"""
+    def wait_for(self, what, seconds=60):
+        """until this is on the screen, or a function says so. With the sanitizers, and beside other tests, a game takes its time."""
         end = time.time() + seconds
         while not (what(self) if callable(what) else what in self.text()):
             if time.time() > end:

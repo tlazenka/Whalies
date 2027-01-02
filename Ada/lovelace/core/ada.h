@@ -3,9 +3,9 @@
  *
  * It looks at an event log (log/eventlog.h) and writes to it what is done here. Alone, that is all there is in the
  * log. In a suite of games the log has the others as well. On the desktop are five things: her Notes, the Engine, which takes
- * any question, the Explorer, Scrubapped, and the Builder, which changes what all of it looks like. Somebody else who
- * teaches here has the first two, a shelf, and a room where several can read. A front end draws what is in `ada` and calls the functions
- * below.
+ * any question, the Explorer, Scrubapped, and the Builder, which changes what all of it looks like. If the game that she comes with has a language
+ * for scripts, there is a page for that as well. Somebody else who teaches here has the first two, a shelf, and a room where several can read.
+ * A front end draws what is in `ada` and calls the functions below.
  */
 #ifndef ADA_ADA_H
 #define ADA_ADA_H
@@ -32,7 +32,7 @@
 #include "wrapped.h"
 
 typedef enum { SCREEN_DESKTOP, SCREEN_NOTES, SCREEN_ENGINE, SCREEN_EXPLORER, SCREEN_SCRUBAPPED, SCREEN_BUILDER, SCREEN_SHELF, SCREEN_ROOM, SCREEN_MUSIC,
-               SCREEN_GAME, SCREEN_LOGON, SCREENS } screen;
+               SCREEN_SCRIPT, SCREEN_GAME, SCREEN_LOGON, SCREENS } screen;
 
 /* Whose course it is. Ada's is about the log. Somebody else can teach here as well, and bring what he asks about: a shelf, for one. At a desk
  * where nobody teaches there are no Notes, and nothing that is done there is written: a game that somebody plays has a session of its own. */
@@ -51,6 +51,23 @@ typedef struct {
     const char *name;                              /* what he is called there, if he reads along */
     const tune *const *tunes;                      /* his music, which can be asked as well, with NULL after the last. Or NULL: tunes.h */
 } teacher;
+
+/* A language in which somebody writes what happens in the game. What it means only the game knows: here are its words. */
+typedef struct {
+    const char *const *examples;                   /* scripts, and NULL after the last. The first is there at the beginning. */
+    const char *const *usual;                      /* words that may come next, the likeliest first, and NULL after the last */
+    words_reader words;                            /* what a text is made of */
+} script_language;
+
+/* What has become of a script that somebody has run. WRONG: it can't run. RAISED: something has gone wrong while it did, and that was its end. */
+typedef enum { SCRIPT_NONE, SCRIPT_WRONG, SCRIPT_RUNS, SCRIPT_DONE, SCRIPT_STOPPED, SCRIPT_RAISED } script_state;
+typedef struct {
+    script_state state;
+    char name[64];                                 /* as it calls itself */
+    int64_t session, ticks;                        /* that of the game in the log, or 0 if there is none, and how long it has lasted */
+    int line, at, n;                               /* where something is wrong: in which line, from 1 on, or 0 if it is in none; and which bytes of the text */
+    char error[400];                               /* and what */
+} script_status;
 
 /* A question, and what came of it: there is one on a Note's card, and one on the Engine's */
 typedef struct {
@@ -93,6 +110,11 @@ typedef struct {
     bool begun;                                    /* the Engine still has the statement that this desk has opened with */
     int recalled;                                  /* how far back in what has been asked before; 0 is not at all */
     suggestions next;
+
+    const script_language *scripts;                /* NULL if there is no such page */
+    editor script;                                 /* what is written there, */
+    char script_ran[WRITTEN + 1];                  /* what has been run last, */
+    script_status script_is;                       /* and what has become of that */
 
     int entry, leaf;                               /* where the keys are in the Explorer; leaf -1 is its title */
     bool viewed;                                   /* somebody has chosen how its events are shown, */
@@ -153,7 +175,12 @@ void ada_run(ada *a);
 bool ada_done(ada *a);                             /* what is written has been run, and nothing keeps from going on */
 void ada_take(ada *a, int suggestion);
 void ada_edited(ada *a);                           /* after every change of the text or the cursor */
-void ada_recall(ada *a, int way);                  /* 1 to what was asked before, -1 back */
+void ada_recall(ada *a, int way);                  /* 1 to what was asked before, or run as a script, and -1 back */
+
+/* From now on there is a page for scripts in this language. It has the one that was run there last. */
+void ada_scripts(ada *a, const script_language *language);
+void ada_script_ran(ada *a, const script_status *is);          /* Somebody has run what is written there: it runs now, or something is wrong with it. */
+void ada_script_ended(ada *a, const script_status *is);        /* and now it has ended */
 
 bool ada_scrub(ada *a, int entry, int leaf, bool keys);        /* a finger, or the keys, begin to go through the values */
 void ada_scrub_to(ada *a, int steps);

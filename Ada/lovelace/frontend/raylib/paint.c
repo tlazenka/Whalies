@@ -395,6 +395,12 @@ static void make_signs(dots to)
         for (int b = 0; b < 4; b++)
             for (int a = 0; a < 10; a++) dot(to, SIGN_TABLE, true, x + a, y + b, k == 1 || k == 3 || !a || !b || a == 9 || b == 3);
     }
+    /* the lines of a program, by how far they are in */
+    sheet(to, SIGN_SCRIPT, 1, 1, 62, 62, 0);
+    for (int i = 0; i < 6; i++) {
+        static const unsigned char in[] = {0, 1, 2, 2, 1, 0}, wide[] = {17, 22, 26, 15, 9, 10};
+        fill(to, SIGN_SCRIPT, true, 9 + in[i] * 7, 9 + i * 6, wide[i], 2);
+    }
     /* a staff, with four notes on it */
     sheet(to, SIGN_MUSIC, 1, 1, 62, 62, 0);
     for (int line = 0; line < 5; line++) fill(to, SIGN_MUSIC, true, 6, 13 + line * 5, 52, 1);

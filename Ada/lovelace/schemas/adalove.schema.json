@@ -13,10 +13,10 @@
         "screen": {
           "type": "string",
           "description": "In older logs there is a title in place of the desktop.",
-          "enum": ["desktop", "title", "notes", "engine", "explorer", "scrubapped", "builder", "music"],
+          "enum": ["desktop", "title", "notes", "engine", "explorer", "scrubapped", "builder", "music", "script"],
           "x-ui": {
             "version": 1, "control": "picker", "label": "Screen",
-            "optionLabels": { "desktop": "Desktop", "title": "Title", "notes": "Notes", "engine": "Engine", "explorer": "Explorer", "scrubapped": "Scrubapped", "builder": "Builder", "music": "Music" }
+            "optionLabels": { "desktop": "Desktop", "title": "Title", "notes": "Notes", "engine": "Engine", "explorer": "Explorer", "scrubapped": "Scrubapped", "builder": "Builder", "music": "Music", "script": "Scripts" }
           }
         },
         "input": {
@@ -215,9 +215,49 @@
       "additionalProperties": false,
       "required": ["source"],
       "properties": {
-        "source": { "type": "string", "enum": ["explorer", "scrubapped", "notes", "builder"], "x-ui": { "version": 1, "control": "picker", "label": "From", "optionLabels": { "explorer": "Explorer", "scrubapped": "Scrubapped", "notes": "Notes", "builder": "Builder" } } }
+        "source": { "type": "string", "enum": ["explorer", "scrubapped", "notes", "builder", "script"], "x-ui": { "version": 1, "control": "picker", "label": "From", "optionLabels": { "explorer": "Explorer", "scrubapped": "Scrubapped", "notes": "Notes", "builder": "Builder", "script": "Scripts" } } }
       },
       "x-ui": { "version": 1, "story": "The SQL of {source} is opened in the Engine." }
+    },
+    "script_run": {
+      "title": "A script is run",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "script", "session"],
+      "properties": {
+        "name": { "type": "string", "description": "What the script calls itself.", "x-ui": { "version": 1, "control": "picker", "label": "Name" } },
+        "script": { "type": "string", "x-ui": { "version": 1, "control": "text", "label": "Script" } },
+        "session": { "type": "integer", "minimum": 0, "description": "The session of the game that the script plays.", "x-ui": { "version": 1, "control": "stepper", "label": "Session" } }
+      },
+      "x-ui": { "version": 1, "story": "The script {name} is run. The game is session {session}." }
+    },
+    "script_failed": {
+      "title": "A script has an error",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "script", "line", "error"],
+      "properties": {
+        "name": { "type": "string", "description": "What the script calls itself.", "x-ui": { "version": 1, "control": "picker", "label": "Name" } },
+        "script": { "type": "string", "x-ui": { "version": 1, "control": "text", "label": "Script" } },
+        "line": { "type": "integer", "minimum": 0, "x-ui": { "version": 1, "control": "stepper", "label": "Line" } },
+        "error": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Error" } }
+      },
+      "x-ui": { "version": 1, "story": "The script {name} has an error in line {line}: {error}" }
+    },
+    "script_ended": {
+      "title": "A script ends",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "session", "ticks", "ended"],
+      "properties": {
+        "name": { "type": "string", "description": "What the script calls itself.", "x-ui": { "version": 1, "control": "picker", "label": "Name" } },
+        "session": { "type": "integer", "minimum": 0, "description": "The session of the game that the script plays.", "x-ui": { "version": 1, "control": "stepper", "label": "Session" } },
+        "ticks": { "type": "integer", "minimum": 0, "description": "60 make a second.", "x-ui": { "version": 1, "control": "slider", "label": "Ticks" } },
+        "ended": { "type": "string", "enum": ["done", "stopped", "raised"], "x-ui": { "version": 1, "control": "segmented", "label": "End", "optionLabels": { "done": "Done", "stopped": "Stopped", "raised": "Error" } } },
+        "line": { "type": "integer", "minimum": 0, "description": "Where the error is.", "x-ui": { "version": 1, "control": "stepper", "label": "Line" } },
+        "error": { "type": "string", "x-ui": { "version": 1, "control": "picker", "label": "Error" } }
+      },
+      "x-ui": { "version": 1, "story": "The script {name} ends after {ticks} ticks." }
     },
     "ui_changed": {
       "title": "The interface is changed",

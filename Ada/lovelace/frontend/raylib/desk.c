@@ -47,7 +47,10 @@ static void draw_strip(play *p, Rectangle r, const editor *e)
 
 enum { MOST_LINES = 256 };
 
-static hand in_code(const char *nothing, const asking_card *c) { return (hand){FACE_CODE, CODE, CODE_LINE, 20, true, nothing, c}; }
+/* Where the error of its answer is, if that is still one of what is written there, or -1 */
+static int wrong_in(const asking_card *c) { return c && c->asked && !c->answer.good && !strcmp(c->ran, c->text.now.s) ? c->answer.at : -1; }
+
+static hand in_code(const char *nothing, const asking_card *c) { return (hand){FACE_CODE, CODE, CODE_LINE, 20, words_of, nothing, wrong_in(c)}; }
 
 static int lines_of(const editor *e, const hand *h, float width, line *lines)
 {
@@ -63,16 +66,42 @@ static int line_at(const line *lines, int n, int at)
     return i;
 }
 
+int words_in(const hand *h, const char *s, word words[WORDS_SEEN])
+{
+    const int n = h->words ? h->words(s, words, WORDS_SEEN) : 0;
+    return n < WORDS_SEEN ? n : WORDS_SEEN;
+}
+
+float draw_words(const play *p, const hand *h, const char *s, line l, float x, float base, const word *words, int n, int *at)
+{
+    const dress *d = &p->now;
+    const int end = l.at + l.n;
+    for (int from = l.at; from < end;) {
+        Color ink = d->ink;
+        int to = end, w = *at;
+        while (w < n && words[w].at + words[w].n <= from) w++;
+        *at = w;
+        if (w < n && words[w].at <= from) {
+            const word_kind kind = words[w].kind;
+            if (words[w].at + words[w].n < to) to = words[w].at + words[w].n;
+            ink = kind == WORD_KEYWORD ? d->accent : kind == WORD_TEXT || kind == WORD_NUMBER ? d->second : kind == WORD_REMARK || kind == WORD_OPEN ? d->soft : d->ink;
+            if (h->wrong >= words[w].at && h->wrong < words[w].at + words[w].n) box(x, base + 3, type_width(h->face, h->em, s + from, to - from), 2, d->accent);
+        } else if (w < n && words[w].at < to) to = words[w].at;
+        x = type_draw(h->face, h->em, s + from, to - from, x, base, ink);
+        from = to;
+    }
+    return x;
+}
+
 void draw_writing(play *p, Rectangle r, editor *e, const hand *h)
 {
     const dress *d = &p->now;
-    const asking_card *c = h->asked;
     const face f = h->face;
     const float em = h->em, leading = h->leading;
     line lines[MOST_LINES];
-    word words[600];
+    word words[WORDS_SEEN];
     const float left = r.x + h->left, width = r.width - h->left * 2;
-    const int n = lines_of(e, h, width, lines), all = h->sql ? words_of(e->now.s, words, 600) : 0, word_count = all < 600 ? all : 600;
+    const int n = lines_of(e, h, width, lines), word_count = words_in(h, e->now.s, words);
     const int here = line_at(lines, n, e->now.cursor);
     int from, selected = editor_selected(e, &from), w = 0;
     float top;
@@ -89,27 +118,13 @@ void draw_writing(play *p, Rectangle r, editor *e, const hand *h)
     for (int i = 0; i < n; i++) {
         const float y = top + leading * (float)i, base = y + (leading + type_cap(f, em)) / 2;
         const int begin = lines[i].at, end = begin + lines[i].n;
-        float x = left;
         if (y > r.y + r.height || y + leading < r.y) continue;
         if (selected && from < end + 1 && from + selected > begin) {
             const int a = from > begin ? from : begin, b = from + selected < end ? from + selected : end;
             const float x0 = left + type_width(f, em, e->now.s + begin, a - begin);
             box(x0, y + 1, fmaxf(3, type_width(f, em, e->now.s + a, b - a)), leading - 2, Fade(d->accent, 0.24f));
         }
-        for (int at = begin; at < end;) {
-            Color ink = d->ink;
-            int to = end;
-            while (w < word_count && words[w].at + words[w].n <= at) w++;
-            if (w < word_count && words[w].at <= at) {
-                const word_kind kind = words[w].kind;
-                if (words[w].at + words[w].n < to) to = words[w].at + words[w].n;
-                ink = kind == WORD_KEYWORD ? d->accent : kind == WORD_TEXT || kind == WORD_NUMBER ? d->second : kind == WORD_REMARK || kind == WORD_OPEN ? d->soft : d->ink;
-                if (c && c->asked && !c->answer.good && c->answer.at >= words[w].at && c->answer.at < words[w].at + words[w].n && !strcmp(c->ran, e->now.s))
-                    box(x, base + 3, type_width(f, em, e->now.s + at, to - at), 2, d->accent);
-            } else if (w < word_count && words[w].at < to) to = words[w].at;
-            x = type_draw(f, em, e->now.s + at, to - at, x, base, ink);
-            at = to;
-        }
+        draw_words(p, h, e->now.s, lines[i], left, base, words, word_count, &w);
     }
     {
         /* The cursor. It is there while something happens, and then comes and goes. */
@@ -223,7 +238,7 @@ static void take_hint(play *p)
 }
 
 /* The words that may come next have a line under the text. If there are keys on the screen, they are above these. */
-static float chips_room(play *p) { return p->keys_up > 0.5f || ada_done(&p->a) ? 0 : 34; }
+float chips_room(play *p) { return p->keys_up > 0.5f || ada_done(&p->a) ? 0 : 34; }
 
 static float text_card_height(play *p, float width, float most)
 {
@@ -256,18 +271,34 @@ static void draw_undo(play *p, Rectangle r, editor *e)
     ada_edited(&p->a);
 }
 
-/* On a desk its commands are in the header, and under the text is a line with the words that may come next, and one with Undo and Redo. */
+void write_in(play *p, Rectangle in, float chips, editor *e, const hand *h)
+{
+    const dress *d = &p->now;
+    in.height -= STEPS_HIGH;
+    box(in.x, in.y + in.height, in.width, 1, line_on(d));
+    draw_undo(p, (Rectangle){in.x, in.y + in.height + 1, in.width, STEPS_HIGH - 1}, e);
+    if (chips > 0) {
+        const Rectangle under = {in.x, in.y + in.height - chips, in.width, chips};
+        const float tab = p->a.next.n && !p->upright ? type_width(FACE_TEXT, 13, LOCAL(KEY_TAB), -1) + 18 : 0;
+        in.height -= chips;
+        box(under.x, under.y, under.width, 1, line_on(d));
+        draw_chips(p, (Rectangle){under.x, under.y + 1, under.width - tab, under.height - 1}, d, false);
+        if (tab > 0) type_draw(FACE_TEXT, 13, LOCAL(KEY_TAB), -1, under.x + under.width - tab + 8, under.y + 21, d->soft);
+    }
+    in = window_scroll(p, SCROLL_TEXT, in, false);
+    draw_writing(p, (Rectangle){in.x, in.y + 6, in.width, in.height - 8}, e, h);
+}
+
+/* On a desk its commands are in the header. */
 static void draw_text_window(play *p, Rectangle r, const char *nothing)
 {
     ada *a = &p->a;
     asking_card *c = ada_writing(a);
-    const dress *d = &p->now;
     const float chips = chips_room(p);
-    const hand h = {FACE_CODE, CODE, CODE_LINE, 14, true, nothing, c};
+    const hand h = {FACE_CODE, CODE, CODE_LINE, 14, words_of, nothing, wrong_in(c)};
     const bool engine = a->screen == SCREEN_ENGINE;
     const char *title = engine ? LOCAL(HELP_ENGINE_NAME) : LOCAL(COMMAND_SQL);
     window w = window_open(p, WINDOW_SQL, r);
-    Rectangle in = w.in;
     bool go, hint = false, clear = false, last = false, other = false;
     float clears;
     w.narrow = w.narrow || p->twinned;             /* beside Postgres */
@@ -282,19 +313,7 @@ static void draw_text_window(play *p, Rectangle r, const char *nothing)
     if (engine && window_command_width(p, &w, LOCAL(COMMAND_PREVIOUS), LOCAL(KEY_CTRL_P)) + clears <= window_room(&w, title)) last = window_command(p, &w, THING(ON_BUTTON, 3), LOCAL(COMMAND_PREVIOUS), LOCAL(KEY_CTRL_P));
     if (clears > 0) clear = window_command(p, &w, THING(ON_BUTTON, 2), LOCAL(COMMAND_CLEAR), NULL);
     window_title(p, &w, title);
-    in.height -= STEPS_HIGH;
-    box(in.x, in.y + in.height, in.width, 1, line_on(d));
-    draw_undo(p, (Rectangle){in.x, in.y + in.height + 1, in.width, STEPS_HIGH - 1}, &c->text);
-    if (chips > 0) {
-        const Rectangle under = {in.x, in.y + in.height - chips, in.width, chips};
-        const float tab = a->next.n && !p->upright ? type_width(FACE_TEXT, 13, LOCAL(KEY_TAB), -1) + 18 : 0;
-        in.height -= chips;
-        box(under.x, under.y, under.width, 1, line_on(d));
-        draw_chips(p, (Rectangle){under.x, under.y + 1, under.width - tab, under.height - 1}, d, false);
-        if (tab > 0) type_draw(FACE_TEXT, 13, LOCAL(KEY_TAB), -1, under.x + under.width - tab + 8, under.y + 21, d->soft);
-    }
-    in = window_scroll(p, SCROLL_TEXT, in, false);
-    draw_writing(p, (Rectangle){in.x, in.y + 6, in.width, in.height - 8}, &c->text, &h);
+    write_in(p, w.in, chips, &c->text, &h);
     if (go) run(p);
     else if (hint) take_hint(p);
     else if (clear) clear_engine(p);

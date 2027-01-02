@@ -70,7 +70,7 @@ void silhouette(Rectangle r, Color c);             /* Ada, seen from the side */
 float silhouette_shape(void);                      /* its width divided by its height */
 
 /* What stands on a desk, drawn in dots as large as a point: 64 of them wide and high, with room for a name from 40 on */
-typedef enum { SIGN_FOLDER, SIGN_ENGINE, SIGN_RECORDS, SIGN_CHART, SIGN_OPTIONS, SIGN_DOCUMENT, SIGN_BOOKS, SIGN_GAME, SIGN_GAME_LAST = SIGN_GAME + 1, SIGN_TABLE, SIGN_MUSIC, SIGNS } sign;
+typedef enum { SIGN_FOLDER, SIGN_ENGINE, SIGN_RECORDS, SIGN_CHART, SIGN_OPTIONS, SIGN_DOCUMENT, SIGN_BOOKS, SIGN_GAME, SIGN_GAME_LAST = SIGN_GAME + 1, SIGN_TABLE, SIGN_MUSIC, SIGN_SCRIPT, SIGNS } sign;
 enum { SIGN_SIZE = 64 };
 void draw_sign(sign s, float x, float y, float size, Color ink, Color paper);
 void paint_game_sign(sign s, const char *const *rows, int n);      /* what is on SIGN_GAME, or the next: n rows of dots, where # is black. It is to stay where it is. */

@@ -14,6 +14,8 @@ const char *engine_kind_name(engine_kind kind)
 	static const char *const names[] = {
 #define CARD(name, written, takes, leaves, follows) #name,
 #include "cards.h"
+#define CARD(name, written, takes, leaves, follows) #name,
+#include "store.h"
 	};
 	return names[kind];
 }
@@ -40,9 +42,10 @@ static int height(const engine *e, int layer) { return e->program->layers[layer]
 /* Which subprogram a closure is of */
 static int subprogram_of(const engine *e, int64_t closure) { return closure < 0 ? (int)(-1 - closure) : (int)e->heap[closure]; }
 
-/* Whether there is a next card, and steam for it. Only the program itself gets to its end. */
+/* Whether there is a next card, and steam for it. Only the program itself gets to its end, or ends the PC's work. */
 static engine_state onward(const engine *e)
 {
+	if (e->pc && e->pc->over) return ENGINE_DONE;
 	return e->now.next == being_done(e)->count ? ENGINE_DONE : e->left.steam <= 0 ? ENGINE_OUT_OF_STEAM : ENGINE_RUNS;
 }
 
@@ -82,17 +85,160 @@ static int64_t keep(engine *e, int64_t which, const int64_t *things, int count)
 	return place;
 }
 
-/* A closure is on top of the stack, and under it is what it takes. That is where its own stack begins. */
-static engine_exception call(engine *e, int64_t closure)
+/* Begins with a subprogram, and its stack is where what it takes begins. `next` is the card with which the one that calls goes on. */
+static engine_exception begin(engine *e, int64_t closure, int next)
 {
 	engine_frame *now = &e->now;
 	const int which = subprogram_of(e, closure), takes = height(e, e->program->subprograms[which].takes);
 	if (e->left.calls == 0) return RAISED_STORAGE_ERROR;
 	e->left.calls--;
-	now->next++;
-	now->height -= 1 + takes;
+	now->next = next;
+	now->height -= takes;
 	e->callers[e->depth++] = *now;
 	*now = (engine_frame){ .which = which, .closure = closure, .base = now->base + now->height, .height = takes };
+	return RAISED_NOTHING;
+}
+
+/* A closure is on top of the stack, and under it is what it takes. */
+static engine_exception call(engine *e, int64_t closure)
+{
+	if (e->left.calls == 0) return RAISED_STORAGE_ERROR;
+	e->now.height--;
+	return begin(e, closure, e->now.next + 1);
+}
+
+/* ---- with a PC ---- */
+
+/* The subprogram at an address, as a closure, or 0 if there is none that could be called that way */
+static int64_t at_address(const engine *e, uint32_t address)
+{
+	const int which = (int)(address & 0xFFFF);
+	if (address >> 16 != PC_CODE || which < 1 || which >= e->program->count) return 0;
+	const engine_subprogram *is = &e->program->subprograms[which];
+	return is->captures || is->takes || is->leaves ? 0 : -1 - which;
+}
+
+/* A call leaves on the PC's stack where it goes on. Nobody reads that, but what the subprogram has been given is above it. */
+static engine_exception call_from_store(engine *e, int64_t closure, int next)
+{
+	const engine_exception raised = begin(e, closure, next);
+	if (raised == RAISED_NOTHING) pc_push(e->pc, 4, pc_address(PC_CODE, 0));
+	return raised;
+}
+
+/* What is at an address can also be a part of the BIOS. It goes back as from an interrupt, and takes the flags along. */
+static engine_exception call_address(engine *e, uint32_t address, int next)
+{
+	const int64_t closure = at_address(e, address);
+	if (closure) return call_from_store(e, closure, next);
+	if (address >> 16 != PC_ROM) return RAISED_PROGRAM_ERROR;
+	pc_service(e->pc, (int)(address & 0xFF));
+	pc_set_flags(e->pc, (uint16_t)pc_pop(e->pc, 2));
+	e->now.next = next;
+	return RAISED_NOTHING;
+}
+
+/* A key or a tick of the timer comes in between two cards, and the program goes on where it was. */
+static engine_exception interrupted(engine *e)
+{
+	pc *p = e->pc;
+	const int number = pc_interrupt(p);
+	if (number < 0) return RAISED_NOTHING;
+	const uint32_t address = pc_load(p, pc_address(0, (unsigned)number * 4), 4);
+	const int64_t closure = at_address(e, address);
+	if (address >> 16 == PC_ROM) pc_service(p, (int)(address & 0xFF));
+	else if (!closure) return RAISED_PROGRAM_ERROR;
+	else {
+		const engine_exception raised = begin(e, closure, e->now.next);
+		if (raised != RAISED_NOTHING) return raised;
+		pc_push(p, 2, pc_flags(p));
+		pc_push(p, 4, pc_address(PC_CODE, 0));
+		p->interrupts = false;
+	}
+	return RAISED_NOTHING;
+}
+
+/* Further on from an address, and in the same segment */
+static int64_t further(int64_t address, int64_t n) { return pc_address((unsigned)(address >> 16), (unsigned)(address + n)); }
+
+/* Into the range from `first` to `last`, as often round as it takes. Looking through has seen to it that it has a power of 2 of numbers. */
+static int64_t wrapped(int64_t n, int64_t first, int64_t last)
+{
+	return (int64_t)((uint64_t)first + (((uint64_t)n - (uint64_t)first) & ((uint64_t)last - (uint64_t)first)));
+}
+
+/* The cards for a store and a processor (see store.h) */
+static engine_exception perform_with_pc(engine *e, const engine_card *card)
+{
+	pc *p = e->pc;
+	engine_frame *now = &e->now;
+	int64_t *s = e->stack + now->base;
+	const int top = now->height - 1, under = top - 1;
+	const int64_t x = top >= 0 ? s[top] : 0;
+	uint32_t address;
+	int next = now->next + 1;
+	if (!p) return RAISED_PROGRAM_ERROR;
+
+	switch (card->kind) {
+	case CARD_LOAD_ADDRESS:  s[top + 1] = pc_address(PC_DATA, (unsigned)card->first); now->height++; break;
+	case CARD_LOCAL_ADDRESS: s[top + 1] = pc_address(p->segments[PC_SS], (unsigned)(p->registers[PC_BP] + card->first)); now->height++; break;
+	case CARD_OFFSET:        s[top] = further(x, card->first); break;
+	case CARD_INDEX:         s[under] = further(s[under], (x - card->first) * card->second); now->height--; break;
+
+	case CARD_LOAD_BYTE:    s[top] = pc_load(p, (uint32_t)x, 1); break;
+	case CARD_LOAD_SHORT:   s[top] = (int8_t)pc_load(p, (uint32_t)x, 1); break;
+	case CARD_LOAD_WORD:    s[top] = pc_load(p, (uint32_t)x, 2); break;
+	case CARD_LOAD_INTEGER: s[top] = (int16_t)pc_load(p, (uint32_t)x, 2); break;
+	case CARD_LOAD_LONG:    s[top] = (int32_t)pc_load(p, (uint32_t)x, 4); break;
+	case CARD_LOAD_POINTER: s[top] = pc_load(p, (uint32_t)x, 4); break;
+	case CARD_LOAD_TRUTH:   s[top] = pc_load(p, (uint32_t)x, 1) != 0; break;
+	case CARD_STORE_BYTE: case CARD_STORE_TRUTH: pc_store(p, (uint32_t)s[under], 1, (uint32_t)x); now->height -= 2; break;
+	case CARD_STORE_WORD:   pc_store(p, (uint32_t)s[under], 2, (uint32_t)x); now->height -= 2; break;
+	case CARD_STORE_LONG:   pc_store(p, (uint32_t)s[under], 4, (uint32_t)x); now->height -= 2; break;
+	case CARD_COPY_BLOCK:   pc_copy(p, (uint32_t)s[under], (uint32_t)x, (uint32_t)card->first); now->height -= 2; break;
+
+	case CARD_WRAP:        s[top] = wrapped(x, card->first, card->second); break;
+	case CARD_TRUTH_NUMBER: break;
+	case CARD_AND_BITS:    s[under] &= x; now->height--; break;
+	case CARD_OR_BITS:     s[under] |= x; now->height--; break;
+	case CARD_XOR_BITS:    s[under] ^= x; now->height--; break;
+	case CARD_SHIFT_LEFT:  s[under] = x < 0 || x > 63 ? 0 : (int64_t)((uint64_t)s[under] << x); now->height--; break;
+	case CARD_SHIFT_RIGHT: s[under] = x < 0 || x > 63 ? 0 : (int64_t)((uint64_t)s[under] >> x); now->height--; break;
+
+	case CARD_PUSH_WORD: pc_push(p, 2, (uint32_t)x); now->height--; break;
+	case CARD_PUSH_LONG: pc_push(p, 4, (uint32_t)x); now->height--; break;
+	case CARD_CALL:      return call_from_store(e, -1 - card->first, next);
+	case CARD_CALL_ADDRESS:
+		now->height--;
+		return call_address(e, (uint32_t)x, next);
+	case CARD_ENTER:
+		pc_push(p, 2, p->registers[PC_BP]);
+		p->registers[PC_BP] = p->registers[PC_SP];
+		p->registers[PC_SP] = (uint16_t)(p->registers[PC_SP] - card->first);
+		break;
+	case CARD_LEAVE:
+		p->registers[PC_SP] = p->registers[PC_BP];
+		p->registers[PC_BP] = (uint16_t)pc_pop(p, 2);
+		p->registers[PC_SP] = (uint16_t)(p->registers[PC_SP] + 4 + card->first);
+		break;
+	case CARD_SUBPROGRAM_ADDRESS: s[top + 1] = pc_address(PC_CODE, (unsigned)card->first); now->height++; break;
+
+	case CARD_INSTRUCT:
+		address = processor_do(p, &e->program->instructions[card->first]);
+		if (p->waits) {
+			p->waits = false;
+			next--;
+		} else if (address) {
+			const int64_t closure = at_address(e, address);
+			return closure ? begin(e, closure, next) : RAISED_PROGRAM_ERROR;
+		}
+		break;
+	case CARD_CONDITION:      s[top + 1] = processor_asks(p, (int)card->first); now->height++; break;
+	case CARD_LOAD_REGISTER:  s[top + 1] = p->registers[card->first & 7]; now->height++; break;
+	case CARD_STORE_REGISTER: p->registers[card->first & 7] = (uint16_t)x; now->height--; break;
+	default: break;
+	}
+	now->next = next;
 	return RAISED_NOTHING;
 }
 
@@ -221,19 +367,39 @@ static engine_exception perform(engine *e, const engine_card *card)
 		now->height--;
 		break;
 
+#define CARD(name, written, takes, leaves, follows) case CARD_##name:
+#include "store.h"
+		return perform_with_pc(e, card);
+
 	case CARD_KINDS: break;
 	}
 	now->next = next;
 	return RAISED_NOTHING;
 }
 
+/* One card, and before it what has happened on the PC since the last one */
+static engine_state step(engine *e)
+{
+	e->raised = RAISED_NOTHING;
+	if (e->pc) {
+		if (e->pc->clock >= e->pc->due) e->raised = interrupted(e);
+		e->pc->clock += PC_CARD_TAKES;
+	} else e->left.steam--;                                          /* On a PC a card takes time, and no steam. */
+	if (e->raised == RAISED_NOTHING) e->raised = perform(e, &being_done(e)->cards[e->now.next]);
+	return e->state = e->raised != RAISED_NOTHING ? ENGINE_RAISED : onward(e);
+}
+
 engine_state engine_step(engine *e)
 {
 	if (e->state != ENGINE_RUNS) return e->state;
-	e->left.steam--;
-	e->raised = perform(e, &being_done(e)->cards[e->now.next]);
-	e->state = e->raised != RAISED_NOTHING ? ENGINE_RAISED : onward(e);
+	step(e);
 	assert(e->now.height == height(e, being_done(e)->before[e->now.next]));      /* as looking through has found out */
+	return e->state;
+}
+
+engine_state engine_run(engine *e, uint64_t until)
+{
+	while (e->state == ENGINE_RUNS && e->pc && e->pc->clock < until) step(e);
 	return e->state;
 }
 

@@ -31,23 +31,25 @@ enum {
     AT_SAYS_NOT_UNDERSTOOD,
     AT_SAYS_NOTHING_TO_UNDO,
     AT_SAYS_UNKNOWN_WORD,
+    AT_TELLS_AT_EAST_BANK,
+    AT_TELLS_AT_EAST_OF_ISLAND,
+    AT_TELLS_AT_ISLAND,
+    AT_TELLS_AT_NORTH_BANK,
+    AT_TELLS_AT_NORTH_OF_ISLAND,
+    AT_TELLS_AT_WEST_BANK,
+    AT_TELLS_AT_WEST_OF_ISLAND,
     AT_TELLS_BEGINS,
     AT_TELLS_CARRIES_NOTHING,
     AT_TELLS_CARRIES_TOY,
     AT_TELLS_DRIFTS,
-    AT_TELLS_EAST_BANK,
     AT_TELLS_EAST_IS_MARKED,
-    AT_TELLS_EAST_OF_ISLAND,
     AT_TELLS_GOES_IN,
     AT_TELLS_HAS_IT,
     AT_TELLS_IS_MARKED,
-    AT_TELLS_ISLAND,
     AT_TELLS_MARKED,
     AT_TELLS_NO_ANSWER,
     AT_TELLS_NO_WAY,
     AT_TELLS_NOBODY_COMES,
-    AT_TELLS_NORTH_BANK,
-    AT_TELLS_NORTH_OF_ISLAND,
     AT_TELLS_NOT_HERE,
     AT_TELLS_OVER,
     AT_TELLS_SHAKES,
@@ -59,9 +61,7 @@ enum {
     AT_TELLS_TOY_BELOW,
     AT_TELLS_TOY_HERE,
     AT_TELLS_VISITOR_COMES,
-    AT_TELLS_WEST_BANK,
     AT_TELLS_WEST_IS_MARKED,
-    AT_TELLS_WEST_OF_ISLAND,
     AT_TELLS_WHICH_PLANT,
     AT_WORDS_SKIPPED,
     TEXTS
@@ -88,23 +88,25 @@ enum {
 #define TEXT_SAYS_NOT_UNDERSTOOD AT_SAYS_NOT_UNDERSTOOD, "I don't understand that."
 #define TEXT_SAYS_NOTHING_TO_UNDO AT_SAYS_NOTHING_TO_UNDO, "There is nothing to undo."
 #define TEXT_SAYS_UNKNOWN_WORD AT_SAYS_UNKNOWN_WORD, "I don't know the word \"%s\"."
+#define TEXT_TELLS_AT_EAST_BANK AT_TELLS_AT_EAST_BANK, "East Bank\nThere is water to the north, south and west."
+#define TEXT_TELLS_AT_EAST_OF_ISLAND AT_TELLS_AT_EAST_OF_ISLAND, "East of Island\nThe water between the island, to the west, and a high bank, to the east."
+#define TEXT_TELLS_AT_ISLAND AT_TELLS_AT_ISLAND, "Island\nThere is water to the north, east and west. There is a plant here."
+#define TEXT_TELLS_AT_NORTH_BANK AT_TELLS_AT_NORTH_BANK, "North Bank\nTo the north is a door. There is a plant to the west of it, and a plant to the east. A path leads west. To the south is the water."
+#define TEXT_TELLS_AT_NORTH_OF_ISLAND AT_TELLS_AT_NORTH_OF_ISLAND, "North of Island\nThe water between the island, to the south, and a high bank, to the north."
+#define TEXT_TELLS_AT_WEST_BANK AT_TELLS_AT_WEST_BANK, "West Bank\nA path leads north. To the east is the water."
+#define TEXT_TELLS_AT_WEST_OF_ISLAND AT_TELLS_AT_WEST_OF_ISLAND, "West of Island\nThe water between the island, to the east, and a high bank, to the west."
 #define TEXT_TELLS_BEGINS AT_TELLS_BEGINS, "You are Whaley, on an island in a pond, with a toy on your back. To the north, across the water, is a door."
 #define TEXT_TELLS_CARRIES_NOTHING AT_TELLS_CARRIES_NOTHING, "You are carrying nothing."
 #define TEXT_TELLS_CARRIES_TOY AT_TELLS_CARRIES_TOY, "You are carrying a toy."
 #define TEXT_TELLS_DRIFTS AT_TELLS_DRIFTS, "It drifts to the foot of the west bank."
-#define TEXT_TELLS_EAST_BANK AT_TELLS_EAST_BANK, "East Bank\nThere is water to the north, south and west."
 #define TEXT_TELLS_EAST_IS_MARKED AT_TELLS_EAST_IS_MARKED, "The east plant is marked."
-#define TEXT_TELLS_EAST_OF_ISLAND AT_TELLS_EAST_OF_ISLAND, "East of Island\nThe water between the island, to the west, and a high bank, to the east."
 #define TEXT_TELLS_GOES_IN AT_TELLS_GOES_IN, "You call. The door opens, and you go in."
 #define TEXT_TELLS_HAS_IT AT_TELLS_HAS_IT, "You have it already."
 #define TEXT_TELLS_IS_MARKED AT_TELLS_IS_MARKED, "The plant is marked."
-#define TEXT_TELLS_ISLAND AT_TELLS_ISLAND, "Island\nThere is water to the north, east and west. There is a plant here."
 #define TEXT_TELLS_MARKED AT_TELLS_MARKED, "Marked."
 #define TEXT_TELLS_NO_ANSWER AT_TELLS_NO_ANSWER, "You call. Nothing happens."
 #define TEXT_TELLS_NO_WAY AT_TELLS_NO_WAY, "You can't go that way."
 #define TEXT_TELLS_NOBODY_COMES AT_TELLS_NOBODY_COMES, "Nobody comes after you."
-#define TEXT_TELLS_NORTH_BANK AT_TELLS_NORTH_BANK, "North Bank\nTo the north is a door. There is a plant to the west of it, and a plant to the east. A path leads west. To the south is the water."
-#define TEXT_TELLS_NORTH_OF_ISLAND AT_TELLS_NORTH_OF_ISLAND, "North of Island\nThe water between the island, to the south, and a high bank, to the north."
 #define TEXT_TELLS_NOT_HERE AT_TELLS_NOT_HERE, "It is not here."
 #define TEXT_TELLS_OVER AT_TELLS_OVER, "The game is over."
 #define TEXT_TELLS_SHAKES AT_TELLS_SHAKES, "You shake yourself. The toy flies off your back, into the water."
@@ -116,9 +118,7 @@ enum {
 #define TEXT_TELLS_TOY_BELOW AT_TELLS_TOY_BELOW, "The toy is in the water, at the foot of the bank."
 #define TEXT_TELLS_TOY_HERE AT_TELLS_TOY_HERE, "The toy is here."
 #define TEXT_TELLS_VISITOR_COMES AT_TELLS_VISITOR_COMES, "A visitor comes across the water after you, and calls at the door."
-#define TEXT_TELLS_WEST_BANK AT_TELLS_WEST_BANK, "West Bank\nA path leads north. To the east is the water."
 #define TEXT_TELLS_WEST_IS_MARKED AT_TELLS_WEST_IS_MARKED, "The west plant is marked."
-#define TEXT_TELLS_WEST_OF_ISLAND AT_TELLS_WEST_OF_ISLAND, "West of Island\nThe water between the island, to the east, and a high bank, to the west."
 #define TEXT_TELLS_WHICH_PLANT AT_TELLS_WHICH_PLANT, "Which plant, the west plant or the east plant?"
 #define TEXT_WORDS_SKIPPED AT_WORDS_SKIPPED, "the, a, an, at, to"
 

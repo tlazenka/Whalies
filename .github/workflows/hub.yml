@@ -2,6 +2,7 @@ name: The hub
 
 # Whether the repository is as POTSLOP/SLOP.MD says, and the tests of the tool that finds this out, with GCC and Clang, warnings as errors,
 # and under the address and undefined-behaviour sanitizers. For a pull request also whether an agent has reviewed what has changed.
+# Whether the logs have all that they had before a push is for logs.yml.
 # Every file belongs to a project, so this goes by all of them.
 on:
   push:

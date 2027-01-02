@@ -8,21 +8,22 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "engine.h"
 #include "local.h"
 #include "orders.h"
-#include "snow_nose_story.h"                   /* snow_nose.adb, letter by letter: the build writes that */
-#include "translator.h"
+#include "script.h"
+#include "snow_nose_pas.h"                     /* SNOWNOSE.PAS and STORY.PAS, letter by letter: the build writes these two */
+#include "story_pas.h"
 
-/* ---- what can be told. Ada has these names without the TELLS_, and the numbers go into the log: a new one comes last. ---- */
+/* ---- what can be told. STORY.PAS has these names without the TELLS_, and the numbers go into the log: a new one comes last. ---- */
 
 #define TEXTS(X) \
-	X(TELLS_BEGINS) X(TELLS_ISLAND) X(TELLS_NORTH_OF_ISLAND) X(TELLS_WEST_OF_ISLAND) X(TELLS_EAST_OF_ISLAND) X(TELLS_WEST_BANK) \
-	X(TELLS_NORTH_BANK) X(TELLS_EAST_BANK) X(TELLS_TOY_HERE) X(TELLS_TOY_BELOW) X(TELLS_STANDS_ON_TOY) X(TELLS_IS_MARKED) \
-	X(TELLS_WEST_IS_MARKED) X(TELLS_EAST_IS_MARKED) X(TELLS_SHAKES) X(TELLS_DRIFTS) X(TELLS_TOO_HIGH) X(TELLS_NO_WAY) X(TELLS_SHUT) \
+	X(TELLS_BEGINS) X(TELLS_AT_ISLAND) X(TELLS_AT_NORTH_OF_ISLAND) X(TELLS_AT_WEST_OF_ISLAND) \
+	X(TELLS_AT_EAST_OF_ISLAND) X(TELLS_AT_WEST_BANK) X(TELLS_AT_NORTH_BANK) X(TELLS_AT_EAST_BANK) \
+	X(TELLS_TOY_HERE) X(TELLS_TOY_BELOW) X(TELLS_STANDS_ON_TOY) X(TELLS_IS_MARKED) X(TELLS_WEST_IS_MARKED) \
+	X(TELLS_EAST_IS_MARKED) X(TELLS_SHAKES) X(TELLS_DRIFTS) X(TELLS_TOO_HIGH) X(TELLS_NO_WAY) X(TELLS_SHUT) \
 	X(TELLS_TAKEN) X(TELLS_HAS_IT) X(TELLS_NOT_HERE) X(TELLS_CARRIES_TOY) X(TELLS_CARRIES_NOTHING) \
-	X(TELLS_TIME_PASSES) X(TELLS_MARKED) X(TELLS_WHICH_PLANT) X(TELLS_GOES_IN) X(TELLS_VISITOR_COMES) X(TELLS_NOBODY_COMES) \
-	X(TELLS_NO_ANSWER) X(TELLS_OVER)
+	X(TELLS_TIME_PASSES) X(TELLS_MARKED) X(TELLS_WHICH_PLANT) X(TELLS_GOES_IN) X(TELLS_VISITOR_COMES) \
+	X(TELLS_NOBODY_COMES) X(TELLS_NO_ANSWER) X(TELLS_OVER)
 
 static const char *const text_names[] = {
 #define X(name) &#name[6],
@@ -39,31 +40,10 @@ enum { TEXT_COUNT = sizeof texts / sizeof *texts };
 const char *snow_nose_text(int64_t which) { return which < 0 || which >= TEXT_COUNT ? NULL : local_of(texts[which]); }
 const char *snow_nose_exception(int64_t which) { return which <= 0 || which >= RAISED_KINDS ? "" : engine_exception_name((engine_exception)which); }
 
-/* ---- package Story: story.ads says what each of these is for ---- */
-
-enum { A_COMMAND, A_PLANT, A_PLACE, A_TOY_PLACE, HAS_TOY, ON_TOY, WEST_MARKED, EAST_MARKED, ISLAND_MARKED, VISITED };
-enum { TELLS, GOES, TAKES, STANDS, MARKS, CALLS, WAITS };
 enum { UNNAMED, WEST_PLANT, EAST_PLANT, ISLAND_PLANT };                /* as the table has them, by their ids */
 enum { COMMANDS = SNOW_NOSE_TELLS - SNOW_NOSE_START, PLACES = SNOW_NOSE_PLAYER_INSIDE + 1 };
 
-static const char *const plant_names[] = { "Unnamed", "West_Plant", "East_Plant", "Island_Plant" };
-static const char *command_names[COMMANDS];
-static ada_list lists[] = {
-	{ "Commands", command_names, COMMANDS }, { "Plants", plant_names, 4 }, { "Places", NULL, PLACES }, { "Texts", text_names, TEXT_COUNT },
-};
-static const ada_thing things[] = {
-	{ "Command", true, "Commands", NULL, A_COMMAND }, { "Plant", true, "Plants", NULL, A_PLANT }, { "Place", true, "Places", NULL, A_PLACE },
-	{ "Toy_Place", true, "Places", NULL, A_TOY_PLACE }, { "Has_Toy", true, "Boolean", NULL, HAS_TOY }, { "On_Toy", true, "Boolean", NULL, ON_TOY },
-	{ "West_Plant_Marked", true, "Boolean", NULL, WEST_MARKED }, { "East_Plant_Marked", true, "Boolean", NULL, EAST_MARKED },
-	{ "Island_Plant_Marked", true, "Boolean", NULL, ISLAND_MARKED }, { "Visited", true, "Boolean", NULL, VISITED },
-	{ "Tell", false, "Texts", "What", TELLS }, { "Go", false, "Places", "To", GOES }, { "Take", false, NULL, NULL, TAKES },
-	{ "Stand", false, NULL, NULL, STANDS }, { "Mark", false, "Plants", "The", MARKS }, { "Call", false, NULL, NULL, CALLS },
-	{ "Wait", false, "Natural", "Ticks", WAITS },
-};
-static const ada_package package = { "Story", lists, 4, things, sizeof things / sizeof *things };
-
-static engine_program *story;
-static ada_translation *translation;
+static demandada_program *story;
 
 /* ---- between the tables and the rules ---- */
 
@@ -179,27 +159,47 @@ static void keep(turn *t, const sn_game *g)
 	}
 }
 
-/* ---- what the story asks, and what it says ---- */
+/* ---- what a story can ask, and do: STORY.PAS says what each of these is for ---- */
+
+#define ASKS(name, answer) \
+	static int64_t name(void *context, demandada_script *s, const int64_t *given) { const turn *t = context; (void)s; (void)given; return answer; }
 
 static bool marked(const turn *t, int plant) { return t->rest.marks & 1 << (plant - 1); }
+static int64_t where(const turn *t) { return t->w->nplayer ? t->w->player->state : SNOW_NOSE_PLAYER_ISLAND; }
 
-static engine_exception ask(void *context, int64_t which, int64_t *answer)
+ASKS (command,             t->event->kind - SNOW_NOSE_START)
+ASKS (plant,               t->event->entity < UNNAMED || t->event->entity > ISLAND_PLANT ? UNNAMED : t->event->entity)
+ASKS (place,               where(t))
+ASKS (toy_place,           t->rest.aboard ? where(t) : place_at(t->rest.toy_x, t->rest.toy_y, 0))
+ASKS (has_toy,             t->rest.aboard)
+ASKS (stands,              on_toy(&t->rest))
+ASKS (west_plant_marked,   marked(t, WEST_PLANT))
+ASKS (east_plant_marked,   marked(t, EAST_PLANT))
+ASKS (island_plant_marked, marked(t, ISLAND_PLANT))
+ASKS (visited,             t->w->nvisitor && t->w->visitor->state == SNOW_NOSE_VISITOR_THERE)
+
+static int64_t tell(void *context, demandada_script *s, const int64_t *given)
 {
-	const turn *t = context;
-	const snow_nose_world *w = t->w;
-	const sn_rest *r = &t->rest;
-	switch (which) {
-	case A_COMMAND:   *answer = t->event->kind - SNOW_NOSE_START; break;
-	case A_PLANT:     *answer = t->event->entity < UNNAMED || t->event->entity > ISLAND_PLANT ? UNNAMED : t->event->entity; break;
-	case A_PLACE:     *answer = w->nplayer ? w->player->state : SNOW_NOSE_PLAYER_ISLAND; break;
-	case A_TOY_PLACE: *answer = r->aboard ? w->player->state : place_at(r->toy_x, r->toy_y, 0); break;
-	case HAS_TOY:     *answer = r->aboard; break;
-	case ON_TOY:      *answer = on_toy(r); break;
-	case WEST_MARKED: case EAST_MARKED: case ISLAND_MARKED: *answer = marked(t, (int)which - WEST_MARKED + WEST_PLANT); break;
-	case VISITED:     *answer = w->nvisitor && w->visitor->state == SNOW_NOSE_VISITOR_THERE; break;
-	default: return RAISED_PROGRAM_ERROR;
+	(void)s;
+	slop_emit(((turn *)context)->out, SNOW_NOSE_TELLS, 0, given[0], 0);
+	return 0;
+}
+
+/* An order, or so many frames without one, in a game that begins as the tables have it. What comes of it goes back there. */
+static int64_t play(turn *t, demandada_script *s, sn_order order, int frames)
+{
+	sn_game *g = malloc(sizeof *g);
+	if (!g || !sn_start_at(g, &sn_island, &t->rest)) {
+		free(g);
+		demandada_fail(s);
+		return 0;
 	}
-	return RAISED_NOTHING;
+	if (frames) sn_let_be(g, frames);
+	else if (order.what != SN_NOTHING && (order.what != SN_MARK || order.plant)) sn_do(g, order);
+	keep(t, g);
+	sn_end(g);
+	free(g);
+	return 0;
 }
 
 /* The plants have other numbers in the room's own list. */
@@ -209,127 +209,72 @@ static int in_room(int64_t plant)
 	return 0;
 }
 
-static engine_exception tell(void *context, int64_t which, int64_t what)
-{
-	turn *t = context;
-	sn_order order = { SN_NOTHING, 0, 0, 0 };
-	sn_game *g;
-	switch (which) {
-	case TELLS:  slop_emit(t->out, SNOW_NOSE_TELLS, 0, what, 0); return RAISED_NOTHING;
-	case GOES:   order = way_to(what, &t->rest); break;
-	case TAKES:  order.what = SN_FETCH; break;
-	case STANDS: order.what = SN_ONTO; break;
-	case MARKS:  order.what = SN_MARK; order.plant = in_room(what); break;
-	case CALLS:  order.what = SN_CALL; break;
-	case WAITS:  break;
-	default: return RAISED_PROGRAM_ERROR;
-	}
-	g = malloc(sizeof *g);
-	if (!g || !sn_start_at(g, &sn_island, &t->rest)) {
-		free(g);
-		return RAISED_STORAGE_ERROR;
-	}
-	if (which == WAITS) sn_let_be(g, what > 3600 ? 3600 : (int)what);
-	else if (order.what != SN_NOTHING && (order.what != SN_MARK || order.plant)) sn_do(g, order);
-	keep(t, g);
-	sn_end(g);
-	free(g);
-	return RAISED_NOTHING;
-}
+static int64_t go(void *t, demandada_script *s, const int64_t *given) { return play(t, s, way_to(given[0], &((turn *)t)->rest), 0); }
+static int64_t take_toy(void *t, demandada_script *s, const int64_t *given) { (void)given; return play(t, s, (sn_order){ SN_FETCH, 0, 0, 0 }, 0); }
+static int64_t stand_on_toy(void *t, demandada_script *s, const int64_t *given) { (void)given; return play(t, s, (sn_order){ SN_ONTO, 0, 0, 0 }, 0); }
+static int64_t mark_plant(void *t, demandada_script *s, const int64_t *given) { return play(t, s, (sn_order){ SN_MARK, 0, 0, in_room(given[0]) }, 0); }
+static int64_t call_at_door(void *t, demandada_script *s, const int64_t *given) { (void)given; return play(t, s, (sn_order){ SN_CALL, 0, 0, 0 }, 0); }
+static int64_t let_pass(void *t, demandada_script *s, const int64_t *given) { return play(t, s, (sn_order){ SN_NOTHING, 0, 0, 0 }, given[0] > 3600 ? 3600 : (int)given[0]); }
 
-static void put(void *context, const char *text) { (void)context; (void)text; }       /* a story tells by numbers */
+static const demandada_thing things[] = {
+	{ "command", command }, { "plant", plant }, { "place", place }, { "toy_place", toy_place }, { "has_toy", has_toy }, { "on_toy", stands },
+	{ "west_plant_marked", west_plant_marked }, { "east_plant_marked", east_plant_marked }, { "island_plant_marked", island_plant_marked }, { "visited", visited },
+	{ "tell", tell }, { "go", go }, { "take_toy", take_toy }, { "stand_on_toy", stand_on_toy }, { "mark_plant", mark_plant }, { "call_at_door", call_at_door },
+	{ "let_pass", let_pass }, { NULL, NULL },
+};
+
+/* A story has everything that it needs, so it never waits. So many cards are enough for it, and what isn't over then would never be. */
+enum { CARDS_IN_A_TURN = 100000 };
 
 void snow_nose_turn(void *world, const slop_event *event, slop_out *out)
 {
 	turn t = { .w = world, .event = event, .out = out };
-	const engine_game game = { .put = put, .ask = ask, .tell = tell, .context = &t };
-	engine e;
+	demandada_script *s;
 	if (event->kind < SNOW_NOSE_START || event->kind >= SNOW_NOSE_TELLS || !story) return;
 	t.rest = rest_of(t.w);
-	if (!engine_start(&e, story, &game, &engine_usual)) {
-		slop_emit(out, SNOW_NOSE_STOPS, 0, RAISED_STORAGE_ERROR, 0);
-		return;
+	s = demandada_script_new(story, &t);
+	if (!s) slop_emit(out, SNOW_NOSE_STOPS, 0, RAISED_STORAGE_ERROR, 0);
+	else if (demandada_turn(s, CARDS_IN_A_TURN) != DEMANDADA_OVER) {
+		const engine_exception raised = demandada_script_raised(s);
+		slop_emit(out, SNOW_NOSE_STOPS, 0, raised ? raised : RAISED_STORAGE_ERROR, demandada_script_place(s).line);
 	}
-	while (engine_step(&e) == ENGINE_RUNS) { }
-	if (e.state != ENGINE_DONE) {
-		const int at = story->subprograms->cards[e.now.next].line - 1;         /* of the cards, and so of the program in Ada */
-		slop_emit(out, SNOW_NOSE_STOPS, 0, e.state == ENGINE_RAISED ? (int64_t)e.raised : RAISED_STORAGE_ERROR, translation->lines[at].at.line);
-	}
-	engine_stop(&e);
+	demandada_script_free(s);
 }
 
 /* ---- the story ---- */
 
-/* The states of the player are the places, and the inputs are the commands: both as the description has them. */
-static bool take_names(void)
+const char *snow_nose_cards(void) { return story ? demandada_program_cards(story) : ""; }
+
+/* The commands are the inputs of the description, and the places the states of the player. Whether the unit has the same is asked here. */
+static bool has_lists(const demandada_program *p)
 {
-	for (int i = 0; i < COMMANDS; i++) command_names[i] = snow_nose_game.kinds[SNOW_NOSE_START + i].name;
-	for (int i = 0; i < snow_nose_game.ntables; i++) {
-		const slop_table *table = &snow_nose_game.tables[i];
-		if (strcmp(table->name, "player")) continue;
-		lists[2].values = table->columns[table->state].states;
-		return table->columns[table->state].nstates == PLACES;
-	}
-	return false;
+	static const char *const plants[] = { "unnamed", "west_plant", "east_plant", "island_plant" };
+	const char *commands[COMMANDS];
+	const slop_table *player = snow_nose_game.tables;
+	for (int i = 0; i < COMMANDS; i++) commands[i] = snow_nose_game.kinds[SNOW_NOSE_START + i].name;
+	while (strcmp(player->name, "player")) player++;
+	const slop_column *state = &player->columns[player->state];
+	return state->nstates == PLACES && demandada_program_lists(p, "commands", commands, COMMANDS) && demandada_program_lists(p, "places", state->states, PLACES) &&
+	       demandada_program_lists(p, "plants", plants, 4) && demandada_program_lists(p, "texts", text_names, TEXT_COUNT);
 }
 
-const char *snow_nose_cards(void) { return translation ? translation->cards : ""; }
-
-void snow_nose_package(FILE *to)
+bool snow_nose_told(slop_game *game, const char *program, char *wrong, size_t size)
 {
-	take_names();
-	fprintf(to, "package %s is\n", package.name);
-	for (int i = 0; i < package.list_count; i++) {
-		fprintf(to, "   type %s is (", lists[i].name);
-		for (int n = 0; n < lists[i].count; n++) fprintf(to, "%s%s", n ? ", " : "", lists[i].values[n]);
-		fprintf(to, ");\n");
-	}
-	for (int i = 0; i < package.thing_count; i++) {
-		const ada_thing *thing = &things[i];
-		if (thing->asks) fprintf(to, "   function %s return %s;\n", thing->name, thing->type);
-		else if (thing->type) fprintf(to, "   procedure %s (%s : %s);\n", thing->name, thing->takes, thing->type);
-		else fprintf(to, "   procedure %s;\n", thing->name);
-	}
-	fprintf(to, "end %s;\n", package.name);
-}
-
-bool snow_nose_told(slop_game *game, const char *ada, char *wrong, size_t size)
-{
+	static const demandada_world world = { .name = "story", .unit = story_pas, .things = things };
 	static char machines[80];
-	ada_complaint complaint;
-	engine_complaint refused;
-	uint64_t h = 14695981039346656037ull;
-	char *cards;
-	int n;
-	if (!take_names()) {
-		snprintf(wrong, size, "the description has other places than the story");
-		return false;
-	}
-	engine_free(story);
-	ada_translation_free(translation);
-	story = NULL;
-	translation = ada_translate_for(&package, ada ? ada : (const char *)snow_nose_story, &complaint);
-	if (!translation) {
+	demandada_complaint complaint;
+	demandada_program_free(story);
+	story = demandada_program_new("the story", program ? program : snow_nose_pas, &world, &complaint);
+	if (!story) {
 		snprintf(wrong, size, "%d:%d: %s", complaint.at.line, complaint.at.column, complaint.words);
 		return false;
 	}
-	story = engine_read(translation->cards, &refused);
-	if (!story) {
-		snprintf(wrong, size, "the cards of the story don't fit, in line %d: %s", refused.line, refused.words);
+	if (!has_lists(story)) {
+		snprintf(wrong, size, " the unit Story has other lists than the game");
 		return false;
 	}
-	/* Which machines a file was played with is the description's, the rules', and the story's: FNV-1a over its cards, without
-	 * what is written beside them. */
-	n = engine_write(story, NULL, 0) + 1;
-	cards = malloc((size_t)n);
-	if (!cards) {
-		snprintf(wrong, size, "there is no memory for the story");
-		return false;
-	}
-	engine_write(story, cards, (size_t)n);
-	for (const char *c = cards; *c; c++) h = (h ^ (unsigned char)*c) * 1099511628211ull;
-	free(cards);
-	snprintf(machines, sizeof machines, "%s, rules 3, story %016" PRIx64, snow_nose_game.machines, h);
+	/* Which machines a file was played with is the description's, the rules', and the story's. */
+	snprintf(machines, sizeof machines, "%s, rules 3, story %016" PRIx64, snow_nose_game.machines, demandada_program_number(story));
 	*game = snow_nose_game;
 	game->machines = machines;
 	return true;

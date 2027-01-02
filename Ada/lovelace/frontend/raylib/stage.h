@@ -1,7 +1,7 @@
 /*
  * What the parts of the screen share: where the finger is and what it is on, what is scrolled how far, and the colours.
- * Only for play.c, window.c, tabs.c, guide.c, desk.c, log.c, pile.c, stream.c, film.c, roll.c, bench.c, timeline.c, reading.c, proofs.c, twin.c, passage.c, logon.c, game.c
- * and keys.c.
+ * Only for play.c, window.c, tabs.c, guide.c, desk.c, log.c, pile.c, stream.c, film.c, roll.c, bench.c, timeline.c, reading.c, proofs.c, twin.c, passage.c, logon.c, game.c,
+ * script.c and keys.c.
  */
 #ifndef ADA_STAGE_H
 #define ADA_STAGE_H
@@ -34,7 +34,7 @@ typedef enum {
     WINDOW_NONE,                                   /* what is on the desk itself, or in a window without being one */
     WINDOW_PICTURE, WINDOW_READING, WINDOW_NOTES, WINDOW_SAID, WINDOW_QUESTION, WINDOW_SQL, WINDOW_ANSWER, WINDOW_STORE,
     WINDOW_LOG, WINDOW_PROPERTIES, WINDOW_DOCUMENT, WINDOW_SCENES, WINDOW_SCENE, WINDOW_SHELF, WINDOW_WAYS, WINDOW_ROW, WINDOW_FILTER, WINDOW_POSTGRES, WINDOW_SHEET,
-    WINDOW_TABLE, WINDOW_SLIP, WINDOW_PASSAGE, WINDOW_SUMMARY, WINDOW_GAME, WINDOW_STREAMS, WINDOW_SCORE, WINDOW_ROLL, WINDOW_CHECKPOINTS, WINDOW_HUNG, WINDOW_LOGON,
+    WINDOW_TABLE, WINDOW_SLIP, WINDOW_PASSAGE, WINDOW_SUMMARY, WINDOW_GAME, WINDOW_STREAMS, WINDOW_SCORE, WINDOW_ROLL, WINDOW_CHECKPOINTS, WINDOW_HUNG, WINDOW_LOGON, WINDOW_SCRIPT,
     WINDOW_PLAYED, WINDOW_PLAYED_LAST = WINDOW_PLAYED + GAMES - 1, WINDOW_HELP,
     WINDOWS, ABOVE = WINDOWS                       /* and what is in front of all of them */
 } window_name;
@@ -47,9 +47,9 @@ typedef struct { window_name which; Rectangle r; uint32_t top; float from, tab; 
 typedef struct {
     face face;
     float em, leading, left;                       /* left: how far it is from the sides */
-    bool sql;                                      /* its words have colours */
+    words_reader words;                            /* which cuts it into words, as these have colours; or NULL */
     const char *nothing;                           /* what stands there while nothing is written, or NULL */
-    const asking_card *asked;                      /* whose error is underlined, or NULL */
+    int wrong;                                     /* the word at this byte of it is underlined; or -1 */
 } hand;
 
 /* Something on the scene of the Builder that can be touched, and what it is there: as for ada_choose_part() */
@@ -289,6 +289,17 @@ struct play {
         bool shut, rests, sings;                   /* shut: its window is closed. sings: it has music of its own */
     } plays[GAMES];
     int plays_n, played;                           /* how many there are, and the one in front: only that goes on */
+    /* Scripts for the game that she comes with: play_scripts(), and script.c */
+    struct {
+        const scripting *by;
+        void *of;                                  /* its own, from when the page is seen first until they log off, */
+        bool tried;                                /* or NULL after that if it can't be opened */
+        const script_status *is;                   /* what has become of the last one, or NULL */
+        Texture2D picture;
+        float owed;                                /* so many ticks the game hasn't had yet */
+        bool unit;                                 /* Somebody has opened the text of the unit again. */
+        size_t shown;                              /* so much of what a script has written was there to read in the last frame */
+    } script;
     page beside;                                   /* what a row of an answer is from, if that is on the shelf, */
     bool reads;                                    /* and whether it is */
     const void *beside_of;
@@ -477,6 +488,14 @@ bool game_shut(play *p, int which);                /* It is closed. True if anot
 bool game_open(const play *p, int which);          /* It is on the desktop now. */
 void game_keys(play *p);
 
+/* script.c */
+void script_picture(play *p);                      /* before anything else is drawn */
+void draw_script(play *p, Rectangle r);
+void script_keys(play *p);
+void script_run(play *p);                          /* what is written there, or stops it if it runs */
+void script_on(play *p);                           /* at the end of a frame */
+void script_close(play *p);                        /* Ada logs off. */
+
 /* hung.c */
 bool has_hung(const play *p);                      /* There is a picture on this desktop. */
 float hung_height(const play *p);                  /* so high it can be if nothing is above it, */
@@ -514,6 +533,13 @@ float reading_height(play *p, const page *it, float width);       /* of the wind
 void draw_note(play *p, Rectangle r);
 void draw_engine(play *p, Rectangle r);
 void draw_writing(play *p, Rectangle r, editor *e, const hand *h);
+/* The same in a window: under it are a line with the words that may come next, if that is to be so high and not 0, and one with Undo and Redo. */
+void write_in(play *p, Rectangle in, float chips, editor *e, const hand *h);
+float chips_room(play *p);                         /* so high that line is now */
+/* Only to be read: the words of a text, and a line of it, from x on. `at` begins with 0, and goes on from line to line. Returns where the line ends. */
+enum { WORDS_SEEN = 1200 };
+int words_in(const hand *h, const char *s, word words[WORDS_SEEN]);
+float draw_words(const play *p, const hand *h, const char *s, line l, float x, float base, const word *words, int n, int *at);
 bool editing_key(play *p, editor *e, int k);       /* one of those that every text has. False if it is none of them. */
 bool line_step(play *p, editor *e, int way);       /* up or down by a line; false if there is none */
 bool typed(play *p, editor *e);                    /* the letters that have been typed */

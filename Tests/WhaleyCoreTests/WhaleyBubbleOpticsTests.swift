@@ -98,7 +98,10 @@ final class WhaleyBubbleOpticsTests: XCTestCase {
         let camera = WhaleyBubbleOptics.camera(
             for: projected, trackingEye: anchoredEye
         )
-        XCTAssertEqual(camera.eye, anchoredEye)
+        // The eye is worked out from the centre again, which can change the last digit.
+        XCTAssertEqual(camera.eye.x, anchoredEye.x, accuracy: 1e-12)
+        XCTAssertEqual(camera.eye.y, anchoredEye.y, accuracy: 1e-12)
+        XCTAssertEqual(camera.eye.z, anchoredEye.z, accuracy: 1e-12)
         XCTAssertEqual(camera.center.x, anchoredEye.x)
         XCTAssertGreaterThan(camera.center.y, anchoredEye.y)
         XCTAssertLessThan(camera.center.y - camera.eye.y, camera.radius)

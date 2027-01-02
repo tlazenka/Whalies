@@ -12,6 +12,8 @@
 static const struct { const char *written, *takes, *leaves; bool follows; } kinds[] = {
 #define CARD(name, written, takes, leaves, follows) { written, takes, leaves, follows },
 #include "cards.h"
+#define CARD(name, written, takes, leaves, follows) { written, takes, leaves, follows },
+#include "store.h"
 };
 
 enum { NOBODY = -1 };
@@ -193,9 +195,18 @@ static bool after(looking *l, int at, int *layer)
 	if (!types_room(p, MUCH + 2)) return complain(l, "There isn't enough memory to look through so many cards.");
 	if (l->which == 0 && (*leaves == 's' || *takes == 'z'))
 		return complain(l, "%s is for a subprogram, and this card is one of the program itself.", engine_kind_name(card->kind));
-	if (*takes == 'c' && (card->first < 1 || card->first >= p->count))
+	if (*kinds[card->kind].written == 'F' && (card->first < 1 || card->first >= p->count))
 		return complain(l, p->count > 1 ? "There is no subprogram %" PRId64 ". The first is 1, and the last %d."
 		                                : "There is no subprogram %" PRId64 ", nor any other.", card->first, p->count - 1);
+	if (card->kind == CARD_WRAP && (card->second < card->first || (((uint64_t)card->second - (uint64_t)card->first + 1) & ((uint64_t)card->second - (uint64_t)card->first))))
+		return complain(l, "WRAP needs a range with a power of 2 of numbers, such as 0 255.");
+	if (card->kind == CARD_CALL || card->kind == CARD_SUBPROGRAM_ADDRESS) {
+		const engine_subprogram *called = &p->subprograms[card->first];
+		if (called->captures || (card->kind == CARD_SUBPROGRAM_ADDRESS && (called->takes || called->leaves)))
+			return complain(l, "%s is for a subprogram that %s, and %s does.", engine_kind_name(card->kind),
+			                called->captures ? "captures nothing" : "takes and leaves nothing on the stack", named(called).are);
+		is.closure = type_of_closure(p, called);
+	}
 	if (!take(l, at, &is, &top) || !find(l, at, &is, top)) return false;
 	for (size_t i = strlen(leaves); i-- > 0; )
 		switch (leaves[i]) {

@@ -4,7 +4,7 @@
 #     sh embed.sh FILE HEADER      makes one header, whose name is the symbol's as well: made/notes_json.h has notes_json
 #     sh embed.sh                  makes all of them, as Xcode has them for a script phase: header 1 of file 1, and so on
 #
-# .json, .sql and .txt are text, and become a string. An .xcfilelist names texts, one in a line. They become one string, in which
+# .json, .sql, .txt and .PAS are text, and become a string. An .xcfilelist names texts, one in a line. They become one string, in which
 # each comes after a line with its name: "game first-game" is before what is in first-game.txt. Anything else becomes bytes, and
 # symbol_size says how many.
 set -eu
@@ -28,7 +28,7 @@ header() {
 	symbol=$(basename "$2" .h)
 	echo "/* $(basename "$1"), as the build has made it. Change that file, not this one. */"
 	case $1 in
-	*.json | *.sql | *.txt | *.xcfilelist)
+	*.json | *.sql | *.txt | *.PAS | *.xcfilelist)
 		echo "static const unsigned char ${symbol}_bytes[] = {"
 		case $1 in
 		*.xcfilelist)

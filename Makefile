@@ -29,6 +29,11 @@ needs = @command -v $(1) >/dev/null || { echo "$(@F) needs $(1): $(2)" >&2; exit
 ##   make whale-clooney             Ms Gray Whale-Clooney, in a window
 ##   make whale-clooney-web         ... in the browser
 ##   make snow-nose                 Snow Nose, in this terminal: it is played by typing. See POTSLOP/SNOW-NOSE.md
+##   make bubble                    Bubble, a maze with whales, in a window. It is a program in Demandada, our variant of Pascal with its
+##                                  assembler: see POTSLOP/DEMANDADA.md
+##   make bobble                    ... Bobble, platforms with robots
+##   make bubble SPRITES=7          ... with sprites by a small language model, which is in the program: another number or any word gives others.
+##                                  The same goes for Bobble. See POTSLOP/SPRITES.md
 ##   make whaley-ada                Ada Lovelace teaches SQL, on what has happened in Whaley: see POTSLOP/ADA.md. End Session leads from
 ##                                  her desk to those of the other users
 ##   make whaley-ada-web            ... in the browser
@@ -38,6 +43,7 @@ needs = @command -v $(1) >/dev/null || { echo "$(@F) needs $(1): $(2)" >&2; exit
 ##                                  ... and where Whaley plays Gray Whale
 ##   make whaley-ada LOOK=beos      ... with the desks after BeOS: see POTSLOP/LOOKS.md
 ##   make whaley-ada ARGS=--music   ... beginning with the music, note by note: see POTSLOP/MUSIC.md
+##   make whaley-ada ARGS=--script  ... beginning with a script in Demandada that plays Gray Whale: see POTSLOP/ADA.md
 ##   make whaley-stream             Gray Whale, and next to it the stream of all that happens there. LOOK=beos is for that, too
 ##   make whaley-ask                asks the event log in this terminal: SQL="SELECT * FROM session". Without SQL it lists the objects of the
 ##                                  game that is being played, or that was played last
@@ -51,7 +57,7 @@ ARGS     ?=
 PROGRAMS := gray-whale-c-raylib gray-whale-c-text gray-whale-c-runs gray-whale-objfw-raylib gray-whale-objfw-sdl \
             gray-whale-scala-s2d whale-clooney whaley-ada
 
-.PHONY: help $(PROGRAMS) gray-whale-idris whaley2010 whaley-stream whaley-ask whaley-watch snow-nose gray-whale-c-web gray-whale-scala-web \
+.PHONY: help $(PROGRAMS) gray-whale-idris whaley2010 whaley-stream whaley-ask whaley-watch snow-nose bubble bobble demandada sprites train-sprites gray-whale-c-web gray-whale-scala-web \
   whale-clooney-web whaley-ada-web FORCE
 
 LOOK     ?=
@@ -90,6 +96,46 @@ whaley2010:
 snow-nose:
 	@$(MAKE) --no-print-directory -s -C SlopBlaster build/bin/$@
 	@SlopBlaster/build/bin/$@ $(ARGS)
+
+# Programs in Demandada. In Bobble Ctrl jumps, and on a Mac Ctrl with an arrow goes to another space. So the space bar jumps, too.
+bubble: build/bin/demandada
+	build/bin/demandada $(ARGS) Demandada/games/BUBBLE.PAS $(SPRITES)
+
+bobble: build/bin/demandada
+	build/bin/demandada --key space=ctrl $(ARGS) Demandada/games/BOBBLE.PAS $(SPRITES)
+
+# From where "make" has been called, or from a folder with a name of its own
+demandada: $(if $(PROGRAM),build/bin/demandada)
+	$(if $(PROGRAM),,@echo "make demandada PROGRAM=my.pas runs one of your own."; exit 1)
+	build/bin/demandada $(ARGS) "$(PROGRAM)"
+
+# Scripts for the whale. Those that aren't in this folder are some that come along.
+.PHONY: try-script watch-script
+scripts := $(foreach one,$(or $(SCRIPT),CLIMB.PAS HEIGHTS.PAS),$(or $(firstword $(wildcard $(one) Demandada/scripts/$(one))),$(one)))
+
+build/bin/demandada-whale: FORCE
+	$(call needs,cmake,brew install cmake)
+	cmake -S Demandada -B build/demandada-whale -DCMAKE_BUILD_TYPE=Release -DPLATFORM=Memory -DBUILD_TESTING=OFF
+	cmake --build build/demandada-whale --parallel --target $(@F)
+	$(call into_bin,../demandada-whale/$(@F))
+
+try-script: build/bin/demandada-whale
+	build/bin/demandada-whale $(ARGS) $(scripts)
+
+watch-script: shown := $(if $(TEXT),gray-whale-c-text,gray-whale-c-raylib)
+watch-script: build/bin/demandada-whale build/bin/$(if $(TEXT),gray-whale-c-text,gray-whale-c-raylib)
+	build/bin/demandada-whale --finger build/finger.txt $(ARGS) $(scripts) || test $$? -eq 1
+	build/bin/$(shown) --live --script build/finger.txt
+
+# What the program says is the sprites, so nothing is said of building it.
+sprites:
+	@cmake -S Sprites -B build/sprites -DCMAKE_BUILD_TYPE=Release > /dev/null && cmake --build build/sprites --parallel --target $@ > /dev/null
+	@$(if $(WHAT),,echo 'make sprites WHAT="small whale"'; exit 1)
+	@build/sprites/sprites $(ARGS) "$(WHAT)" $(NUMBER)
+
+train-sprites:
+	@"$(PYTHON)" -c "import numpy" || { echo "pip install numpy" >&2; exit 1; }
+	"$(PYTHON)" Sprites/train.py --rom Sprites/sprites.rom
 
 # A page has to come from a server. This one is for this machine only, and goes on until Ctrl-C.
 PORT ?= 8000
@@ -168,6 +214,12 @@ build/bin/whaley-ada: FORCE
 	cmake --build build/ada-raylib --parallel --target $(@F)
 	$(call into_bin,../ada-raylib/$(@F))
 
+build/bin/demandada: FORCE
+	$(call needs,cmake,brew install cmake)
+	cmake -S Demandada -B build/demandada-raylib -DCMAKE_BUILD_TYPE=Release -DPLATFORM=$(PLATFORM) -DBUILD_TESTING=OFF
+	cmake --build build/demandada-raylib --parallel --target $(@F)
+	$(call into_bin,../demandada-raylib/$(@F))
+
 # From its source in Vendor. The desks have the command Timeline if it is there, and take the one that is named here before any other.
 build/bin/fossil: FORCE
 	@[ -e $@ ] || echo "Vendor/fossil is compiled, which takes a while the first time."
@@ -188,6 +240,16 @@ build/bin/gray-whale-objc-headless: FORCE
 ##
 ## WHAT ELSE THERE IS
 ##
+##   make sprites WHAT="small whale"
+##                                  what that model writes, as text and in this terminal. It knows dinosaur, whale, robot and bubble. NUMBER=
+##                                  chooses one of them
+##   make train-sprites             makes the model anew, by what Sprites/shapes.py makes up. It takes NumPy, and half an hour or so
+##   make try-script                two scripts in Demandada: one moves the whale, and the other looks on. The first is in
+##                                  Demandada/scripts/CLIMB.PAS. See POTSLOP/SCRIPTS.md
+##   make try-script SCRIPT=my.pas  one of your own, or one of those there, such as FOURCOIN.PAS. Several can take turns: SCRIPT="a.pas b.pas"
+##   make watch-script              the same in a window, or with TEXT=1 in this terminal as the game draws it. SCRIPT= goes here, too
+##   make demandada PROGRAM=my.pas  a program of your own in Demandada, in a window. ARGS=--print runs it without one, and ARGS=--cards shows
+##                                  what it is translated to
 ##   make gray-whale-c-runs         looks at the games in ARGS=runs.sqlite, which ARGS="--record runs.sqlite" has kept
 ##   make gray-whale-c-pages        only builds the page: build/gray-whale-c-pages
 ##   make whaley-pages              ... of the Scala version: Scala/target/pages
@@ -205,10 +267,11 @@ build/bin/gray-whale-objc-headless: FORCE
 
 .PHONY: gray-whale-c-pages whaley-pages whale-clooney-pages whaley-ada-pages wasm whaley-pages-publish web-server fossil format format-objc
 
+# "command", as the SDK of Emscripten has a folder called cmake in the path, and GNU Make takes that for the program if it asks no shell.
 gray-whale-c-pages:
 	$(call needs,emcmake,brew install emscripten)
 	emcmake cmake -S C -B build/c-web -DCMAKE_BUILD_TYPE=Release -DWHALEY_FRONTEND=ON -DPLATFORM=Web -DBUILD_TESTING=OFF
-	cmake --build build/c-web --parallel --target gray-whale-c-raylib
+	command cmake --build build/c-web --parallel --target gray-whale-c-raylib
 	mkdir -p build/$@
 	cp build/c-web/gray-whale-c-raylib.html build/$@/index.html
 	cp build/c-web/gray-whale-c-raylib.js build/c-web/gray-whale-c-raylib.wasm build/c-web/gray-whale-c-raylib.data \
@@ -224,7 +287,7 @@ whale-clooney-pages:
 	$(call needs,emcmake,brew install emscripten)
 	emcmake cmake -S Whale-Clooney/Engine -B build/whale-clooney-web -DCMAKE_BUILD_TYPE=Release \
 		-DSTADIUM_FRONTEND=ON -DPLATFORM=Web -DBUILD_TESTING=OFF
-	cmake --build build/whale-clooney-web --parallel --target whale-clooney
+	command cmake --build build/whale-clooney-web --parallel --target whale-clooney
 	mkdir -p build/pages
 	cp build/whale-clooney-web/whale-clooney.html build/pages/index.html
 	cp build/whale-clooney-web/whale-clooney.js build/whale-clooney-web/whale-clooney.wasm \
@@ -235,7 +298,7 @@ whale-clooney-pages:
 whaley-ada-pages:
 	$(call needs,emcmake,brew install emscripten)
 	emcmake cmake -S Ada -B build/ada-web -DCMAKE_BUILD_TYPE=Release -DPLATFORM=Web -DBUILD_TESTING=OFF
-	cmake --build build/ada-web --parallel --target whaley-ada
+	command cmake --build build/ada-web --parallel --target whaley-ada
 	mkdir -p build/$@
 	cp build/ada-web/whaley-ada.html build/$@/index.html
 	cp build/ada-web/whaley-ada.js build/ada-web/whaley-ada.wasm build/ada-web/whaley-ada.data Assets/A.mp3 Assets/B.mp3 build/$@/
@@ -416,7 +479,9 @@ deep-river:
 ## THE HUB. hub.toml lists the projects and what they are made with, every project has a project.toml and a log, and POTSLOP/SLOP.MD has the rules.
 ##
 ##   make hub                       the games, and what starts them
-##   make hub-check                 whether everything is as POTSLOP/SLOP.MD says
+##   make hub-check                 whether everything is as POTSLOP/SLOP.MD says, and every event is still in the logs
+##   make hub-history               whether every event is still there of all versions of the logs that this copy of the repository has ever had,
+##                                  or with SINCE=40b486b of those at that commit
 ##   make hub-sync                  writes what the toml files say into the logs, and the texts of Localizable.xcstrings for C
 ##   make hub-log PROJECT=Ada       a log as text
 ##   make hub-desk                  all logs at Ada's desk, or with PROJECT=Ada only one. It is a copy, so nothing there changes a log
@@ -427,21 +492,25 @@ deep-river:
 ##
 # ======================================================================================================================
 
-.PHONY: hub hub-check hub-sync hub-log hub-desk hub-review hub-git
+.PHONY: hub hub-check hub-history hub-sync hub-log hub-desk hub-review hub-git
 
 BASE ?= origin/develop
 
 build/bin/hub: FORCE
 	$(call needs,cmake,brew install cmake)
+	@mkdir -p build/bin
 	@cmake -S Hub -B build/hub -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF > build/hub.log || { cat build/hub.log >&2; exit 1; }
 	@cmake --build build/hub --parallel --target $(@F) > build/hub.log || { cat build/hub.log >&2; exit 1; }
-	@mkdir -p build/bin && ln -sf ../hub/$(@F) $@
+	@ln -sf ../hub/$(@F) $@
 
 hub: build/bin/hub
 	@build/bin/hub
 
 hub-check hub-sync: hub-%: build/bin/hub
 	@build/bin/hub $*
+
+hub-history: build/bin/hub
+	@build/bin/hub history $(SINCE)
 
 hub-log: PROJECT ?= Hub
 hub-log: build/bin/hub
@@ -478,6 +547,8 @@ hub-git: build/bin/hub
 ##   make test-fossil               the checkpoints of the interface, which "make test-ada" reads by Fossil's documents, in Fossil itself: it
 ##                                  shows them, also as pages, and checks something in that the desk then has
 ##   make test-engine               Ada's machine. Whether the one in Idris does the same is asked by make test-idris.
+##   make test-demandada            Demandada, its translator, and Bubble and Bobble, which are played to their end
+##   make test-sprites              the model that writes sprites: whether C and Python write the same by it
 ##   make test-python               the Python tools, and that raylib and S2D are complete
 ##   make test-hub                  the hub's tool, and whether everything is as POTSLOP/SLOP.MD says
 ##   make test-objc                 the original of 2010 itself. This takes Linux, so on a Mac it is for Docker.
@@ -496,8 +567,8 @@ hub-git: build/bin/hub
 EVERYWHERE := python c ada fossil clooney apps objfw swift swift-stadium idris scala
 ON_LINUX   := $(EVERYWHERE) objc
 ON_A_MAC   := $(EVERYWHERE) ios xcode
-ON_LINUX   += engine hub
-ON_A_MAC   += engine hub
+ON_LINUX   += engine demandada sprites hub
+ON_A_MAC   += engine demandada sprites hub
 
 .PHONY: test test-docker test-postgres $(ON_LINUX:%=test-%) test-ios test-xcode $(ON_LINUX:%=test-docker-%) test-pages test-web-server
 
@@ -552,6 +623,18 @@ test-engine:
 	cmake -S Ada/engine -B build/engine -DCMAKE_BUILD_TYPE=Debug
 	cmake --build build/engine --parallel
 	ctest --test-dir build/engine --output-on-failure --parallel 4
+
+test-demandada:
+	$(call needs,cmake,brew install cmake)
+	cmake -S Demandada -B build/demandada -DCMAKE_BUILD_TYPE=Release -DPLATFORM=Memory
+	cmake --build build/demandada --parallel
+	ctest --test-dir build/demandada --output-on-failure --parallel 4
+
+test-sprites:
+	$(call needs,cmake,brew install cmake)
+	cmake -S Sprites -B build/sprites -DCMAKE_BUILD_TYPE=Release
+	cmake --build build/sprites --parallel
+	ctest --test-dir build/sprites --output-on-failure
 
 # Plays every scenario on the original: does it still do what is on record?
 test-objc:

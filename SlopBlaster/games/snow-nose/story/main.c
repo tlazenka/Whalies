@@ -1,13 +1,11 @@
 /*
  * Snow Nose in a terminal: what somebody can type, and which story is told.
  *
- *     snow-nose [FILE] [--story PROGRAM.adb] ...
- *     snow-nose --package
- *     snow-nose [--story PROGRAM.adb] --cards
+ *     snow-nose [FILE] [--story PROGRAM.PAS] ...
+ *     snow-nose [--story PROGRAM.PAS] --cards
  *
- * The other options are those of every game that is told: see text/told.c.  Another story is a program in Ada for the same
- * package, such as a copy of snow_nose.adb with something changed.  --package prints what is in that,
- * and --cards what the machine has of the story.
+ * The other options are those of every game that is told: see text/told.c.  Another story is a program in Demandada with the
+ * same unit, such as a copy of SNOWNOSE.PAS with something changed.  --cards prints what the machine has of the story.
  */
 #include <errno.h>
 #include <stdio.h>
@@ -56,10 +54,6 @@ int main(int argc, char **argv)
 	bool cards = false;
 	slop_game game;
 	int n = 1;
-	if (argc == 2 && !strcmp(argv[1], "--package")) {
-		snow_nose_package(stdout);
-		return 0;
-	}
 	for (int i = 1; i < argc; i++)                 /* these are taken out, and the others are for whoever plays it */
 		if (!strcmp(argv[i], "--story") && i + 1 < argc) path = argv[++i];
 		else if (!strcmp(argv[i], "--cards")) cards = true;
@@ -69,7 +63,7 @@ int main(int argc, char **argv)
 		return 1;
 	}
 	if (!snow_nose_told(&game, story, wrong, sizeof wrong)) {
-		fprintf(stderr, "%s:%s\n", path ? path : "snow_nose.adb", wrong);
+		fprintf(stderr, "%s:%s\n", path ? path : "SNOWNOSE.PAS", wrong);
 		return 1;
 	}
 	if (cards) fputs(snow_nose_cards(), stdout);

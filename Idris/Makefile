@@ -93,7 +93,7 @@ engine: all machine build/engine-c
 cards: machine
 	@$(ENGINE) translate $(if $(wildcard $(ADA)),$(ADA),$(IN_C)/programs/$(ADA))
 
-build/engine-c: $(addprefix $(IN_C)/,cards.h engine.h inside.h engine.c look.c numbers.c reader.c types.c \
+build/engine-c: $(addprefix $(IN_C)/,cards.h store.h pc.h processor.h engine.h inside.h engine.c look.c numbers.c reader.c types.c pc.c processor.c \
                   translator.h ada_tree.h translator.c ada_scan.c ada_parse.c ada_check.c ada_punch.c \
                   tests/made_up.h tests/made_up.c tests/made_up_ada.h tests/made_up_ada.c tests/ada_programs.h tests/same.c)
 	mkdir -p build

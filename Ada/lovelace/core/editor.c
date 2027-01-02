@@ -76,6 +76,17 @@ void editor_type(editor *e, const char *s)
     e->space = false;
 }
 
+void editor_new_line(editor *e)
+{
+    char with[82] = "\n";
+    int from, n = 0;
+    editor_selected(e, &from);
+    while (from && e->now.s[from - 1] != '\n') from--;
+    while (n < 80 && from + n < e->now.cursor && e->now.s[from + n] == ' ') with[++n] = ' ';
+    with[n + 1] = 0;
+    editor_type(e, with);
+}
+
 void editor_take(editor *e, const char *word, int from)
 {
     char with[256];

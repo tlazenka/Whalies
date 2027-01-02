@@ -3,7 +3,7 @@
 title     = "SlopBlaster"
 says      = "Games whose world, saved games and state machines are written down once, in Scala, which writes their SQL, C and Idris. Snow Nose is the first."
 owns      = ["SlopBlaster", "POTSLOP/SLOPBLASTER.md", "POTSLOP/SNOW-NOSE.md"]
-languages = ["C", "Ada", "Scala 3.10", "SQL", "Idris"]
+languages = ["C", "Demandada", "Scala 3.10", "SQL", "Idris"]
 platforms = ["macOS", "Ubuntu"]
 libraries = ["SQLite", "raylib"]
 tools     = ["JDK", "pkgconf"]
@@ -17,7 +17,7 @@ make  = ["SlopBlaster/Makefile"]
 idris = ["SlopBlaster/slop.ipkg"]
 
 [game."Snow Nose"]
-says = "C, Ada, SQLite"
+says = "C, Demandada, SQLite"
 make = "snow-nose"
 
 # ---- what it is after ----
@@ -41,11 +41,11 @@ says    = "Games that are told, by those who have made Zork: Snow Nose is played
 
 [resource.z-machine]
 kind    = "documentation"
-title   = "The Z-Machine Standards Document, version 1.1"
-author  = "Graham Nelson and others"
-year    = 2014
-url     = "https://inform-fiction.org/zmachine/standards/current/index.html"
-archive = "https://web.archive.org/web/20251215022735/https://www.inform-fiction.org/zmachine/standards/current/index.html"
+title   = "The Z-Machine Standards Document, version 1.0"
+author  = "Graham Nelson"
+year    = 1997
+url     = "https://inform-fiction.org/zmachine/standards/z1point0/index.html"
+archive = "https://web.archive.org/web/20260618021012/http://inform-fiction.org/zmachine/standards/z1point0/index.html"
 says    = "The machine that Zork's story file runs on."
 
 # ---- what the review before a merge has found ----
@@ -59,10 +59,11 @@ url     = "https://pr-if.org/doc/play-if-card/"
 archive = "https://web.archive.org/web/20261223133233/http://pr-if.org/doc/play-if-card/"
 says    = "The commands that somebody can expect to work in a game that is told."
 
-[resource.scumm]
-kind    = "sample code"
-title   = "ScummVM: the engine for SCUMM"
-author  = "The ScummVM team"
-url     = "https://github.com/scummvm/scummvm/tree/master/engines/scumm"
-archive = "https://web.archive.org/web/20250828151951/https://github.com/scummvm/scummvm/tree/master/engines/scumm"
-says    = "One machine for many games: their rules are scripts, of which up to 80 run side by side. It is under the GPL, so it is a source of ideas and not of code."
+[resource.learning-zil]
+kind    = "documentation"
+title   = "Learning ZIL"
+author  = "Steven Eric Meretzky"
+year    = 1989
+url     = "https://archive.org/details/Learning_ZIL_Steven_Eric_Meretzky_1995"
+archive = "https://archive.org/details/Learning_ZIL_Steven_Eric_Meretzky_1995"
+says    = "How those who have made Zork write a story. A room there has its exits in a list, each with what has to be the case for it."

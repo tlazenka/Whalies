@@ -7,7 +7,7 @@ enum { TAP_LASTS = 6 };                /* refreshes, a tenth of a second */
 enum { TILE = 32 };                    /* points, and the whale is as large */
 
 /* Looks where the whale is. After the goal there is no level any more, and so it stays where it was. */
-static void look(whale *w)
+void whale_look(whale *w)
 {
 	whaley_level_view v;
 	if (w->arrived || !whaley_level_views(w->session.game, &v, 1)) return;
@@ -19,14 +19,14 @@ static void look(whale *w)
 }
 
 /* Time goes by, until a flame burns the whale. For whoever waits after that it goes on, and the whale is back at its last coin. */
-static engine_exception pass(whale *w, int64_t refreshes)
+engine_exception whale_pass(whale *w, int64_t refreshes)
 {
 	for (; refreshes > 0; refreshes--) {
 		bool dead = w->dead;
 		session_refresh(&w->session);
 		w->session.asked(&w->session);
 		w->waited++;
-		look(w);
+		whale_look(w);
 		if (w->dead && !dead) return RAISED_BURNT;
 	}
 	return RAISED_NOTHING;
@@ -55,24 +55,36 @@ static bool aim(whale *w, int side, double *over, double *down)
 	return false;
 }
 
-static engine_exception tap(void *context, int side)
+void whale_touch(whale *w, int side)
 {
-	whale *w = context;
 	double x, y;
-	if (w->arrived || !aim(w, side, &x, &y)) return pass(w, TAP_LASTS);
-	x = (int)(x + 0.5);
-	y = (int)(y + 0.5);
+	if (w->down || w->arrived || !aim(w, side, &x, &y)) return;
+	w->down = true;
+	w->x = (int)(x + 0.5);
+	w->y = (int)(y + 0.5);
 	if (w->script) fprintf(w->script, "wait %ld\n", w->waited);
 	w->waited = 0;
-	session_touch(&w->session, 'b', x, y);
-	engine_exception raised = pass(w, TAP_LASTS);
-	session_touch(&w->session, 'e', x, y);
-	if (w->script) fprintf(w->script, "tap %g %g %ld\n", x, y, w->waited);
+	session_touch(&w->session, 'b', w->x, w->y);
+}
+
+void whale_lift(whale *w)
+{
+	if (!w->down) return;
+	w->down = false;
+	session_touch(&w->session, 'e', w->x, w->y);
+	if (w->script) fprintf(w->script, "tap %g %g %ld\n", w->x, w->y, w->waited);
 	w->waited = 0;
+}
+
+static engine_exception tap(void *context, int side)
+{
+	whale_touch(context, side);
+	const engine_exception raised = whale_pass(context, TAP_LASTS);
+	whale_lift(context);
 	return raised;
 }
 
-static engine_exception wait_for(void *context, int64_t ticks) { return pass(context, ticks); }
+static engine_exception wait_for(void *context, int64_t ticks) { return whale_pass(context, ticks); }
 
 static int64_t across(void *context) { return ((whale *)context)->across; }
 static int64_t height(void *context) { return ((whale *)context)->height; }
@@ -89,7 +101,7 @@ void whale_start(whale *w, int level, void (*told)(session *s, const char *line)
 	*w = (whale){ .session = { .told = told }, .script = script };
 	session_start(&w->session, &cfg, false, true);
 	session_tell(&w->session);
-	look(w);
+	whale_look(w);
 	if (script) fprintf(script, "level %d %d\n", level, WHALEY_MODE_NORMAL);
 }
 

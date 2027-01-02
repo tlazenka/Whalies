@@ -9,7 +9,7 @@ Module['arguments'] = (function () {
   ['log', 'user', 'look', 'language'].forEach(function (name) {
     if (asked.get(name)) options.push('--' + name, asked.get(name));
   });
-  ['room', 'stream', 'music', 'mute'].forEach(function (name) {
+  ['room', 'stream', 'music', 'script', 'mute'].forEach(function (name) {
     if (asked.has(name)) options.push('--' + name);
   });
   return options;

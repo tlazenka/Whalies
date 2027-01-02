@@ -1899,6 +1899,18 @@
         }
       }
     },
+    "desk.command.unit" : {
+      "comment" : "A command in the header of a window: it shows a unit, as Pascal calls it. There is room for about five letters.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unit"
+          }
+        }
+      }
+    },
     "desk.command.use-mine" : {
       "comment" : "A command. Replaces it with your version.",
       "extractionState" : "manual",
@@ -4333,6 +4345,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Select a scene."
+          }
+        }
+      }
+    },
+    "desk.help.script.is" : {
+      "comment" : "The help: what the page with a script is for. Demandada is the language, and WHALEY.PAS the name of a unit, as Pascal calls it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A script in Demandada plays level 1 of Gray Whale. What it can use is in the unit WHALEY.PAS. What happens in the game is in the log."
+          }
+        }
+      }
+    },
+    "desk.help.script.previous" : {
+      "comment" : "The help: what a command of the page with a script does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows the script before this one. Ctrl N goes forward again."
+          }
+        }
+      }
+    },
+    "desk.help.script.run" : {
+      "comment" : "The help: what a command of the page with a script does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs the script, from the beginning of the level."
+          }
+        }
+      }
+    },
+    "desk.help.script.sql" : {
+      "comment" : "The help: what a command of the page with a script does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens a statement in the Engine that lists the events of the game."
+          }
+        }
+      }
+    },
+    "desk.help.script.unit" : {
+      "comment" : "The help: what the command Unit does. WHALEY.PAS is the name of the unit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows the unit WHALEY.PAS again."
           }
         }
       }
@@ -8431,6 +8503,55 @@
         }
       }
     },
+    "desk.script.icon" : {
+      "comment" : "On the icon of the page for scripts, and in the help the name of that topic. There is room for about eight letters.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scripts"
+          }
+        }
+      }
+    },
+    "desk.script.line" : {
+      "comment" : "What is wrong with a script, and in which line. The second is a sentence of the translator, which is in English.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line %1$lld: %2$@"
+          }
+        }
+      }
+    },
+    "desk.script.name" : {
+      "comment" : "The language in which scripts are written, a variant of Pascal: the name of the window with a script.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demandada"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "desk.script.says" : {
+      "comment" : "In the line at the top while the mouse is on the icon. Demandada is the language.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a script in Demandada and run it in Gray Whale."
+          }
+        }
+      }
+    },
     "desk.session.which" : {
       "comment" : "The title of the picture of a game in the stream.",
       "extractionState" : "manual",
@@ -8947,6 +9068,90 @@
         }
       }
     },
+    "snow.tells.at-east-bank" : {
+      "comment" : "A place in Snow Nose, with its name in the first line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "East Bank\nThere is water to the north, south and west."
+          }
+        }
+      }
+    },
+    "snow.tells.at-east-of-island" : {
+      "comment" : "A place in Snow Nose, with its name in the first line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "East of Island\nThe water between the island, to the west, and a high bank, to the east."
+          }
+        }
+      }
+    },
+    "snow.tells.at-island" : {
+      "comment" : "A place in Snow Nose, with its name in the first line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Island\nThere is water to the north, east and west. There is a plant here."
+          }
+        }
+      }
+    },
+    "snow.tells.at-north-bank" : {
+      "comment" : "A place in Snow Nose, with its name in the first line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "North Bank\nTo the north is a door. There is a plant to the west of it, and a plant to the east. A path leads west. To the south is the water."
+          }
+        }
+      }
+    },
+    "snow.tells.at-north-of-island" : {
+      "comment" : "A place in Snow Nose, with its name in the first line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "North of Island\nThe water between the island, to the south, and a high bank, to the north."
+          }
+        }
+      }
+    },
+    "snow.tells.at-west-bank" : {
+      "comment" : "A place in Snow Nose, with its name in the first line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "West Bank\nA path leads north. To the east is the water."
+          }
+        }
+      }
+    },
+    "snow.tells.at-west-of-island" : {
+      "comment" : "A place in Snow Nose, with its name in the first line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "West of Island\nThe water between the island, to the east, and a high bank, to the west."
+          }
+        }
+      }
+    },
     "snow.tells.begins" : {
       "comment" : "The beginning of Snow Nose. Whaley is the player.",
       "extractionState" : "manual",
@@ -8995,18 +9200,6 @@
         }
       }
     },
-    "snow.tells.east-bank" : {
-      "comment" : "A place in Snow Nose, with its name in the first line.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "East Bank\nThere is water to the north, south and west."
-          }
-        }
-      }
-    },
     "snow.tells.east-is-marked" : {
       "comment" : "Of the plant to the east of the door.",
       "extractionState" : "manual",
@@ -9015,18 +9208,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The east plant is marked."
-          }
-        }
-      }
-    },
-    "snow.tells.east-of-island" : {
-      "comment" : "A place in Snow Nose, with its name in the first line.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "East of Island\nThe water between the island, to the west, and a high bank, to the east."
           }
         }
       }
@@ -9063,18 +9244,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The plant is marked."
-          }
-        }
-      }
-    },
-    "snow.tells.island" : {
-      "comment" : "A place in Snow Nose, with its name in the first line.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Island\nThere is water to the north, east and west. There is a plant here."
           }
         }
       }
@@ -9123,30 +9292,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nobody comes after you."
-          }
-        }
-      }
-    },
-    "snow.tells.north-bank" : {
-      "comment" : "A place in Snow Nose, with its name in the first line.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "North Bank\nTo the north is a door. There is a plant to the west of it, and a plant to the east. A path leads west. To the south is the water."
-          }
-        }
-      }
-    },
-    "snow.tells.north-of-island" : {
-      "comment" : "A place in Snow Nose, with its name in the first line.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "North of Island\nThe water between the island, to the south, and a high bank, to the north."
           }
         }
       }
@@ -9283,18 +9428,6 @@
         }
       }
     },
-    "snow.tells.west-bank" : {
-      "comment" : "A place in Snow Nose, with its name in the first line.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "West Bank\nA path leads north. To the east is the water."
-          }
-        }
-      }
-    },
     "snow.tells.west-is-marked" : {
       "comment" : "Of the plant to the west of the door.",
       "extractionState" : "manual",
@@ -9303,18 +9436,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The west plant is marked."
-          }
-        }
-      }
-    },
-    "snow.tells.west-of-island" : {
-      "comment" : "A place in Snow Nose, with its name in the first line.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "West of Island\nThe water between the island, to the east, and a high bank, to the west."
           }
         }
       }
